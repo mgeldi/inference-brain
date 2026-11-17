@@ -468,7 +468,8 @@ configuration (`lift_reasoning_effort_arg` of `serve/server.py`). A row that sta
 it into the profile.
 
 An Edge0 row reads images when its `args` state the engine's own word behind the wrapper, `--strata-arg
---vision` (a bare `--vision` is `serve`'s, which has none, and states nothing), and the row's `mmproj`
+--vision` or inline `--strata-arg=--vision` (a bare `--vision` is `serve`'s, which has none, and states
+nothing), and the row's `mmproj`
 names the reader file (`Edge0-145B-q3k/mmproj-BF16.gguf`, in the model folder: the file the one-button
 pair and the Hugging Face folder carry); a row that states the word without `mmproj` is refused when the
 command is built. `edge0-infer serve` takes no word for pictures: its engine reads one only when the
@@ -484,10 +485,14 @@ command also carries `--max-body-bytes 268435456` (the engine's own limit; `serv
 in their order, and a template that is as wanted is not written. The write happens only for
 an install the product made (its program sits below the product's `runtimes` folder) and a launch that
 states no `--strata-dir`: an adopted install is the person's own, and images there work for a
-person who put the `vision` object into their own template. A start that states images is refused
-before the running model stops when the reader program or the `mmproj` file is not there, and the
-words name the fix (an install made before this release has no reader program: "Reinstall the tested
-version" of the Engines page brings it, or switch images off). `/models` states `vision: true` for a
+person who put the `vision` object into their own template (a start that states images on such an
+install says in one line on standard error that it left the template alone, and why). A start that
+states images is refused before the running model stops when the reader program or the `mmproj` file
+is not there, and the words name the fix (an install made before this release has no reader program:
+"Reinstall the tested version" of the Engines page brings it, or switch images off). The same check,
+for an install the product made, reads and parses the templates the start will edit, so a template
+that cannot be read or parsed refuses the start there too and not after the running model has
+stopped; a template that is not there is skipped. `/models` states `vision: true` for a
 launch that states images and `false` for one that does not. A raw `--mmproj` in `args` is refused (the key is the row's way). The model page's switch writes and
 takes out the pair and the key, and the gateway turns a picture sent to a row that does not state
 images away in its own words.

@@ -1208,7 +1208,7 @@ declaration (`BackendCapabilities::vision`), written into the row of `key`:
 | llama.cpp | the row's `mmproj` names the reader, and a typed `vision.projector = "off"` the row states goes back to `"auto"` | `[models.profile.vision] projector = "off"`, `mmproj` stays, so on finds the file again; a catalog without `schema = 2` cannot hold the typed word, so there the `mmproj` key leaves the row (the file stays on disk, and on finds it beside the model or by its pin); a reader named by URL (`--mmproj-url <url>` or `-mmu <url>` in `args`, which nothing typed stops) leaves `args` with its value |
 | Strata | `mmproj`, and what a launch with images needs in `args`: `--vision`, `--image-max-tokens 1024` and `--vram-reserve-mib` (the setup's figure for the largest card, 2717 MiB at the least), each only when the row lacks it | `--vision` leaves `args`; `mmproj` and the two companions stay |
 | NInfer | `--vision` is added to `args` (the weights carry the reader) | `--vision` leaves `args` |
-| Edge0 | `mmproj`, and the pair `--strata-arg --vision` appended to `args` unless the row states the flag behind the wrapper already (in either spelling, `--strata-arg --vision` or `--strata-arg=--vision`; a bare `--vision` is no word of Edge0's; `product::vision_wrapped`); nothing else, because the reader runs on the processor (no image bound, no reserve). The launcher writes the engine's launch template from these two words (`launcher::reader_template`) | the pair leaves `args`, every other word behind `--strata-arg` stays where it is; `mmproj` stays |
+| Edge0 | `mmproj`, and the pair `--strata-arg --vision` appended to `args` unless the row states the flag behind the wrapper already (in either spelling, `--strata-arg --vision` or `--strata-arg=--vision`; a bare `--vision` is no word of Edge0's, and in `--strata-arg --strata-arg --vision` the wrapper takes the second `--strata-arg` as its word; one reading, `launch::vision::states_images` over `launch::argv::wrapper_words`, for the launch, the launcher's reader template and this edit in `product::vision_wrapped`); nothing else, because the reader runs on the processor (no image bound, no reserve). The launcher writes the engine's launch template from these two words (`launcher::reader_template`) | the pair leaves `args`, every other word behind `--strata-arg` stays where it is; `mmproj` stays |
 | vLLM, FreeToken, PolyStrata | refused with `vision_no_switch`: the engine decides by the model, or reads no images | |
 
 A raw `--mmproj <path>` (or `-mm`, or `--mmproj=<path>`) in `args` moves into the `mmproj` key first,
@@ -1250,10 +1250,14 @@ the first hit:
 Two refusals, each with a code the window words itself and the file untouched: `no_projector_found`
 (nothing was found; the window offers "Choose file…", which sends the same action with `file`) and
 `vision_encoder_missing` (a Strata whose install has no `engine/strata-vision`, or an Edge0 whose
-install has no `edge0-strata/build/strata-vision` (`.exe` on Windows), checked before any byte is
-fetched and before the reader is looked for; the sentence says "reinstall {engine} under Engines": an
-Edge0 installed before the reader program was part of it is made whole by the reinstall of the same
-version). The job's error code carries no engine; a window names the engine of the row. The job's result is
+install has no executable `edge0-strata/build/strata-vision` (`.exe` on Windows), checked before any
+byte is fetched and before the reader is looked for; the sentence says "reinstall {engine} under
+Engines": an Edge0 installed before the reader program was part of it is made whole by the reinstall of
+the same version). Edge0's check is the launcher's own (`launcher::reader_template::missing_program`:
+the same program next to the registered one, the same test), so the switch refuses what a start would
+refuse; a row that states `--strata-dir` and an install the product did not make (its program is not
+below the product's `runtimes` folder) are the person's own, and neither the switch nor the start
+refuses them. The job's error code carries no engine; a window names the engine of the row. The job's result is
 `{"model": <key>, "vision": "on" | "off", "changed": <bool>}`.
 
 A model that was just added gets the same default without the click, when its reader fits easily

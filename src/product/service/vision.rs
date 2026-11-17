@@ -9,12 +9,13 @@
 //! listing of the repository the model came from, which is downloaded and verified against the
 //! hub's SHA-256 — then writes the row. Nothing is found: the refusal is `no_projector_found`, and
 //! the page offers to choose the file. A Strata whose install has no `strata-vision` program, and an
-//! Edge0 whose install has no `edge0-strata/build/strata-vision` (an install that predates the
-//! reader: the person reinstalls Edge0), is refused before anything is fetched
-//! (`vision_encoder_missing`). Edge0's reader file lies inside the model's folder, where its pin
-//! puts it (`product::vision::pinned`); "on" writes the row's `mmproj` and the wrapped flag, and the
-//! launcher writes the engine's launch template from them. The caller restarts the model once; this
-//! action stops and starts nothing.
+//! Edge0 whose install has no executable `edge0-strata/build/strata-vision` (an install that
+//! predates the reader: the person reinstalls Edge0), is refused before anything is fetched
+//! (`vision_encoder_missing`); Edge0's judgement is the launcher's own, so a row that states
+//! `--strata-dir` and an install the product did not make are not refused. Edge0's reader file lies
+//! inside the model's folder, where its pin puts it (`product::vision::pinned`); "on" writes the
+//! row's `mmproj` and the wrapped flag, and the launcher writes the engine's launch template from
+//! them. The caller restarts the model once; this action stops and starts nothing.
 //!
 //! The row is read, the reader fetched with no lock held, and the row then edited and written by
 //! one `Operation` (`binding`), so a download never stops another catalog change. Start at
@@ -24,9 +25,11 @@ use super::actions::ActionResult;
 use super::hf::projector;
 use super::{CatalogBinding, ProductService};
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::vision::VisionSwitch;
+use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
 use crate::backends::strata::native_engine;
+use crate::config::Config;
 use crate::launcher::fit::screen_reserve::launch_mib;
+use crate::launcher::reader_template;
 use crate::product::engine_recommendation::Machine;
 use crate::product::jobs::JobHandle;
 use crate::product::vision::{
@@ -264,35 +267,47 @@ impl ProductService {
 
     /// Refuses an engine whose install has no reader program (Strata's, Edge0's): the product
     /// changes no runtime it did not install, and an install made by this version always has the
-    /// program.
+    /// program. Edge0's judgement is the launcher's own (`reader_template::missing_program`: the
+    /// same program, the same test, and no refusal for a row that states `--strata-dir` or an
+    /// install the product did not make), so the switch never turns on what the start refuses, and
+    /// never says to reinstall what the product cannot.
     fn require_encoder(&self, pin: &CatalogBinding, subject: &Subject) -> Result<(), ProductError> {
-        if !matches!(
-            subject.switch,
-            VisionSwitch::ProjectorAndFlag { .. } | VisionSwitch::ProjectorInTemplate(_)
-        ) {
-            return Ok(());
-        }
-        let config = pin
-            .load_as_daemon(&subject.text)
-            .map_err(|error| ProductError::Validator(Cause::new(error)))?;
-        let root = (config.models.iter().find(|model| model.key == subject.key))
-            .and_then(|model| config.backend_runtime(model).ok())
-            .and_then(|runtime| runtime.runtime_dir.clone())
-            .unwrap_or_default();
         let program = match subject.switch {
-            VisionSwitch::ProjectorInTemplate(declared) => declared.program_in(
-                &root.join(declared.engine_dir),
-                std::env::consts::EXE_SUFFIX,
-            ),
-            _ => native_engine(&root, ENCODER),
+            VisionSwitch::ProjectorAndFlag { .. } => missing_strata_encoder(pin, subject)?,
+            VisionSwitch::ProjectorInTemplate(declared) => {
+                self.missing_template_reader(pin, subject, declared)?
+            }
+            _ => None,
         };
-        if program.is_file() {
+        let Some(path) = program else {
             return Ok(());
-        }
+        };
         Err(ProductError::VisionEncoderMissing {
             engine: subject.view.kind.map(engine_name).unwrap_or_default(),
-            path: program,
+            path,
         })
+    }
+
+    /// The reader program of an Edge0 row's install when the launcher would call it missing.
+    fn missing_template_reader(
+        &self,
+        pin: &CatalogBinding,
+        subject: &Subject,
+        declared: &TemplateReader,
+    ) -> Result<Option<PathBuf>, ProductError> {
+        let config = config_of(pin, subject)?;
+        let Some(model) = config.models.iter().find(|model| model.key == subject.key) else {
+            return Ok(None);
+        };
+        let Ok(runtime) = config.backend_runtime(model) else {
+            return Ok(None);
+        };
+        Ok(reader_template::missing_program(
+            declared,
+            &runtime.program,
+            &model.args,
+            &self.inner.paths.runtimes,
+        ))
     }
 
     /// Writes the row as `change` asks, in one operation on the pinned catalog. `false` when the
@@ -330,6 +345,26 @@ impl ProductService {
         let hardware = self.inner.snapshot.lock_recover().hardware.clone();
         launch_mib(Machine::of(&hardware).largest_card_mib().unwrap_or(0))
     }
+}
+
+/// The catalog of the row as the daemon loads it.
+fn config_of(pin: &CatalogBinding, subject: &Subject) -> Result<Config, ProductError> {
+    pin.load_as_daemon(&subject.text)
+        .map_err(|error| ProductError::Validator(Cause::new(error)))
+}
+
+/// Strata's reader program when it is not in the runtime folder of the row's install.
+fn missing_strata_encoder(
+    pin: &CatalogBinding,
+    subject: &Subject,
+) -> Result<Option<PathBuf>, ProductError> {
+    let config = config_of(pin, subject)?;
+    let root = (config.models.iter().find(|model| model.key == subject.key))
+        .and_then(|model| config.backend_runtime(model).ok())
+        .and_then(|runtime| runtime.runtime_dir.clone())
+        .unwrap_or_default();
+    let program = native_engine(&root, ENCODER);
+    Ok((!program.is_file()).then_some(program))
 }
 
 /// The file the person chose as the reader: it must be there and, named like a GGUF, a whole one.

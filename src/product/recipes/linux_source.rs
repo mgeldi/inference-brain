@@ -221,7 +221,6 @@ pub(super) fn edge0(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
             "edge0-strata/build/strata-vision",
             "edge0-strata/edge0/CONTRACT",
             "edge0-strata/edge0/models/edge0-145b.json",
-            "edge0-strata/edge0/models/edge0-120b.json",
             "edge0-strata/serve/server.py",
             "edge0-strata/.venv/bin/python",
         ],

@@ -78,7 +78,7 @@ fn each_engine_with_no_linux_binary_is_a_pinned_source_build_on_an_rtx_5090() {
     let pc = pc(vec![rtx_5090("580.95")]);
     // (backend, version, parts, steps, checks, the files its runtime must hold)
     let expected = [
-        ("edge0", "0.2.0", 4, 4, 3, 8),
+        ("edge0", "0.2.0", 4, 4, 3, 7),
         ("polystrata", "0.1.45-poly.9", 3, 2, 1, 3),
         ("ninfer", "64d10fb", 1, 2, 1, 1),
     ];

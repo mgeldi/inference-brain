@@ -3,17 +3,23 @@
 //! (`tests/fixtures/edge0/`, Edge0 v0.2.0). Synthetic: a folder of the test's own stands in for the
 //! product's `runtimes` folder, the reader program is a placeholder file, and nothing is started.
 
-use super::build_command;
-use super::reader_template::{Host, VisionObject, apply_in, check_in, edit};
+use super::{
+    Foreign, Host, VisionObject, apply_in, check_in, edit, engine_dir_of, left_alone_words,
+    missing_program,
+};
+use crate::backends::builds::EngineBuilds;
 use crate::config::{Config, parse_config};
 use crate::launch::plan::{LaunchPlan, LaunchRole};
+use crate::launch::vision::reads;
+use crate::launch::vision_spellings_tests::SPELLINGS;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
+use crate::launcher::build_command;
 use crate::testkit::{TempDir, isolate_cache_dirs, toml_path};
 use serde_json::{Map, Value, json};
 use std::path::PathBuf;
 
-const TEMPLATE_145B: &str = include_str!("../../tests/fixtures/edge0/edge0-145b.json");
-const TEMPLATE_120B: &str = include_str!("../../tests/fixtures/edge0/edge0-120b.json");
+const TEMPLATE_145B: &str = include_str!("../../../tests/fixtures/edge0/edge0-145b.json");
+const TEMPLATE_120B: &str = include_str!("../../../tests/fixtures/edge0/edge0-120b.json");
 const KEY: &str = "edge0-test";
 const READER_FILE: &str = "Edge0-145B-q3k/mmproj-BF16.gguf";
 
@@ -509,4 +515,232 @@ fn the_object_is_the_one_upstreams_server_reads() {
         ),
         "{text}"
     );
+}
+
+// --- a template that cannot be used refuses the start in the check -----------------------------------
+
+#[test]
+fn a_template_that_cannot_be_used_refuses_the_start_before_anything_stops() {
+    for images in [&IMAGES[..], &[][..]] {
+        let world = World::new();
+        world.put_program(std::env::consts::EXE_SUFFIX);
+        let config = world.config(images);
+        let command = world.command(&config);
+        check_in(&config, &command, &world.host()).unwrap();
+
+        // not a JSON object: the parse fault, with the words `apply` would have
+        std::fs::write(world.template("edge0-120b"), "[1, 2]").unwrap();
+        let refused = check_in(&config, &command, &world.host()).unwrap_err();
+        let applied = apply_in(&config, &command, &world.host());
+        assert!(
+            matches!(&refused, LaunchError::ReaderTemplateParse { path, .. } if *path == world.template("edge0-120b")),
+            "{refused:?}"
+        );
+        assert_eq!(refused.to_string(), applied.unwrap_err().to_string());
+
+        // a template that cannot be read (a folder stands in its place): the read fault
+        std::fs::remove_file(world.template("edge0-120b")).unwrap();
+        std::fs::create_dir(world.template("edge0-120b")).unwrap();
+        let refused = check_in(&config, &command, &world.host()).unwrap_err();
+        assert!(
+            matches!(&refused, LaunchError::ReaderTemplateRead { path, .. } if *path == world.template("edge0-120b")),
+            "{refused:?}"
+        );
+        assert_eq!(
+            world.text("edge0-145b"),
+            TEMPLATE_145B,
+            "the check writes nothing"
+        );
+    }
+}
+
+#[test]
+fn a_template_that_is_not_there_does_not_refuse_the_start() {
+    let world = World::new();
+    std::fs::remove_file(world.template("edge0-120b")).unwrap();
+    std::fs::remove_file(world.template("edge0-145b")).unwrap();
+    let config = world.config(&[]);
+    check_in(&config, &world.command(&config), &world.host()).unwrap();
+}
+
+#[test]
+fn an_install_that_is_not_the_products_is_not_checked_for_its_templates() {
+    let world = World::new();
+    std::fs::write(world.template("edge0-145b"), "not json").unwrap();
+    let config = world.config(&[]);
+    let command = world.command(&config);
+    assert!(check_in(&config, &command, &world.host()).is_err());
+    let elsewhere = Host {
+        runtimes: Some(world.root.join("other/runtimes")),
+        exe_suffix: std::env::consts::EXE_SUFFIX,
+    };
+    check_in(&config, &command, &elsewhere).unwrap();
+}
+
+// --- one reading of "the row states images" ----------------------------------------------------------
+
+#[test]
+fn the_adapter_the_gateway_and_the_launcher_read_every_spelling_as_the_table_says() {
+    for spelling in SPELLINGS {
+        let world = World::new();
+        let config = world.config(spelling.args);
+        let plan = LaunchPlan::resolve(
+            &config,
+            &EngineBuilds::static_only(),
+            &request(&[]),
+            LaunchRole::Preview,
+        )
+        .unwrap_or_else(|error| panic!("{}: {error}", spelling.name));
+        // what `/models` and the gateway say
+        assert_eq!(reads(&plan), Some(spelling.stated), "{}", spelling.name);
+        // the adapter adds the engine's body size only for a launch that states images
+        let args = &plan.built().args;
+        assert_eq!(
+            args.iter().any(|arg| arg == "--max-body-bytes"),
+            spelling.stated,
+            "{}",
+            spelling.name
+        );
+        // the check refuses an install with no reader program exactly when images are stated
+        let checked = check_in(&config, plan.built(), &world.host());
+        assert_eq!(
+            matches!(checked, Err(LaunchError::ReaderProgramMissing { .. })),
+            spelling.stated,
+            "{}: {checked:?}",
+            spelling.name
+        );
+        // and the start writes the reader object exactly then
+        world.put_program(std::env::consts::EXE_SUFFIX);
+        apply_in(&config, plan.built(), &world.host()).unwrap();
+        let written = object_of(&world.text("edge0-145b")).contains_key("vision");
+        assert_eq!(written, spelling.stated, "{}", spelling.name);
+    }
+}
+
+// --- the images switch asks the same question --------------------------------------------------------
+
+#[test]
+fn the_switch_and_the_start_call_the_same_reader_program_missing() {
+    let world = World::new();
+    let program = world.runtime().join("edge0-infer");
+    let reader = &crate::backend_kind::edge0::EDGE0_READER;
+    let asked = |args: &[String], runtimes: &std::path::Path| {
+        missing_program(reader, &program, args, runtimes)
+    };
+    let none: Vec<String> = Vec::new();
+
+    let named = asked(&none, &world.runtimes()).expect("no reader program yet");
+    assert!(
+        named.ends_with(format!(
+            "build/strata-vision{}",
+            std::env::consts::EXE_SUFFIX
+        )),
+        "{}",
+        named.display()
+    );
+    let config = world.config(&IMAGES);
+    let refused = check_in(&config, &world.command(&config), &world.host()).unwrap_err();
+    assert!(
+        matches!(&refused, LaunchError::ReaderProgramMissing { program, .. } if *program == named)
+    );
+
+    world.put_program(std::env::consts::EXE_SUFFIX);
+    assert_eq!(asked(&none, &world.runtimes()), None);
+}
+
+#[cfg(unix)]
+#[test]
+fn the_switch_calls_a_reader_without_the_execute_bit_missing_as_the_start_does() {
+    use std::os::unix::fs::PermissionsExt;
+    let world = World::new();
+    let reader = world.put_program("");
+    std::fs::set_permissions(&reader, std::fs::Permissions::from_mode(0o644)).unwrap();
+    let program = world.runtime().join("edge0-infer");
+    let missing = missing_program(
+        &crate::backend_kind::edge0::EDGE0_READER,
+        &program,
+        &[],
+        &world.runtimes(),
+    );
+    assert_eq!(missing, Some(reader));
+}
+
+#[test]
+fn the_switch_does_not_judge_an_install_that_is_not_the_products() {
+    let world = World::new();
+    let reader = &crate::backend_kind::edge0::EDGE0_READER;
+    let program = world.runtime().join("edge0-infer");
+    // no reader program anywhere: the product's own install would be refused
+    assert!(missing_program(reader, &program, &[], &world.runtimes()).is_some());
+    // the row states an engine directory of its own
+    let own = vec![
+        "--strata-dir".to_owned(),
+        "/elsewhere/edge0-strata".to_owned(),
+    ];
+    assert_eq!(
+        missing_program(reader, &program, &own, &world.runtimes()),
+        None
+    );
+    let inline = vec!["--strata-dir=/elsewhere/edge0-strata".to_owned()];
+    assert_eq!(
+        missing_program(reader, &program, &inline, &world.runtimes()),
+        None
+    );
+    // an adopted install: its program is not below the product's runtimes folder
+    let adopted = world.root.join("adopted/build/edge0-infer");
+    assert_eq!(
+        missing_program(reader, &adopted, &[], &world.runtimes()),
+        None
+    );
+}
+
+// --- the line that says a start left the template alone ---------------------------------------------
+
+#[test]
+fn the_reasons_an_install_is_left_alone_are_told_in_one_line_for_a_launch_that_states_images() {
+    let world = World::new();
+    let reader = &crate::backend_kind::edge0::EDGE0_READER;
+    let program = world.runtime().join("edge0-infer");
+    let runtimes = world.runtimes();
+    let host = |runtimes: Option<std::path::PathBuf>| Host {
+        runtimes,
+        exe_suffix: std::env::consts::EXE_SUFFIX,
+    };
+
+    let own = vec!["--strata-dir".to_owned(), "/x".to_owned()];
+    assert_eq!(
+        engine_dir_of(reader, &program, &own, &host(Some(runtimes.clone()))),
+        Err(Foreign::OwnEngineDir)
+    );
+    assert_eq!(
+        engine_dir_of(reader, &program, &[], &host(None)),
+        Err(Foreign::NoDataRoot)
+    );
+    let other = world.root.join("other/runtimes");
+    let outside = engine_dir_of(reader, &program, &[], &host(Some(other.clone()))).unwrap_err();
+    assert_eq!(
+        outside,
+        Foreign::Outside {
+            program: program.clone(),
+            runtimes: other.clone()
+        }
+    );
+    assert_eq!(
+        engine_dir_of(reader, &program, &[], &host(Some(runtimes))).unwrap(),
+        world.runtime().join("edge0-strata")
+    );
+
+    let stating = world.config(&IMAGES);
+    let command = world.command(&stating);
+    let words = left_alone_words(&command, &outside).expect("a launch that states images says so");
+    assert!(
+        words.contains(KEY)
+            && words.contains(&other.display().to_string())
+            && words.contains("not the product's to change")
+            && words.contains("left as it is")
+            && !words.contains('\n'),
+        "{words}"
+    );
+    let quiet = world.config(&[]);
+    assert_eq!(left_alone_words(&world.command(&quiet), &outside), None);
 }

@@ -42,6 +42,7 @@ use crate::launch::kv_precision::StatedCache;
 use crate::launch::kv_shape::{Basis, KvShape};
 use crate::launch::kv_size::KvSize;
 use crate::launch::projector::ProjectorBytes;
+use crate::launch::vision::states_images;
 use crate::launcher::fit::{resident, screen_reserve};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
 use crate::model_file::chat_template::metadata_of;
@@ -333,7 +334,7 @@ impl RowView {
             // The row's `mmproj` and the flag behind the wrapper, as `ProjectorAndFlag` reads the
             // bare flag: a bare `--vision` is no word of Edge0's.
             VisionSwitch::ProjectorInTemplate(declared) => {
-                self.reader.is_some() && wrapped::states(&self.args, declared)
+                self.reader.is_some() && states_images(declared, &self.args)
             }
             VisionSwitch::Flag { flag } => has_option(&self.args, flag),
             VisionSwitch::Own | VisionSwitch::None => false,

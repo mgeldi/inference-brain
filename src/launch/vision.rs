@@ -14,7 +14,7 @@
 //! This module reads no file and starts nothing; whether the model's own weights can read images
 //! is not the launch's to say.
 
-use super::argv::{has_option, wrapped_occurrences};
+use super::argv::{has_option, wrapped_flags};
 use super::plan::LaunchPlan;
 use super::projector::{self, Projector};
 use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
@@ -42,9 +42,11 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
 }
 
 /// Whether `args` state images for an engine whose reader is named in its launch template: the
-/// engine word of `reader` (`--vision`) carried behind the launcher's wrapper option
-/// (`--strata-arg --vision`). The same word without its wrapper is no word of the engine (the
-/// launcher's own command line has no such option), so it states nothing.
+/// engine word of `reader` (`--vision`) carried behind the launcher's wrapper option, in either
+/// spelling (`--strata-arg --vision`, `--strata-arg=--vision`), as `argv::wrapper_words` reads the
+/// line. The same word without its wrapper is no word of the engine (the launcher's own command
+/// line has no such option), so it states nothing. This is the one test of "the row states images"
+/// for the launch, the launcher's reader template and the product's edit of a row.
 pub(crate) fn states_images(reader: &TemplateReader, args: &[String]) -> bool {
-    !wrapped_occurrences(args, reader.wrapper, &[reader.flag]).is_empty()
+    !wrapped_flags(args, reader.wrapper, &[reader.flag]).is_empty()
 }

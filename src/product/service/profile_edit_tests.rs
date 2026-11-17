@@ -113,11 +113,24 @@ impl Fixture {
         Self::with_validator(text, Arc::new(AcceptAll))
     }
 
+    /// A service opened on the catalog `text_for` writes for the places of this fixture, for a
+    /// catalog that names a folder below the product's own (`paths.runtimes`).
+    pub(super) fn built(text_for: impl FnOnce(&ProductPaths) -> String) -> Self {
+        Self::open(text_for, Arc::new(AcceptAll))
+    }
+
     /// [`Fixture::on`] with the validator the case needs.
     pub(super) fn with_validator(text: &str, validator: Arc<dyn CatalogValidator>) -> Self {
+        Self::open(|_| text.to_owned(), validator)
+    }
+
+    fn open(
+        text_for: impl FnOnce(&ProductPaths) -> String,
+        validator: Arc<dyn CatalogValidator>,
+    ) -> Self {
         let tmp = TempDir::new("product-profile-edit");
         let mut paths = ProductPaths::from_root(tmp.join("app"));
-        paths.catalog = tmp.write("catalog.toml", text);
+        paths.catalog = tmp.write("catalog.toml", text_for(&paths));
         let service = ProductService::open_with_validator(
             paths.clone(),
             "unused-control-binary".into(),

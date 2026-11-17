@@ -61,12 +61,16 @@ fn the_windows_plan_unpacks_the_cpu_reader_beside_the_engine() {
     assert_eq!(reader.strip_components, 0);
     assert_eq!(reader.include, [PathBuf::from("strata-vision.exe")]);
     let files = paths(required_files);
-    for file in [
-        "edge0-strata/build/strata-vision.exe",
-        "edge0-strata/edge0/models/edge0-120b.json",
-    ] {
-        assert!(files.iter().any(|found| found == file), "{file}");
-    }
+    assert!(
+        files
+            .iter()
+            .any(|found| found == "edge0-strata/build/strata-vision.exe"),
+        "the reader program is required"
+    );
+    assert!(
+        !files.iter().any(|found| found.ends_with("edge0-120b.json")),
+        "a template the launcher tolerates missing does not fail the install"
+    );
     let sum: u64 = parts.iter().filter_map(|part| part.bytes).sum();
     assert_eq!(plan.known_download_bytes, Some(sum));
     assert_eq!(sum, 276_395_590 + 391_875_500 + 174_680_888);
@@ -104,12 +108,16 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
         .expect("the reader is published beside the engine");
     assert_eq!(moved.from, Path::new("strata-reader/strata-vision"));
     let files = paths(required_files);
-    for file in [
-        "edge0-strata/build/strata-vision",
-        "edge0-strata/edge0/models/edge0-120b.json",
-    ] {
-        assert!(files.iter().any(|found| found == file), "{file}");
-    }
+    assert!(
+        files
+            .iter()
+            .any(|found| found == "edge0-strata/build/strata-vision"),
+        "the reader program is required"
+    );
+    assert!(
+        !files.iter().any(|found| found.ends_with("edge0-120b.json")),
+        "a template the launcher tolerates missing does not fail the install"
+    );
     assert!(
         steps.iter().all(|step| {
             step.args

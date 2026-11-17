@@ -141,39 +141,87 @@ pub(crate) fn option_occurrences<'a>(
     found
 }
 
+/// One word an engine's command line carries behind a wrapper option (`--strata-arg --vision`, or
+/// inline `--strata-arg=--vision`): where it starts, how many arguments it takes and the word.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct WrapperWord<'a> {
+    /// The index of the argument that carries the word: the wrapper, or the inline form.
+    pub(crate) start: usize,
+    /// The arguments the word takes: the wrapper and the word behind it, or the one inline argument
+    /// (a wrapper that stands last carries no word and takes one).
+    pub(crate) len: usize,
+    /// The word, `None` for a wrapper with nothing behind it.
+    pub(crate) word: Option<&'a str>,
+}
+
+/// Every word `wrapper` carries, in argument order, read as the engine's parser reads the line: a
+/// `wrapper` takes the argument behind it whatever it is (`--strata-arg --strata-arg --vision`
+/// carries the word `--strata-arg`, and the `--vision` after it is nobody's word), `wrapper=word` is
+/// one argument, and the same word without its wrapper is no word at all. This is the one reading
+/// of such a line: the launch, the knobs and the product's edit of a row all go through it.
+pub(crate) fn wrapper_words<'a>(args: &'a [String], wrapper: &str) -> Vec<WrapperWord<'a>> {
+    let mut found = Vec::new();
+    let mut start = 0;
+    while let Some(arg) = args.get(start) {
+        let Some(word) = value_of(arg, args.get(start + 1), wrapper) else {
+            start += 1;
+            continue;
+        };
+        let len = if arg == wrapper && word.is_some() {
+            2
+        } else {
+            1
+        };
+        found.push(WrapperWord { start, len, word });
+        start += len;
+    }
+    found
+}
+
+/// The words of `wrapper` that are one of `flags`, for a flag that takes no value of its own.
+pub(crate) fn wrapped_flags<'a>(
+    args: &'a [String],
+    wrapper: &str,
+    flags: &[&str],
+) -> Vec<WrapperWord<'a>> {
+    let mut words = wrapper_words(args, wrapper);
+    words.retain(|carried| carried.word.is_some_and(|word| flags.contains(&word)));
+    words
+}
+
 /// One occurrence of a flag inside a wrapper option (`--strata-arg --reasoning-effort --strata-arg
 /// low`): where it starts, how many arguments it takes and the word it carries.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct WrappedOccurrence<'a> {
     /// The index of the wrapper that carries the flag.
     pub(crate) start: usize,
-    /// The arguments the occurrence takes: the flag's pair, and its value's when it has one.
+    /// The arguments the occurrence takes: the flag's, and its value's when it has one.
     pub(crate) len: usize,
     /// The word behind the flag, carried by the next wrapper; `None` for a flag with no such word.
     pub(crate) value: Option<&'a str>,
 }
 
-/// Every occurrence of any of `flags` among the words `wrapper` carries, in argument order. A word
-/// is `wrapper word`; a flag's value is the word the next `wrapper` carries right behind it.
+/// Every occurrence of any of `flags` among the words `wrapper` carries, in argument order, for a
+/// flag that takes a value: its value is the word the next `wrapper` carries right behind it.
 pub(crate) fn wrapped_occurrences<'a>(
     args: &'a [String],
     wrapper: &str,
     flags: &[&str],
 ) -> Vec<WrappedOccurrence<'a>> {
+    let words = wrapper_words(args, wrapper);
     let mut found = Vec::new();
-    for (start, arg) in args.iter().enumerate() {
-        let carries_flag = args
-            .get(start + 1)
-            .is_some_and(|word| flags.contains(&word.as_str()));
-        if arg != wrapper || !carries_flag {
+    for (index, carried) in words.iter().enumerate() {
+        if !carried.word.is_some_and(|word| flags.contains(&word)) {
             continue;
         }
-        let value = match (args.get(start + 2), args.get(start + 3)) {
-            (Some(next), Some(word)) if next == wrapper => Some(word.as_str()),
-            _ => None,
-        };
-        let len = if value.is_some() { 4 } else { 2 };
-        found.push(WrappedOccurrence { start, len, value });
+        let behind = words
+            .get(index + 1)
+            .filter(|next| next.start == carried.start + carried.len && next.word.is_some());
+        found.push(WrappedOccurrence {
+            start: carried.start,
+            len: carried.len + behind.map_or(0, |next| next.len),
+            value: behind.and_then(|next| next.word),
+        });
     }
     found
 }
@@ -333,6 +381,44 @@ mod tests {
             wrapped_occurrences(&apart, "--strata-arg", &["--reasoning-effort"])[0].value,
             None
         );
+    }
+
+    #[test]
+    fn a_wrapped_flag_and_its_value_may_be_inline_and_a_wrapper_takes_the_argument_behind_it() {
+        let flag = ["--reasoning-effort"];
+        let inline = args(&["--strata-arg=--reasoning-effort", "--strata-arg=low", "--x"]);
+        let found = wrapped_occurrences(&inline, "--strata-arg", &flag);
+        assert_eq!(
+            found,
+            [WrappedOccurrence {
+                start: 0,
+                len: 2,
+                value: Some("low")
+            }]
+        );
+        let mixed = args(&[
+            "--x",
+            "--strata-arg",
+            "--reasoning-effort",
+            "--strata-arg=low",
+        ]);
+        let found = wrapped_occurrences(&mixed, "--strata-arg", &flag);
+        assert_eq!(
+            found,
+            [WrappedOccurrence {
+                start: 1,
+                len: 3,
+                value: Some("low")
+            }]
+        );
+        // a wrapper takes whatever stands behind it as its word: the flag after a wrapper that
+        // already took one is a word of nobody
+        let taken = args(&["--strata-arg", "--strata-arg", "--reasoning-effort"]);
+        assert!(wrapped_occurrences(&taken, "--strata-arg", &flag).is_empty());
+        // a wrapper at the very end carries no value for the flag before it
+        let last = args(&["--strata-arg", "--reasoning-effort", "--strata-arg"]);
+        let found = wrapped_occurrences(&last, "--strata-arg", &flag);
+        assert_eq!((found[0].len, found[0].value), (2, None));
     }
 
     fn params(value: Value) -> Map<String, Value> {

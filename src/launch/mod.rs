@@ -63,6 +63,8 @@ mod reader_error_tests;
 #[cfg(test)]
 mod resolve_tests;
 #[cfg(test)]
+pub(crate) mod vision_spellings_tests;
+#[cfg(test)]
 mod vision_tests;
 
 pub(crate) use error::{ArgSource, LaunchError, SERVER_INT_MAX};

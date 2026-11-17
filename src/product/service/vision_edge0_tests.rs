@@ -105,16 +105,31 @@ fn folder(tmp: &TempDir, name: &str, reader: bool) {
     }
 }
 
+/// A service whose Edge0 runtime is one the product installed: its folder is below the product's
+/// `runtimes`, where the launcher judges an install by.
 fn fixture(tmp: &TempDir, rows: &str) -> Fixture {
-    Fixture::on(&catalog_over(&tmp.join("models"), &tmp.join("edge0"), rows))
+    Fixture::built(|paths| catalog_over(&tmp.join("models"), &paths.runtimes.join("edge0"), rows))
+}
+
+/// The reader program in the runtime of `fixture`, a program that can run.
+fn install_reader(fixture: &Fixture) {
+    let reader = fixture.paths.runtimes.join(program());
+    std::fs::create_dir_all(reader.parent().expect("a folder")).expect("the folder");
+    std::fs::write(&reader, "program").expect("the program");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&reader, std::fs::Permissions::from_mode(0o755))
+            .expect("the mode");
+    }
 }
 
 #[test]
 fn on_takes_the_reader_inside_the_folder_and_writes_the_key_and_the_wrapped_flag() {
     let tmp = TempDir::new("set-vision-edge0");
     folder(&tmp, "Own/Folder", true);
-    tmp.write(program(), "program");
     let fixture = fixture(&tmp, &edge0_row("e", "Own/Folder", ARGS));
+    install_reader(&fixture);
 
     let (result, words) = run(&fixture, set_vision("e", true, None)).expect("on");
 
@@ -181,11 +196,11 @@ fn on_takes_the_reader_inside_the_folder_and_writes_the_key_and_the_wrapped_flag
 fn a_hand_written_row_with_the_flag_in_the_middle_is_switched_off_and_on_in_place() {
     let tmp = TempDir::new("set-vision-edge0-hand");
     folder(&tmp, "Own/Folder", true);
-    tmp.write(program(), "program");
     let tail = "args = [\"--strata-arg\", \"--vision\", \"--model-option\", \"du=q4\", \
                 \"--strata-arg\", \"--reasoning-effort\", \"--strata-arg\", \"low\"]\n\
                 mmproj = \"Own/Folder/mmproj-BF16.gguf\"";
     let fixture = fixture(&tmp, &edge0_row("e", "Own/Folder", tail));
+    install_reader(&fixture);
 
     assert_eq!(
         run(&fixture, set_vision("e", true, None)).expect("on").0["changed"],
@@ -255,8 +270,8 @@ fn an_install_without_the_reader_program_is_refused_before_anything_is_looked_fo
 fn a_folder_with_no_reader_in_it_is_refused_with_the_code_that_offers_the_file_picker() {
     let tmp = TempDir::new("set-vision-edge0-none");
     folder(&tmp, "Own/Folder", false);
-    tmp.write(program(), "program");
     let fixture = fixture(&tmp, &edge0_row("e", "Own/Folder", ARGS));
+    install_reader(&fixture);
     let before = fixture.bytes();
 
     let refused = run(&fixture, set_vision("e", true, None)).unwrap_err();
@@ -276,9 +291,9 @@ fn a_folder_with_no_reader_in_it_is_refused_with_the_code_that_offers_the_file_p
 fn the_file_the_person_names_is_the_reader_whatever_lies_in_the_folder() {
     let tmp = TempDir::new("set-vision-edge0-chosen");
     folder(&tmp, "Own/Folder", true);
-    tmp.write(program(), "program");
     let chosen = tmp.write("elsewhere/mmproj-mine.gguf", Gguf::new().bytes());
     let fixture = fixture(&tmp, &edge0_row("e", "Own/Folder", ARGS));
+    install_reader(&fixture);
 
     run(&fixture, set_vision("e", true, Some(&chosen))).expect("on");
 
@@ -298,9 +313,9 @@ fn the_row_the_setup_writes_for_the_shipped_pair_finds_its_pin_in_its_own_folder
         .find(|offer| offer.id == "edge0-145b-q3k")
         .and_then(crate::product::pairs::Offer::reader)
         .expect("the pinned reader");
-    tmp.write(program(), "program");
     let tail = format!("model_ref = \"Edge0/Edge0-145B-q3k\"\n{ARGS}");
     let fixture = fixture(&tmp, &edge0_row("e", "Edge0/Edge0-145B-q3k", &tail));
+    install_reader(&fixture);
     // the pin's file lies where the service puts a download of that repository
     let file = fixture
         .service
@@ -321,4 +336,59 @@ fn the_row_the_setup_writes_for_the_shipped_pair_finds_its_pin_in_its_own_folder
     let row = row_of(&fixture.text(), "e");
     assert_eq!(row["mmproj"].as_str(), file.to_str());
     assert_eq!(&args_of(&row)[6..], ["--strata-arg", "--vision"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_reader_program_that_cannot_run_is_refused_as_the_start_would_refuse_it() {
+    use std::os::unix::fs::PermissionsExt;
+    let tmp = TempDir::new("set-vision-edge0-mode");
+    folder(&tmp, "Own/Folder", true);
+    let fixture = fixture(&tmp, &edge0_row("e", "Own/Folder", ARGS));
+    install_reader(&fixture);
+    let reader = fixture.paths.runtimes.join(program());
+    std::fs::set_permissions(&reader, std::fs::Permissions::from_mode(0o644)).expect("the mode");
+    let before = fixture.bytes();
+
+    let refused = run(&fixture, set_vision("e", true, None)).unwrap_err();
+
+    assert!(
+        matches!(&refused, ProductError::VisionEncoderMissing { path, .. } if *path == reader),
+        "{refused}"
+    );
+    assert_eq!(fixture.bytes(), before, "nothing was written");
+}
+
+#[test]
+fn a_row_that_states_its_own_engine_directory_is_not_refused_for_the_program_of_the_install() {
+    let tmp = TempDir::new("set-vision-edge0-own-dir");
+    folder(&tmp, "Own/Folder", true);
+    // the install has no reader program, and the row names an engine directory of its own
+    let tail = "args = [\"--strata-dir\", \"/elsewhere/edge0-strata\"]";
+    let fixture = fixture(&tmp, &edge0_row("e", "Own/Folder", tail));
+
+    let (result, _) = run(&fixture, set_vision("e", true, None)).expect("on");
+
+    assert_eq!(result["changed"], true);
+    let row = row_of(&fixture.text(), "e");
+    assert_eq!(&args_of(&row)[2..], ["--strata-arg", "--vision"]);
+}
+
+#[test]
+fn an_install_the_product_did_not_make_is_not_refused_and_nobody_is_told_to_reinstall_it() {
+    let tmp = TempDir::new("set-vision-edge0-adopted");
+    folder(&tmp, "Own/Folder", true);
+    // an adopted runtime: its folder is not below the product's `runtimes`, and it has no program
+    let fixture = Fixture::built(|_| {
+        catalog_over(
+            &tmp.join("models"),
+            &tmp.join("adopted"),
+            &edge0_row("e", "Own/Folder", ARGS),
+        )
+    });
+
+    let (result, _) = run(&fixture, set_vision("e", true, None)).expect("on");
+
+    assert_eq!(result["changed"], true);
+    assert!(fixture.text().contains("--vision"), "the row states images");
 }

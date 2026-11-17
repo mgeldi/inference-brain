@@ -109,7 +109,6 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
         "edge0-strata/build/strata-vision.exe",
         "edge0-strata/edge0/CONTRACT",
         "edge0-strata/edge0/models/edge0-145b.json",
-        "edge0-strata/edge0/models/edge0-120b.json",
         "edge0-strata/serve/server.py",
         PYTHON,
     ];
