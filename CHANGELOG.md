@@ -219,6 +219,8 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   one that another daemon's public port stands for: a client uses the public port only and never caches or
   scrapes `backend_port`. Windows is unchanged: a port that does not bind still counts as taken there (the
   passing over is not qualified on Windows).
+- The control socket takes a request the moment it arrives: the daemon's accept loop waited a blind 50 ms
+  when idle, which put 0 to 50 ms in front of every request of the window and of `ib`.
 
 ## 0.1.0 (unreleased draft)
 

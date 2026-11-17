@@ -7,7 +7,7 @@ use crate::daemon::connection::test_connection_context_using;
 use crate::daemon::connections::disconnect_and_join_connection_tasks;
 use crate::daemon::http::{HistoryEntry, write_http_response};
 use crate::daemon::sampler::report_history_flush;
-use crate::daemon::{accept_one, probe_dir};
+use crate::daemon::{ACCEPT_IDLE_WAIT, accept_one, probe_dir};
 use crate::gpu::GpuCollector;
 use crate::platform::ipc::{UnixListener, UnixStream};
 use crate::supervisor::Supervisor;
@@ -99,7 +99,7 @@ fn run_daemon_stages_an_accept_turn_with_nobody_waiting_starts_no_task() {
     ));
     let mut tasks = Vec::new();
 
-    accept_one(&listener, &context, &mut tasks).unwrap();
+    accept_one(&listener, &context, &mut tasks, ACCEPT_IDLE_WAIT).unwrap();
     assert!(tasks.is_empty());
 
     let mut client = UnixStream::connect(temp.join("control.sock")).unwrap();
@@ -108,7 +108,7 @@ fn run_daemon_stages_an_accept_turn_with_nobody_waiting_starts_no_task() {
         .unwrap();
     client.shutdown(std::net::Shutdown::Write).unwrap();
     wait_until("the connection to be accepted", PATIENCE, || {
-        accept_one(&listener, &context, &mut tasks).unwrap();
+        accept_one(&listener, &context, &mut tasks, ACCEPT_IDLE_WAIT).unwrap();
         !tasks.is_empty()
     });
     // The task keeps a handle on its connection until the daemon disconnects it, so the reply is

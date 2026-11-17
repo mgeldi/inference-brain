@@ -1,5 +1,6 @@
 //! Daemon tests, one file per module under test. The helpers here are shared by them and by the
 //! CLI session tests that drive a whole in-process daemon.
+mod accept_wait_tests;
 mod builds;
 mod connection;
 mod energy_stop;

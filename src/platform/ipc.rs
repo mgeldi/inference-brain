@@ -318,8 +318,76 @@ pub(crate) fn peer_disconnected(stream: &UnixStream) -> bool {
     }
 }
 
+/// Waits until a client is waiting to be accepted on `listener`, or `timeout` has passed, and says
+/// which of the two it was. The accept loop of the daemon calls it where it used to sleep, so a
+/// request is taken the moment it arrives and the loop still looks at its flags every `timeout`.
+///
+/// `true` means the listener has something for `accept`, a connection or an error that `accept`
+/// then reports. When the wait itself fails the call sleeps the rest of `timeout` and says
+/// `false`: the caller gets the pause it always had, never a busy loop.
+pub(crate) fn listener_readable(listener: &UnixListener, timeout: Duration) -> bool {
+    wait_or_sleep(timeout, || poll_listener(listener, timeout))
+}
+
+/// The answer of `wait`, or, when it failed, `false` after sleeping `timeout`.
+fn wait_or_sleep(timeout: Duration, wait: impl FnOnce() -> std::io::Result<bool>) -> bool {
+    wait().unwrap_or_else(|_| {
+        std::thread::sleep(timeout);
+        false
+    })
+}
+
+/// `timeout` as the whole milliseconds a poll takes, rounded up so that a wait is never zero.
+fn poll_milliseconds(timeout: Duration) -> i32 {
+    i32::try_from(timeout.as_micros().div_ceil(1000)).unwrap_or(i32::MAX)
+}
+
+#[cfg(unix)]
+fn poll_listener(listener: &UnixListener, timeout: Duration) -> std::io::Result<bool> {
+    use std::os::fd::AsRawFd;
+    let mut descriptor = libc::pollfd {
+        fd: listener.as_raw_fd(),
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    // SAFETY: `descriptor` is one live `pollfd` that the call may write for its duration, and the
+    // count passed is 1; the descriptor is open because `listener` is borrowed.
+    let ready = unsafe { libc::poll(&mut descriptor, 1, poll_milliseconds(timeout)) };
+    match ready {
+        0 => Ok(false),
+        1.. => Ok(true),
+        _ => Err(std::io::Error::last_os_error()),
+    }
+}
+
+#[cfg(windows)]
+fn poll_listener(listener: &UnixListener, timeout: Duration) -> std::io::Result<bool> {
+    use std::os::windows::io::AsRawSocket;
+    use windows_sys::Win32::Networking::WinSock::{
+        POLLRDNORM, SOCKET_ERROR, WSAGetLastError, WSAPOLLFD, WSAPoll,
+    };
+    let mut descriptor = WSAPOLLFD {
+        fd: crate::units::saturating_usize(listener.as_raw_socket()),
+        events: POLLRDNORM,
+        revents: 0,
+    };
+    // SAFETY: `descriptor` is one live `WSAPOLLFD` that the call may write for its duration, and
+    // the count passed is 1; the socket is open because `listener` is borrowed.
+    let ready = unsafe { WSAPoll(&mut descriptor, 1, poll_milliseconds(timeout)) };
+    if ready == SOCKET_ERROR {
+        return Err(std::io::Error::from_raw_os_error(
+            // SAFETY: `WSAGetLastError` takes no arguments and reads this thread's error code.
+            unsafe { WSAGetLastError() },
+        ));
+    }
+    Ok(ready > 0)
+}
+
 #[cfg(all(test, unix))]
 mod peer_tests;
+
+#[cfg(test)]
+mod listener_wait_tests;
 
 #[cfg(test)]
 mod tests {
