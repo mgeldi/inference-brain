@@ -315,6 +315,12 @@ pub struct BackendCapabilities {
     /// How the engine turns images on: the projector file of the row, a flag of its arguments,
     /// nothing the launch can say, or no images at all (`backend_kind::vision`).
     pub(crate) vision: VisionSwitch,
+    /// The context a `yarn` rope scaling starts from when neither the launch (`--yarn-orig-ctx`)
+    /// nor the file's header (`<arch>.rope.scaling.original_context_length`) says: `Some` for an
+    /// engine that compiles one in (Strata, [`STRATA_YARN_ORIGINAL`]), `None` for one that falls
+    /// back to the context length the file states (llama.cpp: `--yarn-orig-ctx 0` is the model's
+    /// training context) and for one that has no such option.
+    pub(crate) rope_original_fixed: Option<u64>,
 }
 
 impl BackendCapabilities {
@@ -417,6 +423,7 @@ const LLAMA_CPP_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     vision: VisionSwitch::ProjectorKey {
         prefer: &["F16", "BF16"],
     },
+    rope_original_fixed: None,
 };
 
 /// The lines `llama-server` writes when it is up, and the longest a start may take: a large model
@@ -504,6 +511,7 @@ const VLLM_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     kernel_jit: None,
     inspect: None,
     vision: VisionSwitch::Own,
+    rope_original_fixed: None,
 };
 
 /// The vLLM options that are knobs. vLLM's argument parser reads `_` for `-` in a long option, so
@@ -670,6 +678,7 @@ const NINFER_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     kernel_jit: None,
     inspect: None,
     vision: VisionSwitch::Flag { flag: "--vision" },
+    rope_original_fixed: None,
 };
 
 /// The request-log schemas NInfer's performance session reads, a union of the numbers the engine
@@ -748,6 +757,7 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     kernel_jit: Some(&FREETOKEN_JIT),
     inspect: None,
     vision: VisionSwitch::Own,
+    rope_original_fixed: None,
 };
 
 /// The FreeToken options that are knobs, as its `argparse` CLI reads them (0.1.3): `--flag value`
@@ -873,6 +883,13 @@ pub(super) static FREETOKEN_SPEC: EngineSpec = EngineSpec {
     qualified_versions: &[],
 };
 
+/// The original context Strata starts a `yarn` scaling from when the row states no
+/// `--yarn-orig-ctx` and the file's header has no `<arch>.rope.scaling.original_context_length`:
+/// the figure the engine compiles in (`include/strata/kernels/rope_scaling.hpp`, `orig_ctx`;
+/// `src/program/generate.cpp` takes the flag, else the header key, else this, never the file's
+/// `context_length`; read at the engine release 0.1.59, `v0.2.13`).
+const STRATA_YARN_ORIGINAL: u64 = 262_144;
+
 const STRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     sample_thinking: super::SampleThinking::Effort,
     http_shutdown: Some(HttpShutdown {
@@ -921,6 +938,7 @@ const STRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
         flag: "--vision",
         prefer: &["BF16", "F16"],
     },
+    rope_original_fixed: Some(STRATA_YARN_ORIGINAL),
 };
 
 pub(super) static STRATA_SPEC: EngineSpec = EngineSpec {
@@ -1012,6 +1030,7 @@ const POLYSTRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     kernel_jit: None,
     inspect: None,
     vision: VisionSwitch::None,
+    rope_original_fixed: None,
 };
 
 /// PolyStrata keeps its own wire and catalog id and runs as the `poly` variant of the Strata family.

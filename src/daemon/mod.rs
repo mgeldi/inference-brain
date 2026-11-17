@@ -13,7 +13,7 @@ use crate::daemon_launch::last_words::{LastWords, Scrub};
 use crate::gpu::GpuCollector;
 use crate::last_model::initial_launch_request;
 use crate::launch::LaunchRequest;
-use crate::platform::ipc::{UnixListener, check_socket_path, listener_readable};
+use crate::platform::ipc::{UnixListener, check_socket_path};
 use crate::platform::signals;
 use crate::platform::stdio::{error_line, out_line, release_stderr};
 use crate::supervisor::{StopFailure, Supervisor, spawn_exit_watchdog_until};
@@ -25,6 +25,7 @@ use connections::{
     reap_finished_connection_tasks, reject_connection_at_capacity,
 };
 use error::{BindError, DaemonError, ServeFailure, StopFailures};
+use idle_turn::IdleTurn;
 use listener::prepare_daemon_listener;
 use lock::DaemonLock;
 use options::{DaemonOptions, daemon_options};
@@ -44,6 +45,7 @@ pub(crate) mod gateway_token;
 #[cfg(all(test, unix))]
 mod gateway_token_tests;
 mod http;
+mod idle_turn;
 mod listener;
 mod lock;
 pub(crate) mod options;
@@ -150,8 +152,12 @@ pub(crate) fn run_daemon_with(
     // can take longer than the shell waits for a first answer, starts now and never holds the
     // daemon back.
     let resume = pending.and_then(|pending| resume::spawn(pending, &context));
-    let (tasks, serving) =
-        serve_connections(&listener, &context, shutdown_requested, ACCEPT_IDLE_WAIT);
+    let (tasks, serving) = serve_connections(
+        &listener,
+        &context,
+        shutdown_requested,
+        IdleTurn::new(ACCEPT_IDLE_WAIT),
+    );
     drop(listener);
     shutdown_requested.store(true, Ordering::SeqCst);
     let outcome = Running {
@@ -432,44 +438,43 @@ const ACCEPT_IDLE_WAIT: Duration = Duration::from_millis(50);
 
 /// Accepts connections and hands each to a handler thread until a shutdown is requested. The
 /// handlers that were started, and what ended the loop if it was not the shutdown. A turn with no
-/// connection waiting waits up to `idle_wait` for one.
+/// connection waiting is `idle`'s: up to its wait for one, never a spin.
 fn serve_connections(
     listener: &UnixListener,
     context: &Arc<ConnectionContext>,
     shutdown_requested: &AtomicBool,
-    idle_wait: Duration,
+    mut idle: IdleTurn,
 ) -> (Vec<ConnectionTask>, Option<ServeFailure>) {
     let mut tasks = Vec::new();
     while !shutdown_requested.load(Ordering::SeqCst) && !signals::SHUTDOWN.load(Ordering::SeqCst) {
         reap_finished_connection_tasks(&mut tasks);
-        if let Err(failure) = accept_one(listener, context, &mut tasks, idle_wait) {
+        if let Err(failure) = accept_one(listener, context, &mut tasks, &mut idle) {
             return (tasks, Some(failure));
         }
     }
     (tasks, None)
 }
 
-/// One turn of the accept loop: a connection to serve, or, when none is waiting, a wait of up to
-/// `idle_wait` that a connection ends at once.
+/// One turn of the accept loop: a connection to serve, or, when none is waiting, the idle turn
+/// that a connection ends at once.
 fn accept_one(
     listener: &UnixListener,
     context: &Arc<ConnectionContext>,
     tasks: &mut Vec<ConnectionTask>,
-    idle_wait: Duration,
+    idle: &mut IdleTurn,
 ) -> Result<(), ServeFailure> {
     match listener.accept() {
         Ok((stream, _)) if tasks.len() >= MAX_CONNECTION_TASKS => {
+            idle.accepted();
             reject_connection_at_capacity(stream);
         }
         Ok((stream, _)) => {
+            idle.accepted();
             let task = ConnectionTask::spawn(stream, Arc::clone(context))
                 .map_err(ServeFailure::Connection)?;
             tasks.push(task);
         }
-        Err(error) if error.kind() == ErrorKind::WouldBlock => {
-            // Readable or not, the next turn's `accept` is what finds out; the answer is not needed.
-            listener_readable(listener, idle_wait);
-        }
+        Err(error) if error.kind() == ErrorKind::WouldBlock => idle.nothing_pending(listener),
         Err(error) => return Err(ServeFailure::Accept(error)),
     }
     Ok(())

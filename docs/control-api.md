@@ -655,10 +655,11 @@ cannot be sized, as above, and then `total_mib` is too), and its answer gained `
 tokens the row's model can serve, from the metadata of the file the launch names
 (`<arch>.context_length`, the length it was trained at), multiplied by the rope scaling the launch
 states (`--rope-scaling` with `--rope-scale`) when that reaches past the trained length. What the
-scale multiplies is the context the model was trained at before the scaling, as llama.cpp reads
+scale multiplies is the context the model was trained at before the scaling, as the engine reads
 it: for `yarn`, the launch's `--yarn-orig-ctx`, else the file's own
-`<arch>.rope.scaling.original_context_length`, else the trained length; for `linear`, the trained
-length (`--yarn-orig-ctx` is ignored). `max_context` is `null` for a model whose file states no
+`<arch>.rope.scaling.original_context_length`, else what the engine falls back to (llama.cpp: the
+trained length; Strata: the 262,144 it compiles in, whatever length the file states); for `linear`,
+the trained length (`--yarn-orig-ctx` is ignored). `max_context` is `null` for a model whose file states no
 length, which is an unknown and never a small ceiling. The preview reads the model file once for
 this, for the file rules' warnings and for the cache's dimensions. These keys are the shell's own
 bridge (the `profile_preview` command of the shell's core, described in

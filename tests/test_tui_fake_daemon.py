@@ -95,21 +95,31 @@ def request(path, target, method="GET", body=""):
     return exchange(path, f"{method} {target} HTTP/1.1\r\nContent-Length: {len(body)}\r\n\r\n{body}".encode())
 
 
-def dashboard_after(path, start_revision, ticks):
-    """`/dashboard` once the animation has run `ticks` of its one-second ticks past `start_revision`.
-
-    The dashboard's `revision` counts the ticks, so a test waits for the animation to get
-    somewhere instead of guessing how long that takes. The caller scales what it expects by the
-    ticks that really ran (`revision - start_revision`): a slow host may run more than asked.
+def dashboard_when(path, what, reached):
+    """`/dashboard` once `reached(dashboard)` holds: a test waits for the animation to be where it
+    asserts it is, instead of guessing how long that takes or how many ticks it has run.
     """
     deadline = time.monotonic() + PATIENCE
     while True:
         _, dashboard = request(path, "/dashboard")
-        if dashboard["revision"] - start_revision >= ticks:
+        if reached(dashboard):
             return dashboard
         if time.monotonic() > deadline:
-            raise TimeoutError(f"the animation did not run {ticks} ticks past revision {start_revision}")
+            raise TimeoutError(f"the animation did not reach: {what}")
         time.sleep(0.02)
+
+
+def dashboard_after(path, start_revision, ticks):
+    """`/dashboard` once the animation has run `ticks` of its one-second ticks past `start_revision`.
+
+    The dashboard's `revision` counts the ticks. The caller scales what it expects by the ticks
+    that really ran (`revision - start_revision`): a slow host may run more than asked.
+    """
+    return dashboard_when(
+        path,
+        f"{ticks} ticks past revision {start_revision}",
+        lambda dashboard: dashboard["revision"] - start_revision >= ticks,
+    )
 
 
 def without_moments(value):
@@ -301,11 +311,20 @@ class FakeDaemonTest(unittest.TestCase):
 
     def test_animate_moves_the_ninfer_fixture_by_its_live_rate(self):
         start = fixture("running-ninfer")
+        fixture_rate = start["telemetry"]["current"]["decode_tps"]
+        fixture_power = start["gpu"]["power_draw_w"]
+
+        def moved(dashboard):
+            return (
+                dashboard["telemetry"]["current"]["decode_tps"] != fixture_rate
+                and dashboard["gpu"]["power_draw_w"] != fixture_power
+            )
+
         with serving("running-ninfer", "--animate") as served:
-            after = dashboard_after(served.path, start["revision"], 1)
+            after = dashboard_when(served.path, "the live rate and the power left the fixture's", moved)
         self.assertEqual(after["runtime"]["slots"], [])
-        self.assertNotEqual(after["telemetry"]["current"]["decode_tps"], 291.4)
-        # The mean of the last second's half-second readings, each 255-330 tok/s.
+        # The mean of the last second's half-second readings, each 255-330 tok/s. Which value it is
+        # is a draw (any of them, 291.4 as well), so it is never compared with a literal.
         self.assertTrue(255 <= after["telemetry"]["current"]["decode_tps"] <= 330)
         self.assertTrue(470 <= after["gpu"]["power_draw_w"] <= 480)
 

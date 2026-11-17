@@ -12,8 +12,9 @@
 //! The rope scaling is the launch's, read the way the launch reads it (the engine's knob rows):
 //! a scaling of `none`, a scale of 1, and a scale that is not a number all leave the trained
 //! length alone. What the scale multiplies is the context the model was trained at **before**
-//! the scaling, as llama.cpp reads it: for `yarn`, the launch's `--yarn-orig-ctx`, else the
-//! file's own `<arch>.rope.scaling.original_context_length`, else the trained length; for
+//! the scaling, as the engine reads it: for `yarn`, the launch's `--yarn-orig-ctx`, else the
+//! file's own `<arch>.rope.scaling.original_context_length`, else what the engine falls back to
+//! ([`unstated_original`]: llama.cpp the trained length, Strata the 262,144 it compiles in); for
 //! `linear`, the trained length (llama.cpp ignores `--yarn-orig-ctx` then). A file whose trained
 //! length already is the extended one (gpt-oss: 131072, from an original of 4096) is therefore not
 //! widened by the scale that made it.
@@ -45,6 +46,9 @@ pub(crate) struct RopeWords<'a> {
     pub(crate) scale: Option<&'a str>,
     /// `--yarn-orig-ctx`.
     pub(crate) original_context: Option<&'a str>,
+    /// The engine's own start of a `yarn` scaling when nothing states one
+    /// (`BackendCapabilities::rope_original_fixed`).
+    pub(crate) fixed_original: Option<u64>,
 }
 
 /// The greatest context `plan`'s launch can serve over `facts`, the metadata of the file that
@@ -58,6 +62,7 @@ pub(crate) fn of_plan(plan: &LaunchPlan, facts: &GgufFacts) -> Option<ModelCeili
             scaling: stated("scaling"),
             scale: stated("scale"),
             original_context: stated("original_context"),
+            fixed_original: plan.spec().caps.rope_original_fixed,
         },
         facts,
     )
@@ -76,6 +81,17 @@ pub(crate) fn of_words(words: RopeWords<'_>, facts: &GgufFacts) -> Option<ModelC
             widened_by_rope_scaling: false,
         }),
     }
+}
+
+/// The context a `yarn` scaling starts from when the launch states no `--yarn-orig-ctx`: the
+/// file's own original context, else the engine's compiled-in one (`fixed`, Strata's 262,144), else
+/// the length the file states (llama.cpp's `--yarn-orig-ctx 0`, the model's training context).
+pub(crate) fn unstated_original(facts: &GgufFacts, fixed: Option<u64>, trained: u64) -> u64 {
+    facts
+        .rope_original_context
+        .filter(|original| *original > 0)
+        .or(fixed)
+        .unwrap_or(trained)
 }
 
 /// What the launch's rope scaling makes of a trained length of `trained` tokens: the context the
@@ -99,8 +115,7 @@ fn rope_ceiling(words: RopeWords<'_>, facts: &GgufFacts, trained: u64) -> Option
             .original_context
             .and_then(|base| base.parse::<u64>().ok())
             .filter(|base| *base > 0)
-            .or(facts.rope_original_context.filter(|base| *base > 0))
-            .unwrap_or(trained)
+            .unwrap_or_else(|| unstated_original(facts, words.fixed_original, trained))
     } else {
         trained
     };

@@ -37,6 +37,7 @@ use crate::backend_kind::fit_rules::{FitRule, KnobField};
 use crate::backend_kind::knobs::Knob;
 use crate::launch::knobs::KnobSource;
 use crate::launch::lift::field_names;
+use crate::launch::max_context;
 use crate::launch::plan::LaunchPlan;
 use crate::launch::resolve::profile_name;
 use crate::model_file::gguf::GgufFacts;
@@ -211,12 +212,11 @@ pub(crate) fn offer(
         .and_then(|family| record_for(family, engine))
         .and_then(|reach| candidate_extension(reach, trained_tokens, plan));
     // What a launch that states no original length starts its scaling from: the file's own, else
-    // the length it states (`launch::max_context`).
-    let header_original = facts
-        .rope_original_context
-        .filter(|original| *original > 0)
-        .unwrap_or(trained_tokens);
-    let row = row_of(plan, candidate.as_ref(), header_original);
+    // the engine's compiled-in one (Strata's 262,144), else the length the file states
+    // (`launch::max_context`).
+    let default_original =
+        max_context::unstated_original(facts, plan.spec().caps.rope_original_fixed, trained_tokens);
+    let row = row_of(plan, candidate.as_ref(), default_original);
     Some(ContextReach {
         trained_tokens,
         row,
@@ -357,9 +357,9 @@ fn is_the_rows_own(plan: &LaunchPlan, field: &str) -> bool {
 }
 
 /// How the launch's rope words stand to the offer: none stated, exactly a stop of the row's own
-/// words, or anything else. `header_original` is the length a launch that states no
-/// `--yarn-orig-ctx` starts from.
-fn row_of(plan: &LaunchPlan, offered: Option<&Extension>, header_original: u64) -> RopeRow {
+/// words, or anything else. `default_original` is the length a launch that states no
+/// `--yarn-orig-ctx` starts from (`max_context::unstated_original`).
+fn row_of(plan: &LaunchPlan, offered: Option<&Extension>, default_original: u64) -> RopeRow {
     let stated = |field: &str| plan.command_states(Knob::Rope, field);
     let (scaling, scale, original) = (
         stated("scaling"),
@@ -380,7 +380,7 @@ fn row_of(plan: &LaunchPlan, offered: Option<&Extension>, header_original: u64) 
             .filter_map(|stop| stop.scale.parse::<f64>().ok())
             .any(|stop| (stop - scale).abs() < f64::EPSILON)
     });
-    let original_ok = original.map_or(header_original, |text| text.parse::<u64>().unwrap_or(0))
+    let original_ok = original.map_or(default_original, |text| text.parse::<u64>().unwrap_or(0))
         == offered.original_context;
     let own = ["scaling", "scale", "original_context"]
         .into_iter()

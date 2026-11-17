@@ -39,6 +39,8 @@ pub(crate) mod vision;
 #[cfg(test)]
 mod context_reach_evidence_tests;
 #[cfg(test)]
+mod context_reach_strata_original_tests;
+#[cfg(test)]
 mod context_reach_table_tests;
 #[cfg(test)]
 mod context_reach_tests;

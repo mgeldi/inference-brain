@@ -64,6 +64,7 @@ impl GgufMetadata {
                 scaling: stated("scaling"),
                 scale: stated("scale"),
                 original_context: stated("original_context"),
+                fixed_original: spec.caps.rope_original_fixed,
             },
             &facts,
         )

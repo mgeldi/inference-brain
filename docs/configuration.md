@@ -885,7 +885,10 @@ before the row's `args`:
   past the 262144 positions the Strata model was trained on needs `rope` next to it
   (`rope.scaling = "yarn"`, `rope.scale` and `rope.original_context = 262144`, which are
   `--rope-scaling yarn`, `--rope-scale` and `--yarn-orig-ctx 262144`); without them the engine
-  runs the longer context unscaled. The Memory slider writes them itself, for a model of
+  runs the longer context unscaled. A row that states `yarn` and no `rope.original_context` starts
+  from the original context the file's header states (`<arch>.rope.scaling.original_context_length`),
+  else from the 262144 Strata compiles in, not from the file's context length as llama.cpp does. The
+  Memory slider writes them itself, for a model of
   [the context table](#the-context-table) only, and takes them out again when it goes back to the
   length the model's file states, from a row whose rope words are the slider's own; for any other
   model they are written by hand (`ib profile set` takes the three fields), and its slider ends at

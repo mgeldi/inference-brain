@@ -228,6 +228,7 @@ const EDGE0_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     // picture reader (`edge0-infer/docs/local-server.md`, "Request compatibility"): the gateway
     // answers a picture in its own words before it reaches the engine.
     vision: VisionSwitch::None,
+    rope_original_fixed: None,
 };
 
 /// The options of `serve` that are knobs. The card (`cuda` or `cuda:<n>`, the default `cuda:0`);

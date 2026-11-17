@@ -1,6 +1,9 @@
 //! The accept loop's idle turn: a request is taken the moment it arrives, not at the end of a
 //! pause, and the loop still sees its shutdown flag while nobody connects.
 //!
+//! The guard against a wait that says "readable" when nothing is: the loop then pauses as it did
+//! before it polled, instead of spinning.
+//!
 //! The loop runs here as the daemon runs it (`serve_connections` on a non-blocking listener, a
 //! real connection context), without a model or a gateway; requests go through the client the
 //! window and `ib` use.
@@ -8,15 +11,17 @@ use crate::config;
 use crate::context_probe::ContextProbeManager;
 use crate::daemon::connection::test_connection_context_using;
 use crate::daemon::connections::{ConnectionTask, disconnect_and_join_connection_tasks};
+use crate::daemon::idle_turn::IdleTurn;
 use crate::daemon::{ACCEPT_IDLE_WAIT, serve_connections};
 use crate::gpu::GpuCollector;
 use crate::platform::ipc::{UnixListener, UnixStream};
 use crate::protocol::client::ControlClient;
 use crate::supervisor::Supervisor;
+use crate::sync::LockExt;
 use crate::telemetry::RequestHistory;
 use crate::testkit::{PATIENCE, TempDir, wait_until};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -32,6 +37,11 @@ struct AcceptLoop {
 impl AcceptLoop {
     /// Starts the loop with `idle_wait` as the longest an idle turn waits.
     fn start(idle_wait: Duration) -> Self {
+        Self::start_with(IdleTurn::new(idle_wait))
+    }
+
+    /// Starts the loop with `idle` as the way an idle turn waits.
+    fn start_with(idle: IdleTurn) -> Self {
         let temp = TempDir::new("daemon-accept-wait");
         let socket = temp.join("control.sock");
         let listener = UnixListener::bind(&socket).unwrap();
@@ -50,7 +60,7 @@ impl AcceptLoop {
         ));
         let flag = Arc::clone(&shutdown);
         let serving = thread::spawn(move || {
-            let (tasks, failure) = serve_connections(&listener, &context, &flag, idle_wait);
+            let (tasks, failure) = serve_connections(&listener, &context, &flag, idle);
             assert!(failure.is_none(), "the accept loop failed");
             tasks
         });
@@ -142,4 +152,105 @@ fn a_request_to_an_idle_daemon_does_not_wait_for_the_idle_turn_to_end() {
         round_trips[round_trips.len() - 1],
     );
     daemon.finish();
+}
+
+/// The idle turn of a listener nobody connects to, as the guard sees it: `polls` counts the waits
+/// that were made, each answering `ready`.
+fn idle_turn_answering(ready: bool, wait: Duration) -> (IdleTurn, Arc<AtomicUsize>) {
+    let polls = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&polls);
+    let idle = IdleTurn::polling_with(wait, move |_, _| {
+        counted.fetch_add(1, Ordering::SeqCst);
+        ready
+    });
+    (idle, polls)
+}
+
+fn silent_listener(temp: &TempDir) -> UnixListener {
+    let listener = UnixListener::bind(temp.join("control.sock")).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    listener
+}
+
+#[test]
+fn a_wait_that_keeps_saying_readable_is_not_believed_twice_in_a_row() {
+    let temp = TempDir::new("idle-turn-readable");
+    let listener = silent_listener(&temp);
+    let wait = Duration::from_millis(20);
+    let (mut idle, polls) = idle_turn_answering(true, wait);
+
+    idle.nothing_pending(&listener);
+    assert_eq!(polls.load(Ordering::SeqCst), 1);
+
+    // The `accept` after that "readable" found nothing: this turn pauses instead of polling.
+    let started = Instant::now();
+    idle.nothing_pending(&listener);
+    assert_eq!(
+        polls.load(Ordering::SeqCst),
+        1,
+        "the second turn polled again"
+    );
+    assert!(
+        started.elapsed() >= wait,
+        "the turn after a false \"readable\" returned after {:?}, so a loop on it would spin",
+        started.elapsed()
+    );
+
+    // And the turn after the pause polls again, so a client that comes is still met at once.
+    idle.nothing_pending(&listener);
+    assert_eq!(polls.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn a_wait_that_times_out_is_polled_again_without_a_pause() {
+    let temp = TempDir::new("idle-turn-timeout");
+    let listener = silent_listener(&temp);
+    // A pause of ten minutes would make the test wait for it: a turn that slept would never return.
+    let (mut idle, polls) = idle_turn_answering(false, PATIENCE * 20);
+
+    for _ in 0..6 {
+        idle.nothing_pending(&listener);
+    }
+
+    assert_eq!(polls.load(Ordering::SeqCst), 6);
+}
+
+#[test]
+fn a_connection_that_was_accepted_clears_the_last_readable() {
+    let temp = TempDir::new("idle-turn-accepted");
+    let listener = silent_listener(&temp);
+    let (mut idle, polls) = idle_turn_answering(true, PATIENCE * 20);
+
+    idle.nothing_pending(&listener);
+    idle.accepted();
+    // Nothing to sleep for: the "readable" was true. A sleep of ten minutes would hang the test.
+    idle.nothing_pending(&listener);
+
+    assert_eq!(polls.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn a_loop_whose_wait_always_says_readable_polls_at_most_once_per_idle_wait() {
+    let wait = Duration::from_millis(20);
+    let polled_at = Arc::new(Mutex::new(Vec::<Instant>::new()));
+    let log = Arc::clone(&polled_at);
+    let daemon = AcceptLoop::start_with(IdleTurn::polling_with(wait, move |_, _| {
+        log.lock_recover().push(Instant::now());
+        true
+    }));
+
+    wait_until("the loop to have polled five times", PATIENCE, || {
+        polled_at.lock_recover().len() >= 5
+    });
+    daemon.finish();
+
+    // Without the guard the five polls are a few microseconds apart: the loop spins on a core.
+    let polled_at = polled_at.lock_recover();
+    for pair in polled_at.windows(2) {
+        let gap = pair[1].duration_since(pair[0]);
+        assert!(
+            gap >= wait,
+            "two waits were {gap:?} apart, less than {wait:?}"
+        );
+    }
 }

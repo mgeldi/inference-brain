@@ -15,6 +15,8 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
 
 - The Memory slider of the model page can go past the length a model's file states, for models the new table `pairs/context.toml` vouches for (the model's or the engine's makers describe a YaRN extension, with the source and the sentence quoted there), on llama.cpp and Strata only: stops at twice and four times the length the makers trained for, written as the three `rope` fields and, on Strata, a 32,768-token cache window; going back below the trained length takes them out of a row whose rope words are the slider's own (words a preset sets stay, and such a row is left to Expert). The page names who describes it (the model card where it reaches as far as the engine's document, a factor worked out here where the source states none, "experimental" where the engine's document speaks) and, for a model whose makers document more than this engine offers, says the engine is the limit. A model in no family of the table, one the makers state no extension for, and a file that already scales its own rope, ends at the length its file states. The preview answers it as `context_reach`, takes fields that leave a row (`unset`) beside the fields to set, a row's system-memory figure counts the KV cache a Strata window pins there, and the dashboard writes a million tokens as `1M`.
 
+- A Strata row that states `--rope-scaling yarn` and no `--yarn-orig-ctx` is read from the original context the engine really starts from: the header's `<arch>.rope.scaling.original_context_length`, else the 262,144 it compiles in (engine 0.1.59, `rope_scaling.hpp` and `generate.cpp`), not from the file's context length as llama.cpp does; the slider's "managed" reading and the row's memory ceiling follow it.
+
 - The model page offers the memory and the thinking of every engine that takes them at its start: Edge0's memory (`--context`, up to the length of its skeleton's header) and thinking level (`--reasoning-effort`, carried behind `--strata-arg`), FreeToken's memory (`--max-seq-len-override`) and vLLM's thinking on and off (`--default-chat-template-kwargs`); FreeToken says it has no start setting for the thinking, and Edge0 reads no images.
 
 - llama.cpp moves from `b11960` (v0.8.0, CUDA 13.4) to `b12359` (v1.0.0, CUDA 13.5), on Linux and
@@ -220,7 +222,9 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   scrapes `backend_port`. Windows is unchanged: a port that does not bind still counts as taken there (the
   passing over is not qualified on Windows).
 - The control socket takes a request the moment it arrives: the daemon's accept loop waited a blind 50 ms
-  when idle, which put 0 to 50 ms in front of every request of the window and of `ib`.
+  when idle, which put 0 to 50 ms in front of every request of the window and of `ib`. A wait that
+  says "readable" while `accept` finds nothing is not believed twice in a row (the next turn
+  sleeps the 50 ms), so the loop cannot spin a core.
 
 ## 0.1.0 (unreleased draft)
 
