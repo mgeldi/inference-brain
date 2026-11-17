@@ -408,7 +408,7 @@ pub enum ProductError {
 
     // ---- the images switch
     /// `ProductAction::SetVision` for an engine that has no switch for images: it decides by the
-    /// model whether it reads them (vLLM, FreeToken, Edge0), or reads none (PolyStrata).
+    /// model whether it reads them (vLLM, FreeToken), or reads none (PolyStrata).
     #[error(
         "{engine} has no switch for images: it decides by the model whether it reads them, or reads none; nothing was changed"
     )]
@@ -420,13 +420,15 @@ pub enum ProductError {
         "no picture reader was found for the model `{key}`: none lies beside its file and its repository lists none; choose its projector file (mmproj-....gguf); nothing was changed"
     )]
     NoProjectorFound { key: String },
-    /// "On" for a Strata that has no program for the picture reader: the product does not change a
-    /// runtime it did not install, and a managed install always has the program.
+    /// "On" for an engine whose install has no program for the picture reader (`engine` names it,
+    /// Strata or Edge0): the product does not change a runtime it did not install, and an install
+    /// made by this version always has the program. An install that predates the reader (Edge0's
+    /// was added later) is made whole by the reinstall of the engine under Engines.
     #[error(
-        "this Strata install has no picture reader program ({}); install Strata under Engines, then switch images on; nothing was changed",
+        "this {engine} install has no picture reader program ({}); reinstall {engine} under Engines, then switch images on; nothing was changed",
         path.display()
     )]
-    VisionEncoderMissing { path: PathBuf },
+    VisionEncoderMissing { engine: String, path: PathBuf },
 
     // ---- a job holds to one catalog
     /// The catalog this change was made for is not the catalog the service edits now: its owner
@@ -1195,9 +1197,17 @@ mod tests {
             ),
             (
                 ProductError::VisionEncoderMissing {
+                    engine: "Strata".to_owned(),
                     path: path().join("engine/strata-vision"),
                 },
-                "this Strata install has no picture reader program (/data/thing/engine/strata-vision); install Strata under Engines, then switch images on; nothing was changed".to_owned(),
+                "this Strata install has no picture reader program (/data/thing/engine/strata-vision); reinstall Strata under Engines, then switch images on; nothing was changed".to_owned(),
+            ),
+            (
+                ProductError::VisionEncoderMissing {
+                    engine: "Edge0".to_owned(),
+                    path: path().join("edge0-strata/build/strata-vision"),
+                },
+                "this Edge0 install has no picture reader program (/data/thing/edge0-strata/build/strata-vision); reinstall Edge0 under Engines, then switch images on; nothing was changed".to_owned(),
             ),
             (
                 ProductError::ProfileEdit(Cause::new(ProfileEditError::ModelNotRegistered {

@@ -30,7 +30,11 @@
 //!   settled: `SetVision`, which fetches the reader and switches images on. It never fails the setup:
 //!   a failure is kept as `SetupProgress::vision_failed` and the model is ready without it; so is a
 //!   disk that no longer has room for the reader when the card said it had (the chain decides again
-//!   once the model is on disk).
+//!   once the model is on disk). A model folder the Hugging Face tab sets up pins the reader its plan
+//!   lists (`folder_offer`), and a reader that is a program of its own on the processor (Edge0's)
+//!   is decided by the disk alone (`vision::images_now`): such a folder gets images on whether or not
+//!   a shipped candidate sets it up, and an install without the reader program ends well with the
+//!   row off and the refusal's words in `vision_failed`.
 //! - *Start.* A model that is not this one running is left alone (`Skipped{AnotherModelRuns}`) and
 //!   the chain succeeds; otherwise the model is started with the preset `balanced`, and a refusal of
 //!   the daemon's memory check is `MemoryCheck`.

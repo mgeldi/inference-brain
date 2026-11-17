@@ -391,8 +391,11 @@ fn a_cancel_during_a_download_ends_the_setup_cancelled_and_adds_nothing() {
     assert_eq!(progress.start, PartState::Waiting);
 }
 
-/// The files of the shipped candidate, as a plan that finds the repository unchanged states them.
+/// The files of the shipped candidate, as a plan that finds the repository unchanged states them:
+/// the candidate's own files and the picture reader it pins, which the folder download takes as a
+/// member of the folder.
 fn shipped_plan(offer: &Offer) -> Vec<FolderFile> {
+    let reader = offer.projector.as_ref().expect("the pinned picture reader");
     std::iter::once(FolderFile {
         path: offer.file.clone(),
         bytes: offer.size_bytes.expect("a size"),
@@ -403,11 +406,16 @@ fn shipped_plan(offer: &Offer) -> Vec<FolderFile> {
         bytes: extra.size_bytes,
         sha256: extra.sha256.clone(),
     }))
+    .chain(std::iter::once(FolderFile {
+        path: reader.file.clone(),
+        bytes: reader.size_bytes,
+        sha256: reader.sha256.clone(),
+    }))
     .collect()
 }
 
 #[test]
-fn the_plan_of_the_shipped_repository_is_the_shipped_candidate() {
+fn the_plan_of_the_shipped_repository_is_the_shipped_candidate_with_its_reader_as_a_file() {
     let shipped = shipped_offer("edge0-145b-q3k");
     let mut files = shipped_plan(shipped);
     // the plan lists the files by path, which is the order of the candidate's own extras
@@ -415,9 +423,22 @@ fn the_plan_of_the_shipped_repository_is_the_shipped_candidate() {
 
     let resolved = resolved_for(&shipped.repo, "other", &files, Some(shipped)).expect("an offer");
 
+    // its id, label, arguments, floor and files as curated, the reader among the files, and the
+    // pin the plan's reader is
+    let mut wanted = shipped.clone();
+    let reader = shipped.projector.as_ref().expect("a pin");
+    wanted.extra.push(super::candidate::CandidateExtra {
+        file: reader.file.clone(),
+        size_bytes: reader.size_bytes,
+        sha256: reader.sha256.clone(),
+    });
+    wanted.extra.sort_by(|a, b| a.file.cmp(&b.file));
+    assert_eq!(resolved.offer, wanted);
+    assert_eq!(resolved.offer.projector, shipped.projector);
     assert_eq!(
-        &resolved.offer, shipped,
-        "its id, label, arguments, floor and files, as curated"
+        resolved.offer.extra.len(),
+        68,
+        "the 68 files and the weights file make 69"
     );
     assert_eq!(resolved.size_bytes, shipped.size_bytes.expect("a size"));
     assert_eq!(resolved.context, shipped.context);
@@ -466,15 +487,38 @@ fn the_shipped_repository_is_set_up_under_the_candidates_key_and_arguments() {
     let mut files = shipped_plan(shipped);
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let resolved = resolved_for(&shipped.repo, "other", &files, Some(shipped)).expect("an offer");
-    let door = Scripted::new(with_edge0(&temp), replies(files.len()));
+    // one reply more than the files: the images step of the chain, which the reader makes
+    let door = Scripted::new(with_edge0(&temp), replies(files.len() + 1));
 
-    let (result, _) = drive(&door, &resolved);
+    let (result, progress) = drive(&door, &resolved);
 
     assert!(result.is_ok(), "{result:?}");
     let drafts = door.registered();
     assert_eq!(drafts[0].key, "edge0-145b-q3k");
     assert_eq!(drafts[0].fields, json!({ "args": shipped.row_args }));
     assert_eq!(downloads(&door).len(), files.len());
+    assert!(
+        downloads(&door)
+            .iter()
+            .any(|(file, _)| file == "mmproj-BF16.gguf"),
+        "the reader is downloaded with the folder, a member of it"
+    );
+    // the row is written, then images are switched on for it, then the model starts
+    let queued = door.queued();
+    let at = queued
+        .iter()
+        .position(|action| matches!(action, ProductAction::SetVision { .. }))
+        .expect("the images step asks the switch");
+    assert!(
+        matches!(&queued[at], ProductAction::SetVision { key, on: true, file: None } if key == "edge0-145b-q3k"),
+        "{:?}",
+        queued[at]
+    );
+    assert!(
+        matches!(queued.last(), Some(ProductAction::Control { .. })),
+        "the start comes after the images step"
+    );
+    assert_eq!(progress.vision_failed, None);
 }
 
 #[test]

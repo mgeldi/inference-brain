@@ -1208,7 +1208,8 @@ declaration (`BackendCapabilities::vision`), written into the row of `key`:
 | llama.cpp | the row's `mmproj` names the reader, and a typed `vision.projector = "off"` the row states goes back to `"auto"` | `[models.profile.vision] projector = "off"`, `mmproj` stays, so on finds the file again; a catalog without `schema = 2` cannot hold the typed word, so there the `mmproj` key leaves the row (the file stays on disk, and on finds it beside the model or by its pin); a reader named by URL (`--mmproj-url <url>` or `-mmu <url>` in `args`, which nothing typed stops) leaves `args` with its value |
 | Strata | `mmproj`, and what a launch with images needs in `args`: `--vision`, `--image-max-tokens 1024` and `--vram-reserve-mib` (the setup's figure for the largest card, 2717 MiB at the least), each only when the row lacks it | `--vision` leaves `args`; `mmproj` and the two companions stay |
 | NInfer | `--vision` is added to `args` (the weights carry the reader) | `--vision` leaves `args` |
-| vLLM, FreeToken, Edge0, PolyStrata | refused with `vision_no_switch`: the engine decides by the model, or reads no images | |
+| Edge0 | `mmproj`, and the pair `--strata-arg --vision` appended to `args` unless the row states the flag behind the wrapper already (in either spelling, `--strata-arg --vision` or `--strata-arg=--vision`; a bare `--vision` is no word of Edge0's; `product::vision_wrapped`); nothing else, because the reader runs on the processor (no image bound, no reserve). The launcher writes the engine's launch template from these two words (`launcher::reader_template`) | the pair leaves `args`, every other word behind `--strata-arg` stays where it is; `mmproj` stays |
+| vLLM, FreeToken, PolyStrata | refused with `vision_no_switch`: the engine decides by the model, or reads no images | |
 
 A raw `--mmproj <path>` (or `-mm`, or `--mmproj=<path>`) in `args` moves into the `mmproj` key first,
 because the typed `off` is refused next to it; the path is kept as it was written, and no other
@@ -1227,8 +1228,10 @@ the first hit:
 2. `file`, the projector file the person chose ("Choose file…"), which must be there (and, named like
    a GGUF, whole) and is **always taken as given**: no fact of the two headers is strong enough to
    refuse a choice;
-3. the one a shipped pair pins for the model (`[candidate.projector]`; none is pinned yet);
-4. a `mmproj*.gguf` beside the model file **that is the model's own**: its name, with `mmproj`, the
+3. the one a shipped pair pins for the model (`[candidate.projector]`). The row of a model that is a
+   folder (Edge0's) names the folder, so it finds the pair of its repository by the folder's own
+   path (`<owner>/<name>`); the file is fetched into that folder of the models folder;
+4. a `mmproj*.gguf` beside the model file (inside the folder, for a model that is a folder) **that is the model's own**: its name, with `mmproj`, the
    quantisation words and the marks taken out, is empty or part of the model file's name (so
    `mmproj-gemma-3-27b-it-F16.gguf` for `gemma-3-27b-it-Q4_K_M.gguf`, never
    `mmproj-gemma-3-12b-it-F16.gguf`). One reader that qualifies by its name is taken whatever its
@@ -1246,8 +1249,11 @@ the first hit:
 
 Two refusals, each with a code the window words itself and the file untouched: `no_projector_found`
 (nothing was found; the window offers "Choose file…", which sends the same action with `file`) and
-`vision_encoder_missing` (a Strata whose install has no `engine/strata-vision`, checked before any
-byte is fetched; the next step is to install Strata under Engines). The job's result is
+`vision_encoder_missing` (a Strata whose install has no `engine/strata-vision`, or an Edge0 whose
+install has no `edge0-strata/build/strata-vision` (`.exe` on Windows), checked before any byte is
+fetched and before the reader is looked for; the sentence says "reinstall {engine} under Engines": an
+Edge0 installed before the reader program was part of it is made whole by the reinstall of the same
+version). The job's error code carries no engine; a window names the engine of the row. The job's result is
 `{"model": <key>, "vision": "on" | "off", "changed": <bool>}`.
 
 A model that was just added gets the same default without the click, when its reader fits easily
@@ -1258,7 +1264,10 @@ The model's own chat template is no reason to skip it, because a template that n
 proves nothing (MiniCPM-V, InternVL and Phi-3.5-vision). The reader is looked for as above (a file
 reaches its folder only, a download the repository's listing too), and **nothing is fetched unless
 images come on**. llama.cpp: the resident fit of the row (its own memory, the file's header, the
-largest card emptied less its reserve) says `gpu` both without and with the reader's bytes. Strata:
+largest card emptied less its reserve) says `gpu` both without and with the reader's bytes. Edge0:
+always, because its reader is a program of its own on the processor and takes nothing of the card
+(about 1 GB of system memory); only a missing reader program (the install is refused with
+`vision_encoder_missing`, kept as the add's `vision_error`) or no reader to find stops it. Strata:
 the row states a `--vram-reserve-mib` of at least 2048 and no `--batch` or `--slots` of two or more
 (the reader starts on demand inside the reserve). The result of the download carries
 `"vision": "on" | "off" | "failed"`, and for `failed` `"vision_error"` with the words; the add itself
@@ -2237,7 +2246,8 @@ carries `model_folder` instead:
 | Field | Meaning |
 | --- | --- |
 | `engine` | `edge0`. |
-| `files`, `bytes` | The members the folder's download takes: every GGUF and folder file except `assets/`, `third-party/`, a picture reader `mmproj…`, `release-scope.json` and `model-bench.json` (68 files and 105,367,159,157 bytes for `Edge0/Edge0-145B-q3k`, 20 files and 112,854,040,924 bytes for `Edge0/Edge0-145B-NVFP4`). Every other file of the repository is left out and named so in the setup's log and in the job's result (`left_out`; each name as one plain line of at most 256 characters, the hub's words with no control or invisible character). |
+| `files`, `bytes` | The members the folder's download takes: every GGUF and folder file except `assets/`, `third-party/`, `release-scope.json` and `model-bench.json`, **the picture reader included**: the `mmproj…gguf` that holds the model's images is a member, downloaded and verified with the folder (one reader only: the one the engine's quant words choose, BF16 then F16; another is left out). 69 files and 106,274,702,165 bytes for `Edge0/Edge0-145B-q3k` at revision `a19f88cc` (the 68 files and 105,367,159,157 bytes of `pairs/candidates.toml` and `mmproj-BF16.gguf`, 907,543,008 bytes), 21 files and 113,761,583,932 bytes for `Edge0/Edge0-145B-NVFP4`. A folder of an older revision (no reader) is as valid as before: its members are all there, and the switch of the model page fetches the reader for it. Every other file of the repository is left out and named so in the setup's log and in the job's result (`left_out`; each name as one plain line of at most 256 characters, the hub's words with no control or invisible character). |
+| `vision` | `true` when the members hold a picture reader, else `false` (always there): the window tags the folder "Images". |
 | `setup` | The shipped candidate that sets up this very repository (`pair`, `label`, `runs`), else `null`. |
 | `revision` | The commit of the listing (40 hex digits), or `null` when the hub names none. The setup asks for exactly this commit. |
 | `fit` | `{runs, basis}`: whether this PC runs the folder (`null` where the PC states no card or no system memory) and what that rests on. `measured` is a shipped candidate's own placement (`pairs::judge`); `estimated` is the Pack rule of the daemon's memory check at the start (`launcher::fit::pack`) over the listing's file sizes, at the launch the adapter gives a row that states no option (`du=q8`, the table read from the disk, the experts in the resident arena, the 4096 MiB reserve, the 131,072-token context), **and** the shipped folder entry's measured floor (`floor` of `edge0-145b-q3k`: 51,200 MiB of system memory, 67,584 MiB with the card, for 38,220 MiB of experts) moved by how much more or less expert weight the folder has. The Pack rule's static test leaves out the engine's own process (45,470 MiB resident were measured for the 38,220 MiB arena), which the floor includes, so a folder with the shipped entry's files is never told "fits" on a PC that entry's floor refuses (`pairs::folder_setup::reaches_measured_floor`). The daemon's own start check shares the Pack rule's gap. It is worked out, not measured on this PC. |
@@ -2264,10 +2274,16 @@ larger one is refused before a byte of it is asked (`TooLarge`). The chain after
 (`pairs::chain`): the engine first (an installed one is used; a missing one is installed from the recipe
 of this platform, the source build on Linux, the release archives on Windows), then every file, each
 kept when whole in the models folder and downloaded with its SHA-256 otherwise (resumable, cancellable),
-the row, the start. The row is the folder, with no arguments (the adapter adds `du=q8`,
+the row, the images, the start. The row is the folder, with no arguments (the adapter adds `du=q8`,
 `ple-io=direct` and the reserve to every launch that states none) and the context 131,072; a repository
 a shipped candidate sets up keeps that candidate's key, label, arguments and floor, and takes only the
-listing's files and digests.
+listing's files and digests. **Images**: when the plan lists a reader, the offer pins it (in the
+folder's own repository, so the file lies in the folder) and the chain, once the row is written, asks
+`SetVision` to switch images on, for any folder and on every PC (an Edge0 reader takes nothing of the
+card; only a disk with no room for it leaves them off, `vision_failed`). The row is then written with
+`mmproj` and `--strata-arg --vision`. An install without the reader program ends the setup well with
+the row off and the refusal's words in the progress's `vision_failed` ("reinstall Edge0 under
+Engines"); a plan with no reader asks for no switch.
 
 **What proves a file of the folder.** A file the hub keeps in LFS is checked against the SHA-256 the hub
 publishes, as every download is. A small file the hub keeps in git has no SHA-256 there; its bytes are

@@ -1,7 +1,9 @@
 //! A synthetic Edge0 model folder on a loopback hub, for the tests of the folder download: a few
 //! small files the hub keeps in git (with their real bytes and their real git object ids), the
-//! large ones it keeps in LFS (a size and a digest, no bytes: the plan never asks for them), and what
-//! lies beside the folder. Every name and byte is invented; nothing reaches the real hub.
+//! large ones it keeps in LFS (a size and a digest, no bytes: the plan never asks for them), the
+//! picture reader a release of the folder holds (a member of it), and what lies beside the folder.
+//! [`Synthetic::without_reader`] is a release of an older revision, which holds none. Every name
+//! and byte is invented; nothing reaches the real hub.
 
 #[cfg(unix)]
 use super::fake_hub_tests::{FakeHub, Serving};
@@ -17,6 +19,10 @@ pub(super) const REPO: &str = "Edge0/Edge0-Test-NVFP4";
 
 /// The release a synthetic folder states in its `model.json`.
 pub(super) const MODEL: &str = "edge0-145b-fp4";
+
+/// The picture reader of a release: path and size, in bytes. A member of the folder, so that the
+/// setup downloads it with the rest; the size is as small and arbitrary as the others.
+pub(super) const READER: (&str, u64) = ("mmproj-BF16.gguf", 9_075);
 
 /// The large files of a folder: path and size, in bytes. `latent_dense_q8.bin` is the default
 /// projection of a launch; the sizes are small and arbitrary.
@@ -43,15 +49,14 @@ const SMALL: [(&str, &str); 5] = [
 ];
 
 /// What lies beside the folder in the repository: notes, a picture, a licence text, the start
-/// script, a picture reader and the release's own notes. `true` is a file kept in LFS.
-const BESIDE: [(&str, u64, bool); 8] = [
+/// script and the release's own notes. `true` is a file kept in LFS.
+const BESIDE: [(&str, u64, bool); 7] = [
     (".gitattributes", 1_801, false),
     ("README.md", 40_727, false),
     ("start.sh", 1_058, false),
     ("release-scope.json", 2_534, false),
     ("assets/hero.png", 1_048_576, true),
     ("third-party/Qwen-LICENSE.txt", 3_235, false),
-    ("mmproj-BF16.gguf", 907_543_008, true),
     ("LICENSE", 13_059, false),
 ];
 
@@ -97,11 +102,18 @@ impl Synthetic {
             git,
             lfs: LARGE
                 .iter()
+                .chain([&READER])
                 .map(|(path, size)| ((*path).to_owned(), *size))
                 .collect(),
             sha: Some(COMMIT.to_owned()),
             licence: Some("other".to_owned()),
         }
+    }
+
+    /// The same release at an older revision: no picture reader among its files.
+    pub(super) fn without_reader(mut self) -> Self {
+        self.lfs.retain(|(path, _)| path != READER.0);
+        self
     }
 
     /// The Q3_K release: the NVFP4 files and a scales file of each of `layers` layers.

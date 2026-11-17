@@ -70,10 +70,11 @@ fn a_folder_no_shipped_candidate_sets_up_is_judged_by_an_estimate_and_says_so() 
     assert_eq!(
         answer,
         json!({
-            "engine": "edge0", "files": 20, "bytes": bytes,
+            "engine": "edge0", "files": 21, "bytes": bytes,
             "setup": null,
             "revision": COMMIT,
             "fit": { "runs": true, "basis": "estimated" },
+            "vision": true,
             "here_bytes": 0,
             "need_bytes": bytes,
             "free_bytes": 900_u64 << 30,

@@ -641,7 +641,6 @@ fn an_engine_with_no_switch_is_left_alone() {
     for kind in [
         BackendKind::Vllm,
         BackendKind::FreeToken,
-        BackendKind::Edge0,
         BackendKind::PolyStrata,
     ] {
         let mut row =
@@ -660,12 +659,14 @@ fn an_engine_with_no_switch_is_left_alone() {
 }
 
 #[test]
-fn only_the_two_projector_engines_name_the_wanted_quants() {
+fn only_the_engines_with_a_reader_file_name_the_wanted_quants() {
     for kind in BackendKind::ALL {
         let wanted = prefer_of(switch_of(kind));
         let has_file = matches!(
             switch_of(kind),
-            VisionSwitch::ProjectorKey { .. } | VisionSwitch::ProjectorAndFlag { .. }
+            VisionSwitch::ProjectorKey { .. }
+                | VisionSwitch::ProjectorAndFlag { .. }
+                | VisionSwitch::ProjectorInTemplate(_)
         );
         assert_eq!(wanted.is_some(), has_file, "{kind:?}");
     }
@@ -824,28 +825,6 @@ fn the_flag_engine_can_when_its_row_says_so_and_the_others_say_no_such_thing() {
         )
         .is_none()
     );
-}
-
-/// Edge0 declares its reader (`ProjectorInTemplate`) and the switch of the row is still off: the
-/// row reads nothing by what it states, the page is offered nothing, and no word of the row moves.
-/// The switch work of the Edge0 reader replaces this test with the real rows.
-#[test]
-fn the_switch_of_an_edge0_row_is_off_until_its_work_fills_it() {
-    let switch = switch_of(BackendKind::Edge0);
-    assert!(matches!(switch, VisionSwitch::ProjectorInTemplate(_)));
-    let stated = "backend_kind = \"edge0\"\nmmproj = \"mm.gguf\"\n\
-                  args = [\"--strata-arg\", \"--vision\"]\n";
-    assert!(!view(stated).reads(switch), "not yet read by its words");
-    assert!(
-        offer(&toml::Value::Table(row(stated)), Path::new("/models")).is_none(),
-        "no offer, so the page draws its engine's own line"
-    );
-    assert_eq!(prefer_of(switch), None);
-    let mut edited = row(stated);
-    let before = edited.clone();
-    assert!(!edit_row(&mut edited, switch, &Change::Off, RESERVE));
-    assert!(!edit_row(&mut edited, switch, &on(None), RESERVE));
-    assert_eq!(edited, before);
 }
 
 #[test]

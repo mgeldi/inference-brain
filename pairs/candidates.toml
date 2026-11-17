@@ -1066,11 +1066,15 @@ ram_mib = 73984
 memory_mib = 79104
 
 # Edge0 145B Q3_K, the released folder of `Edge0/Edge0-145B-q3k` at revision
-# 00f91ca2dc8290d74c79360f0d9941704e0f5c69 as provided (no preparation): 68 files, 105,367,159,157 bytes,
+# a19f88cc07d78047c273cdb88f3250f36c143999 as provided (no preparation): 68 files, 105,367,159,157 bytes,
 # both D/U projection files (`latent_dense_q8.bin` for the default `du=q8`, `latent_dense_q4.bin` for
-# `du=q4`). The README, the licence texts, the start script and the pictures are not downloaded; the
-# licence is the Edge0 Community Model License 1.0 beside the Qwen Community License 1.0 of the base
-# model, read at that revision. The header is the one of `model-skeleton.gguf` (read with a ranged
+# `du=q4`), and the picture reader `mmproj-BF16.gguf` of that revision (907,543,008 bytes, the same
+# file as the Qwen3.8 Flash Next reader the Strata pair pins), which the setup fetches into the same
+# folder once the model is in place (`[candidate.projector]`). The weights, the packs and the small
+# files are byte for byte those of revision 00f91ca2dc8290d74c79360f0d9941704e0f5c69 (the first the
+# product pinned); only the README and the reader came later. The README, the licence texts, the
+# start script and the pictures are not downloaded; the licence is the Edge0 Community Model License
+# 1.0 beside the Qwen Community License 1.0 of the base model, read at that revision. The header is the one of `model-skeleton.gguf` (read with a ranged
 # request); `dense_bytes` is what the card holds whatever the expert cache takes (the skeleton with the
 # token embedding, `dense.bin`, `latent_dense_q8.bin` and the MTP head's two weight files, the launch
 # template's placement), `table_bytes` the FP8 per-layer embedding table `ple-fp8.gguf` that
@@ -1116,6 +1120,11 @@ quant = "Q3_K"
 licence = "other"
 size_bytes = 40076574720
 sha256 = "947d15f3d69ecdb45d602a62bc84803451da779a22294e1db5b3568290b42879"
+
+[candidate.projector]
+file = "mmproj-BF16.gguf"
+size_bytes = 907543008
+sha256 = "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
 
 [candidate.header]
 context_length = 262144

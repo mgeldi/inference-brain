@@ -8,9 +8,13 @@
 //! a projector file beside the model file that is the model's own (`vision::beside`), and last the
 //! listing of the repository the model came from, which is downloaded and verified against the
 //! hub's SHA-256 — then writes the row. Nothing is found: the refusal is `no_projector_found`, and
-//! the page offers to choose the file. A Strata whose install has no `strata-vision` program is refused before
-//! anything is fetched (`vision_encoder_missing`). The caller restarts the model once; this action
-//! stops and starts nothing.
+//! the page offers to choose the file. A Strata whose install has no `strata-vision` program, and an
+//! Edge0 whose install has no `edge0-strata/build/strata-vision` (an install that predates the
+//! reader: the person reinstalls Edge0), is refused before anything is fetched
+//! (`vision_encoder_missing`). Edge0's reader file lies inside the model's folder, where its pin
+//! puts it (`product::vision::pinned`); "on" writes the row's `mmproj` and the wrapped flag, and the
+//! launcher writes the engine's launch template from them. The caller restarts the model once; this
+//! action stops and starts nothing.
 //!
 //! The row is read, the reader fetched with no lock held, and the row then edited and written by
 //! one `Operation` (`binding`), so a download never stops another catalog change. Start at
@@ -20,7 +24,7 @@ use super::actions::ActionResult;
 use super::hf::projector;
 use super::{CatalogBinding, ProductService};
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::vision::VisionSwitch;
+use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
 use crate::backends::strata::native_engine;
 use crate::launcher::fit::screen_reserve::launch_mib;
 use crate::product::engine_recommendation::Machine;
@@ -39,6 +43,27 @@ pub(super) mod auto;
 
 /// The reader program of a Strata install, in its `engine` folder.
 const ENCODER: &str = "strata-vision";
+
+/// The engine word of a refusal (`Strata`, `Edge0`): the kind's own name, written with a capital.
+fn engine_name(kind: BackendKind) -> String {
+    let name = kind.as_str();
+    let mut letters = name.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
+/// The reader program of an Edge0 install: below its engine folder, where the recipe puts it
+/// (`edge0-strata/build/strata-vision`, with `.exe` on Windows).
+fn template_program(root: &Path, declared: &TemplateReader) -> PathBuf {
+    let path = declared
+        .program
+        .split('/')
+        .fold(root.join(declared.engine_dir), |path, part| path.join(part));
+    let mut name = path.into_os_string();
+    name.push(std::env::consts::EXE_SUFFIX);
+    PathBuf::from(name)
+}
 
 /// The row a switch is for, as it was read before anything was fetched.
 pub(super) struct Subject {
@@ -136,13 +161,7 @@ impl ProductService {
         let view = catalog::row_view(&text, key)?;
         let switch = (view.kind)
             .map(|kind| kind.capabilities().vision)
-            // Edge0's switch is refused like an engine with none until its switch work fills it.
-            .filter(|switch| {
-                !matches!(
-                    switch,
-                    VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::Own | VisionSwitch::None
-                )
-            })
+            .filter(|switch| !matches!(switch, VisionSwitch::Own | VisionSwitch::None))
             .ok_or_else(|| ProductError::VisionNoSwitch {
                 engine: view
                     .kind
@@ -255,10 +274,14 @@ impl ProductService {
         Ok(Change::On { reader })
     }
 
-    /// Refuses a Strata whose install has no reader program: the product changes no runtime it did
-    /// not install, and a managed install always has the program.
+    /// Refuses an engine whose install has no reader program (Strata's, Edge0's): the product
+    /// changes no runtime it did not install, and an install made by this version always has the
+    /// program.
     fn require_encoder(&self, pin: &CatalogBinding, subject: &Subject) -> Result<(), ProductError> {
-        if !matches!(subject.switch, VisionSwitch::ProjectorAndFlag { .. }) {
+        if !matches!(
+            subject.switch,
+            VisionSwitch::ProjectorAndFlag { .. } | VisionSwitch::ProjectorInTemplate(_)
+        ) {
             return Ok(());
         }
         let config = pin
@@ -268,11 +291,17 @@ impl ProductService {
             .and_then(|model| config.backend_runtime(model).ok())
             .and_then(|runtime| runtime.runtime_dir.clone())
             .unwrap_or_default();
-        let program = native_engine(&root, ENCODER);
+        let program = match subject.switch {
+            VisionSwitch::ProjectorInTemplate(declared) => template_program(&root, declared),
+            _ => native_engine(&root, ENCODER),
+        };
         if program.is_file() {
             return Ok(());
         }
-        Err(ProductError::VisionEncoderMissing { path: program })
+        Err(ProductError::VisionEncoderMissing {
+            engine: subject.view.kind.map(engine_name).unwrap_or_default(),
+            path: program,
+        })
     }
 
     /// Writes the row as `change` asks, in one operation on the pinned catalog. `false` when the

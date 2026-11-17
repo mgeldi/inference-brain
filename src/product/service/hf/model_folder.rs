@@ -8,10 +8,15 @@
 //! `experts.bin` and `model-skeleton.gguf` together (a repository that merely has a `model.json`
 //! beside GGUF files is not). The folder's **members** are the files the one-button setup of the
 //! shipped pair downloads: every GGUF and folder file ([`download::is_folder_file`]) except the
-//! pictures and licence texts (`assets/`, `third-party/`), a picture reader (`mmproj…`, which
-//! Edge0 does not take through Inference Brain) and the release's own notes (`release-scope.json`,
-//! `model-bench.json`). On the pinned revision of `Edge0/Edge0-145B-q3k` that is 68 files, the
-//! 105,367,159,157 bytes `pairs/candidates.toml` states. Every other file of the repository is
+//! pictures and licence texts (`assets/`, `third-party/`) and the release's own notes
+//! (`release-scope.json`, `model-bench.json`). **The picture reader is a member**: the
+//! `mmproj…gguf` that holds the images of the model (the one the engine's quant words choose when
+//! there are several, the others are left out) is downloaded and verified with the folder, so that
+//! the row written at the end can read images (`ModelFolder::vision` says the folder holds one). On
+//! the pinned revision of `Edge0/Edge0-145B-q3k` that is 69 files: the 68 files and 105,367,159,157
+//! bytes `pairs/candidates.toml` states for the folder, and `mmproj-BF16.gguf`, 907,543,008 bytes,
+//! the pair's `[candidate.projector]`. A folder of an older revision has no reader and is as valid
+//! as before; the model page's switch fetches one for it. Every other file of the repository is
 //! **left out**, and named so (`ModelFolder::left_out`).
 //!
 //! **What the listing proves of a member** is kept with it ([`Proof`]): the SHA-256 the hub
@@ -32,6 +37,7 @@ use crate::backend_kind::edge0::EDGE0_MODEL_FILES;
 use crate::backend_kind::fit_rules::FitRule;
 use crate::product::pairs::{FolderFit, FolderSetup, folder_fit, folder_setup};
 use crate::product::types::HardwareInventory;
+use crate::product::vision::{ReaderFile, choose, is_reader_name, prefer_of};
 use crate::units::saturating_u32_from_usize;
 use serde::Serialize;
 
@@ -43,9 +49,6 @@ const FOLDERS_LEFT_OUT: [&str; 2] = ["assets", "third-party"];
 
 /// The top-level files of a release that the engine does not read (its own notes).
 const FILES_LEFT_OUT: [&str; 2] = ["model-bench.json", "release-scope.json"];
-
-/// A picture reader's name starts with this; Edge0 reads no images through Inference Brain.
-const PROJECTOR_PREFIX: &str = "mmproj";
 
 /// The digits of a commit id: a git SHA-1, or a SHA-256 in a repository of that format.
 const COMMIT_DIGITS: [usize; 2] = [40, 64];
@@ -104,6 +107,11 @@ pub(super) struct ModelFolder {
     pub(super) revision: Option<String>,
     /// Whether this PC runs the folder, and whether the answer is measured or worked out.
     pub(super) fit: FolderFit,
+    /// Whether the folder holds a picture reader among its members (`mmproj…gguf`): the model
+    /// reads images once the row names it, which the setup does when the engine has its reader
+    /// program. A folder of an older revision says `false` and gets one from the switch of the
+    /// model page.
+    pub(super) vision: bool,
     /// The bytes of the members that are already whole in the models folder (by name and size).
     pub(super) here_bytes: u64,
     /// What the download still has to fetch: `bytes` less the members that are whole and less what
@@ -135,8 +143,11 @@ pub(super) fn recognise(entries: &[Entry<'_>], revision: Option<&str>) -> Option
     if !SIGNATURE.iter().all(|wanted| named(wanted)) {
         return None;
     }
-    let (taken, rest): (Vec<&Entry<'_>>, Vec<&Entry<'_>>) =
+    let (taken, mut rest): (Vec<&Entry<'_>>, Vec<&Entry<'_>>) =
         entries.iter().partition(|entry| is_member(entry.path));
+    let (taken, other_readers) = one_reader(taken);
+    rest.extend(other_readers);
+    let vision = taken.iter().any(|entry| is_reader(entry.path));
     let mut members: Vec<Member> = taken
         .into_iter()
         .map(|entry| Member {
@@ -159,6 +170,7 @@ pub(super) fn recognise(entries: &[Entry<'_>], revision: Option<&str>) -> Option
         setup: None,
         revision: revision.map(str::to_owned),
         fit: FolderFit::UNKNOWN,
+        vision,
         here_bytes: 0,
         need_bytes: total,
         free_bytes: None,
@@ -213,7 +225,34 @@ impl ModelFolder {
     }
 }
 
-/// Whether the file `path` of an Edge0 repository is one the folder's download takes.
+/// Whether `path` names a picture reader: a GGUF whose name says `mmproj`.
+fn is_reader(path: &str) -> bool {
+    is_reader_name(path.rsplit('/').next().unwrap_or(path))
+}
+
+/// `taken` with one picture reader at most, the one the engine's quant words choose (BF16, then F16,
+/// then the larger file), and the readers it gave up. A folder rarely holds more than one.
+fn one_reader<'e, 'p>(taken: Vec<&'e Entry<'p>>) -> (Vec<&'e Entry<'p>>, Vec<&'e Entry<'p>>) {
+    let (readers, mut kept): (Vec<&Entry<'p>>, Vec<&Entry<'p>>) =
+        taken.into_iter().partition(|entry| is_reader(entry.path));
+    let files: Vec<ReaderFile> = readers
+        .iter()
+        .map(|entry| ReaderFile {
+            path: entry.path.to_owned(),
+            bytes: entry.bytes,
+        })
+        .collect();
+    let prefer = prefer_of(BackendKind::Edge0.capabilities().vision).unwrap_or(&[]);
+    let chosen = choose(&files, prefer).map(|file| file.path.clone());
+    let (chosen, given_up): (Vec<&Entry<'p>>, Vec<&Entry<'p>>) = readers
+        .into_iter()
+        .partition(|entry| Some(entry.path) == chosen.as_deref());
+    kept.extend(chosen);
+    (kept, given_up)
+}
+
+/// Whether the file `path` of an Edge0 repository is one the folder's download takes (a picture
+/// reader is one, and [`one_reader`] keeps a single one).
 fn is_member(path: &str) -> bool {
     let kind_is_read = is_downloadable_file(path) || is_folder_file(path);
     kind_is_read && is_repo_path(path) && !is_left_out(path)
@@ -221,11 +260,7 @@ fn is_member(path: &str) -> bool {
 
 /// Whether `path` is one of the files a folder's download leaves out.
 fn is_left_out(path: &str) -> bool {
-    let (top, leaf) = match path.split_once('/') {
-        Some((folder, rest)) => (Some(folder), rest.rsplit('/').next().unwrap_or(rest)),
-        None => (None, path),
-    };
+    let top = path.split_once('/').map(|(folder, _)| folder);
     top.is_some_and(|folder| FOLDERS_LEFT_OUT.contains(&folder))
-        || leaf.to_ascii_lowercase().starts_with(PROJECTOR_PREFIX)
         || (top.is_none() && FILES_LEFT_OUT.contains(&path))
 }

@@ -89,6 +89,8 @@ mod folder_fit_tests;
 #[cfg(test)]
 mod folder_offer_tests;
 #[cfg(test)]
+mod folder_reader_tests;
+#[cfg(test)]
 mod folder_setup_tests;
 #[cfg(test)]
 mod folder_tests;
@@ -132,6 +134,8 @@ mod tier24_tests;
 mod upgrade_tests;
 #[cfg(test)]
 mod usage_tests;
+#[cfg(test)]
+mod vision_edge0_tests;
 #[cfg(test)]
 mod vision_shipped_tests;
 #[cfg(test)]

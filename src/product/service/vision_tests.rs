@@ -328,7 +328,7 @@ fn strata_on_is_refused_before_anything_is_fetched_when_the_install_has_no_reade
 
     let refused = run(&fixture, set_vision("swift", true, None)).unwrap_err();
 
-    let ProductError::VisionEncoderMissing { path } = &refused else {
+    let ProductError::VisionEncoderMissing { engine, path } = &refused else {
         panic!("the install has no program: {refused}");
     };
     assert!(path.ends_with(format!(
@@ -339,9 +339,12 @@ fn strata_on_is_refused_before_anything_is_fetched_when_the_install_has_no_reade
         refused.job_result(),
         Some(json!({"error_code": "vision_encoder_missing"}))
     );
+    assert_eq!(engine, "Strata");
     assert!(
-        refused.to_string().contains("Install Strata under Engines")
-            || refused.to_string().contains("install Strata under Engines")
+        refused
+            .to_string()
+            .contains("reinstall Strata under Engines"),
+        "{refused}"
     );
     assert_eq!(fixture.bytes(), before);
 }
@@ -411,14 +414,13 @@ fn strata_on_with_the_program_there_writes_the_flag_its_companions_and_the_reade
 #[test]
 fn an_engine_with_no_switch_and_an_unknown_row_are_refused_and_nothing_is_written() {
     let tmp = TempDir::new("set-vision-none");
-    // Edge0 declares its reader (`ProjectorInTemplate`) and has no live switch yet: refused alike.
     let row = |key: &str, kind: &str| {
         format!(
             "[[models]]\nkey = \"{key}\"\nfile = \"{key}\"\nalias = \"{key}\"\ncontext = 4096\n\
              quant = \"x\"\nbackend = \"{kind}\"\nbackend_kind = \"{kind}\"\nargs = []\n\n"
         )
     };
-    let rows = format!("{}{}", row("v", "vllm"), row("e", "edge0"));
+    let rows = format!("{}{}", row("v", "vllm"), row("p", "polystrata"));
     let fixture = Fixture::on(&catalog_over(
         &tmp.join("models"),
         &tmp.join("strata"),
@@ -426,7 +428,7 @@ fn an_engine_with_no_switch_and_an_unknown_row_are_refused_and_nothing_is_writte
     ));
     let before = fixture.bytes();
 
-    for key in ["v", "e"] {
+    for key in ["v", "p"] {
         let refused = run(&fixture, set_vision(key, true, None)).unwrap_err();
         assert!(
             matches!(refused, ProductError::VisionNoSwitch { .. }),

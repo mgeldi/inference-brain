@@ -1,5 +1,5 @@
-//! The picture readers the build ships (`[candidate.projector]` of `pairs/candidates.toml`): the ten
-//! pins as the hub lists them, the row of each candidate finds its pin, and what the judge says of
+//! The picture readers the build ships (`[candidate.projector]` of `pairs/candidates.toml`): the
+//! eleven pins as the hub lists them, the row of each candidate finds its pin, and what the judge says of
 //! them on the classes of card the pairs are offered on. The facts are the hub's of 2026-11-15,
 //! checked by `scripts/check-pair-candidates.py`.
 
@@ -12,8 +12,9 @@ use crate::product::vision::{RowView, pinned};
 use std::path::Path;
 
 /// The pins: candidate, the repository the reader is fetched from, its file, its size and the first
-/// eight digits of its SHA-256.
-const PINS: [(&str, &str, &str, u64, &str); 10] = [
+/// eight digits of its SHA-256. Edge0 145B's is a file of its own folder (revision a19f88cc of
+/// `Edge0/Edge0-145B-q3k`), the very file the Strata pair of the same base model pins.
+const PINS: [(&str, &str, &str, u64, &str); 11] = [
     (
         "strata-swift-1-5-iq3-s",
         "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
@@ -84,6 +85,13 @@ const PINS: [(&str, &str, &str, u64, &str); 10] = [
         878_054_144,
         "e41cc032",
     ),
+    (
+        "edge0-145b-q3k",
+        "Edge0/Edge0-145B-q3k",
+        "mmproj-BF16.gguf",
+        907_543_008,
+        "b1a82259",
+    ),
 ];
 
 fn offer(id: &str) -> &'static Offer {
@@ -91,7 +99,7 @@ fn offer(id: &str) -> &'static Offer {
 }
 
 #[test]
-fn ten_candidates_pin_the_picture_reader_the_hub_lists_and_no_other_does() {
+fn eleven_candidates_pin_the_picture_reader_the_hub_lists_and_no_other_does() {
     for (id, repo, file, bytes, digest) in PINS {
         let reader = offer(id).reader().expect(id);
         assert_eq!(
@@ -134,12 +142,15 @@ fn the_reader_is_in_the_models_repository_unless_the_pin_names_another() {
     );
 }
 
-/// The row of `offer` as the setup writes it: its repository, its file.
+/// The row of `offer` as the setup writes it: its repository, its file; the row of a model that is
+/// a folder (Edge0's) names the folder.
 fn row_of(repo: &str, file: &str) -> RowView {
-    let text = format!(
-        "model_ref = {repo:?}\nfile = {:?}\n",
+    let place = if file.ends_with(".bin") {
+        repo.to_owned()
+    } else {
         format!("{repo}/{file}")
-    );
+    };
+    let text = format!("model_ref = {repo:?}\nfile = {place:?}\n");
     let row: toml::Value = toml::from_str(&text).expect("a row");
     RowView::of(&row, Path::new("/models"))
 }

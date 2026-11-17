@@ -11,9 +11,15 @@
 //! give such a row the options the shipped row states), and the engine's default context
 //! ([`FOLDER_CONTEXT`]). Such an offer is made for one setup and never listed, ranked or kept.
 //!
+//! **The picture reader** of the folder is the one the plan lists among its files (the
+//! `mmproj…gguf` the plan made a member): it is downloaded and verified with the other files, and
+//! the offer pins it (`Offer::projector`, in the folder's own repository) so that the chain's images
+//! step switches images on once the row is written, exactly as for the one-button pair of a
+//! candidate that pins a reader. A plan with no reader (a folder of an older revision) pins none.
+//!
 //! The plan is the hub's own listing read once: nothing here asks the hub or the disk.
 
-use super::candidate::{CandidateExtra, CandidateHeader};
+use super::candidate::{CandidateExtra, CandidateHeader, CandidateProjector};
 use super::chain::{SetupDone, SetupResult};
 use super::curation::Curation;
 use super::offer::Offer;
@@ -22,6 +28,7 @@ use super::types::{PlacementKind, QualityTier};
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::FitRule;
 use crate::product::ProductError;
+use crate::product::vision::{ReaderFile, choose, is_reader_name, prefer_of};
 use serde::Serialize;
 
 /// The memory (context) the folder's row is set up with, in tokens: `edge0-infer`'s own default,
@@ -63,12 +70,35 @@ pub(crate) fn resolved_for(
             sha256: file.sha256.clone(),
         })
         .collect();
+    offer.projector = reader_of(files);
     Some(Resolved {
         context: offer.context,
         placement: PlacementKind::Card,
         size_bytes: main.bytes,
         sha256: main.sha256.clone(),
         offer,
+    })
+}
+
+/// The picture reader among the plan's files, as the offer pins it: the one the engine's quant
+/// words choose, in the folder's own repository.
+fn reader_of(files: &[FolderFile]) -> Option<CandidateProjector> {
+    let readers: Vec<ReaderFile> = files
+        .iter()
+        .filter(|file| is_reader_name(file.path.rsplit('/').next().unwrap_or(&file.path)))
+        .map(|file| ReaderFile {
+            path: file.path.clone(),
+            bytes: file.bytes,
+        })
+        .collect();
+    let prefer = prefer_of(BackendKind::Edge0.capabilities().vision).unwrap_or(&[]);
+    let chosen = choose(&readers, prefer)?;
+    let file = files.iter().find(|file| file.path == chosen.path)?;
+    Some(CandidateProjector {
+        repo: None,
+        file: file.path.clone(),
+        size_bytes: file.bytes,
+        sha256: file.sha256.clone(),
     })
 }
 

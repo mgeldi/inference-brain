@@ -50,5 +50,9 @@ fn the_search_reads_what_the_models_folder_holds_and_the_room_its_disk_has() {
     assert_eq!(listed["free_bytes"], 777_000_000_000_u64);
     assert_eq!(listed["block"], serde_json::Value::Null);
     assert_eq!(listed["fit"]["basis"], "estimated");
-    assert_eq!(listed["files"], 16);
+    assert_eq!(listed["files"], 17);
+    assert_eq!(
+        listed["vision"], true,
+        "the folder holds its picture reader"
+    );
 }

@@ -3,17 +3,20 @@
 //!
 //! A row added from Hugging Face (`hf::register`) or from a file (`RegisterModel`) is looked at
 //! once its row is written. Nothing is done for an engine with no automatic default (NInfer's rows
-//! state `--vision` themselves; vLLM, FreeToken, Edge0 and PolyStrata have no switch), for a row
-//! that already reads images, and for a model whose own chat template says it reads none. The
+//! state `--vision` themselves; vLLM, FreeToken and PolyStrata have no switch), for a row that
+//! already reads images, and for a model whose own chat template says it reads none. The
 //! reader is then looked for as `SetVision` looks for it (a file added from this PC reaches no
 //! further than its folder, a download reaches the repository's listing), and **nothing is fetched
 //! unless images come on**: the reader's size decides first, by the rule of the design "Vision by
-//! default", section 3.2 (`product::vision::easy_resident`, `easy_on_demand`). "On" is then the same
+//! default", section 3.2 (`product::vision::easy_resident`, `easy_on_demand`; Edge0's reader runs
+//! on the processor and takes nothing of the card, so it is always easy). "On" is then the same
 //! write as the action's and can fail like it: that is kept as the word `failed` beside the error's
-//! own words, and the add itself stays as it was. Start at `ProductService::auto_vision`.
+//! own words (an Edge0 install without the reader program among them: the words say to reinstall
+//! it), and the add itself stays as it was. Start at `ProductService::auto_vision`.
 
 use super::{Reach, Reader, Search, Subject};
 use crate::backend_kind::artifacts::artifact_files;
+use crate::backend_kind::vision::VisionSwitch;
 use crate::model_file::gguf::{self, Want};
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
@@ -103,13 +106,12 @@ impl ProductService {
     /// Whether a reader of `reader_bytes` changes nothing of how the model is placed.
     fn easy(&self, subject: &Subject, reader_bytes: u64) -> bool {
         match subject.switch {
-            crate::backend_kind::vision::VisionSwitch::ProjectorAndFlag { .. } => {
-                plan::easy_on_demand(&subject.view)
-            }
-            crate::backend_kind::vision::VisionSwitch::ProjectorKey { .. } => {
-                self.easy_resident(&subject.view, reader_bytes)
-            }
-            _ => false,
+            VisionSwitch::ProjectorAndFlag { .. } => plan::easy_on_demand(&subject.view),
+            VisionSwitch::ProjectorKey { .. } => self.easy_resident(&subject.view, reader_bytes),
+            // A program of its own on the processor: nothing of it stands on the card, whatever
+            // the card is, so only the disk could say no.
+            VisionSwitch::ProjectorInTemplate(_) => true,
+            VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => false,
         }
     }
 

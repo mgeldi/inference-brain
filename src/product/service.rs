@@ -1872,6 +1872,8 @@ mod strata_own;
 mod tariff;
 pub(super) mod vision;
 #[cfg(test)]
+mod vision_edge0_tests;
+#[cfg(test)]
 mod vision_tests;
 use binding::catalog_state_of;
 pub(crate) use binding::{CatalogBinding, UserCatalog};

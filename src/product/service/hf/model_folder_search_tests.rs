@@ -92,7 +92,7 @@ fn the_search_lists_a_folder_as_the_folder_with_no_file_and_no_quant() {
     let q3k = &repo(&answer, Q3K)["model_folder"];
     assert_eq!(
         (q3k["files"].as_u64(), q3k["bytes"].as_u64()),
-        (Some(68), Some(105_367_159_157))
+        (Some(69), Some(106_274_702_165))
     );
     // The shipped candidate's own figures: its setup entry, and that this PC runs it.
     assert_eq!(
@@ -101,7 +101,11 @@ fn the_search_lists_a_folder_as_the_folder_with_no_file_and_no_quant() {
     );
     // No shipped candidate sets up the NVFP4 folder, so no verdict is made for it.
     let nvfp4 = &repo(&answer, NVFP4)["model_folder"];
-    assert_eq!(nvfp4["files"].as_u64(), Some(20));
+    assert_eq!(nvfp4["files"].as_u64(), Some(21));
+    assert_eq!(
+        (q3k["vision"].as_bool(), nvfp4["vision"].as_bool()),
+        (Some(true), Some(true))
+    );
     assert_eq!(nvfp4["setup"], Value::Null);
 }
 

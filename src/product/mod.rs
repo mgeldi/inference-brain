@@ -40,6 +40,7 @@ mod telemetry_support;
 mod types;
 mod vision;
 mod vision_edit;
+mod vision_wrapped;
 
 pub use crate::backends::builds::ProbeHold;
 pub use crate::control_error::Cause;
@@ -123,6 +124,8 @@ mod storage_tests;
 #[cfg(test)]
 mod telemetry_support_tests;
 #[cfg(test)]
+mod vision_edge0_tests;
+#[cfg(test)]
 mod vision_edit_tests;
 #[cfg(test)]
 mod vision_launch_tests;
@@ -130,3 +133,5 @@ mod vision_launch_tests;
 mod vision_tests;
 #[cfg(test)]
 mod vision_types_tests;
+#[cfg(test)]
+mod vision_wrapped_tests;

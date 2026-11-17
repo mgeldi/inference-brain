@@ -488,7 +488,9 @@ person who put the `vision` object into their own template. A start that states 
 before the running model stops when the reader program or the `mmproj` file is not there, and the
 words name the fix (an install made before this release has no reader program: "Reinstall the tested
 version" of the Engines page brings it, or switch images off). `/models` states `vision: true` for a
-launch that states images and `false` for one that does not.
+launch that states images and `false` for one that does not. A raw `--mmproj` in `args` is refused (the key is the row's way). The model page's switch writes and
+takes out the pair and the key, and the gateway turns a picture sent to a row that does not state
+images away in its own words.
 
 - `--model-option du=q8` or `du=q4`: the D/U projection file (Q8 is upstream's default on Linux and
   Windows);
@@ -1649,7 +1651,7 @@ that sizes its cache, because the download refuses a file it cannot verify and t
 needs the cache. For the other engines those are optional. Beyond that: `header.dense_bytes` and
 `header.table_bytes` together are at most the size of the model's files (`model.size_bytes` plus
 every `extra.size_bytes`); a `[candidate.projector]` belongs to an engine that loads a picture
-reader file (llama.cpp and Strata), names a `.gguf` file whose name says `mmproj`, and states its size
+reader file (llama.cpp, Strata and Edge0), names a `.gguf` file whose name says `mmproj`, and states its size
 and SHA-256; `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
 are stated together or not at all, with `1 <= expert_used_count <= expert_count`; a GGUF engine's
 `model.file` ends in `.gguf` (lowercase, as the downloader asks); and one `(model.repo, model.file, backend)` is listed once across the
@@ -1720,7 +1722,9 @@ the same kind the engine with the better place in the engine ranking stays.
   memory for it between pictures (Strata: the reader starts with the first picture and runs on the
   processor when the card has no room), so the second run counts none for it: a Strata pair is on
   wherever it is offered, its place and card figure are those without the reader, and only the
-  disk, which still counts the file, can leave images off. A pair set up by hand and a pair that
+  disk, which still counts the file, can leave images off. Edge0's reader is a program of its own
+  on the processor (about 1 GB of system memory, nothing of the card), so its pair is on wherever
+  it is offered in the same way, in the place it has without the reader. A pair set up by hand and a pair that
   fits nowhere state no `vision`. The setup decides again when it runs
   ([operation](operation.md#the-recommended-setup)), after the model is in place.
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
@@ -1854,7 +1858,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `context` | integer | yes | none | The memory (context) offered, in tokens, 1024 to 1048576, at most `header.context_length` when that is stated. |
 | `min_context` | integer | yes | none | Below this the pair is not offered, 1024 up to `context`. |
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
-| `projector` | table | no | none | The picture reader the model reads images with; see [`[candidate.projector]`](#candidateprojector). Only for an engine that loads a picture reader file (llama.cpp, Strata): the setup downloads it only when images are turned on. |
+| `projector` | table | no | none | The picture reader the model reads images with; see [`[candidate.projector]`](#candidateprojector). Only for an engine that loads a picture reader file (llama.cpp, Strata, Edge0): the setup downloads it only when images are turned on. |
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
 | `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. Only for an engine whose models are prepared (Strata), or for a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM, FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder here (the other shards, `config.json`, the tokenizer files). Such a candidate is set up by one button: the setup downloads the files side by side into `models/<owner>/<name>/` and the row names that folder. |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
@@ -1972,6 +1976,12 @@ states one is judged with and without the reader, and the setup turns images on 
 when that changes nothing of how the pair is placed ([the picture reader](#what-is-derived-and-never-stated));
 a candidate that states none reads no images here. The engine must load a reader file: it is refused
 for an engine that reads images without one (the weights carry it, or the engine decides by the model).
+The reader of an engine whose reader is a program of its own on the processor (Edge0's, started from
+the engine's launch template) counts nothing of the card, so such a pair has images on on every class
+it is offered on and only a full disk leaves them off. For a candidate that is a model folder
+(Edge0's, named by its `experts.bin`) the reader lies inside the folder: it is downloaded to
+`<models>/<owner>/<repo>/<file>`, beside the folder's own files, and `edge0-145b-q3k` pins the
+`mmproj-BF16.gguf` of revision `a19f88cc` of its repository (907,543,008 bytes).
 
 ```toml
 [candidate.projector]

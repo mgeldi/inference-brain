@@ -787,6 +787,8 @@ mod folder_disk_tests;
 mod folder_plan_hub_tests;
 #[cfg(test)]
 mod folder_plan_tests;
+#[cfg(test)]
+mod folder_reader_tests;
 #[cfg(all(test, unix))]
 mod folder_setup_tests;
 #[cfg(test)]

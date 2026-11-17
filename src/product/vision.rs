@@ -12,12 +12,14 @@
 //! `--vram-reserve-mib`; llama.cpp's `mmproj` key, the typed `vision.projector` (off needs a
 //! catalog with `schema = 2`; on an older one the `mmproj` key leaves the row instead) and a raw
 //! `--mmproj-url <url>` pair of `args`, which off takes out, because nothing typed stops it;
-//! NInfer's `--vision`. A raw `--mmproj` of `args` moves into the key first, because the typed `off`
-//! is refused next to it. Every other token of `args` stays where it is, and an edit that finds the
-//! row as it wants it changes nothing, so "on" twice is one change.
+//! NInfer's `--vision`; Edge0's `mmproj` key and the pair `--strata-arg --vision`
+//! (`vision_wrapped`), which off takes out and leaves the key. A raw `--mmproj` of `args` moves
+//! into the key first, because the typed `off` is refused next to it (Edge0's launch refuses a raw
+//! `--mmproj` altogether, and its edit leaves it alone). Every other token of `args` stays where it
+//! is, and an edit that finds the row as it wants it changes nothing, so "on" twice is one change.
 //!
-//! **The reader beside a model** ([`beside`]) is a `mmproj*.gguf` of the model's folder that is
-//! *this model's*: its name, with `mmproj`, the quantisation words and the marks taken out, is empty
+//! **The reader beside a model** ([`beside`]) is a `mmproj*.gguf` of the model's folder (of the
+//! model itself when the model is a folder, Edge0's) that is *this model's*: its name, with `mmproj`, the quantisation words and the marks taken out, is empty
 //! or part of the model file's name (`mmproj-gemma-3-27b-it-F16.gguf` for `gemma-3-27b-it-Q4_K_M.gguf`,
 //! never `mmproj-gemma-3-12b-it-F16.gguf`). Readers that differ in more than the quantisation are
 //! told apart by their header, the reader projecting to the width of the model's embeddings
@@ -31,7 +33,7 @@
 //! Start at [`edit_row`] and [`offer`].
 
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::vision::VisionSwitch;
+use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
 use crate::launch::argv::{
     has_option, last_option_value, matches_abbreviation, names_option_abbreviated, split_options,
 };
@@ -45,6 +47,7 @@ use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
 use crate::model_file::chat_template::metadata_of;
 use crate::model_file::gguf::GgufFacts;
 use crate::product::types::{VisionOffer, VisionReader, VisionSwitchWord};
+use crate::product::vision_wrapped as wrapped;
 use crate::protocol::models::FitVerdict;
 use crate::sync::LockExt;
 use std::cmp::Reverse;
@@ -176,11 +179,16 @@ fn is_quant(piece: &str) -> bool {
 
 /// The reader that lies in the folder of the model file `model` and is its own (see the module
 /// header), chosen among its quantisations by `prefer`, and its size. A model that is not there has
-/// no folder to look in. One reader that qualifies by its name is taken whatever its header says (a
-/// legacy converter wrote CLIP's own width there); several that differ are told apart by the header,
-/// and are none of them when it does not single one out.
+/// no folder to look in; a model that is a folder (Edge0's released folder) holds its reader inside
+/// itself, and its own name is the model's. One reader that qualifies by its name is taken whatever
+/// its header says (a legacy converter wrote CLIP's own width there); several that differ are told
+/// apart by the header, and are none of them when it does not single one out.
 pub(crate) fn beside(model: &Path, prefer: &[&str]) -> Option<(PathBuf, u64)> {
-    let folder = model.parent().filter(|_| model.is_file())?;
+    let folder = if model.is_dir() {
+        model
+    } else {
+        model.parent().filter(|_| model.is_file())?
+    };
     let model_name = plain_name(&model.file_name()?.to_string_lossy());
     let mut readers: BTreeMap<String, Vec<ReaderFile>> = BTreeMap::new();
     for file in std::fs::read_dir(folder)
@@ -236,24 +244,28 @@ pub(crate) fn prefer_of(switch: VisionSwitch) -> Option<&'static [&'static str]>
         VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. } => {
             Some(prefer)
         }
-        // Off until the switch work of the Edge0 reader fills it (`TemplateReader::prefer`).
-        VisionSwitch::ProjectorInTemplate(_)
-        | VisionSwitch::Flag { .. }
-        | VisionSwitch::Own
-        | VisionSwitch::None => None,
+        VisionSwitch::ProjectorInTemplate(declared) => Some(declared.prefer),
+        VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => None,
     }
 }
 
 /// A picture reader a shipped pair pins for the row, when the row is the model of such a pair: the
 /// row came from the candidate's repository and its file ends in the candidate's file, as
-/// `pairs::world::available_row` finds the row of a candidate.
+/// `pairs::world::available_row` finds the row of a candidate. The row of a model that is a folder
+/// (Edge0's released folder, named by its `experts.bin`) is the folder itself, so it ends in the
+/// candidate's repository path; the reader is downloaded into that same folder of the models folder
+/// (`hf::projector::fetch` writes `<repo>/<file>`, and the folder's own files lie at `<repo>/…`).
 pub(crate) fn pinned(row: &RowView) -> Option<ReaderDownload> {
     let repo = row.repo.as_deref()?;
     super::pairs::shipped_candidates()
         .iter()
         .find(|offer| {
-            let file = offer.file.split('/').collect::<PathBuf>();
-            offer.repo == repo && row.file.ends_with(file)
+            let place = if offer.is_folder() {
+                offer.repo.as_str()
+            } else {
+                offer.file.as_str()
+            };
+            offer.repo == repo && row.file.ends_with(place.split('/').collect::<PathBuf>())
         })
         .and_then(super::pairs::Offer::reader)
 }
@@ -318,10 +330,13 @@ impl RowView {
             VisionSwitch::ProjectorAndFlag { flag, .. } => {
                 self.reader.is_some() && has_option(&self.args, flag)
             }
+            // The row's `mmproj` and the flag behind the wrapper, as `ProjectorAndFlag` reads the
+            // bare flag: a bare `--vision` is no word of Edge0's.
+            VisionSwitch::ProjectorInTemplate(declared) => {
+                self.reader.is_some() && wrapped::states(&self.args, declared)
+            }
             VisionSwitch::Flag { flag } => has_option(&self.args, flag),
-            // Off until the switch work of the Edge0 reader fills it: the row's `mmproj` and the
-            // wrapped `--vision`, read as `ProjectorAndFlag` reads the bare flag.
-            VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::Own | VisionSwitch::None => false,
+            VisionSwitch::Own | VisionSwitch::None => false,
         }
     }
 }
@@ -398,9 +413,8 @@ pub(crate) fn edit_row(
             projector_and_flag(row, flag, change, reserve_mib);
         }
         VisionSwitch::Flag { flag } => flag_only(row, flag, change),
-        // Off until the switch work of the Edge0 reader fills it: the `mmproj` key and the wrapped
-        // `--vision` pair, and no other word of `args`.
-        VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::Own | VisionSwitch::None => {}
+        VisionSwitch::ProjectorInTemplate(declared) => in_template(row, declared, change),
+        VisionSwitch::Own | VisionSwitch::None => {}
     }
     *row != before
 }
@@ -472,6 +486,22 @@ fn projector_and_flag(row: &mut Row, flag: &str, change: &Change, reserve_mib: u
     put_args(row, args);
 }
 
+/// Edge0: the key names the reader, and the pair `--strata-arg --vision` of `args` states the
+/// images; the launcher writes the engine's launch template from them. Nothing else is needed (no
+/// bound on the image and no reserve: the reader runs on the processor). "Off" takes the pair out
+/// and leaves the key, so that "on" finds the file again; a row that states the pair already, in
+/// whatever spelling, is not given a second one, and no other word of `args` moves.
+fn in_template(row: &mut Row, declared: &TemplateReader, change: &Change) {
+    let args = args_of(row);
+    match change {
+        Change::On { reader } => {
+            put_reader(row, reader.as_deref());
+            put_args(row, wrapped::with_flag(args, declared));
+        }
+        Change::Off | Change::OffByKey => put_args(row, wrapped::without_flag(args, declared)),
+    }
+}
+
 /// NInfer: the flag is the whole switch, the weights carry the reader.
 fn flag_only(row: &mut Row, flag: &str, change: &Change) {
     let mut args = args_of(row);
@@ -530,17 +560,16 @@ fn table_in<'a>(parent: &'a mut Row, name: &str) -> Option<&'a mut Row> {
 }
 
 /// What the model page is told of the images switch of a row: the engine's way, whether the model
-/// reads images at all, and the reader "on" loads. `None` for a kind this build does not know, and
-/// for Edge0 until its switch is live.
+/// reads images at all, and the reader "on" loads. `None` for a kind this build does not know.
 pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> {
     let view = RowView::of(row, model_dir);
     let switch = view.kind?.capabilities().vision;
     let (can, reader) = match switch {
-        // No offer until the switch work of the Edge0 reader fills it: the page reads the engine
-        // from its kind and draws no switch, as for an engine with no way to read images.
-        VisionSwitch::ProjectorInTemplate(_) => return None,
         VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. } => {
             projector_offer(&view, prefer, switch)
+        }
+        VisionSwitch::ProjectorInTemplate(declared) => {
+            projector_offer(&view, declared.prefer, switch)
         }
         VisionSwitch::Flag { flag } => {
             let says =
@@ -590,9 +619,20 @@ fn projector_offer(
     let can = if reader.is_some() || view.reader.is_some() || view.names_projector_url() {
         Some(true)
     } else {
-        file_facts(&view.file).and_then(|facts| facts.reads_images)
+        file_facts(&header_file(view, switch)).and_then(|facts| facts.reads_images)
     };
     (can, reader)
+}
+
+/// The file whose header says what the model reads: the model file itself, or, for a model that is
+/// a folder, the text model inside it that the engine's reader is started with.
+fn header_file(view: &RowView, switch: VisionSwitch) -> PathBuf {
+    match switch {
+        VisionSwitch::ProjectorInTemplate(declared) if view.file.is_dir() => {
+            view.file.join(declared.text_model)
+        }
+        _ => view.file.clone(),
+    }
 }
 
 /// The size of the file at `path`, `None` when it is not a file.

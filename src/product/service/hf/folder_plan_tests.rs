@@ -70,7 +70,8 @@ fn a_listing_gives_every_member_what_it_proves_and_names_what_it_leaves_out() {
         .map(|member| member.path.as_str())
         .collect();
     assert_eq!(paths, folder.members(), "every member, by path");
-    assert_eq!((model.files as usize, model.bytes), (16, folder.bytes()));
+    assert_eq!((model.files as usize, model.bytes), (17, folder.bytes()));
+    assert!(model.vision, "the folder holds its picture reader");
     for member in &model.members {
         let proof = match folder.git.iter().find(|(path, _)| *path == member.path) {
             // a small file: the git object id of its bytes
@@ -83,7 +84,7 @@ fn a_listing_gives_every_member_what_it_proves_and_names_what_it_leaves_out() {
     assert_eq!(
         model.left_out,
         folder.left_out(),
-        "README, pictures, the licence texts, the start script, the picture reader and the notes"
+        "README, pictures, the licence texts, the start script and the notes"
     );
     assert_eq!(
         (model.revision.as_deref(), model.block),

@@ -12,11 +12,16 @@
 //!
 //! An engine that starts its reader on demand (`VisionSwitch::reader_on_demand`: Strata, whose
 //! candidates state no batch) holds nothing of it on the card between pictures, so the second run
-//! counts none there: such a pair is on wherever it is offered, and only the disk can say no.
+//! counts none there: such a pair is on wherever it is offered, and only the disk can say no. So is
+//! a reader that is a program of its own on the processor (`VisionSwitch::reader_on_processor`:
+//! Edge0's, about a gigabyte of system memory and nothing of the card), which is why the pair of
+//! Edge0 145B is on on every class it is offered on.
 //! The ranking states the decision on the pair (`Pair::vision`), and an `on` pair is the pair with
 //! the reader counted: its card figure and its download include it, so the wizard's bar agrees with
 //! the model's row once it is set up. The chain decides again when it runs (`images_now`), after the
-//! model is in place, from the same arithmetic on the machine as it is then.
+//! model is in place, from the same arithmetic on the machine as it is then; for a reader on the
+//! processor it asks the disk alone, because no placement of the pair can change (and a model
+//! folder no candidate sets up states no figures to place it by).
 
 use super::judge::{self, Pools};
 use super::offer::Offer;
@@ -62,8 +67,9 @@ struct Decision {
 fn decide(offer: &Offer, room: &Room<'_>, first: &Placed<'_>) -> Option<Decision> {
     let reader = offer.reader()?;
     let here = room.holds(offer, &reader);
-    let on_demand = offer.backend.capabilities().vision.reader_on_demand();
-    let projector = if on_demand {
+    let switch = offer.backend.capabilities().vision;
+    let off_the_card = switch.reader_on_demand() || switch.reader_on_processor();
+    let projector = if off_the_card {
         ProjectorBytes::Absent
     } else {
         ProjectorBytes::Known(reader.bytes)
@@ -186,16 +192,19 @@ pub(super) fn settle(world: &World<'_>, offer: &Offer, pair: &mut Pair) {
 pub(super) fn images_now(offer: &Offer, facts: &ProductSnapshot) -> ImagesNow {
     let mut pools = Pools::of(&Machine::of(&facts.hardware));
     pools.commit_free_mib = super::limiting_commit_mib(host_memory());
-    let Some(placement) = judge::place(offer, &pools) else {
-        return ImagesNow::Off;
-    };
-    let cautions = judge::cautions(offer, &placement, &pools);
     let room = Room {
         pools: &pools,
         models: &facts.catalog.models,
         models_dir: Some(&facts.paths.models),
         free_disk_bytes: free_disk_bytes(&facts.paths.models),
     };
+    if offer.backend.capabilities().vision.reader_on_processor() {
+        return disk_only(offer, &room);
+    }
+    let Some(placement) = judge::place(offer, &pools) else {
+        return ImagesNow::Off;
+    };
+    let cautions = judge::cautions(offer, &placement, &pools);
     let first = Placed {
         placement: &placement,
         cautions: &cautions,
@@ -208,6 +217,25 @@ pub(super) fn images_now(offer: &Offer, facts: &ProductSnapshot) -> ImagesNow {
             ..
         }) => ImagesNow::DiskShort,
         _ => ImagesNow::Off,
+    }
+}
+
+/// The decision for a reader that is a program of its own on the processor: it changes nothing of how
+/// the pair is placed, so the judge is not asked (a folder no candidate sets up states no figures
+/// to place it by, and its reader is as easy as the shipped pair's), and only the disk can say no.
+fn disk_only(offer: &Offer, room: &Room<'_>) -> ImagesNow {
+    let Some(reader) = offer.reader() else {
+        return ImagesNow::Off;
+    };
+    let added = if room.holds(offer, &reader) {
+        0
+    } else {
+        reader.bytes
+    };
+    if added > 0 && judge::disk_short(added, room.free_disk_bytes) {
+        ImagesNow::DiskShort
+    } else {
+        ImagesNow::On
     }
 }
 

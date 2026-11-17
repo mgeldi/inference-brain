@@ -66,10 +66,11 @@ another origin will not work.
 - `engine` is one of `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`.
   What the request accepts beyond chat completions depends on it.
 - `vision` says whether the model's launch reads images: `true` when it loads a picture reader,
-  `false` when it runs without one (it cannot read an image sent to it: PolyStrata and Edge0 never
-  do), and `null` when the engine decides by the model whether it does and the port does not know
-  (vLLM, FreeToken). A client that sends images picks
-  an entry with `true`, and with `null` sends the image and reads the engine's answer.
+  `false` when it runs without one (it cannot read an image sent to it: PolyStrata never does; an
+  Edge0 model does while its images are on, which its page switches, and not otherwise), and `null`
+  when the engine decides by the model whether it does and the port does not know (vLLM,
+  FreeToken). A client that sends images picks an entry with `true`, and with `null` sends the image
+  and reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.
 
@@ -100,6 +101,14 @@ Either send the request without the image, or name a model whose entry says `"vi
 the model runs with images off, a person can switch on "Understand images (Vision)" on its page in
 Inference Brain; an agent cannot. An entry with `"vision": null` (the engine decides by the model)
 is sent the image as you wrote it, and its own answer is what you read.
+
+An Edge0 model reads images when its page has "Understand images (Vision)" on (it is on when the
+model was set up from a released folder that holds its picture reader, and the page switches it on
+for any other Edge0 folder). The picture reader is a program that runs on the processor beside the
+engine and takes no GPU memory. Edge0's server forwards the request to its engine unchanged. An
+answer that comes back empty with a model that thinks is usually a small `max_tokens` spent on the reasoning,
+not a refusal of the picture: raise `max_tokens`, or send `"reasoning_effort": "none"`. The
+thinking level the person set on the model's page applies when a request names none.
 
 `usage` in a non-streamed answer is the engine's own object.
 

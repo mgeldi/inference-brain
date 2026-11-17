@@ -158,7 +158,7 @@ fn a_plan_that_holds_starts_the_chain_at_the_engine_and_the_log_names_what_was_l
     let log = std::fs::read_to_string(&job.log_path).expect("the setup's log");
     assert!(
         log.contains(&format!(
-            "Folder {REPO} at commit {COMMIT}: 16 files of the model {MODEL}"
+            "Folder {REPO} at commit {COMMIT}: 17 files of the model {MODEL}"
         )),
         "{log}"
     );
