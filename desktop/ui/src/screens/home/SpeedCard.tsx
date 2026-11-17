@@ -89,7 +89,7 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
   const latestAtMs = view.latest === null ? endMs : view.latest.atMs;
   const stale = !fromRequests && view.latest !== null && endMs - latestAtMs > STALE_MS;
   const rangeText = format.duration(rangeMs);
-  const depth = decode === null ? null : t('home.speed.depth', { size: tokensShort(decode.depthTokens, format, t('unit.thousand')) });
+  const depth = decode === null ? null : t('home.speed.depth', { size: tokensShort(decode.depthTokens, format, t('unit.thousand'), t('unit.million')) });
   const mark = (approximate: boolean): string => (approximate ? `${APPROXIMATE}${NBSP}` : '');
   /** A summary never reads "no number": the hero answers for an average the range does not have. */
   const averageNumber = average ?? hero ?? 0;

@@ -24,8 +24,9 @@ use std::time::{Duration, Instant};
 
 use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::{SessionLanguage, Theme};
-use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
+use inference_brain::desktop::preview::ProfilePreview;
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_edits::StagedEdits;
 use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::scan;
 use inference_brain::desktop::tray::TrayAction;
@@ -672,7 +673,7 @@ impl Bridge for Shell {
     fn profile_preview(
         &self,
         model_key: String,
-        edits: Vec<KnobEdit>,
+        edits: StagedEdits,
         args: Option<Vec<String>>,
         reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, ShellError> {

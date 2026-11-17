@@ -262,7 +262,7 @@ test('M3: the same file at 262K, 500K and 1M stands together, the largest contex
     .poll(() => listedModels(page).then((all) => all.slice(0, 4)))
     .toEqual(order('Halo E4B', 'Gale Code 24B', 'Cinder 27B', 'Ember Flash'));
   const contexts = await rows(page).evaluateAll((all) => all.slice(0, 3).map((row) => (row.querySelectorAll('td')[5]?.textContent ?? '').trim()));
-  expect(contexts).toEqual(order('1.024K', '500K', '256K'));
+  expect(contexts).toEqual(order('1M', '500K', '256K'));
   await settled(page);
   await shot(page, 'variants-list-de');
 

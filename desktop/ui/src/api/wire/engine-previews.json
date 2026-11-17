@@ -16,6 +16,12 @@
         "tokens": 32768,
         "widened_by_rope_scaling": false
       },
+      "context_reach": {
+        "trained_tokens": 32768,
+        "row": "none",
+        "family": null,
+        "extension": null
+      },
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -23,7 +29,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "fits",
@@ -698,6 +705,12 @@
         "tokens": 40960,
         "widened_by_rope_scaling": false
       },
+      "context_reach": {
+        "trained_tokens": 40960,
+        "row": "none",
+        "family": null,
+        "extension": null
+      },
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -705,7 +718,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "unknown"
@@ -855,7 +869,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "fits",
@@ -1151,6 +1166,12 @@
         "tokens": 40960,
         "widened_by_rope_scaling": false
       },
+      "context_reach": {
+        "trained_tokens": 40960,
+        "row": "none",
+        "family": null,
+        "extension": null
+      },
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -1158,7 +1179,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "unknown"
@@ -1325,6 +1347,12 @@
         "tokens": 262144,
         "widened_by_rope_scaling": false
       },
+      "context_reach": {
+        "trained_tokens": 262144,
+        "row": "none",
+        "family": null,
+        "extension": null
+      },
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -1332,7 +1360,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "unknown"
@@ -1409,7 +1438,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "unknown"
@@ -1757,7 +1787,8 @@
       },
       "ram": {
         "total_mib": 64000,
-        "free_mib": 50000
+        "free_mib": 50000,
+        "reserve_mib": 4096
       },
       "verdict": {
         "state": "unknown"

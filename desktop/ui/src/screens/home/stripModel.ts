@@ -164,7 +164,7 @@ function figuresOf(input: StripInput, i18n: I18n): StripFigure[] {
         : latest === null
           ? null
           : format.number(latest.value, 0);
-  const depth = decode === null ? null : t('home.strip.depth', { size: tokensShort(decode.depthTokens, format, t('unit.thousand')) });
+  const depth = decode === null ? null : t('home.strip.depth', { size: tokensShort(decode.depthTokens, format, t('unit.thousand'), t('unit.million')) });
   const speedTip =
     decode !== null
       ? t('home.strip.tpsTip', { count: format.number(decode.requests), depth: depth ?? '' })
@@ -236,7 +236,7 @@ function subOf(input: StripInput, i18n: I18n): string | null {
   const parts: readonly (string | null)[] = [
     shownQuant(row) === '' ? null : shownQuant(row),
     parametersOf(row.display_name),
-    context === null ? null : t('home.strip.context', { size: tokensShort(context, format, t('unit.thousand')) }),
+    context === null ? null : t('home.strip.context', { size: tokensShort(context, format, t('unit.thousand'), t('unit.million')) }),
     engineOf(row, i18n),
   ];
   const line = parts.filter((part): part is string => part !== null && part !== '');

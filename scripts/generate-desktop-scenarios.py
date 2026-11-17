@@ -1146,7 +1146,9 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
                      "engine_mib": engine, "other_mib": 0, "total_mib": total},
         "max_context": None,
         "gpu": {"total_mib": card, "free_mib": free, "held_by_model_mib": held},
-        "ram": {"total_mib": ram_mib, "free_mib": ram_mib - 8192},
+        # The reserve every judgement of system memory keeps free (`launcher::fit::ram_margin`): 4 GiB,
+        # or a twentieth of the memory where that is more.
+        "ram": {"total_mib": ram_mib, "free_mib": ram_mib - 8192, "reserve_mib": max(4096, ram_mib // 20)},
         "verdict": verdict,
         "knobs": knobs_of(row, context),
         "effective_args": command_of(row),

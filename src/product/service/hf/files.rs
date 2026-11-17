@@ -34,6 +34,7 @@ use super::model_folder::{self, Entry, ModelFolder, Proof};
 use super::text::plain_text;
 use super::{Endpoint, HfError, Hub, MAX_MODEL_BYTES};
 use crate::human;
+use crate::launcher::fit::ram_margin;
 use crate::product::types::HardwareInventory;
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
@@ -41,6 +42,16 @@ use std::cmp::Ordering;
 /// The bytes kept free of the device for the key/value cache, the engine and its buffers. It is a
 /// stated constant of the recommendation, not a measurement: the reason says how much was kept.
 const FIT_HEADROOM_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+
+/// What a fit keeps free of `budget`: the device's headroom, and for the host's own memory (no
+/// card) the reserve every judgement of system memory keeps ([`ram_margin::reserve_bytes`]) when
+/// that is more.
+fn headroom_of(budget: &FitBudget) -> u64 {
+    match budget.gpu {
+        Some(_) => FIT_HEADROOM_BYTES,
+        None => FIT_HEADROOM_BYTES.max(ram_margin::reserve_bytes(budget.bytes)),
+    }
+}
 
 /// The most characters of a licence the client keeps: it is an author's word, shown as it is.
 const MAX_LICENCE_CHARS: usize = 64;
@@ -240,7 +251,8 @@ impl RepoFiles {
 
     /// The largest quant of this repository that fits `budget`, with the reason.
     pub(super) fn fit(&self, budget: &FitBudget) -> QuantFit {
-        let usable = budget.bytes.saturating_sub(FIT_HEADROOM_BYTES);
+        let headroom = headroom_of(budget);
+        let usable = budget.bytes.saturating_sub(headroom);
         let fitting = self
             .models()
             .filter(|f| f.bytes <= usable)
@@ -250,7 +262,7 @@ impl RepoFiles {
             chosen: fitting.cloned(),
             reason,
             budget: budget.clone(),
-            reserve_bytes: FIT_HEADROOM_BYTES,
+            reserve_bytes: headroom,
         }
     }
 
@@ -269,7 +281,7 @@ impl RepoFiles {
             human::bytes(budget.bytes),
             budget.gpu.as_deref().unwrap_or("the system memory"),
             human::bytes(usable),
-            human::bytes(FIT_HEADROOM_BYTES)
+            human::bytes(headroom_of(budget))
         );
         match fitting {
             Some(chosen) => {

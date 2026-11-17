@@ -20,6 +20,7 @@ import { fixtureCosts } from './fixtureCosts';
 import type { CostCandidate, CostsApi } from './costs';
 import { withLogin } from './fixtureLogin';
 import { withEngineRow } from './fixtureEngine';
+import { withReachRow } from './fixtureReach';
 import { withStrataRow } from './fixtureStrata';
 import { VisionFixture, type VisionHost } from './fixtureVision';
 import type { StagedReader } from './vision';
@@ -288,7 +289,7 @@ class Fixture implements FixtureApi, FixtureHandle {
   /** `document` with the scenario's model made the Strata row the page asked for (`?engine=strata`), if it did. */
   private restyled(document: Dashboard): Dashboard {
     const model = this.current.preview?.model ?? null;
-    return withEngineRow(withStrataRow(document, model, this.expertOptions.strata ?? null), model, this.expertOptions.engine ?? null);
+    return withReachRow(withEngineRow(withStrataRow(document, model, this.expertOptions.strata ?? null), model, this.expertOptions.engine ?? null), model, this.expertOptions.reach ?? null);
   }
 
   /** `dashboard` moved so that its `sampled_at_ms` is the present, with the roles the actions left. */
@@ -367,13 +368,13 @@ class Fixture implements FixtureApi, FixtureHandle {
   }
 
   /** The scenario's preview document, for the model asked for and moved by the staged edits (`fixtureModelDetail.ts`). */
-  async preview(modelKey: string, edits: readonly KnobEdit[], reader?: StagedReader): Promise<ProfilePreview> {
+  async preview(modelKey: string, edits: readonly KnobEdit[], reader?: StagedReader, unset?: readonly string[]): Promise<ProfilePreview> {
     this.recorded.push(`preview ${modelKey}`);
     const document = await this.previewDocument(modelKey);
     if (document === null) {
       throw new IbError('refused', 'This scenario has no catalog row to preview.');
     }
-    const view = this.expertView(document, modelKey, edits, null, reader);
+    const view = this.expertView(document, modelKey, edits, null, reader, unset);
     // A board that names the model and none of its memory (`windows`, WDDM) is served as it reads.
     const board = this.dashboardNow?.gpu;
     const asRead = board?.model_pid != null && board.model_memory_mib == null;
@@ -390,9 +391,9 @@ class Fixture implements FixtureApi, FixtureHandle {
   }
 
   /** The preview of `modelKey` over the row's raw arguments, or over `args` while they are being typed (`fixtureExpert.ts`). */
-  private expertView(document: ProfilePreview, modelKey: string, edits: readonly KnobEdit[], args: readonly string[] | null, reader?: StagedReader): ProfilePreview {
+  private expertView(document: ProfilePreview, modelKey: string, edits: readonly KnobEdit[], args: readonly string[] | null, reader?: StagedReader, unset?: readonly string[]): ProfilePreview {
     const base = modelPreview(document, { modelKey, edits, product: this.product, dashboard: this.dashboardNow === null ? null : this.fresh(this.dashboardNow), search: this.search, ...(reader === undefined ? {} : { reader }) });
-    return expertPreview(base, { modelKey, edits, args: args ?? savedArgsOf(this.product, modelKey), product: this.product, dashboard: this.dashboardNow === null ? null : this.restyled(this.dashboardNow), strata: this.expertOptions.strata, engine: this.expertOptions.engine });
+    return expertPreview(base, { modelKey, edits, args: args ?? savedArgsOf(this.product, modelKey), product: this.product, dashboard: this.dashboardNow === null ? null : this.restyled(this.dashboardNow), strata: this.expertOptions.strata, engine: this.expertOptions.engine, reach: this.expertOptions.reach, basis: this.expertOptions.basis, ...(unset === undefined ? {} : { unset }) });
   }
 
   /** The scenario's own document; a row the setup registered has none there, so it takes the ready scenario's on an empty card. */
@@ -972,10 +973,10 @@ class Fixture implements FixtureApi, FixtureHandle {
 
   /** What the Expert view reads beyond the preview (`expert.ts`); `?expert=off` is a daemon that has none of it. */
   private readonly expertSlice = expertSlice(
-    (modelKey, edits, args, reader) => {
+    (modelKey, edits, args, reader, unset) => {
       const document = this.current.preview;
       if (document === null) throw new IbError('refused', 'This scenario has no catalog row to preview.');
-      return this.expertView(document, modelKey, edits, args, reader);
+      return this.expertView(document, modelKey, edits, args, reader, unset);
     },
     (modelKey) => factsOf(modelKey, this.dashboardNow?.models.models.find((row) => row.key === modelKey)?.engine_family ?? '', this.expertOptions.sparse),
   );

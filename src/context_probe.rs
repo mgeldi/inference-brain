@@ -758,6 +758,8 @@ mod gguf_tests;
 mod limits_tests;
 
 #[cfg(test)]
+mod row_ceiling_tests;
+#[cfg(test)]
 mod status_tests;
 
 #[cfg(all(test, unix))]

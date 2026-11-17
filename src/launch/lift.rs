@@ -8,7 +8,8 @@
 //! render cannot reproduce (`ordered`) or that a raw argument of another name sets too
 //! (`carriers`); editing such a field is refused. A slot count the row does not state is the
 //! engine's, and a lift never states it. A JSON object argument is edited key by key.
-//! Lifting writes nothing: the caller renders the result and shows it first (Q9).
+//! Lifting writes nothing: the caller renders the result and shows it first (Q9). The opposite
+//! move, a field that leaves the row, is [`unset`].
 //!
 //! A leaf of the catalog and of the backend adapters: it names `backend_kind` and the profile.
 
@@ -22,6 +23,10 @@ use crate::backend_kind::knobs::{Knob, KnobDecl, Precedence, RowKey, ValueRule};
 use crate::config::schema_v2::SlotPolicy;
 use crate::config::{ModelConfig, Profile};
 use std::borrow::Cow;
+
+mod unset;
+
+pub(crate) use unset::unset;
 
 /// The edit of one declared field. `value` is written the way the profile or the engine writes it
 /// (`mtp` or `draft-mtp`, `fit` or `on`); the field's `ValueRule` judges the engine's spelling.

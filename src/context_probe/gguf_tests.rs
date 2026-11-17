@@ -113,6 +113,7 @@ fn kv_mib_per_token_uses_metadata_dimensions_and_cache_types() {
         embedding_length: Some(4_096),
         key_length: Some(128),
         value_length: Some(128),
+        ..GgufMetadata::default()
     };
 
     let mib = kv_mib_per_token_from_metadata(&metadata, "K=q8_0,V=turbo4").unwrap();
@@ -161,6 +162,7 @@ fn per_layer_head_counts_leave_the_probe_the_values_the_old_reader_gave_it() {
         embedding_length: Some(5_376),
         key_length: Some(256),
         value_length: Some(256),
+        ..GgufMetadata::default()
     };
     assert_eq!(metadata, old);
     assert_eq!(read_gguf_metadata_from_bytes(&plain.bytes()).unwrap(), old);

@@ -8,6 +8,7 @@
 import { InfoBubble } from '../../components/ui/InfoBubble';
 import { Slider } from '../../components/ui/Slider';
 import { PriceChip } from '../../components/state/PriceChip';
+import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
 import { EN_DASH, SPACE } from '../../lib/symbols';
@@ -16,6 +17,8 @@ import { fitsUpTo, toneOfVerdict } from './costs';
 import { controlId } from './controls';
 import { placementOf } from './expert/profile';
 import { liftSentence } from './liftWords';
+import { inZone } from './reach';
+import { reachWords, type ReachWords } from './reachWords';
 import type { ModelDetail } from './useModelDetail';
 import { kText } from './words';
 import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
@@ -92,10 +95,68 @@ function emptyCardLine(i18n: I18n, detail: ModelDetail, tokens: number): Line | 
   return { text: t('modelDetail.price.limitSpill', { size, placement: word }), className: 'text-fg-3' };
 }
 
+/** The stops as the slider draws them: label, what a screen reader hears, the card's tone, and whether the stop is past the length the model was trained for. */
+function sliderStops(i18n: I18n, detail: ModelDetail, limit: number | null, spill: boolean) {
+  return detail.stops.map((stop) => {
+    const zone = inZone(detail.reach, stop);
+    const size = kText(i18n, stop);
+    return {
+      label: size,
+      valueText: i18n.t(zone ? 'modelDetail.context.valueTextExtended' : 'modelDetail.context.valueText', { size }),
+      tone: limit !== null && stop > limit ? (spill ? ('offload' as const) : ('over' as const)) : undefined,
+      ...(zone ? { zone: 'extended' as const } : {}),
+    };
+  });
+}
+
+/** The information bubble: what the memory is, and, where an extension is on offer, what it does and who describes it. */
+function memoryInfo(i18n: I18n, words: ReachWords) {
+  return (
+    <InfoBubble label={i18n.t('modelDetail.context.infoLabel')}>
+      {i18n.t('modelDetail.context.info')}
+      {words.info.map((paragraph) => (
+        <span key={paragraph} className="mt-1.5 block break-words [overflow-wrap:anywhere]">
+          {paragraph}
+        </span>
+      ))}
+    </InfoBubble>
+  );
+}
+
+/** The line under the slider: what the memory holds, what runs now and, past the trained length, how the extension stands. */
+function helperOf(i18n: I18n, detail: ModelDetail, tokens: number, words: ReachWords): string {
+  const { t, format } = i18n;
+  const gate = detail.contextAvailability;
+  if (gate.kind === 'raw') return t('modelDetail.context.rawHelper', { arg: gate.arg });
+  if (gate.kind === 'locked') return liftSentence(i18n, gate);
+  if (gate.kind === 'absent') return t('modelDetail.context.absent');
+  const holds = t(`modelDetail.context.holds.${holdsOf(tokens)}`);
+  const base = t('modelDetail.context.helper', { words: format.number(wordsOf(tokens)), holds });
+  const { runningContext } = detail;
+  const running = runningContext !== null && runningContext !== tokens ? t('modelDetail.context.running', { context: kText(i18n, runningContext) }) : null;
+  return [base, words.sentence, running].filter((part): part is string => part !== null).join(SPACE);
+}
+
+/** The value beside the title: the memory, its unit, a mark when it is extended, and what it costs. */
+function valueOfMemory(i18n: I18n, detail: ModelDetail, tokens: number) {
+  const { t } = i18n;
+  return (
+    <>
+      <b>{kText(i18n, tokens)}</b>
+      {SPACE}
+      {t('modelDetail.context.tokens')}
+      {SPACE}
+      <span className="text-fg-3">{t('modelDetail.context.term')}</span>
+      {detail.extended ? <Tag className="ml-2 align-middle">{t('modelDetail.context.extended.badge')}</Tag> : null}
+      {memoryChip(i18n, detail)}
+    </>
+  );
+}
+
 export function ContextControl({ detail }: { readonly detail: ModelDetail }) {
   const i18n = useI18n();
-  const { t, format } = i18n;
-  const { stops, contextIndex, contextAvailability: gate, runningContext } = detail;
+  const { t } = i18n;
+  const { stops, contextIndex, runningContext } = detail;
   // A row that states no memory has no stop to stand at: the control says so and draws none.
   if (contextIndex === null) {
     return (
@@ -105,58 +166,37 @@ export function ContextControl({ detail }: { readonly detail: ModelDetail }) {
       </div>
     );
   }
+  const gate = detail.contextAvailability;
   const tokens = stops[contextIndex] ?? 0;
-  const raw = gate.kind === 'raw';
-  const off = gate.kind === 'absent' || gate.kind === 'locked' || detail.apply.busy;
-  const holds = t(`modelDetail.context.holds.${holdsOf(tokens)}`);
-  const base = t('modelDetail.context.helper', { words: format.number(wordsOf(tokens)), holds });
-  const running =
-    runningContext !== null && runningContext !== tokens ? `${SPACE}${t('modelDetail.context.running', { context: kText(i18n, runningContext) })}` : '';
-  let helper = `${base}${running}`;
-  if (gate.kind === 'raw') helper = t('modelDetail.context.rawHelper', { arg: gate.arg });
-  if (gate.kind === 'locked') helper = liftSentence(i18n, gate);
-  if (gate.kind === 'absent') helper = t('modelDetail.context.absent');
+  const last = stops[stops.length - 1] ?? 0;
+  const words = reachWords(i18n, { reach: detail.reach, extension: detail.extension, tokens, last, edits: detail.edits, expert: detail.staged.expert });
   const aside = 'mt-1.5 mb-0 text-xs text-fg-3';
   const card = detail.shown?.gpu.total_mib ?? null;
   // The stops past what the card holds are marked: grey where Auto-Fit moves them to system
-  // memory, red where nothing does.
+  // memory, red where nothing does. A stop is marked as what happens to it: grey where the launch
+  // leaves weights in system memory, red where the card simply cannot take the launch.
   const limit = card === null ? null : fitsUpTo(detail.shown, tokens, stops, card);
-  // Past the limit, a stop is marked as what happens to it: grey where the launch leaves weights in
-  // system memory, red where the card simply cannot take the launch.
   const spill = detail.rail?.verdict.kind !== 'nofit' && placementOf(detail.shown) !== 'gpu';
   const limitNote = limitLine(i18n, detail, tokens);
   return (
     <div id={controlId('context')}>
       <Slider
         label={t('modelDetail.context.title')}
-        info={
-          <InfoBubble label={t('modelDetail.context.infoLabel')}>{t('modelDetail.context.info')}</InfoBubble>
-        }
-        stops={stops.map((stop) => ({
-          label: kText(i18n, stop),
-          valueText: t('modelDetail.context.valueText', { size: kText(i18n, stop) }),
-          tone: limit !== null && stop > limit ? (spill ? ('offload' as const) : ('over' as const)) : undefined,
-        }))}
+        info={memoryInfo(i18n, words)}
+        stops={sliderStops(i18n, detail, limit, spill)}
         index={contextIndex}
         onIndexChange={detail.setContextIndex}
         onCommit={detail.commitContext}
-        valueLabel={
-          <>
-            <b>{kText(i18n, tokens)}</b>
-            {SPACE}
-            {t('modelDetail.context.tokens')}
-            {SPACE}
-            <span className="text-fg-3">{t('modelDetail.context.term')}</span>
-            {memoryChip(i18n, detail)}
-          </>
-        }
-        anchors={ANCHORS.map((anchor) => ({ index: indexOfStop(stops, anchor.tokens), label: t(`modelDetail.context.${anchor.word}`) }))}
+        valueLabel={valueOfMemory(i18n, detail, tokens)}
+        anchors={ANCHORS.filter((anchor) => anchor.tokens <= last).map((anchor) => ({ index: indexOfStop(stops, anchor.tokens), label: t(`modelDetail.context.${anchor.word}`) }))}
         markerIndex={runningContext === null ? undefined : indexOfStop(stops, runningContext)}
-        overriddenBy={raw ? t('modelDetail.context.byRaw') : undefined}
-        disabled={off}
-        helper={helper}
+        overriddenBy={gate.kind === 'raw' ? t('modelDetail.context.byRaw') : undefined}
+        disabled={gate.kind === 'absent' || gate.kind === 'locked' || detail.apply.busy}
+        helper={helperOf(i18n, detail, tokens, words)}
       />
+      {words.window === null ? null : <p className={aside}>{words.window}</p>}
       {limitNote === null ? null : <p className={`mt-1.5 mb-0 text-xs ${limitNote.className}`}>{limitNote.text}</p>}
+      {words.limit === null ? null : <p className={aside}>{words.limit}</p>}
       {detail.followers.map((figure) => (
         <p key={figure.name} className={aside}>
           {t('modelDetail.context.follows', { name: t(`modelDetail.context.follow.${figure.name}`), size: kText(i18n, figure.tokens) })}

@@ -3,9 +3,9 @@
 // the first that is not a `nofit`. A model whose weights alone are over the card has no such stop.
 import { useEffect, useState } from 'react';
 
-import type { KnobEdit } from '../../api/preview';
+import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import { useApi } from '../../app/AppContext';
-import { KNOB } from './knobs';
+import { contextChange } from './reach';
 
 export interface MemoryFixInput {
   readonly modelKey: string;
@@ -17,11 +17,13 @@ export interface MemoryFixInput {
   readonly stops: readonly number[];
   /** The staged edits but the memory. */
   readonly others: readonly KnobEdit[];
+  /** The preview of what is saved: a lower memory is asked for with the extension it needs, or without the one it no longer does (`reach.ts`). */
+  readonly saved: ProfilePreview | null;
   readonly refreshKey: string;
 }
 
 /** The tokens to lower the memory to, or `null` when there is none (or none is needed). */
-export function useMemoryFix({ modelKey, nofit, context, stops, others, refreshKey }: MemoryFixInput): number | null {
+export function useMemoryFix({ modelKey, nofit, context, stops, others, saved, refreshKey }: MemoryFixInput): number | null {
   const api = useApi();
   const [fix, setFix] = useState<number | null>(null);
   const signature = JSON.stringify(others);
@@ -35,8 +37,9 @@ export function useMemoryFix({ modelKey, nofit, context, stops, others, refreshK
     const lower = stops.filter((stop) => stop < context).reverse();
     const search = async (): Promise<number | null> => {
       for (const tokens of lower) {
-        const edits: KnobEdit[] = [...others, { field: KNOB.context, value: String(tokens) }];
-        const preview = await api.preview(modelKey, edits);
+        const change = contextChange(saved, tokens);
+        const edits: KnobEdit[] = [...others, ...change.edits];
+        const preview = await api.preview(modelKey, edits, undefined, change.unset);
         if (stale) return null;
         if (preview.verdict.state === 'fits' || preview.verdict.state === 'tight') return tokens;
       }
@@ -55,6 +58,6 @@ export function useMemoryFix({ modelKey, nofit, context, stops, others, refreshK
     };
     // `others` and `stops` are read through their signatures, so a new array of the same content does not search again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, modelKey, nofit, context, signature, stopsKey, refreshKey]);
+  }, [api, modelKey, nofit, context, signature, stopsKey, saved, refreshKey]);
   return fix;
 }

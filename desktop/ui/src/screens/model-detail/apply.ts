@@ -12,7 +12,7 @@ import { KNOB } from './knobs';
 type Record_ = Readonly<Record<string, unknown>>;
 
 /** The knobs whose value the catalog writes as a number, not as text. */
-const NUMBERS: ReadonlySet<string> = new Set([KNOB.context, KNOB.speculativeDepth, 'slots', 'speculative.depth_min', 'placement.gpu_layers', 'placement.moe_experts_in_ram']);
+const NUMBERS: ReadonlySet<string> = new Set([KNOB.context, KNOB.speculativeDepth, 'slots', 'speculative.depth_min', 'placement.gpu_layers', 'placement.moe_experts_in_ram', KNOB.ropeOriginal, KNOB.residentWindow]);
 
 function isRecord(value: unknown): value is Record_ {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -45,7 +45,7 @@ function rail(totalMib: number, availableMib: number, capacityMib = 32 * GIB): R
     parts,
     drawn: parts,
     verdict: { kind: 'tight', availableMib },
-    ram: { totalMib: null, modelMib: 0, otherMib: 0 },
+    ram: { totalMib: null, modelMib: 0, otherMib: 0, reserveMib: null },
   };
 }
 

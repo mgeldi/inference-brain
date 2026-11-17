@@ -883,8 +883,13 @@ before the row's `args`:
   write it as `--max-context` themselves (the option stays refused in every source), and every
   request of a batch gets all of it. It is the figure the window's Memory slider moves. A figure
   past the 262144 positions the Strata model was trained on needs `rope` next to it
-  (`--rope-scaling yarn`, `--rope-scale` and `--yarn-orig-ctx 262144`); without them the engine
-  runs the longer context unscaled.
+  (`rope.scaling = "yarn"`, `rope.scale` and `rope.original_context = 262144`, which are
+  `--rope-scaling yarn`, `--rope-scale` and `--yarn-orig-ctx 262144`); without them the engine
+  runs the longer context unscaled. The Memory slider writes them itself, for a model of
+  [the context table](#the-context-table) only, and takes them out again when it goes back to the
+  length the model's file states, from a row whose rope words are the slider's own; for any other
+  model they are written by hand (`ib profile set` takes the three fields), and its slider ends at
+  the ceiling those words give it, else at the file's length.
 - `reasoning.mode` is the thinking level `--reasoning-effort`, which the server uses for a request
   that names none (an app asks for its own level in each request, and that wins): `off` is the
   engine's `none`, and `low`, `medium`, `high` and `xhigh` are carried as they are. `on` and `auto`
@@ -1980,6 +1985,85 @@ and `value_length`). Each stated figure is a whole number from 1 to 4294967296.
 | `ssm_state_size` | integer | no | none | The state size of the recurrent layers (`ssm.state_size`). |
 | `ssm_group_count` | integer | no | none | The group count of the recurrent layers (`ssm.group_count`). |
 | `ssm_inner_size` | integer | no | none | The inner size of the recurrent layers (`ssm.inner_size`). |
+
+### The context table
+
+How far a model's memory may be stretched is a fact of the model, and the build ships it as a table
+of its own, `pairs/context.toml` (compiled into the program like the candidates, `src/product/pairs/reach.rs`;
+the rules and the match are `src/launch/context_reach.rs`). The owner's rule is binding: **the upper
+end of a model's memory is per model, by evidence.** A model whose file states a length gets that
+length. The Memory slider of the model page offers more only where the table holds a `yarn` record
+for the model's family that lists the row's engine, with its source and the sentence of it that
+carries the claim. An engine that can take the rope words (llama.cpp and Strata can) offers nothing
+by itself. A model in no family, and one whose family has only a `native` record, ends at the length
+its file states, and the page says so ("A longer memory is not known to be supported for this model.");
+a model whose family has a `yarn` record for another engine only says "A longer memory is described
+for this model, but this engine does not offer it." A row written by hand keeps the ceiling its own
+rope words give it and is never rewritten by the table.
+
+The file is `schema = 1` and a list of `[[family]]`, each with its records `[[family.reach]]`. A file
+that does not parse or breaks a rule below is not read at all (the build then offers no extension;
+`product::pairs::reach_tests` loads the shipped file first and fails on it).
+
+| Key of `[[family]]` | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | A catalog key (lower case, digits, `.`, `-`, `_`), unique in the file. |
+| `label` | string | yes | The name the page shows, at most 60 characters. |
+| `trained_context` | integer | yes | The length the makers train the model at, 1024 to 4294967295: where an extension starts. |
+| `header_context` | integer | no | The `<arch>.context_length` the model's files state when it is not `trained_context` (Qwen3: the files state 40,960, the makers train 32,768). At least `trained_context`. The guard of the match; absent means `trained_context`. |
+| `architecture` | string | no | `general.architecture` of the family's files. A guard of the match when the file states one. |
+| `repos` | list of strings | one of `repos`, `names` | Hub repositories, `owner/name`: the base model, its quantisations, fine-tunes and packs. No repository is in two families (compared without case). |
+| `names` | list of strings | one of `repos`, `names` | Names as a header writes them (`general.base_model.<n>.name`, `general.name`), compared whole and without case. No name is in two families. |
+| `candidates` | list of strings | no | Ids of `pairs/candidates.toml` that are this family. Test glue: the test checks each exists, that its repository is in `repos` and that its `header.context_length` is the family's. |
+| `note` | string | no | What the file says about the family beyond its records. |
+| `reach` | list of tables | yes | At least one record. |
+
+| Key of `[[family.reach]]` | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `method` | `"native"` or `"yarn"` | yes | `native`: the length the makers state is the model's own and nothing longer is described (`max_context` is `trained_context`, no `original_context`); this is also how "256K only" is recorded. `yarn`: a longer memory through YaRN scaling (`max_context` above `trained_context`, `original_context` equal to it). |
+| `max_context` | integer | yes | The longest memory the source supports, tokens, at most 4294967295. |
+| `original_context` | integer | `yarn` only | The length the correction starts from: `rope.original_context` (`--yarn-orig-ctx`). |
+| `engines` | list of backend kinds | yes | The engines the source covers. For a `maker` record whose source names none of them (the card names vLLM, transformers or no engine at all), the engines that take the recipe's three parameters as they are: listing those is this product's inference from the engines having the words, not the makers' statement, and the record's note says so and names what the source does list. For `yarn` every kind must declare the three rope fields with a typed place in the profile (today `llama-cpp` and `strata`). |
+| `basis` | `"maker"`, `"engine"` or `"measured"` | yes | Who vouches: the model's makers (card, paper, shipped configuration), the engine's makers (their own document for this model), or a run recorded in this repository. The page words each differently. |
+| `source` | string | yes | An `https://` address of the primary source; for `measured`, a path inside this repository. |
+| `quote` | string | yes | The sentence of the source that carries the claim, at most 300 characters. No personal names or handles: the privacy gate reads this file. |
+| `scale_stated` | boolean | no | Default `true`. `false` for a `yarn` record whose source states how far the memory reaches and no factor ("extendable up to 1M tokens using Yarn"): the factor of each stop is worked out here, the page says so ("YaRN; the makers state no factor, ×4 is worked out here") and credits the makers with the reach only. |
+| `checked` | string | yes | The day the source was read, `YYYY-MM-DD`. |
+| `note` | string | no | What the record does not say: a derived figure, a method the engines lack. An `engine` record's note says the engine's makers call the feature experimental, because the page repeats it. |
+
+**The match.** A row belongs to the first family, in the file's order, that the first of these keys
+names and whose guards hold: the row's own hub repository (`[models.source].repo`, else `model_ref`)
+is in `repos`; else a base model its file names (`general.base_model.<n>.repo_url`, reduced to
+`owner/name`, with or without a slash behind it or a page below it) is; else a name is in `names`.
+The guards: the file's `<arch>.context_length` is the family's `header_context` (else
+`trained_context`), its `general.architecture` is the family's when both state one, and, for a
+family with a `yarn` record, the file states no `<arch>.rope.scaling.original_context_length` other
+than `trained_context`: llama.cpp's `--rope-scale` replaces the factor a header states, it does not
+multiply it, so a file that already scales from another original length gets no extension on top
+(no family, the slider ends at the file's length). The
+architecture alone matches nothing: Swift 1.5 and Edge0 145B are both `qwen4exp`, and only Swift's
+family has a `yarn` record. A fine-tune that names its base model in its header belongs to the
+base's family.
+
+**The stops.** The slider offers the record's `original_context` times 2, 4, 8 and so on up to
+`max_context`, those past the length the file states, and writes the smallest power of two that
+covers the stop as `rope.scale`. A maximum a *maker* record states as a round figure just below a
+stop (1,000,000 or 1,010,000 against 4 x 262,144 = 1,048,576, within 5 %) is that stop: the makers'
+own factor is 4.0; an `engine` or `measured` record states the length it reached, and that is its
+last stop. A maximum just above a stop (within 5 %) is refused by the table: it would need the next
+power of two, a factor no source states. Where several `yarn` records list the engine, the one that
+reaches furthest speaks (its last stop, so the makers' 1,000,000 and the engine's 1,048,576 are
+equals); of equals the makers' (`maker`) before a recorded run (`measured`) before the engine's own
+document (`engine`), then the file's order; the page cites that record. What the slider writes is
+`context_per_slot` and the three fields of [`[models.profile.rope]`](#modelsprofilerope), and on an
+engine whose fit rule names a window of the KV cache (Strata: `kv_resident`) a window of 32,768
+tokens when the row states none, which stays when the slider goes back. Going back to the file's
+length or below takes the three fields out of a `managed` row again, whether they were typed or raw
+arguments: a row whose rope words are the slider's own (its profile or its own arguments, at a stop,
+from the record's original length). A `custom` row keeps its words, and so does a row whose words
+come from a preset: going back takes out only what the row itself states, so such a row reads
+`custom` and the slider changes the memory only. The saved conversation of a row with the fields and
+one without never share a state: the cache identity is a fingerprint of the launch.
 
 ### The measured bandwidth of this PC
 

@@ -52,6 +52,12 @@ function detailOf(row: ModelRow, preview: ProfilePreview, memory: number | null)
     ...shown,
     followers: followersOf(preview),
     memoryNote: memoryNoteOf(preview, shown.shownContext),
+    // Nothing is offered past the model's own length, and nothing is staged: the extension has its own tests.
+    reach: null,
+    extension: null,
+    extended: false,
+    edits: [],
+    staged,
     apply: { busy: false },
     setContextIndex: noop,
     commitContext: noop,

@@ -780,6 +780,8 @@ mod fake_hub_tests;
 #[cfg(all(test, unix))]
 mod files_tests;
 #[cfg(test)]
+mod fit_reserve_tests;
+#[cfg(test)]
 mod folder_disk_tests;
 #[cfg(all(test, unix))]
 mod folder_plan_hub_tests;

@@ -114,13 +114,58 @@ const MaxContextSchema = z.object({
   widened_by_rope_scaling: z.boolean().nullish().transform((v) => v ?? false),
 });
 
+/** How the launch's own rope words stand to the product: none of them, exactly what the slider writes, or anything else. */
+export const REACH_ROWS = ['none', 'managed', 'custom'] as const;
+
+/** Who says an extension works: the model's makers, the engine's makers, a run recorded in this repository. */
+export const REACH_BASES = ['maker', 'engine', 'measured'] as const;
+
+/** The one method the window writes for `rope.scaling`. */
+export const REACH_METHODS = ['yarn'] as const;
+
+// One stop past the trained length: the memory it is, and the text the window writes for `rope.scale`.
+const ReachStopSchema = z.object({ tokens: count, scale: text });
+
+// What the Memory slider may write for this model on this engine, past the length the model was
+// trained for (`pairs/context.toml`, matched by the library). `method` and `basis` are closed sets:
+// a word this build does not know is `unknown`, and the window then treats the extension as absent
+// (it cannot say who vouches for it). `companions` are typed edits to send with an extended size.
+const ReachExtensionSchema = z.object({
+  method: word(REACH_METHODS),
+  original_context: count,
+  max_tokens: count,
+  stops: list(ReachStopSchema),
+  basis: word(REACH_BASES),
+  // Whether the source states the factor of its recipe: `false` where it says only how far the memory
+  // reaches and the factor of each stop is worked out by the library (the page then says so).
+  scale_stated: z.boolean(),
+  source: text,
+  companions: list(z.object({ field: text, value: text })),
+});
+
+// How long the model's memory can be and why (`context_reach`): the length its file states (a stop
+// above it is the extended zone), how the row's own rope words stand to the product, the family of
+// the table it matched (`null`: none; `extends`: the table documents a longer reach for it on some
+// engine, so an absent extension is this engine's limit and not the model's), and the extension the
+// slider may write (`null`: none).
+// Absent when the model file states no length: the window then behaves as it did without it.
+const ContextReachSchema = z.object({
+  trained_tokens: count,
+  row: word(REACH_ROWS),
+  family: maybe(z.object({ id: text, label: text, extends: z.boolean() })),
+  extension: maybe(ReachExtensionSchema),
+});
+
 const GpuSchema = z.object({
   total_mib: maybe(count),
   free_mib: maybe(count),
   held_by_model_mib: maybe(count),
 });
 
-const RamSchema = z.object({ total_mib: maybe(count), free_mib: maybe(count) });
+// The host's memory: in all, available now, and the reserve every judgement of system memory keeps
+// free of any model (the library's one rule, `launcher::fit::ram_margin`): the page compares what the
+// programs running now leave after a launch with it and holds no number of its own.
+const RamSchema = z.object({ total_mib: maybe(count), free_mib: maybe(count), reserve_mib: maybe(count) });
 
 const KnobSchema = z.object({
   name: text,
@@ -172,8 +217,14 @@ export const ProfilePreviewSchema = z.object({
     total_mib: null,
   }),
   max_context: maybe(MaxContextSchema),
+  /**
+   * How far the model's memory is known to reach, and the extension the slider may write past the
+   * length the file states (`pairs/context.toml`). Absent from an older core's answer and for a file
+   * that states no length.
+   */
+  context_reach: maybe(ContextReachSchema),
   gpu: GpuSchema.nullish().transform((value) => value ?? { total_mib: null, free_mib: null, held_by_model_mib: null }),
-  ram: RamSchema.nullish().transform((value) => value ?? { total_mib: null, free_mib: null }),
+  ram: RamSchema.nullish().transform((value) => value ?? { total_mib: null, free_mib: null, reserve_mib: null }),
   verdict: VerdictSchema,
   knobs: list(KnobSchema),
   effective_args: list(ArgSchema),
@@ -212,6 +263,21 @@ export type ArgvDiff = z.output<typeof DiffSchema>;
 export type IdentityChange = z.output<typeof IdsSchema>;
 export type ProfilePreview = z.output<typeof ProfilePreviewSchema>;
 export type KnobEdit = z.output<typeof KnobEditSchema>;
+export type ContextReach = z.output<typeof ContextReachSchema>;
+export type ReachExtension = z.output<typeof ReachExtensionSchema>;
+export type ReachRow = z.output<typeof ContextReachSchema>['row'];
+export type ReachBasis = Exclude<z.output<typeof ReachExtensionSchema>['basis'], 'unknown'>;
+export type ReachStop = z.output<typeof ReachStopSchema>;
+
+/**
+ * The edits of a preview request. The shell reads the plain list, or the object form that also names
+ * profile fields that leave the row (`unset`: the typed key goes, a table left empty goes with it,
+ * and every raw occurrence of the field's options leaves `args`). The object form is sent only when
+ * something leaves, so a shell that does not know it never meets it.
+ */
+export function editsPayload(edits: readonly KnobEdit[], unset: readonly string[] = []): readonly KnobEdit[] | { readonly set: readonly KnobEdit[]; readonly unset: readonly string[] } {
+  return unset.length === 0 ? edits : { set: edits, unset };
+}
 
 // The command and the payload names, in one place: the shell's command is `profile_preview` with
 // the arguments `model_key` and `edits`, camelCased at the boundary as Tauri does.

@@ -127,6 +127,22 @@ impl Case {
         profile_preview(&self.source, key, edits)
     }
 
+    /// The preview with fields that leave the row beside the fields to set.
+    pub(super) fn try_preview_edited(
+        &self,
+        key: &str,
+        edits: &super::preview_edits::StagedEdits,
+    ) -> Result<ProfilePreview, super::preview::PreviewError> {
+        super::preview::profile_preview_edited(&self.source, key, edits, None, None)
+    }
+
+    /// The directory the case lives in: the catalog's, with the models folder below it.
+    pub(super) fn dir(&self) -> &std::path::Path {
+        self.catalog
+            .parent()
+            .expect("the catalog is in the case's directory")
+    }
+
     fn preview(&self, key: &str, edits: &[KnobEdit]) -> ProfilePreview {
         self.try_preview(key, edits).expect("the row previews")
     }
@@ -236,6 +252,12 @@ pub(super) fn strata_row_preview() -> ProfilePreview {
 /// The preview of a PolyStrata row on the runtime the adapter's own tests use: the checkout's
 /// files, the tokenizer folder and the three shards of the model.
 pub(super) fn polystrata_row_preview() -> ProfilePreview {
+    polystrata_preview(131_072, None)
+}
+
+/// [`polystrata_row_preview`] for a row whose `context` is `context`, whose first shard holds
+/// `first_shard` when a test gives its bytes (a GGUF header the preview reads), else the fixture's.
+pub(super) fn polystrata_preview(context: u32, first_shard: Option<Vec<u8>>) -> ProfilePreview {
     use crate::backend_kind::artifacts::{STRATA_RUNTIME_FILES, STRATA_TOKENIZER_FILES};
     use crate::backend_kind::strata_knobs::POLY_ENGINE_PATH;
     let dir = TempDir::new("desktop-preview-polystrata");
@@ -267,13 +289,19 @@ pub(super) fn polystrata_row_preview() -> ProfilePreview {
                 .expect("the engine is executable");
         }
     }
+    if let Some(bytes) = first_shard {
+        dir.write(
+            "models/polystrata-test/weights/model-00001-of-00003.gguf",
+            bytes,
+        );
+    }
     let text = format!(
         "schema = 2\n\n[settings]\ndefault_model = \"row\"\ndefault_preset = \"balanced\"\n\
          default_port = 18081\nmodel_dir = {}\nprompt_cache = false\n\n\
          [backends.polystrata]\nkind = \"polystrata\"\nprogram = {}\nruntime_dir = {}\n\n\
          [presets.balanced]\nargs = []\n\n[[models]]\nkey = \"row\"\n\
          file = \"polystrata-test/weights/model-00001-of-00003.gguf\"\nalias = \"row\"\n\
-         purpose = \"test\"\ncontext = 131072\nquant = \"backend-defined\"\n\
+         purpose = \"test\"\ncontext = {context}\nquant = \"backend-defined\"\n\
          kv = \"backend-defined\"\nbackend = \"polystrata\"\nbackend_kind = \"polystrata\"\n\
          backend_runtime = \"polystrata\"\nhint = \"test\"\nargs = [\"--tokenizer\", {}, \
          \"--expert-profile-seed\", \"data/expert-profile-test.txt\"]\n",

@@ -9,6 +9,7 @@ import type { GlyphName } from '../../components/state/glyphs';
 import type { I18n, MessageKey } from '../../i18n';
 import { FIT_SCALE_GB, GPU_MARK_GB } from '../../components/domain/memory';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
+import { tokenSize } from '../../lib/tokens';
 import type { ModelRow } from '../../api';
 import type { ArchivePlan, KeptFile, PlanFile } from './archive';
 import { planBytes } from './archive';
@@ -142,10 +143,10 @@ export function fileSizeText(item: ModelItem, i18n: I18n): string | undefined {
   return size === undefined ? undefined : i18n.t('models.fileSize', { size });
 }
 
-/** `256K` for 262,144 tokens: the context the way people say it. */
+/** `256K` for 262,144 tokens and `1M` for 1,048,576: the context the way people say it. */
 export function contextText(tokens: number, i18n: I18n): string {
   if (tokens <= 0) return '';
-  return i18n.t('models.contextK', { count: i18n.format.number(Math.round(tokens / 1024)) });
+  return tokenSize(i18n.format, tokens, { thousand: i18n.t('unit.thousand'), million: i18n.t('unit.million') });
 }
 
 /** The characters that join a quant to the name in a file's name (`Qwen3.5-2B-Q4_K_M`). */

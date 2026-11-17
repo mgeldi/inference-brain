@@ -9,7 +9,7 @@ import { NBSP, createI18n } from '../../../i18n';
 import { argsAfterLift, fieldsFor, slotFactor } from '../apply';
 import { barOf } from '../bar';
 import { CHOICE_FIELDS, presetOf, presetOffer, presetsUnset, thinkingOf, thinkingOffer } from '../choices';
-import { ANCHORS, LADDER, holdsOf, indexOfStop, runningContext, stopsFor, tokensOf, wordsOf } from '../context';
+import { ANCHORS, LADDER, LONG_LADDER, holdsOf, indexOfStop, runningContext, stopsFor, tokensOf, wordsOf } from '../context';
 import { SIMPLE_CONTROLS, controlId } from '../controls';
 import { PREVIEW_DEBOUNCE_MS, debounced, type Timers } from '../debounce';
 import { availability, KNOB, valueOf } from '../knobs';
@@ -124,7 +124,7 @@ describe('the memory slider', () => {
   });
 
   it('anchors sit on stops of the ladder', () => {
-    for (const anchor of ANCHORS) expect(LADDER).toContain(anchor.tokens);
+    for (const anchor of ANCHORS) expect([...LADDER, ...LONG_LADDER]).toContain(anchor.tokens);
   });
 
   it('says what a context holds in words of the everyday', () => {
@@ -227,7 +227,7 @@ describe('rail_matches_the_preview_numbers', () => {
     expect(rail.otherMib).toBe(2_322);
     // The head figure is the use: the model's part and the other programs' part, one sum.
     expect(rail.usedMib).toBe(30_822);
-    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 25_000, otherMib: 12_478 });
+    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 25_000, otherMib: 12_478, reserveMib: 4_793 });
     // While it does not run it is drawn by its served need, against the card a switch leaves.
     const idle = railOf(windows.preview, { plan, card: null, ramModelMib: 0 });
     expect(idle.modelMib).toBe(30_285);
@@ -246,7 +246,7 @@ describe('rail_matches_the_preview_numbers', () => {
     expect(rail.parts.weights).toBe(28_000);
     expect(rail.otherMib).toBe(2_279);
     expect(rail.usedMib).toBe(30_279);
-    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 47_923, otherMib: 29_000 - 8_232 });
+    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 47_923, otherMib: 29_000 - 8_232, reserveMib: 4_793 });
     const words = verdictWords(rail, de);
     expect(words.statement).toBe('Passt');
     // What stays free is the card less the head, from the figures the page says: 31,8 − 29,6.
@@ -316,12 +316,13 @@ describe('rail_matches_the_preview_numbers', () => {
     // The Swift page read "Grau: belegt, 25,7 GB" from its preview while the sidebar said 36,6 / 93,6.
     const shown = preview('aster-35b-a3b');
     const rail = railOf(shown, { plan: null, card: null, ramModelMib: 0, host: { totalMib: 95_846, usedMib: 37_478 } });
-    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 0, otherMib: 37_478 });
+    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 0, otherMib: 37_478, reserveMib: 4_793 });
     // On another model's page the running model's share is not other programs: a switch gives it back.
     expect(railOf(shown, { plan: null, card: null, ramModelMib: 25_000, host: { totalMib: 95_846, usedMib: 37_478 } }).ram).toEqual({
       totalMib: 95_846,
       modelMib: 0,
       otherMib: 12_478,
+      reserveMib: 4_793,
     });
   });
 });

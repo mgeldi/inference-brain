@@ -24,29 +24,89 @@ Das „Gedächtnis“ ist, wie viel Text das Modell auf einmal im Blick hat: das
 Mehr Gedächtnis braucht mehr GPU-Speicher. Der Wert steht in Tokens (ein Token ist etwas weniger
 als ein Wort).
 
-- Der Regler hat die Stufen **Chat**, **Bericht** und **Buch**. Die Zeile darunter sagt, was das
-  fasst, zum Beispiel „Etwa … Wörter pro Anfrage, ein ganzes Buch.“
-- **Genaue Größe (Tokens)** nimmt jede ganze Zahl bis zu dem, was das Modell liest.
+- Der Regler hat die Stufen **Chat**, **Bericht** und **Buch**, bei einer Million Tokens für ein
+  Modell, das so weit reicht, auch **Bücherregal**. Der Wert steht als „256K“, „512K“ oder „1M“.
+  Die Zeile darunter sagt, was das fasst, zum Beispiel „Etwa … Wörter pro Anfrage, ein ganzes Buch.“
+  oder „…, mehrere Bücher.“
+- **Genaue Größe (Tokens)** nimmt jede ganze Zahl bis zu dem, was das Modell liest, oder bis zum Ende
+  des erweiterten Gedächtnisses, wo eines angeboten wird (siehe unten).
 - „Läuft gerade mit ….“ zeigt das Gedächtnis, mit dem das laufende Modell gestartet wurde, wenn es
   abweicht.
 
-Bei einem Strata-Modell reicht der Regler bis zu dem, was die Modelldatei liest (bei Qwen3.8 Flash
+Bei einem Strata-Modell beginnt der Regler bei dem, was die Modelldatei liest (bei Qwen3.8 Flash
 Next und Swift 1.5 „256K“, 262.144 Tokens); auch ein eigenes Modell, das beim Hinzufügen vorbereitet
-wurde. Das Pack hängt nicht vom Gedächtnis ab: Ein anderer Wert braucht nur einen Neustart. Ob es
-passt, sagt die Schätzung daneben; ein langes Gedächtnis nimmt den Experten auf der Grafikkarte
-Platz weg, das Modell läuft dann etwas langsamer.
+wurde, und geht darüber hinaus, wo die Seite ein erweitertes Gedächtnis anbietet (siehe unten). Das
+Pack hängt nicht vom Gedächtnis ab: Ein anderer Wert braucht nur einen Neustart. Ob es passt, sagt
+die Schätzung daneben; ein langes Gedächtnis nimmt den Experten auf der Grafikkarte Platz weg, das
+Modell läuft dann etwas langsamer.
 
 Jede Engine nimmt das Gedächtnis beim Start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata
 und Edge0), darum bewegt sich der Regler auf jeder Modellseite, und eine Änderung gilt ab dem nächsten
 Start (ein laufendes Modell startet dafür neu). Der Regler endet bei der Länge, die der Kopf des
-Modells selbst nennt: die GGUF-Datei eines Modells von llama.cpp, Strata oder PolyStrata, die
-`config.json` eines Ordners für vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens
-bei Edge0 145B, „256K“). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
+Modells selbst nennt, oder weiter, wo ein erweitertes Gedächtnis angeboten wird (siehe unten): die
+GGUF-Datei eines Modells von llama.cpp, Strata oder PolyStrata, die `config.json` eines Ordners für
+vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens bei Edge0 145B, „256K“, ohne
+dass etwas Längeres angeboten wird). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
 **Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Bietet eine Engine das
 Gedächtnis nicht an, sagt die Seite „Diese Engine bietet hier keine Gedächtnis-Einstellung an. Sie
 läuft mit dem Gedächtnis, mit dem das Modell eingerichtet ist.“; heute tut das keine. Legt eine
 Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument gesetzt“ mit einem Verweis
 auf „Experte“.
+
+### Gedächtnis über die trainierte Länge hinaus
+
+Wie weit der Regler geht, hängt vom Modell ab. Er endet dort, wo die Hersteller des Modells es
+reichen lassen (bei den Qwen-Karten ist „bis zu 1.000.000 Tokens erweiterbar“ die Stufe „1M“, die
+Vierfach-Stufe ihres Rezepts), nie dort, wo eine Engine bloß könnte.
+
+- **Ein Modell, dessen Datei eine lange Länge nennt** (524.288 oder 1.048.576 Tokens), hat den
+  längeren Regler mit den Stufen „512K“ und „1M“. Nichts ist markiert: Das ist die eigene Länge des
+  Modells.
+- **Ein Modell, für das ein erweitertes Gedächtnis angeboten wird.** Für manche Modelle und Engines
+  ist beschrieben, wie sich das Gedächtnis über die Länge hinaus dehnen lässt, für die das Modell
+  trainiert wurde (YaRN-Skalierung). Der Regler geht dann hinter einer Markierung bei dieser Länge
+  weiter, mit den Stufen des Doppelten und des Vierfachen der Länge, für die das Modell trainiert
+  wurde: „512K“ und „1M“ bei den meisten, „64K“ und „128K“ bei Qwen3 4B bis 32B (trainiert für
+  „32K“, die Datei nennt „40K“). Die Stufen hinter der Markierung stehen kursiv, und der Wert trägt
+  die Marke „Erweitert“, solange das Gedächtnis gedehnt ist. Die Zeile unter dem Regler nennt die
+  Länge, für die das Modell trainiert wurde („Über die 32K hinaus, für die das Modell trainiert
+  wurde.“), und sagt, wer die Erweiterung beschreibt: „Seine Hersteller beschreiben diese
+  Erweiterung …“, „Die Hersteller der Engine beschreiben diese Erweiterung für dieses Modell … und
+  nennen sie experimentell“ oder „Mit diesem Modell und dieser Engine bis … gemessen“, jeweils mit
+  dem YaRN-Faktor, und „Bei sehr langen Unterhaltungen können die Antworten trotzdem schlechter
+  werden.“ Nennt die Quelle nur, wie weit das Gedächtnis reicht, und keinen Faktor (die Karte von
+  Qwen3 Coder), ist der Faktor errechnet, und die Zeile sagt es: „(YaRN; die Hersteller nennen keinen
+  Faktor, ×4 ist hier errechnet)“. Die Modellkarte wird zitiert, wo sie so weit reicht wie das
+  eigene Dokument der Engine. Die Infoblase neben „Gedächtnis“ nennt zusätzlich, wo die Erweiterung beschrieben ist,
+  und dass sie die Antworten auch in kurzen Unterhaltungen leicht verändert. Eine Stufe hinter der
+  Markierung braucht kein Flag und keine Experten-Einstellung: Die Leiste unten („Speichern“ oder
+  „Übernehmen und neu starten“, solange das Modell läuft) schreibt die Einstellung, und bei einem
+  Strata-Modell nennt die Seite, was dazugehört („Zusätzlich gesetzt: … des
+  Gedächtnis-Zwischenspeichers bleiben auf der GPU, der Rest liegt im Arbeitsspeicher.“). Schiebt man
+  den Regler zurück auf die trainierte Länge oder darunter, entfällt die Dehnung wieder. Ein- oder
+  Ausschalten startet das Modell neu und beginnt seine gespeicherte Unterhaltung von vorn; eine bei
+  einer Million Tokens gespeicherte Unterhaltung ist groß (bei Strata etwa 14 GB, gegen die 16 GB,
+  die die App standardmäßig aufhebt) und verdrängt ältere gespeicherte Unterhaltungen.
+- **Ein Modell, über dessen eigene Länge hinaus nichts bekannt ist**, etwa Edge0 145B, endet bei
+  dieser Länge. Bei der letzten Stufe sagt die Seite „Ein längeres Gedächtnis ist für dieses Modell
+  nicht belegt.“
+- **Ein Modell, dessen Hersteller ein längeres Gedächtnis beschreiben, das diese Engine nicht
+  anbietet** (etwa ein Qwen3-Modell unter vLLM oder FreeToken), endet bei der Länge, die seine Datei
+  nennt. Bei der letzten Stufe sagt die Seite „Für dieses Modell ist ein längeres Gedächtnis
+  beschrieben, aber diese Engine bietet es nicht an.“
+- **Eine Modelldatei, die ihre Rope-Skalierung schon selbst mitbringt** (ein Fine-Tune oder eine
+  Neukonvertierung, deren Kopf eine andere Ausgangslänge nennt), bekommt keine Erweiterung obendrauf:
+  Die Einstellung des Produkts würde die der Datei ersetzen. Der Regler endet bei der Länge, die die
+  Datei nennt, und die Seite sagt „Ein längeres Gedächtnis ist für dieses Modell nicht belegt.“
+- **Eine von Hand gedehnte Zeile** unter „Experte“ (Rope-Skalierungs-Wörter in ihren Argumenten)
+  steht dort, wo sie ist, mit der Marke „Erweitert“, und das Öffnen der Seite ändert nichts. Sind
+  ihre Wörter nicht das, was der Regler schreibt, sagt die Seite „Von Hand unter Experte erweitert.
+  Der Regler ändert nur das Gedächtnis.“ Dasselbe gilt für Rope-Skalierungs-Wörter, die eine
+  Voreinstellung setzt: Der Regler nimmt nie Wörter heraus, die die Zeile nicht selbst nennt, darum
+  gilt eine solche Zeile nicht als die des Reglers.
+
+Der Speicher-Schritt der Einrichtung bietet die Länge, für die das Modell trainiert wurde, und
+nicht mehr; den Rest bietet die Seite des Modells, sobald es eingerichtet ist.
 
 Apps können das Gedächtnis jedes Modells auslesen: siehe
 [eine App verbinden](connect-apps.md#modellnamen).
@@ -158,7 +218,7 @@ und den Arbeitsspeicher füllen, neben dem, was andere Programme belegen. Ihr Ur
 | Urteil | Bedeutung |
 | --- | --- |
 | Passt | Alles passt auf die Karte, … frei. |
-| Jetzt nicht genug frei | Passt auf die leere Karte, aber andere Programme belegen gerade zu viel. |
+| Jetzt nicht genug frei | Passt auf die leere Karte, aber andere Programme belegen gerade zu viel. Bei einem Modell, das einen Teil von sich im Arbeitsspeicher hält (Strata, PolyStrata, Edge0), sagen dieselben Worte, dass der Arbeitsspeicher knapp ist: „braucht … Arbeitsspeicher · jetzt … frei, … müssen frei bleiben · das System kann sonst andere Programme beenden“. Der PC hält 4 GiB seines Arbeitsspeichers frei, oder 5 %, wo das mehr ist, und die Zeile erscheint, wenn die Programme, die gerade laufen, dem Modell weniger lassen. Bei einem langen Gedächtnis, etwa 1M bei Strata, gehört der Zwischenspeicher, den die Engine im Arbeitsspeicher festhält, zu dem, was es braucht. |
 | Größer als die Grafikkarte | Die Engine legt den Rest in den Arbeitsspeicher. Es läuft, langsamer. |
 | Passt nicht | … zu viel. |
 

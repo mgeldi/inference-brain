@@ -57,7 +57,7 @@ export interface RailModel {
    * The host's memory: the model's part (its share while it runs, else what its served need puts
    * there), the other programs' part, and the head figure, which is the two added up.
    */
-  readonly ram: { readonly totalMib: number | null; readonly modelMib: number; readonly otherMib: number };
+  readonly ram: { readonly totalMib: number | null; readonly modelMib: number; readonly otherMib: number; readonly reserveMib: number | null };
 }
 
 const NONE: Readonly<Record<RailPart, number>> = { weights: 0, cache: 0, engine: 0, other: 0, over: 0 };
@@ -138,7 +138,29 @@ function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] 
   const running = Math.min(usedMib, Math.max(0, context.ramModelMib));
   const own = context.ramOwn === true;
   const modelMib = own ? running : Math.max(0, context.plan?.ramMib ?? 0);
-  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib, otherMib: usedMib - running };
+  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib, otherMib: usedMib - running, reserveMib: ram.reserve_mib };
+}
+
+/** Where a launch the daemon judged to fit leaves the host less system memory than its reserve once the programs running now are counted. */
+export interface RamShort {
+  /** What the launch holds in system memory. */
+  readonly needMib: number;
+  /** What the host has for it now: its memory less the other programs' (the running model's own part is given back by a restart). */
+  readonly freeMib: number;
+  /** What the host keeps free of any model, the library's one figure. */
+  readonly reserveMib: number;
+}
+
+/**
+ * The system memory the launch of `plan` would leave, set against the library's reserve: the
+ * figures the RAM bar draws (the host's total and the other programs' part) and the reserve the
+ * preview serves, so the page compares and holds no rule. `null` when the launch leaves the reserve
+ * or when a figure is not known (an unread host never reads as short).
+ */
+export function ramShortOf(plan: RailPlan | null, ram: RailModel['ram']): RamShort | null {
+  if (plan === null || plan.ramMib <= 0 || ram.totalMib === null || ram.reserveMib === null) return null;
+  const freeMib = Math.max(0, ram.totalMib - ram.otherMib);
+  return freeMib - plan.ramMib < ram.reserveMib ? { needMib: plan.ramMib, freeMib, reserveMib: ram.reserveMib } : null;
 }
 
 /**

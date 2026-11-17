@@ -3,7 +3,9 @@
 // choice that is the one already made, is no edit and no pending change.
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import { plain, presetOffer, thinkingOffer, type PresetId, type ThinkingId } from './choices';
+import { tokensOf } from './context';
 import { KNOB, knobNamed, valueOf } from './knobs';
+import { ROPE_FIELDS, contextChange } from './reach';
 
 export interface Staged {
   /** Tokens per slot, or `null` while the slider is where the catalog has it. */
@@ -71,7 +73,9 @@ function editsOfOffer(offer: ReturnType<typeof presetOffer>): readonly KnobEdit[
  */
 export function editsOf(staged: Staged, baseline: ProfilePreview | null, mtpHead: boolean | null): readonly KnobEdit[] {
   const all: KnobEdit[] = [];
-  if (staged.context !== null) all.push({ field: KNOB.context, value: String(staged.context) });
+  // A memory is the memory and, past the length the model was trained for, the extension that goes
+  // with it (`reach.ts`); the memory put back where the row has it is no change at all.
+  if (isMoved(staged, baseline) && staged.context !== null) all.push(...contextChange(baseline, staged.context).edits);
   if (staged.preset !== null) all.push(...offered(editsOfOffer(presetOffer(baseline, staged.preset, mtpHead))));
   if (staged.thinking !== null) all.push(...offered(editsOfOffer(thinkingOffer(baseline, staged.thinking))));
   if (staged.placeRest) all.push({ field: KNOB.placementMode, value: PLACEMENT_FIT });
@@ -79,6 +83,20 @@ export function editsOf(staged: Staged, baseline: ProfilePreview | null, mtpHead
   // A field named twice has the last value, in the place of its first mention.
   const last = new Map(all.map((edit) => [edit.field, edit]));
   return [...last.values()].filter((edit) => changed(baseline, edit));
+}
+
+/** Whether the memory staged is another than the one the catalog states. */
+function isMoved(staged: Staged, baseline: ProfilePreview | null): boolean {
+  return staged.context !== null && staged.context !== tokensOf(valueOf(baseline, KNOB.context));
+}
+
+/**
+ * The profile fields that leave the row with the staged edits: the rope fields of an extension the
+ * memory went back from (`reach.ts`). A field the Expert view stages itself is not taken out under it.
+ */
+export function unsetOf(staged: Staged, baseline: ProfilePreview | null): readonly string[] {
+  if (!isMoved(staged, baseline) || staged.context === null) return [];
+  return contextChange(baseline, staged.context).unset.filter((field) => !(field in staged.expert));
 }
 
 export function isStaged(staged: Staged): boolean {
@@ -95,6 +113,11 @@ export function isStaged(staged: Staged): boolean {
     staged.nameText !== null ||
     staged.aliasText !== null
   );
+}
+
+/** The memory, and what goes with an extended memory (the rope fields and the cache window the offer lists). */
+function isMemoryField(field: string): boolean {
+  return field === KNOB.context || field === KNOB.residentWindow || (ROPE_FIELDS as readonly string[]).includes(field);
 }
 
 /** The control a pending change belongs to, in the order the page draws them. */
@@ -116,7 +139,7 @@ export function changeKinds(edits: readonly KnobEdit[], staged: Staged = NOTHING
   const kinds = new Set<ChangeKind>();
   for (const edit of edits) {
     if (edit.field in staged.expert) kinds.add('expert');
-    else if (edit.field === KNOB.context) kinds.add('context');
+    else if (isMemoryField(edit.field)) kinds.add('context');
     else if (edit.field === KNOB.placementMode) kinds.add('placement');
     else if (edit.field.startsWith('reasoning.')) kinds.add('thinking');
     else kinds.add('preset');

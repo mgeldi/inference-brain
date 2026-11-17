@@ -25,8 +25,9 @@ use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::{
     Contrast, Language, ModelsSort, ModelsView, SessionLanguage, Theme, UiMode, UiPrefs,
 };
-use inference_brain::desktop::preview::{KnobEdit, PlanWarning, ProfilePreview};
+use inference_brain::desktop::preview::{PlanWarning, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_edits::StagedEdits;
 use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::usage::{LastSwitch, RoleUsage, SwitchUsage};
 use inference_brain::desktop::{
@@ -164,7 +165,7 @@ fn snapshot() -> ProductSnapshot {
 /// The preview the fake answers with: the row it was asked for, and one warning for each edit it was
 /// handed (the field as `rule`, the value as `detail`), so a test reads the argument plumbing of the
 /// command from the reply.
-fn preview_of(model_key: &str, edits: &[KnobEdit]) -> ProfilePreview {
+fn preview_of(model_key: &str, edits: &StagedEdits) -> ProfilePreview {
     let mut preview: ProfilePreview = serde_json::from_value(json!({
         "model": model_key,
         "engine": "llama.cpp",
@@ -185,12 +186,18 @@ fn preview_of(model_key: &str, edits: &[KnobEdit]) -> ProfilePreview {
     }))
     .expect("a preview document the fake builds itself");
     preview.warnings = edits
+        .set
         .iter()
         .map(|edit| PlanWarning {
             rule: edit.field.clone(),
             detail: edit.value.clone(),
             why: String::new(),
         })
+        .chain(edits.unset.iter().map(|field| PlanWarning {
+            rule: "unset".to_owned(),
+            detail: field.clone(),
+            why: String::new(),
+        }))
         .collect();
     preview
 }
@@ -488,7 +495,7 @@ impl Bridge for Fake {
     fn profile_preview(
         &self,
         model_key: String,
-        edits: Vec<KnobEdit>,
+        edits: StagedEdits,
         args: Option<Vec<String>>,
         reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, ShellError> {
@@ -1031,6 +1038,57 @@ fn the_preview_command_takes_the_arguments_the_front_end_sends_and_answers_with_
     assert!(
         refused.to_string().contains("modelKey"),
         "a call without a key is refused at the edge, never answered: {refused}"
+    );
+}
+
+#[test]
+fn the_preview_command_takes_edits_as_a_list_or_as_an_object_with_fields_that_leave() {
+    let (fake, _calls, _events, _pasted) = Fake::new();
+    let app = mock_app(fake as Arc<dyn Bridge>);
+
+    // The object form: what the Memory slider sends when it goes back below a model's trained
+    // length, the fields to set and the three rope fields that leave the row.
+    let reply = call(
+        &app,
+        "profile_preview",
+        json!({
+            "modelKey": "alpha",
+            "edits": {
+                "set": [{ "field": "context_per_slot", "value": "262144" }],
+                "unset": ["rope.scale", "rope.original_context", "rope.scaling"]
+            }
+        }),
+    );
+    assert_eq!(
+        reply["warnings"],
+        json!([
+            { "rule": "context_per_slot", "detail": "262144", "why": "" },
+            { "rule": "unset", "detail": "rope.scale", "why": "" },
+            { "rule": "unset", "detail": "rope.original_context", "why": "" },
+            { "rule": "unset", "detail": "rope.scaling", "why": "" }
+        ]),
+        "both lists reach the shell, in order: {reply}"
+    );
+    // An object with only `unset`, and one that is neither a list nor an object, which is refused
+    // at the edge.
+    let only = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": { "unset": ["rope.scale"] } }),
+    );
+    assert_eq!(
+        only["warnings"],
+        json!([{ "rule": "unset", "detail": "rope.scale", "why": "" }]),
+        "{only}"
+    );
+    let refused = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": "rope.scale" }),
+    );
+    assert!(
+        refused.to_string().contains("edits"),
+        "a word that is no list and no object is refused, never answered: {refused}"
     );
 }
 

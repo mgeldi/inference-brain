@@ -84,9 +84,10 @@ export interface ProfileFacts {
 export interface ExpertApi {
   /**
    * The preview of `modelKey` with `edits` staged and its raw arguments replaced by `args` (the
-   * tokens of the text being typed), and the picture reader staged beside them. Nothing is saved.
+   * tokens of the text being typed), and the picture reader staged beside them. `unset` names
+   * profile fields that leave the row first (as `IbApi.preview`). Nothing is saved.
    */
-  previewArgs(modelKey: string, edits: readonly KnobEdit[], args: readonly string[], reader?: StagedReader): Promise<ProfilePreview>;
+  previewArgs(modelKey: string, edits: readonly KnobEdit[], args: readonly string[], reader?: StagedReader, unset?: readonly string[]): Promise<ProfilePreview>;
   facts(modelKey: string): Promise<ProfileFacts>;
 }
 

@@ -14,6 +14,10 @@
 //! (`K=q8_0,V=turbo4`) into MiB per token.
 
 use super::error::{GgufError, ProbeError};
+use crate::backend_kind::knobs::Knob;
+use crate::config::ModelConfig;
+use crate::launch::max_context::{self, RopeWords};
+use crate::launch::resolve::typed_row;
 use crate::model_file::gguf::{GgufFacts, Want, read_counted};
 use std::path::Path;
 
@@ -24,6 +28,47 @@ pub(super) struct GgufMetadata {
     pub embedding_length: Option<u64>,
     pub key_length: Option<u64>,
     pub value_length: Option<u64>,
+    /// `<arch>.rope.scaling.original_context_length`: where a `yarn` scaling starts from when the
+    /// launch states no original context.
+    pub rope_original_context: Option<u64>,
+}
+
+impl GgufMetadata {
+    /// The most context the row `model` can serve: the length the file states, widened by the rope
+    /// scaling the row itself applies (`launch::max_context`), which is what a search of the
+    /// context may go up to. The file's own length where the row stretches nothing. `None` for a
+    /// file that states no length.
+    pub(super) fn row_ceiling(&self, model: &ModelConfig) -> Option<u64> {
+        let facts = GgufFacts {
+            context_length: self.context_length,
+            rope_original_context: self.rope_original_context,
+            ..GgufFacts::default()
+        };
+        let spec = model.backend_kind().spec();
+        let profile = model.profile.clone().unwrap_or_default();
+        // The row's typed profile, then its raw arguments, which come later and outrank it.
+        let mut args = typed_row(spec, &model.key, &profile, &model.args)
+            .map(|typed| typed.args)
+            .unwrap_or_default();
+        args.extend(model.args.iter().cloned());
+        let values = crate::launch::knobs::values_of(spec, &args);
+        let stated = |field: &str| {
+            values
+                .iter()
+                .rev()
+                .find(|value| value.knob == Knob::Rope && value.field == field)
+                .map(|value| value.value.as_str())
+        };
+        max_context::of_words(
+            RopeWords {
+                scaling: stated("scaling"),
+                scale: stated("scale"),
+                original_context: stated("original_context"),
+            },
+            &facts,
+        )
+        .map(|ceiling| ceiling.tokens)
+    }
 }
 
 impl From<&GgufFacts> for GgufMetadata {
@@ -35,6 +80,7 @@ impl From<&GgufFacts> for GgufMetadata {
             embedding_length: facts.embedding_length,
             key_length: facts.key_length,
             value_length: facts.value_length,
+            rope_original_context: facts.rope_original_context,
         }
     }
 }

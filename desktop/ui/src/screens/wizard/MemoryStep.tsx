@@ -40,7 +40,8 @@ function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
   const product = useAppState((state) => state.product);
   const cardFault = faultOfKey(product, row.key);
   const fault = cardFault === null ? null : faultSentence(cardFault, rowEngineName(i18n, row), i18n);
-  const detail = useModelDetail(row);
+  // The setup offers the length the model was trained for and no extension: it must end in a model that starts on the first try (the model page offers more).
+  const detail = useModelDetail(row, { extension: false });
   const [busy, setBusy] = useState(false);
   const [startFailure, setStartFailure] = useState<string | null>(null);
   const verdict = detail.rail?.verdict.kind ?? null;

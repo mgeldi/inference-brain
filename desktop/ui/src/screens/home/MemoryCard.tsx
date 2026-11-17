@@ -91,7 +91,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
 
   const peak = context.peakTokens;
   const total = context.totalTokens;
-  const tokens = (value: number): string => tokensShort(value, format, t('unit.thousand'));
+  const tokens = (value: number): string => tokensShort(value, format, t('unit.thousand'), t('unit.million'));
 
   return (
     <Card aria-labelledby="home-memory">

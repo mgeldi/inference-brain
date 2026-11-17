@@ -363,7 +363,6 @@ export const de: Catalog = {
       scale: 'Alle Balken im selben Maßstab, 0 bis {max} GB, bei eingestelltem Gedächtnis je Modell',
     },
     tag: { moe: 'MoE', moeActive: 'MoE · {active}B aktiv', vision: 'Bilder', default: 'Standard' },
-    contextK: '{count}K',
     empty: {
       title: 'Noch keine Modelle',
       body: 'Hinzugefügte oder heruntergeladene Modelle erscheinen hier, jedes mit einem Urteil, ob es auf diesen PC passt.',
@@ -1370,5 +1369,6 @@ export const de: Catalog = {
     millisecond: 'ms',
     now: 'jetzt',
     thousand: 'K',
+    million: 'M',
   },
 };

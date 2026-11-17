@@ -51,7 +51,7 @@ use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launch::projector::ProjectorBytes;
 use crate::launch::resolve::{profile_name, typed_row};
 use crate::launch::{ArgSource, LaunchError, LaunchRequest};
-use crate::launcher::fit::board_holding;
+use crate::launcher::fit::{board_holding, ram_margin};
 use crate::launcher::identity::identity_diff;
 use crate::launcher::plan::file_facts::read_metadata;
 use crate::launcher::preflight::{projector_bytes, weights_on_disk};
@@ -61,6 +61,8 @@ use crate::product::Cause;
 use crate::profile_edit::{self, Lifted};
 use crate::protocol::gpu::BoardMemory;
 
+use super::preview_edits::StagedEdits;
+use super::preview_reach::{ContextReach, reach_of};
 use super::preview_reader::{self, StagedReader};
 use super::untyped;
 
@@ -564,6 +566,13 @@ pub struct ProfilePreview {
     /// The most context the row's model can serve, from its own file: where a window's ladder of
     /// context sizes stops. `None` when the file states no length, which is an unknown.
     pub max_context: Option<MaxContext>,
+    /// How far the row's memory may reach, by the evidence of `pairs/context.toml`: the length the
+    /// file states, how the launch's own rope words stand to the product, the matched family and
+    /// the stops past the trained length where the table has a record for this model and engine.
+    /// Absent when the file states no length, so a document written without the member is the same
+    /// document (the window then behaves as it did).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context_reach: Option<ContextReach>,
     /// The card as the caller measured it.
     pub gpu: GpuFacts,
     /// The system memory as the caller measured it.
@@ -603,6 +612,10 @@ pub struct RamFacts {
     pub total_mib: Option<u64>,
     /// What the host reports as available.
     pub free_mib: Option<u64>,
+    /// What every judgement of system memory keeps free of any model, MiB
+    /// ([`crate::launcher::fit::ram_margin::reserve_mib`] of the total; `None` with it): the page
+    /// compares what the programs running now leave after the launch with it and holds no number.
+    pub reserve_mib: Option<u64>,
 }
 
 /// The card as the caller measured it: what the rail draws, figure for figure.
@@ -617,6 +630,15 @@ pub struct GpuFacts {
 }
 
 impl MachineMemory {
+    /// The system memory figures, named as the answer names them.
+    pub(crate) fn ram_facts(&self) -> RamFacts {
+        RamFacts {
+            total_mib: self.ram_total_mib,
+            free_mib: self.ram_free_mib,
+            reserve_mib: self.ram_total_mib.map(ram_margin::reserve_mib),
+        }
+    }
+
     /// The card figures, named as the answer names them.
     pub(crate) fn gpu_facts(&self) -> GpuFacts {
         GpuFacts {
@@ -936,6 +958,31 @@ pub fn profile_preview_staged(
     args: Option<&[String]>,
     reader: Option<StagedReader>,
 ) -> Result<ProfilePreview, PreviewError> {
+    profile_preview_edited(
+        source,
+        model_key,
+        &StagedEdits::setting(edits),
+        args,
+        reader,
+    )
+}
+
+/// [`profile_preview_staged`] with the fields that leave the row beside the fields to set
+/// ([`StagedEdits`]): the `unset` fields are taken out of the row first (their raw occurrences out
+/// of `args`, their typed place cleared), then `set` is applied, and the answer is about the row as
+/// that leaves it. This is what the Memory slider sends to go back below a model's trained length.
+///
+/// # Errors
+///
+/// As for [`profile_preview_over`]; a field to leave that the engine does not declare, or the
+/// memory itself, is [`PreviewError::UnknownField`].
+pub fn profile_preview_edited(
+    source: &PreviewSource,
+    model_key: &str,
+    edits: &StagedEdits,
+    args: Option<&[String]>,
+    reader: Option<StagedReader>,
+) -> Result<ProfilePreview, PreviewError> {
     if let Some(args) = args {
         check_args(args)?;
     }
@@ -943,7 +990,12 @@ pub fn profile_preview_staged(
     if let Some(args) = args {
         catalog.stage_args(args)?;
     }
-    let lifted = profile_edit::lift_all(catalog.row.backend_kind().spec(), &catalog.file, edits)?;
+    let lifted = profile_edit::lift_all_with(
+        catalog.row.backend_kind().spec(),
+        &catalog.file,
+        &edits.unset,
+        &edits.set,
+    )?;
     let text = profile_edit::candidate_text(&catalog.text, &catalog.file, &lifted)?;
     let after = prepared
         .with_output(text)
@@ -985,24 +1037,21 @@ pub fn profile_preview_staged(
 fn assemble(parts: &Built<'_>) -> ProfilePreview {
     let estimate = estimate(parts);
     let machine = *parts.source.machine();
+    let knobs = knob_states(parts);
+    let file = parts.facts.as_ref().or(parts.header.as_ref());
     ProfilePreview {
         model: parts.row.key.clone(),
         catalog_revision: profile_edit::catalog_revision(&parts.catalog.original),
         engine: parts.row.backend_kind().as_str().to_owned(),
         estimate,
-        max_context: parts
-            .facts
-            .as_ref()
-            .or(parts.header.as_ref())
+        max_context: file
             .and_then(|facts| max_context::of_plan(&parts.plan, facts))
             .map(MaxContext::from),
+        context_reach: reach_of(parts.row, &parts.plan, file, &knobs),
         gpu: machine.gpu_facts(),
-        ram: RamFacts {
-            total_mib: machine.ram_total_mib,
-            free_mib: machine.ram_free_mib,
-        },
+        ram: machine.ram_facts(),
         verdict: verdict(&estimate, &machine, auto_fit(&parts.plan)),
-        knobs: knob_states(parts),
+        knobs,
         effective_args: arg_spans(parts),
         precedence: ladder(parts),
         warnings: warnings(&parts.plan),

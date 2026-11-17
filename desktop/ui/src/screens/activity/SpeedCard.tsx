@@ -80,7 +80,7 @@ export function SpeedCard({ grid, figures, range, requests, notReported, idle, h
   const heroTip = fromRequests
     ? t('activity.speed.heroTipRequests', { count: String(figures.requests ?? 0) })
     : t('activity.speed.heroTipSamples');
-  const depth = figures.depthTokens === null ? null : t('activity.speed.depth', { size: tokensShort(figures.depthTokens, format, t('unit.thousand')) });
+  const depth = figures.depthTokens === null ? null : t('activity.speed.depth', { size: tokensShort(figures.depthTokens, format, t('unit.thousand'), t('unit.million')) });
   const summary =
     hasData && figures.average !== null
       ? fromRequests

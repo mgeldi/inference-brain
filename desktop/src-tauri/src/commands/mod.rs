@@ -27,8 +27,9 @@ use serde_json::Value;
 
 use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::SessionLanguage;
-use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
+use inference_brain::desktop::preview::ProfilePreview;
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_edits::StagedEdits;
 use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::{
     ConnectionState, CrashSummary, CredentialsView, DashboardView, DesktopError, EnergyHistory,
@@ -89,15 +90,16 @@ pub(crate) trait Bridge: Send + Sync {
     fn product_cancel(&self, id: String) -> Result<(), ShellError>;
     /// The product service's state now: its jobs, the catalog, who owns the supervisor.
     fn product_snapshot(&self) -> Result<ProductSnapshot, ShellError>;
-    /// The preview of one model row with the knob edits the window stages: the estimate, the state
-    /// of every knob, the effective command. With `args` it is the preview of the row over the raw
+    /// The preview of one model row with the knob edits the window stages (fields to set, and the
+    /// fields that leave the row, `StagedEdits`): the estimate, the state of every knob, the
+    /// effective command. With `args` it is the preview of the row over the raw
     /// arguments being typed (tokens), in place of the saved ones. With `reader` the estimate and the
     /// fit count the picture reader the window has staged and not applied (on, with its bytes, or
     /// off). It reads the catalog and writes nothing.
     fn profile_preview(
         &self,
         model_key: String,
-        edits: Vec<KnobEdit>,
+        edits: StagedEdits,
         args: Option<Vec<String>>,
         reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, ShellError>;

@@ -9,6 +9,7 @@ import { borrowerHoldsGpu, type LiveState } from '../../app/liveState';
 import { type Format, type I18n } from '../../i18n';
 import { rowEngineName } from '../engines/words';
 import { MIN_SPEED_TOKENS } from '../speed/speedMath';
+import { M_SUFFIX, TOKENS_PER_M, tokenSize } from '../../lib/tokens';
 
 const MIB_PER_GB = 1024;
 
@@ -247,9 +248,10 @@ export function contextOf(dashboard: Dashboard, row: ModelRow | undefined): Cont
   return { peakTokens: positive(dashboard.telemetry?.totals.context_peak_tokens), totalTokens: total };
 }
 
-/** `18432` as `18K`, `262144` as `256K`: contexts count in 1024s. */
-export function tokensShort(tokens: number, format: Format, unit: string): string {
+/** `18432` as `18K`, `262144` as `256K`, `1048576` as `1M`: contexts count in 1024s. */
+export function tokensShort(tokens: number, format: Format, unit: string, million: string = M_SUFFIX): string {
   if (tokens < 1000) return format.number(tokens);
+  if (tokens >= TOKENS_PER_M) return tokenSize(format, tokens, { thousand: unit, million });
   const thousands = tokens / 1024;
   return `${format.number(thousands, thousands < 100 ? 1 : 0).replace(/[.,]0$/, '')}${unit}`;
 }

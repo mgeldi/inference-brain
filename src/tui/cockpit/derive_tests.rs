@@ -417,7 +417,24 @@ fn context_k_rounds_to_thousands() {
     assert_eq!(context_k(1_499), "1k");
     assert_eq!(context_k(1_500), "2k");
     assert_eq!(context_k(0), "0k");
-    assert_eq!(context_k(u64::MAX), format!("{}k", u64::MAX / 1_000));
+    assert_eq!(context_k(999_000), "999k");
+}
+
+#[test]
+fn context_k_writes_a_million_and_more_as_millions() {
+    assert_eq!(context_k(999_499), "999k");
+    assert_eq!(context_k(999_500), "1M", "1000k is a million");
+    assert_eq!(context_k(1_000_000), "1M");
+    assert_eq!(context_k(1_048_576), "1M", "not 1049k");
+    assert_eq!(context_k(1_310_720), "1.3M");
+    assert_eq!(context_k(1_500_000), "1.5M");
+    assert_eq!(context_k(2_097_152), "2.1M");
+    assert_eq!(context_k(10_240_000), "10.2M");
+    assert_eq!(
+        context_k(u64::MAX),
+        "18446744073709.5M",
+        "no overflow at the largest number"
+    );
 }
 
 #[test]

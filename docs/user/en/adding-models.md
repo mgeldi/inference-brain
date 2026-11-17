@@ -19,7 +19,8 @@ You can have many models on this PC. One runs at a time; an app switches by nami
    are listed, so this route is for engines that read GGUF files (llama.cpp first of all).
 3. Open a result. Under **"Version (quant)"** the app has picked the version that fits this PC
    ("Chosen by file size"). A smaller quant is a smaller file with slightly worse answers; see
-   [glossary](glossary.md#quant). The line "Why this one" explains the pick.
+   [glossary](glossary.md#quant). The line "Why this one" explains the pick. On a PC with no
+   graphics card the pick keeps 4 GiB of the system memory free, or 5 % of it on a large PC.
 4. Check the **Licence**. A model whose page records no licence is not downloaded. A **"Gated"**
    model needs a Hugging Face token of an account the author approved: "Add a token" saves it in
    the Windows Credential Manager.

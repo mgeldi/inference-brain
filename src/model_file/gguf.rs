@@ -81,6 +81,9 @@ pub(crate) const MAX_TEMPLATE_BYTES: u64 = 256 * 1024;
 pub(crate) const MAX_LABEL_BYTES: u64 = 64;
 /// The most bytes of `general.name` the reader keeps: a model's name, never a paragraph.
 pub(crate) const MAX_NAME_BYTES: u64 = 128;
+/// The most `general.base_model.<n>` entries of each kind the reader keeps: a fine-tune names its
+/// base model or a few, never a list.
+pub(crate) const MAX_BASE_MODELS: usize = 8;
 /// The block a model that thinks reasons in, as the template of one writes it.
 const THINK_BLOCK: &str = "<think>";
 /// The switch a template tests for the same, which a request sets: the words a converter's template
@@ -278,6 +281,28 @@ impl Fold {
     }
 }
 
+/// Which text of a base-model entry a key holds.
+#[derive(Clone, Copy)]
+enum BaseModelPart {
+    /// `general.base_model.<n>.repo_url`.
+    RepoUrl,
+    /// `general.base_model.<n>.name`.
+    Name,
+}
+
+/// The part a key `general.base_model.<n>.repo_url` or `.name` holds, `<n>` being digits.
+fn base_model_part(key: &str) -> Option<BaseModelPart> {
+    let (index, part) = key.strip_prefix("general.base_model.")?.split_once('.')?;
+    if index.is_empty() || !index.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    match part {
+        "repo_url" => Some(BaseModelPart::RepoUrl),
+        "name" => Some(BaseModelPart::Name),
+        _ => None,
+    }
+}
+
 /// What a model file states, as far as the estimate and the file rules read it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct GgufFacts {
@@ -310,6 +335,13 @@ pub(crate) struct GgufFacts {
     /// `general.name`: the model's name as the converter wrote it (`Qwen3 4B`). Kept only when it is
     /// text of at most [`MAX_NAME_BYTES`]; the name of a row registered from the file reads it.
     pub(crate) name: Option<String>,
+    /// `general.base_model.<n>.repo_url`: the addresses of the models this one was made from, in
+    /// the file's order, at most [`MAX_BASE_MODELS`] of at most [`MAX_NAME_BYTES`] bytes each. A
+    /// longer address, and one that is not text, is left out: the list says what the file states,
+    /// and a file that states none leaves it empty.
+    pub(crate) base_model_repos: Vec<String>,
+    /// `general.base_model.<n>.name`: the names of the same, bounded the same way.
+    pub(crate) base_model_names: Vec<String>,
     /// `general.parameter_count`: the total parameters, when a converter states them as a number.
     pub(crate) parameter_count: Option<u64>,
     /// The elements of every tensor of the file added up (the product of each tensor's dimensions),
@@ -696,6 +728,9 @@ impl<R: BufRead> Gguf<'_, R> {
             }
             return self.skip_value(typ);
         }
+        if let Some(part) = base_model_part(key) {
+            return self.base_model(part, typ, facts);
+        }
         if key == "tokenizer.chat_template" {
             if typ == STRING {
                 facts.chat_template = self.chat_template()?;
@@ -713,6 +748,28 @@ impl<R: BufRead> Gguf<'_, R> {
             Some(fact) => self.take(fact, typ, facts),
             None => self.skip_value(typ),
         }
+    }
+
+    /// One text of a `general.base_model.<n>` entry: kept in its list while the list has room.
+    /// Anything that is not short text is stepped over, and the keys behind it are reached.
+    fn base_model(
+        &mut self,
+        part: BaseModelPart,
+        typ: u32,
+        facts: &mut GgufFacts,
+    ) -> Result<(), GgufError> {
+        if typ != STRING {
+            return self.skip_value(typ);
+        }
+        let text = self.bounded_text(MAX_NAME_BYTES)?;
+        let list = match part {
+            BaseModelPart::RepoUrl => &mut facts.base_model_repos,
+            BaseModelPart::Name => &mut facts.base_model_names,
+        };
+        if let Some(text) = text.filter(|_| list.len() < MAX_BASE_MODELS) {
+            list.push(text);
+        }
+        Ok(())
     }
 
     /// The value of `fact`, whose type the file stated as `typ`.

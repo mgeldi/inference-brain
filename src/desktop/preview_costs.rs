@@ -201,10 +201,7 @@ pub fn profile_costs(
         model: model_key.to_owned(),
         engine: row.catalog.row.backend_kind().as_str().to_owned(),
         gpu: row.machine.gpu_facts(),
-        ram: RamFacts {
-            total_mib: row.machine.ram_total_mib,
-            free_mib: row.machine.ram_free_mib,
-        },
+        ram: row.machine.ram_facts(),
         max_context: row
             .facts
             .as_ref()

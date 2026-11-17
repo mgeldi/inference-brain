@@ -9788,7 +9788,8 @@
   },
   "ram": {
    "total_mib": 95862,
-   "free_mib": 87670
+   "free_mib": 87670,
+   "reserve_mib": 4793
   },
   "verdict": {
    "state": "unknown"

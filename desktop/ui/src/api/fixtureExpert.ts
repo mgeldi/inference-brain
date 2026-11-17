@@ -20,6 +20,8 @@ import { RAW_ARGS, profileValue } from './fixtureModelDetail';
 import type { ArgvDiff, ArgSpan, IdentityChange, KnobEdit, KnobGate, KnobState, PlanWarning, PrecedenceRow, ProfilePreview } from './preview';
 import { engineCeiling, engineKnobs, engineModeOf, withEngineCatalog, type FixtureEngine } from './fixtureEngine';
 import { strataKnobs, strataModeOf, withStrataCatalog, type StrataMode } from './fixtureStrata';
+import { ROPE_KNOBS, withGroup } from './fixtureRope';
+import { reachModeOf, reachPreview, withReachCatalog, type ReachKind } from './fixtureReach';
 import type { Dashboard, ModelRow, ProductSnapshot } from './types';
 import type { StagedReader } from './vision';
 
@@ -44,11 +46,24 @@ export interface ExpertOptions {
   readonly strata?: StrataMode | null;
   /** The scenario's model is a row of another engine (`?engine=vllm`, `ninfer`, `freetoken`, `polystrata`, `edge0`): the library's own knobs of that engine. */
   readonly engine?: FixtureEngine | null;
+  /** The scenario's model reaches further than its file's 256K, or says what it does not (`?reach=offered|native|unlisted|hand`, `fixtureReach.ts`). */
+  readonly reach?: ReachKind | null;
+  /** Who vouches for the extension the page asks for (`?basis=`). */
+  readonly basis?: string | null;
 }
 
 export function expertOptions(search: string): ExpertOptions {
   const query = new URLSearchParams(search);
-  return { full: query.get('profile') === 'full', sliceOn: query.get('expert') !== 'off', costsOn: query.get('costs') !== 'off', sparse: query.get('facts') === 'sparse', strata: strataModeOf(search), engine: engineModeOf(search) };
+  return {
+    full: query.get('profile') === 'full',
+    sliceOn: query.get('expert') !== 'off',
+    costsOn: query.get('costs') !== 'off',
+    sparse: query.get('facts') === 'sparse',
+    strata: strataModeOf(search),
+    engine: engineModeOf(search),
+    reach: reachModeOf(search),
+    basis: query.get('basis'),
+  };
 }
 
 // --- the table of llama.cpp's knobs -------------------------------------------------------------
@@ -98,6 +113,7 @@ const LLAMA: readonly Known[] = [
   { name: 'sampling.top_k', knob: 'sampling', takes: 'a whole number', flags: ['--top-k'] },
   { name: 'sampling.min_p', knob: 'sampling', takes: 'a decimal number from 0 to 1', flags: ['--min-p'] },
   { name: 'vision.projector', knob: 'vision', takes: '`auto` or `off`', flags: [] },
+  ...ROPE_KNOBS,
 ];
 
 /** What an engine of another family declares: one cache type, the slots, one sampling value. */
@@ -165,7 +181,25 @@ export function withExpertCatalog(product: ProductSnapshot, document: ProfilePre
     };
   });
   const asked = withStrataCatalog({ ...product, catalog: { ...product.catalog, models } }, document?.model ?? null, options.strata ?? null);
-  return withEngineCatalog(asked, document?.model ?? null, options.engine ?? null);
+  return withReachCatalog(withEngineCatalog(asked, document?.model ?? null, options.engine ?? null), document?.model ?? null, options.reach ?? null);
+}
+
+/** `profile` without the dotted `fields` (a table left empty goes with them). */
+function withoutFields(profile: Table, fields: readonly string[]): Table {
+  const copy: Record<string, unknown> = { ...profile };
+  for (const field of fields) {
+    const [head, ...rest] = field.split('.');
+    if (head === undefined) continue;
+    const node = copy[head];
+    if (rest.length === 0) {
+      Reflect.deleteProperty(copy, head);
+    } else if (isTable(node)) {
+      const inner = withoutFields(node, [rest.join('.')]);
+      if (Object.keys(inner).length === 0) Reflect.deleteProperty(copy, head);
+      else copy[head] = inner;
+    }
+  }
+  return copy;
 }
 
 /** The raw arguments the catalog row of `key` states. */
@@ -352,9 +386,12 @@ function liftOf(
   occ: readonly Occurrence[],
   declared: readonly Known[],
   edits: readonly KnobEdit[],
+  unset: readonly string[],
 ): { readonly lift: ArgvDiff | null; readonly identity: IdentityChange | null; readonly kept: readonly Occurrence[] } {
-  const lifted = edits.flatMap((edit) => {
-    const known = declared.find((entry) => entry.name === edit.field);
+  // An edit of a rope field, or a rope field leaving the row, moves the raw statements of all three.
+  const touched = withGroup([...edits.map((edit) => edit.field), ...unset]);
+  const lifted = touched.flatMap((field) => {
+    const known = declared.find((entry) => entry.name === field);
     const raw = known === undefined ? undefined : stated(known, occ);
     return raw === undefined ? [] : [raw];
   });
@@ -381,6 +418,12 @@ export interface ExpertInput {
   readonly strata?: StrataMode | null;
   /** The row of another engine the page asked for, which decides what that engine declares. */
   readonly engine?: FixtureEngine | null;
+  /** Profile fields that leave the row before the edits are applied (`unset` of the preview request). */
+  readonly unset?: readonly string[];
+  /** The model the page asked for as one that reaches further than the scenario's (`?reach=`). */
+  readonly reach?: ReachKind | null;
+  /** Who the page asks the extension to be vouched for by (`?basis=maker|engine|measured`); `null` leaves it to the engine. */
+  readonly basis?: string | null;
 }
 
 /** `base` (the preview of the Simple view) widened to the whole typed profile, over the raw arguments `args`. */
@@ -392,13 +435,14 @@ export function expertPreview(base: ProfilePreview, input: ExpertInput): Profile
   const asked = input.engine ?? null;
   const declared = llama ? LLAMA : row.engine_family === 'strata' ? strataKnobs(input.strata) : asked === null ? OTHER : engineKnobs(asked);
   const catalog = product.catalog.models.find((candidate) => candidate.key === modelKey);
-  const profile = isTable(catalog?.fields.profile) ? catalog.fields.profile : {};
+  const unset = withGroup(input.unset ?? []);
+  const profile = withoutFields(isTable(catalog?.fields.profile) ? catalog.fields.profile : {}, unset);
   const occ = occurrences(args);
   const typed = knobsOf(base, declared, profile, edits, llama);
   const typedValues = new Map(typed.flatMap((knob) => (knob.value === null ? [] : [[knob.name, knob.value] as const])));
-  const { lift, identity, kept } = liftOf(args, occ, declared, edits);
+  const { lift, identity, kept } = liftOf(args, occ, declared, edits, input.unset ?? []);
   const knobs = overlaid(typed, declared, kept);
-  return {
+  const view: ProfilePreview = {
     ...base,
     ...(asked === null ? {} : { max_context: engineCeiling(asked) }),
     knobs,
@@ -409,6 +453,7 @@ export function expertPreview(base: ProfilePreview, input: ExpertInput): Profile
     identity_change: identity,
     untyped_args: untypedOf(declared, kept),
   };
+  return reachPreview(view, { kind: input.reach ?? null, basis: input.basis ?? null });
 }
 
 // --- the facts and the API slice ----------------------------------------------------------------
@@ -472,9 +517,9 @@ export function factsOf(modelKey: string, engine: string, sparse = false): Profi
 }
 
 /** The slice `IbApi.expert` of the fixture: the preview of unsaved raw arguments and the facts. */
-export function expertSlice(read: (modelKey: string, edits: readonly KnobEdit[], args: readonly string[], reader?: StagedReader) => ProfilePreview, facts: (modelKey: string) => ProfileFacts): ExpertApi {
+export function expertSlice(read: (modelKey: string, edits: readonly KnobEdit[], args: readonly string[], reader?: StagedReader, unset?: readonly string[]) => ProfilePreview, facts: (modelKey: string) => ProfileFacts): ExpertApi {
   return {
-    previewArgs: (modelKey, edits, args, reader) => Promise.resolve(read(modelKey, edits, args, reader)),
+    previewArgs: (modelKey, edits, args, reader, unset) => Promise.resolve(read(modelKey, edits, args, reader, unset)),
     facts: (modelKey) => Promise.resolve(facts(modelKey)),
   };
 }

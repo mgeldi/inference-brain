@@ -116,8 +116,8 @@
 //!   and a `realloc` is seen as its new block **beside** the old one, which is above what a
 //!   large-block remap costs: the direction `counted >= measured` is pinned in.
 //! - `plan_of(&command)` is the `LaunchPlan` of a `LaunchCommand` a test wrote by hand, for the
-//!   code that takes a plan (the prompt cache's `prepare`) instead of a command. Unix-only, like the
-//!   tests that use it.
+//!   code that takes a plan (the prompt cache's `prepare`, the context table's `offer`) instead of a
+//!   command. On every platform: it reads the shared fixture catalog and starts nothing.
 //! - `Gguf::new()` builds a synthetic GGUF document in bytes for the model-file reader: `number`,
 //!   `integer`, `integers`, `string`, `array` and `entry` add a metadata field each (an `entry`
 //!   states the value bytes as the test chose, so a declared length with nothing behind it is
@@ -159,7 +159,6 @@ mod http;
 #[cfg(unix)]
 pub(crate) mod linger;
 mod modes;
-#[cfg(unix)]
 mod plan;
 #[cfg(unix)]
 mod ports;
@@ -202,7 +201,6 @@ pub(crate) use hang::finishes;
 pub(crate) use hang::make_fifo;
 pub(crate) use http::{LocalServer, http_ok, serve_once};
 pub(crate) use modes::mode_launch_from_body;
-#[cfg(unix)]
 pub(crate) use plan::plan_of;
 #[cfg(unix)]
 pub(crate) use ports::{Bound, GatewayBlock, claim_gateway_block, claim_pool_slice, reserve_exact};

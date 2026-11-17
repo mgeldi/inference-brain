@@ -139,6 +139,8 @@ pub mod port_probe;
 pub mod prefs;
 pub mod preview;
 pub mod preview_costs;
+pub mod preview_edits;
+pub mod preview_reach;
 pub mod preview_reader;
 pub mod raw_refusal;
 pub mod restart_guard;
@@ -315,6 +317,12 @@ mod preview_fit_tests;
 #[cfg(test)]
 mod preview_hybrid_tests;
 #[cfg(test)]
+mod preview_ram_reserve_tests;
+#[cfg(test)]
+mod preview_reach_preset_tests;
+#[cfg(test)]
+mod preview_reach_tests;
+#[cfg(test)]
 mod preview_reader_tests;
 #[cfg(test)]
 mod preview_strata_memory_tests;
@@ -323,7 +331,11 @@ mod preview_strata_tests;
 #[cfg(test)]
 mod preview_tests;
 #[cfg(test)]
+mod preview_unset_tests;
+#[cfg(test)]
 mod product_link_tests;
+#[cfg(test)]
+mod reach_wire_tests;
 #[cfg(all(test, unix))]
 mod restart_tests;
 #[cfg(test)]

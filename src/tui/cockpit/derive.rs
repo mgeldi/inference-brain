@@ -305,9 +305,17 @@ pub(crate) fn uptime(ms: u64) -> String {
     }
 }
 
-/// A context length as a model card writes it: `262144` is `262k`.
+/// A context length as a model card writes it: `262144` is `262k`, and from a million up it is
+/// `1M`, `1.3M`: a header that states 1,048,576 tokens reads `1M`, not `1049k`.
 pub(crate) fn context_k(tokens: u64) -> String {
-    format!("{}k", tokens.saturating_add(500) / 1_000)
+    if tokens.saturating_add(500) < 1_000_000 {
+        return format!("{}k", tokens.saturating_add(500) / 1_000);
+    }
+    let tenths = tokens.saturating_add(50_000) / 100_000;
+    match (tenths / 10, tenths % 10) {
+        (whole, 0) => format!("{whole}M"),
+        (whole, tenth) => format!("{whole}.{tenth}M"),
+    }
 }
 
 /// MiB as GiB with one decimal, without the unit: `29725` gives `29.0`.

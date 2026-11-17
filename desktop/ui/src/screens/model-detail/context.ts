@@ -1,18 +1,18 @@
 // The Memory slider: the stops it snaps to, the anchors under them, the plain consequence of a
 // value ("about 150,000 words"), and where the running launch stands on it. The stops are the
-// slider's own ladder, a control's affordance and not a fact about the model (the model's largest
-// context is not on the wire): the value the catalog has and the value the engine runs with are
-// added when they are not on it, so neither is ever out of reach.
+// slider's own ladder, a control's affordance and not a fact about the model: the value the catalog
+// has and the value the engine runs with are added when they are not on it, so neither is ever out
+// of reach. The ladder ends at 256K unless a ceiling the model is known to reach says more: 512K and
+// 1M are on it only under such a ceiling (a model that states that length itself, or an extension
+// the library offers for it: `reach.ts`). The stops are spaced evenly and each is twice the one
+// before it (200K aside), so the track is a log scale: 4K to 1M stay readable on one line.
 import type { Dashboard, ModelRow } from '../../api';
 import type { ProfilePreview } from '../../api/preview';
 import { slotFactor } from './apply';
 import { KNOB, valueOf } from './knobs';
+import { TOKENS_PER_K } from '../../lib/tokens';
 
-/** The suffix of a size in thousands of tokens: a unit symbol, the same in every language. */
-export const K_SUFFIX = 'K';
-
-/** Tokens in a "K": the memory sizes are counted the way the engines count them, in 1024s. */
-export const TOKENS_PER_K = 1024;
+export { TOKENS_PER_K };
 
 /** The ladder of the slider. */
 export const LADDER: readonly number[] = [
@@ -26,11 +26,15 @@ export const LADDER: readonly number[] = [
   256 * TOKENS_PER_K,
 ];
 
-/** The everyday anchors under the ladder: a chat, a report, a book. */
+/** The stops past the ladder: offered only under a known ceiling that reaches them (`stopsFor`). */
+export const LONG_LADDER: readonly number[] = [512 * TOKENS_PER_K, 1024 * TOKENS_PER_K];
+
+/** The everyday anchors under the ladder: a chat, a report, a book, a bookshelf. */
 export const ANCHORS = [
   { tokens: 8 * TOKENS_PER_K, word: 'chat' },
   { tokens: 64 * TOKENS_PER_K, word: 'report' },
   { tokens: 200 * TOKENS_PER_K, word: 'book' },
+  { tokens: 1024 * TOKENS_PER_K, word: 'shelf' },
 ] as const;
 
 export type AnchorWord = (typeof ANCHORS)[number]['word'];
@@ -41,16 +45,21 @@ const WORDS_STEP = 1000;
 
 /**
  * The stops of the slider: the ladder plus the given values, each once, in order. Zero and below are
- * dropped. With a `ceiling` (the longest memory the model reads as the row sets it up: the length
- * its file states, widened by a rope scaling of the row), the ladder stops past it are left out and
- * the ceiling itself is a stop: a longer memory reserves its cache on the card while the engine
- * caps every slot at the ceiling anyway. A given value past the ceiling (the row's own,
- * or the running launch's) stays reachable.
+ * dropped. With a `ceiling` (the longest memory the model is known to reach: the length its file
+ * states widened by a rope scaling of the row, or the end of the extension the library offers), the
+ * ladder stops past it are left out, the ceiling itself is a stop (a longer memory reserves its
+ * cache on the card while the engine caps every slot at the ceiling anyway), and the long stops
+ * (512K, 1M) are on the ladder up to it; without a ceiling the ladder ends at 256K. `offered` are
+ * the stops of an extension (`reach.ts`), taken as they are. A given value past the ceiling (the
+ * row's own, or the running launch's) stays reachable.
  */
-export function stopsFor(extra: readonly (number | null)[], ceiling: number | null = null): readonly number[] {
+export function stopsFor(extra: readonly (number | null)[], ceiling: number | null = null, offered: readonly number[] = []): readonly number[] {
   const cap = ceiling !== null && Number.isSafeInteger(ceiling) && ceiling > 0 ? ceiling : null;
-  const all = new Set<number>(cap === null ? LADDER : LADDER.filter((stop) => stop <= cap));
+  const all = new Set<number>(cap === null ? LADDER : [...LADDER, ...LONG_LADDER].filter((stop) => stop <= cap));
   if (cap !== null) all.add(cap);
+  for (const stop of offered) {
+    if (Number.isSafeInteger(stop) && stop > 0) all.add(stop);
+  }
   for (const value of extra) {
     if (value !== null && Number.isInteger(value) && value > 0) all.add(value);
   }
@@ -72,13 +81,14 @@ export function wordsOf(tokens: number): number {
 }
 
 /** The thing a context of this size holds, as a word of the catalog: short chat, chapter, report, book. */
-export type Holds = 'chat' | 'chapter' | 'report' | 'book';
+export type Holds = 'chat' | 'chapter' | 'report' | 'book' | 'books';
 
 export function holdsOf(tokens: number): Holds {
   if (tokens < 16 * TOKENS_PER_K) return 'chat';
   if (tokens < 64 * TOKENS_PER_K) return 'chapter';
   if (tokens < 160 * TOKENS_PER_K) return 'report';
-  return 'book';
+  if (tokens < 384 * TOKENS_PER_K) return 'book';
+  return 'books';
 }
 
 /** A whole number of tokens from a knob's value, or `null` when it states none. */

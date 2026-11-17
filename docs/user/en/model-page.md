@@ -22,25 +22,77 @@ The model's name, its state ("Not loaded", or the state it runs in, "with … me
 More memory needs more GPU memory. The value is in tokens (a token is about three quarters of a
 word).
 
-- The slider has the stops **Chat**, **Report** and **Book**. The line below it says what that
-  holds, for example "About … words per request, a whole book."
-- **Exact size (tokens)** takes any whole number up to what the model reads.
+- The slider has the stops **Chat**, **Report** and **Book**, and **Bookshelf** at a million tokens
+  for a model that reaches that far. The value reads "256K", "512K" or "1M". The line below it says
+  what that holds, for example "About … words per request, a whole book." or "…, several books."
+- **Exact size (tokens)** takes any whole number up to what the model reads, or up to the end of the
+  extended memory where one is offered (below).
 - "Running with … now." shows the memory the running model was started with when it differs.
 
-For a Strata model the slider reaches what the model file reads (for Qwen3.8 Flash Next and Swift 1.5
-"256K", 262,144 tokens), a model of your own that was prepared when it was added too. The pack does
-not depend on the memory: another value only needs a restart. The estimate beside it says whether it
-fits; a long memory takes room on the card from the experts, so the model runs a little slower.
+For a Strata model the slider starts from what the model file reads (for Qwen3.8 Flash Next and Swift
+1.5 "256K", 262,144 tokens), a model of your own that was prepared when it was added too, and carries
+on past it where the page offers an extended memory (below). The pack does not depend on the
+memory: another value only needs a restart. The estimate beside it says whether it fits; a long
+memory takes room on the card from the experts, so the model runs a little slower.
 
 Every engine takes the memory at its start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata
 and Edge0), so the slider moves on every model page, and a change applies at the next start (a
-running model restarts for it). The slider stops at the length the model's own header states: the
-GGUF of a llama.cpp, Strata or PolyStrata model, the `config.json` of a vLLM or FreeToken folder, the
-skeleton of an Edge0 folder (262,144 tokens for Edge0 145B, "256K"); where the file states none,
+running model restarts for it). The slider stops at the length the model's own header states, or
+further where an extended memory is on offer (below): the GGUF of a llama.cpp, Strata or PolyStrata
+model, the `config.json` of a vLLM or FreeToken folder, the skeleton of an Edge0 folder (262,144
+tokens for Edge0 145B, "256K", with nothing longer on offer); where the file states none,
 the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
 accepts. A page of an engine that offers no memory setting would say "This engine does not offer
 a memory setting here. It runs with the memory the model is set up with."; none does today. If an
 expert setting sets the memory, the page says "Set by raw argument" and points to Expert.
+
+### Memory beyond the trained length
+
+How far the slider goes depends on the model. It ends where the model's makers describe it reaching
+(for the Qwen cards "extensible up to 1,000,000 tokens" is the stop "1M", the ×4 stop of their
+recipe), never where an engine merely could go.
+
+- **A model whose file states a long length** (524,288 or 1,048,576 tokens) has the longer slider
+  with the stops "512K" and "1M". Nothing is marked: that is the model's own length.
+- **A model with an extended memory on offer.** For some models and engines there is a described
+  way to stretch the memory past the length the model was trained for (YaRN scaling). The slider
+  then carries on past a mark at that length, with the stops of twice and four times the length the
+  model was trained for: "512K" and "1M" for most, "64K" and "128K" for Qwen3 4B to 32B (trained for
+  "32K", whose file states "40K"). The stops after the mark are in italics, and the value carries
+  the badge "Extended" while the memory is stretched. The line under the slider names the length
+  the model was trained for ("Past the 32K this model was trained for.") and says who describes the
+  extension: "Its makers describe this extension …", "The engine’s makers describe this extension
+  for this model … and call it experimental" or "Measured with this model and engine up to …", each
+  with its YaRN factor, and "In very long conversations the answers can still get worse." Where the
+  source states only how far the memory reaches and no factor (the Qwen3 Coder card), the factor is
+  worked out and the line says so: "(YaRN; the makers state no factor, ×4 is worked out here)". The
+  model card is quoted wherever it reaches as far as the engine's own document. The information
+  bubble next to "Memory" adds
+  where the extension is described, and that it also changes answers slightly in short
+  conversations. A stop after the mark needs no flag and no Expert setting: the bar at the bottom
+  ("Save", or "Apply and restart" while the model runs) writes the setting, and for a Strata model
+  the page names what goes with it ("Also set: … of the memory cache stay on the GPU, the rest goes
+  to system memory."). Moving the slider back to the trained length or below takes the stretch away
+  again. Switching it on or off restarts the model and starts its saved conversation anew; a
+  conversation saved at a million tokens is large (about 14 GB on Strata, against the 16 GB the app
+  keeps by default), so it pushes older saved conversations out.
+- **A model with nothing known beyond its own length**, such as Edge0 145B, ends at that length. At
+  the last stop the page says "A longer memory is not known to be supported for this model."
+- **A model whose makers describe a longer memory that this engine does not offer** (a Qwen3 model
+  on vLLM or FreeToken, say) ends at the length its file states. At the last stop the page says
+  "A longer memory is described for this model, but this engine does not offer it."
+- **A model file that already scales its own rope** (a fine-tune or a re-conversion whose header
+  states another original length) is offered no extension on top of it: the product's setting would
+  replace the file's own, so the slider ends at the length the file states and the page says "A
+  longer memory is not known to be supported for this model."
+- **A row you stretched by hand** in Expert (rope-scaling words in its arguments) is shown where it
+  is, with the badge "Extended", and opening the page changes nothing. Where its words are not what
+  the slider writes, the page says "Extended by hand in Expert. The slider changes the memory only."
+  The same holds for rope-scaling words a preset sets: moving the slider back never takes out words
+  the row does not state itself, so such a row is not treated as the slider's own.
+
+The setup assistant's memory step offers the length the model was trained for and no more; the
+model's page offers the rest once the model is set up.
 
 Apps can read each model's memory: see [connect an app](connect-apps.md#model-names).
 
@@ -147,7 +199,7 @@ the graphics card and the system memory, beside what other programs use. Its ver
 | Verdict | Meaning |
 | --- | --- |
 | Fits | Everything fits on the card, with … free. |
-| Not enough free now | It fits the empty card, but other programs use too much right now. |
+| Not enough free now | It fits the empty card, but other programs use too much right now. For a model that keeps part of itself in system memory (Strata, PolyStrata, Edge0) the same words say the system memory is short: "needs … of system memory · … free now, … must stay free · the system may otherwise close other programs". The PC keeps 4 GiB of its system memory free, or 5 % of it where that is more, and the line appears when the programs running now leave the model less than that. At a long memory, such as 1M on Strata, the cache the engine pins in system memory is part of what it needs. |
 | Larger than the graphics card | The engine moves the rest to system memory. It runs, slower. |
 | Does not fit | … too much. |
 

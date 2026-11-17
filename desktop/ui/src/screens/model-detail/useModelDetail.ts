@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type { ModelRow } from '../../api';
 import type { ProfileFacts } from '../../api/expert';
-import type { KnobEdit, ProfilePreview } from '../../api/preview';
+import type { ContextReach, KnobEdit, ProfilePreview } from '../../api/preview';
 import type { StagedReader } from '../../api/vision';
 import { useApi, useAppState } from '../../app/AppContext';
 import { gpuMemoryOf, modelRamMibOf } from '../home/homeData';
@@ -15,18 +15,19 @@ import type { PresetId, ThinkingId } from './choices';
 import { runningContext } from './context';
 import { ceilingOf, checkExact, exactEntryOf, type ExactEntry } from './exact';
 import { bookOf, identityOf, savedIdentity, type IdentityState } from './identity';
-import { KNOB, type Availability } from './knobs';
+import type { Availability } from './knobs';
 import { needOf, railOf, type RailModel } from './rail';
 import type { Reading } from './reading';
 import type { VisionState } from './vision';
-import { followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
+import { answeringFor, followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
 import { isRunning, restartOf, savesConversation, type Restart } from './restart';
 import { PRESET_FIELDS, THINKING_FIELDS, withExpertEdits, withoutFields } from './expert/profile';
 import { costCandidates } from './candidates';
 import { useOptionCosts, type CostPrices } from './useCosts';
 import { argsOfRow, sameArgs } from './expert/raw';
 import { useProfileFacts } from './expert/useProfileFacts';
-import { editsOf, NOTHING_STAGED, type Staged } from './staging';
+import { editsOf, NOTHING_STAGED, unsetOf, type Staged } from './staging';
+import { ceilingWith, extensionOf, reachOf, withoutExtension, type Extension } from './reach';
 import { useApply, type UseApply } from './useApply';
 import { useMemoryFix } from './useMemoryFix';
 import { useProfilePreview } from './usePreview';
@@ -47,6 +48,12 @@ export interface ModelDetail {
   readonly memoryNote: MemoryNote | null;
   /** What is saved, as the preview reads the catalog. */
   readonly baseline: ProfilePreview | null;
+  /** How far the model's memory is known to reach (`context_reach` of what is saved); `null` where the file states no length. The stops past `trained_tokens` are the extended zone. */
+  readonly reach: ContextReach | null;
+  /** What the slider may write past the trained length for this model on this engine, or `null`: nothing is offered, or the page is the setup wizard's. */
+  readonly extension: Extension | null;
+  /** The shown launch runs past the trained length with a rope scaling: the memory is extended. */
+  readonly extended: boolean;
   /** The preview whose gates the controls follow: what is saved, or (while raw arguments are being typed) what they would make. */
   readonly gated: ProfilePreview | null;
   /** What the rail shows: the staged edits when there are any, else what is saved. */
@@ -56,6 +63,8 @@ export interface ModelDetail {
   readonly error: string | null;
   readonly staged: Staged;
   readonly edits: readonly KnobEdit[];
+  /** The profile fields that leave the row with the edits: the rope fields of an extension the memory went back from. */
+  readonly unset: readonly string[];
   /** Something is staged that apply would save, or a typed entry is still open: typed edits, raw arguments that differ from the saved ones, a changed name. */
   readonly dirty: boolean;
   /** Something is staged for the launch (typed edits or raw arguments), as against only a name. */
@@ -136,7 +145,14 @@ function hashOf(text: string): string {
   return String(hash);
 }
 
-export function useModelDetail(row: ModelRow): ModelDetail {
+/** What a page of `useModelDetail` is asked not to do. */
+export interface DetailOptions {
+  /** `false` offers no extension: the stops end at the length the model was trained for (the setup wizard's memory step). */
+  readonly extension?: boolean;
+}
+
+export function useModelDetail(row: ModelRow, options: DetailOptions = {}): ModelDetail {
+  const extend = options.extension !== false;
   const key = row.key;
   const api = useApi();
   const dashboard = useAppState((state) => state.dashboard);
@@ -166,7 +182,12 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const mtpHead = read.facts?.mtpHead ?? null;
   const thinks = read.facts?.thinks ?? null;
   const [staged, setStaged] = useState<Staged>(NOTHING_STAGED);
-  const edits = useMemo(() => editsOf(staged, baseline.state.preview, mtpHead), [staged, baseline.state.preview, mtpHead]);
+  // What the slider may write past the trained length is the saved row's offer: the stops stay where
+  // they are while the person drags, whatever a preview of the staged edits says of the row.
+  const offerBase = useMemo(() => (extend ? baseline.state.preview : withoutExtension(baseline.state.preview)), [extend, baseline.state.preview]);
+  const extension = useMemo(() => extensionOf(offerBase), [offerBase]);
+  const edits = useMemo(() => editsOf(staged, offerBase, mtpHead), [staged, offerBase, mtpHead]);
+  const unset = useMemo(() => unsetOf(staged, offerBase), [staged, offerBase]);
   const launchDirty = edits.length > 0 || staged.args !== null || staged.clearPreset || staged.vision !== null;
   // The estimate follows the images switch before it is applied: the reader's bytes are on the card, or they are not.
   const readerBytes = offer?.reader?.bytes ?? null;
@@ -174,7 +195,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     (): StagedReader | null => (staged.vision === null ? null : { on: staged.vision, ...(readerBytes === null || !staged.vision ? {} : { bytes: readerBytes }) }),
     [staged.vision, readerBytes],
   );
-  const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args, reader);
+  const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args, reader, unset);
   const staging = launchDirty;
   const shown = staging ? (live.state.preview ?? baseline.state.preview) : baseline.state.preview;
   const pending = staging ? live.state.pending : baseline.state.pending;
@@ -183,12 +204,15 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const gated = staged.args === null ? baseline.state.preview : shown;
   // What the controls read as their value: the staged preview once an Expert edit is in, else what is saved.
   const reading = Object.keys(staged.expert).length > 0 ? shown : baseline.state.preview;
-  // The longest memory one slot can use: the slider offers nothing past it.
-  const modelMax = (shown ?? baseline.state.preview)?.max_context?.tokens ?? null;
+  // The longest memory one slot can use: the slider offers nothing past it. That is what the row is
+  // set up for, or the end of the extension the library offers for the model, whichever is longer.
+  const modelMax = ceilingWith(shown ?? baseline.state.preview, extension);
+  const offered = useMemo(() => extension?.stops.map((stop) => stop.tokens) ?? [], [extension]);
   const { stops, shownContext, contextIndex, contextAvailability, preset, vision, thinking } = useMemo(
-    () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, ceiling: modelMax }),
-    [row, baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, modelMax],
+    () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, ceiling: modelMax, offered }),
+    [row, baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, modelMax, offered],
   );
+  const reach = reachOf(baseline.state.preview) ?? reachOf(shown);
 
   const saved = useMemo(() => savedIdentity(key, catalogRow, row), [key, catalogRow, row]);
   const book = useMemo(() => bookOf(dashboard, product), [dashboard, product]);
@@ -244,7 +268,9 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     nofit: !pending && rail?.verdict.kind === 'nofit',
     context: shownContext,
     stops,
-    others: edits.filter((edit) => edit.field !== KNOB.context),
+    // What is staged besides the memory: the memory's own edits (the rope fields, the cache window) are the fix's to make.
+    others: editsOf({ ...staged, context: null }, offerBase, mtpHead),
+    saved: offerBase,
     refreshKey,
   });
 
@@ -279,12 +305,12 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     async (file?: string): Promise<boolean> => {
       if (catalogRow === null || held || (launchDirty && shown === null)) return false;
       const lift = launchDirty ? (shown?.lift_required ?? null) : null;
-      const unset = staged.clearPreset ? PRESET_FIELDS : [];
-      const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset, names: identity });
+      const leaving = [...(staged.clearPreset ? PRESET_FIELDS : []), ...unset];
+      const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset: leaving, names: identity });
       const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch, looks: vision.looks };
       return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts, vision: images });
     },
-    [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset, staged.vision, vision.fetch, vision.looks],
+    [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset, staged.vision, unset, vision.fetch, vision.looks],
   );
 
   return {
@@ -296,8 +322,11 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     contextIndex,
     contextAvailability,
     followers: followersOf(shown),
-    memoryNote: memoryNoteOf(shown, shownContext),
+    memoryNote: memoryNoteOf(answeringFor(shown, shownContext), shownContext),
     baseline: baseline.state.preview,
+    reach,
+    extension,
+    extended: reach !== null && shown?.max_context?.widened_by_rope_scaling === true && (shownContext ?? 0) > reach.trained_tokens,
     gated,
     shown,
     rail,
@@ -305,6 +334,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     error,
     staged,
     edits,
+    unset,
     dirty,
     launchDirty,
     held,

@@ -11,6 +11,7 @@ import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import type { PreflightFacts } from '../../api/preflight';
 import { catalogRowOf, fieldsFor } from '../model-detail/apply';
 import { stopsFor, tokensOf } from '../model-detail/context';
+import { ceilingWith, contextChange, extensionOf } from '../model-detail/reach';
 import { availability, KNOB, valueOf, type Availability } from '../model-detail/knobs';
 import { PLACEMENT_FIT } from '../model-detail/staging';
 import { hooksOf, type HookEntry } from '../settings/model';
@@ -122,13 +123,13 @@ function wordsOf(failure: unknown): string {
   return failure instanceof Error ? failure.message.trim() : '';
 }
 
-/** The fields an edit writes to the catalog row of the model, or why they cannot be written. */
-function editOf(input: WaysInput, edits: readonly KnobEdit[], preview: ProfilePreview): Edit | WhyNot {
+/** The fields an edit writes to the catalog row of the model, or why they cannot be written. `unset` are the fields that leave the row (the rope fields of an extension taken back). */
+function editOf(input: WaysInput, edits: readonly KnobEdit[], preview: ProfilePreview, unset: readonly string[] = []): Edit | WhyNot {
   const catalog = catalogRowOf(input.product, input.modelKey);
   if (catalog === null || input.row === null) return { kind: 'not-in-catalog' };
   // An edit that moves raw arguments into the profile is the model page's decision, with the change to the command shown.
   if (preview.lift_required !== null) return { kind: 'lift' };
-  return { fields: fieldsFor({ row: input.row, catalog, edits, lift: null }) };
+  return { fields: fieldsFor({ row: input.row, catalog, edits, lift: null, unset }) };
 }
 
 function isEdit(value: Edit | WhyNot): value is Edit {
@@ -141,13 +142,17 @@ async function lessWay(api: Previewer, input: WaysInput, baseline: ProfilePrevie
   if (gate !== null) return { state: 'locked', why: gate };
   const current = tokensOf(valueOf(baseline, KNOB.context));
   if (current === null) return { state: 'locked', why: { kind: 'no-context' } };
-  const lower = stopsFor([current]).filter((stop) => stop < current).reverse();
+  // The stops the model page offers for this row, long ones and the extension's included; a lower
+  // memory of a stretched row is asked for with the extension it needs, or without the one it no longer does.
+  const extension = extensionOf(baseline);
+  const offered = extension?.stops.map((stop) => stop.tokens) ?? [];
+  const lower = stopsFor([current], ceilingWith(baseline, extension), offered).filter((stop) => stop < current).reverse();
   for (const tokens of lower) {
     if (stale()) break;
-    const edits: KnobEdit[] = [{ field: KNOB.context, value: String(tokens) }];
-    const preview = await api.preview(input.modelKey, edits);
+    const change = contextChange(baseline, tokens);
+    const preview = await api.preview(input.modelKey, change.edits, undefined, change.unset);
     if (preview.verdict.state !== 'fits') continue;
-    const edit = editOf(input, edits, preview);
+    const edit = editOf(input, change.edits, preview, change.unset);
     if (!isEdit(edit)) return { state: 'locked', why: edit };
     return { state: 'open', tokens, current, spareMib: Math.max(0, preview.verdict.free_mib - (preview.estimate.total_mib ?? 0)), edit };
   }

@@ -210,7 +210,7 @@ fn run_probe_job_inner(
         estimated: estimated_context,
         metadata: metadata
             .as_ref()
-            .and_then(|metadata| metadata.context_length)
+            .and_then(|metadata| metadata.row_ceiling(model))
             .unwrap_or(model.context as u64),
     };
     let rows = if job.profile == ProbeProfile::Deep {

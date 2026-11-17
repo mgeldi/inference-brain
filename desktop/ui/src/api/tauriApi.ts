@@ -24,7 +24,7 @@ import { ProfileFactsSchema } from './expert';
 import { CrashSummarySchema } from './crash';
 import { EnergyHistorySchema } from './energy';
 import { EngineFactsSchema } from './engines';
-import { ProfilePreviewSchema } from './preview';
+import { ProfilePreviewSchema, editsPayload } from './preview';
 import { CostPreviewSchema } from './costs';
 import { RoleUsageSchema } from './roleUsage';
 import { RecipeFitSchema, RecipeSchema } from './recipes';
@@ -248,10 +248,10 @@ export function createTauriApi(): IbApi {
       },
       setOffers: (enabled) => nothing(COMMAND.engineOffersSet, { enabled }),
     },
-    async preview(modelKey, edits, reader) {
+    async preview(modelKey, edits, reader, unset) {
       return read(
         ProfilePreviewSchema,
-        await call(COMMAND.preview, { modelKey, edits, ...(reader === undefined ? {} : { reader }) }),
+        await call(COMMAND.preview, { modelKey, edits: editsPayload(edits, unset), ...(reader === undefined ? {} : { reader }) }),
         'the preview',
       );
     },
@@ -268,10 +268,10 @@ export function createTauriApi(): IbApi {
     // catalog, the model file and the engine's installation in the shell and write nothing; both are read
     // once here, at the edge, with the schemas of `preview.ts` and `expert.ts`.
     expert: {
-      async previewArgs(modelKey, edits, args, reader) {
+      async previewArgs(modelKey, edits, args, reader, unset) {
         return read(
           ProfilePreviewSchema,
-          await call(COMMAND.preview, { modelKey, edits, args, ...(reader === undefined ? {} : { reader }) }),
+          await call(COMMAND.preview, { modelKey, edits: editsPayload(edits, unset), args, ...(reader === undefined ? {} : { reader }) }),
           'the preview of the arguments',
         );
       },

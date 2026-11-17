@@ -66,8 +66,13 @@ pub(crate) mod folder;
 #[cfg(test)]
 mod folder_tests;
 pub(crate) mod pack;
+pub(crate) mod ram_margin;
+#[cfg(test)]
+mod ram_margin_tests;
 pub(crate) mod resident;
 pub(crate) use resident::ResidentSplit;
+#[cfg(test)]
+mod pack_pinned_tests;
 #[cfg(test)]
 mod pack_tests;
 mod rules;

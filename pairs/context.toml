@@ -1,0 +1,371 @@
+# How far each model family's memory is known to reach, and who says so.
+#
+# The owner's rule, binding: the upper end of a model's memory is per model, by evidence. A model
+# whose files state a length gets that length. A longer one is offered (Memory slider, model page)
+# only where this file holds a `yarn` record for the family that lists the engine, with a source
+# and the sentence of it that carries the claim. Engine capability alone offers nothing: llama.cpp
+# and Strata both take the rope words, which says nothing about a model.
+#
+# Records, per family (`[[family]]`, with its records `[[family.reach]]`):
+#   method = "native"   the length the makers state is the model's own; also the negative result
+#                       "nothing longer is described" (a note says why where that is not obvious)
+#   method = "yarn"     a longer memory through YaRN rope scaling from `original_context`
+#   basis  = "maker"    the model's makers state it (card, paper, shipped configuration)
+#            "engine"   the engine's makers document the recipe for this model
+#            "measured" a run recorded in this repository (a path of it, in `source`)
+#
+# Stops. The slider offers the original length times 2, 4, 8 ... up to the record's maximum, and
+# writes the smallest power of two that covers the stop as `rope.scale`. A maximum the *makers*
+# state (`basis = "maker"`) as a round figure just below a stop (1,000,000 or 1,010,000 against
+# 4 x 262,144 = 1,048,576, within 5 %) is that stop: the makers' own recipe for it is factor 4.0.
+# Only the makers round: an engine's document or a recorded run states the length it reached, and
+# that is its last stop. A maximum further from a stop is its own last stop. A maximum just above a
+# stop (within 5 %) is refused: it would need the next power of two, a factor no source states.
+#
+# Who speaks when several records list the engine: the one that reaches furthest (its last stop,
+# so the makers' 1,000,000 and the engine's 1,048,576 are equals); of equals the makers' (`maker`)
+# before a recorded run (`measured`) before the engine's own document (`engine`), then the file's
+# order. The page cites that record, so a model card is cited wherever it reaches as far as the
+# engine's document does.
+#
+# Engines. `engines` lists the engines the source covers. For a `maker` record whose source names
+# none of them (it names the engines of its own recipe, vLLM or transformers, or none at all)
+# listing llama.cpp and Strata is this product's inference, not the makers' statement: both take
+# the recipe's three words as they are (`rope.scaling`, `rope.scale`, `rope.original_context`) and
+# do the YaRN arithmetic of ggml. Each such record says so in its note and names what the source
+# does list. An `engine` record covers its own engine.
+#
+# Factor. `scale_stated = false` marks a record whose source states the reach ("extendable up to 1M
+# tokens using Yarn") and no factor: the factor of each stop is worked out here, and the page says
+# so. Every other record states its factor (default).
+#
+# Matching. A row belongs to a family by its hub repository (`[models.source].repo`, else
+# `model_ref`), else by a base model its file names (`general.base_model.<n>.repo_url`), else by a
+# name (`general.base_model.<n>.name`, `general.name`) in `names`. The file must agree on its
+# `<arch>.context_length` (`header_context`, else `trained_context`) and on `general.architecture`
+# when both state one: the architecture alone matches nothing (Swift 1.5 and Edge0 145B are both
+# `qwen4exp`, and only Swift's family extends). A model in no family ends at the length its file
+# states, and so does a file whose header already carries its own rope scaling from another original
+# length (llama.cpp's `--rope-scale` replaces the header's factor, it does not multiply it).
+#
+# Rows written by hand keep working: their own rope words widen the ceiling the page reads, and
+# nothing here rewrites them.
+#
+# Format and rules: docs/configuration.md, "The context table". Held by the tests of
+# `product::pairs::reach`.
+
+schema = 1
+
+# ---- Qwen3.8 Flash Next: the family Swift 1.5 and the Unsloth and ISTA packs belong to ----------
+
+[[family]]
+id = "qwen3.8-flash-next"
+label = "Qwen3.8 Flash Next"
+trained_context = 262144
+architecture = "qwen4exp"
+repos = [
+    "Qwen/Qwen3.8-Flash-Next",
+    "unsloth/Qwen3.8-Flash-Next-GGUF",
+    "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+    "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+    "ukisai/Swift1.5-Qwen3.8-Flash-Next",
+]
+names = ["Qwen3.8 Flash Next", "Qwen3.8-Flash-Next", "Swift Flash Next"]
+candidates = [
+    "strata-swift-1-5-iq3-s",
+    "strata-swift-1-5-iq3-xxs",
+    "strata-swift-1-5-iq2-xs",
+    "strata-unsloth-ud-iq4-xs",
+]
+
+[[family.reach]]
+method = "yarn"
+max_context = 1000000
+original_context = 262144
+engines = ["llama-cpp", "strata"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+quote = "Context Length: 262,144 natively and extensible up to 1,000,000 tokens."
+checked = "2026-11-17"
+note = "The card's recipe is rope_type yarn, factor 4.0, original_max_position_embeddings 262144, and factor 2.0 for a typical length of 524,288. It calls the scaling static: it also applies to short texts. The card names vLLM, SGLang and TokenSpeed for YaRN, not llama.cpp or Strata: listing them is this product's inference (both take the recipe's words as they are)."
+
+[[family.reach]]
+method = "yarn"
+max_context = 1000000
+original_context = 262144
+engines = ["llama-cpp", "strata"]
+basis = "maker"
+source = "https://huggingface.co/ukisai/Swift1.5-Qwen3.8-Flash-Next"
+quote = "To extend the context to 1,000,000 tokens, follow the YaRN settings on the Qwen3.8-Flash-Next model card."
+checked = "2026-11-17"
+note = "The Swift 1.5 derivative defers to the Qwen card's recipe. Its quantisation tests say they do not establish long-context quality. It names no engine for the extension: listing llama.cpp and Strata is this product's inference."
+
+[[family.reach]]
+method = "yarn"
+max_context = 1048576
+original_context = 262144
+engines = ["strata"]
+basis = "engine"
+source = "https://github.com/Niko1221/Strata/blob/main/docs/DETAILS.md"
+quote = "Long real-document Q&A worked with `yarn` 2 at 421K and `yarn` 4 at 714K (8/8 each), and a 1M-token `yarn` 4 run read end to end. One machine and one quant."
+checked = "2026-11-17"
+note = "The engine's own document, which calls the feature experimental; read at its commit c7757280. A 1M run with factor 4 was measured on one RTX 4080 SUPER with an IQ3_S pack. Where this record speaks the page says the engine's makers call it experimental."
+
+# ---- Qwen3.6 and Qwen3.5 ---------------------------------------------------------------------
+
+[[family]]
+id = "qwen3.6-35b-a3b"
+label = "Qwen3.6 35B-A3B"
+trained_context = 262144
+architecture = "qwen35moe"
+repos = ["Qwen/Qwen3.6-35B-A3B", "unsloth/Qwen3.6-35B-A3B-GGUF"]
+names = ["Qwen3.6 35B A3B", "Qwen3.6-35B-A3B"]
+candidates = ["qwen3.6-35b-a3b", "qwen3.6-35b-a3b-iq4-xs"]
+
+[[family.reach]]
+method = "yarn"
+max_context = 1010000
+original_context = 262144
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3.6-35B-A3B"
+quote = "Context Length: 262,144 natively and extensible up to 1,010,000 tokens."
+checked = "2026-11-17"
+note = "The card's recipe is rope_type yarn, factor 4.0, original_max_position_embeddings 262144. The card names transformers, vllm, ktransformers and sglang for YaRN, not llama.cpp: listing it is this product's inference (it takes the recipe's words as they are). Strata runs this architecture on its own path, which this product does not build, so no Strata engine is listed."
+
+[[family]]
+id = "qwen3.5-4b-9b"
+label = "Qwen3.5 4B and 9B"
+trained_context = 262144
+architecture = "qwen35"
+repos = [
+    "Qwen/Qwen3.5-4B",
+    "Qwen/Qwen3.5-9B",
+    "unsloth/Qwen3.5-4B-GGUF",
+    "unsloth/Qwen3.5-9B-GGUF",
+]
+names = ["Qwen3.5 4B", "Qwen3.5 9B", "Qwen3.5-4B", "Qwen3.5-9B"]
+candidates = ["qwen3.5-4b", "qwen3.5-9b"]
+
+[[family.reach]]
+method = "yarn"
+max_context = 1010000
+original_context = 262144
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3.5-9B"
+quote = "Context Length: 262,144 natively and extensible up to 1,010,000 tokens."
+checked = "2026-11-17"
+note = "The card's recipe is rope_type yarn, factor 4.0, original_max_position_embeddings 262144, and factor 2.0 for a typical length of 524,288. The 4B card carries the same section. The maker advises keeping the context at 128K or more to preserve thinking. The card names transformers, vllm, ktransformers and sglang for YaRN, not llama.cpp: listing it is this product's inference (it takes the recipe's words as they are)."
+
+[[family]]
+id = "qwen3.5-2b"
+label = "Qwen3.5 2B"
+trained_context = 262144
+architecture = "qwen35"
+repos = ["Qwen/Qwen3.5-2B", "unsloth/Qwen3.5-2B-GGUF"]
+candidates = ["qwen3.5-2b"]
+
+[[family.reach]]
+method = "native"
+max_context = 262144
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3.5-2B"
+quote = "Context Length: 262,144 natively"
+checked = "2026-11-17"
+note = "Unlike the 4B and 9B cards, the 2B card has no section on longer texts and no extended figure."
+
+# ---- Qwen3 ------------------------------------------------------------------------------------
+
+[[family]]
+id = "qwen3-dense"
+label = "Qwen3 4B, 8B, 14B and 32B"
+trained_context = 32768
+header_context = 40960
+architecture = "qwen3"
+repos = [
+    "Qwen/Qwen3-4B",
+    "Qwen/Qwen3-8B",
+    "Qwen/Qwen3-14B",
+    "Qwen/Qwen3-32B",
+    "Qwen/Qwen3-4B-GGUF",
+    "Qwen/Qwen3-8B-GGUF",
+    "Qwen/Qwen3-14B-GGUF",
+    "Qwen/Qwen3-32B-GGUF",
+]
+names = ["Qwen3 4B", "Qwen3 8B", "Qwen3 14B", "Qwen3 32B", "Qwen3-4B", "Qwen3-8B", "Qwen3-14B", "Qwen3-32B"]
+candidates = [
+    "qwen3-4b",
+    "qwen3-4b-vllm",
+    "qwen3-4b-freetoken",
+    "qwen3-8b",
+    "qwen3-14b",
+    "qwen3-32b",
+]
+
+[[family.reach]]
+method = "yarn"
+max_context = 131072
+original_context = 32768
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3-8B"
+quote = "Context Length: 32,768 natively and 131,072 tokens with YaRN."
+checked = "2026-11-17"
+note = "The files state 40,960 (the card's 32,768 plus 8,192 tokens it reserves for output); the extension starts from the 32,768 the model is trained at. The card gives the recipe as rope_type yarn, factor 4.0, original_max_position_embeddings 32768, and the llama-server words --rope-scaling yarn --rope-scale 4 --yarn-orig-ctx 32768. It calls the scaling static and says it may cost quality on short texts."
+
+[[family]]
+id = "qwen3-small"
+label = "Qwen3 0.6B and 1.7B"
+trained_context = 32768
+header_context = 40960
+architecture = "qwen3"
+repos = [
+    "Qwen/Qwen3-0.6B",
+    "Qwen/Qwen3-1.7B",
+    "Qwen/Qwen3-0.6B-GGUF",
+    "Qwen/Qwen3-1.7B-GGUF",
+]
+candidates = ["qwen3-0.6b", "qwen3-1.7b"]
+
+[[family.reach]]
+method = "native"
+max_context = 32768
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3-0.6B"
+quote = "Context Length: 32,768"
+checked = "2026-11-17"
+note = "Neither card has a section on longer texts: the makers state no extension for the two small models, while the larger four of the family have one."
+
+[[family]]
+id = "qwen3-30b-a3b-instruct-2507"
+label = "Qwen3 30B-A3B Instruct 2507"
+trained_context = 262144
+architecture = "qwen3moe"
+repos = [
+    "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+]
+candidates = ["qwen3-30b-a3b-instruct-2507"]
+
+[[family.reach]]
+method = "native"
+max_context = 262144
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507"
+quote = "Context Length: 262,144 natively."
+checked = "2026-11-17"
+note = "The card's 1,000,000 tokens need Dual Chunk Attention with sparse attention (config_1m.json), not YaRN. Neither llama.cpp nor Strata has that method, so no extension is offered for these engines."
+
+[[family]]
+id = "qwen3-coder-30b-a3b"
+label = "Qwen3 Coder 30B-A3B"
+trained_context = 262144
+architecture = "qwen3moe"
+repos = [
+    "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+]
+candidates = ["qwen3-coder-30b-a3b"]
+
+[[family.reach]]
+method = "yarn"
+max_context = 1000000
+original_context = 262144
+engines = ["llama-cpp"]
+basis = "maker"
+scale_stated = false
+source = "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct"
+quote = "Long-context Capabilities with native support for 256K tokens, extendable up to 1M tokens using Yarn, optimized for repository-scale understanding."
+checked = "2026-11-17"
+note = "The card states no factor and no original length: the scale 4 (1,000,000 over 262,144, up to a power of two) and the original length 262144 (the card's native length) are derived here, not quoted. A third-party 1M file of this model carries factor 4.0 and original 262144 in its header. The card names no engine: listing llama.cpp is this product's inference (it takes the recipe's words as they are)."
+
+# ---- Others: the length their makers state is their own ---------------------------------------
+
+[[family]]
+id = "gpt-oss"
+label = "gpt-oss 20B and 120B"
+trained_context = 131072
+architecture = "gpt-oss"
+repos = [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "ggml-org/gpt-oss-20b-GGUF",
+    "ggml-org/gpt-oss-120b-GGUF",
+]
+candidates = ["gpt-oss-20b", "gpt-oss-120b"]
+
+[[family.reach]]
+method = "native"
+max_context = 131072
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://arxiv.org/abs/2508.10925"
+quote = "We apply rotary position embeddings and extend the context length of dense layers to 131,072 tokens using YaRN."
+checked = "2026-11-17"
+note = "The YaRN scaling (factor 32 from 4,096) is already in the files; 131,072 is the model's own length. The makers state nothing about running longer."
+
+[[family]]
+id = "mistral-small-3.2"
+label = "Mistral Small 3.2 24B"
+trained_context = 131072
+architecture = "llama"
+repos = [
+    "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+]
+candidates = ["mistral-small-3.2-24b"]
+
+[[family.reach]]
+method = "native"
+max_context = 131072
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/raw/main/config.json"
+quote = "text_config: max_position_embeddings: 131072; rope_theta: 1000000000.0; sliding_window: null"
+checked = "2026-11-17"
+note = "The makers state 128k and describe no extension."
+
+[[family]]
+id = "edge0-145b-120b"
+label = "Edge0 145B and 120B"
+trained_context = 262144
+architecture = "qwen4exp"
+repos = [
+    "Edge0/Edge0-145B-q3k",
+    "Edge0/Edge0-145B-NVFP4",
+    "Edge0/Edge0-120B-q3k",
+    "Edge0/Edge0-120B-NVFP4",
+]
+candidates = ["edge0-145b-q3k"]
+
+[[family.reach]]
+method = "native"
+max_context = 262144
+engines = ["edge0"]
+basis = "maker"
+source = "https://huggingface.co/Edge0/Edge0-145B-q3k"
+quote = "A latent sparse MoE: 48 layers, 512 experts, 10 active per token, 256K context, trained natively at 4 bits."
+checked = "2026-11-17"
+note = "The files carry the architecture string of Qwen3.8 Flash Next and are a different model: nothing of that family's records applies. The makers state 256K as the maximum; the 131,072 of the launch template is a default, not a limit."
+
+[[family]]
+id = "glm-5.3-flash"
+label = "GLM 5.3 Flash"
+trained_context = 1048576
+architecture = "glm5-next"
+repos = ["zai-org/GLM-5.3-Flash", "zai-org/GLM-5.3-Flash-BF16", "unsloth/GLM-5.3-Flash-GGUF"]
+names = ["GLM 5.3 Flash", "GLM-5.3-Flash"]
+
+[[family.reach]]
+method = "native"
+max_context = 1048576
+engines = ["polystrata"]
+basis = "maker"
+source = "https://docs.z.ai/guides/llm/glm-5.3-flash"
+quote = "Context Length 1M ... Text parameters are consistent with GLM-5.3, with support for a 1M-token context window."
+checked = "2026-11-17"
+note = "One million tokens is the model's own length, not an extension: its files state it and carry no rope scaling. The makers state nothing beyond it."

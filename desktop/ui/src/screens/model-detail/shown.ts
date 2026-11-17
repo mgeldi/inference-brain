@@ -30,6 +30,8 @@ export interface ShownInput {
   readonly mtpHead: boolean | null;
   /** The longest memory the model reads as the row sets it up (`max_context` of the preview); `null`: unknown. */
   readonly ceiling?: number | null;
+  /** The stops of the extension on offer past the length the model was trained for (`reach.ts`). */
+  readonly offered?: readonly number[];
 }
 
 export interface Shown {
@@ -46,9 +48,9 @@ export interface Shown {
   readonly thinking: Reading<ThinkingId | null>;
 }
 
-export function shownOf({ row, baseline, gated, reading, staged, offer = null, launchMemory, mtpHead, ceiling = null }: ShownInput): Shown {
+export function shownOf({ row, baseline, gated, reading, staged, offer = null, launchMemory, mtpHead, ceiling = null, offered = [] }: ShownInput): Shown {
   const savedContext = configuredContext(row, baseline);
-  const stops = stopsFor([savedContext, launchMemory, staged.context], ceiling);
+  const stops = stopsFor([savedContext, launchMemory, staged.context], ceiling, offered);
   const shownContext = staged.context ?? savedContext;
   return {
     savedContext,
@@ -94,6 +96,17 @@ export function followersOf(preview: ProfilePreview | null): readonly Follower[]
 export interface MemoryNote {
   readonly kind: 'beyond' | 'unneeded';
   readonly tokens: number;
+}
+
+/**
+ * The preview that is in view, for the memory shown: `preview` while it answers for that memory, and
+ * `null` while the answer for a staged memory is still on its way (the one in view is then for the
+ * saved memory and says nothing of this one: an extended size would read as "more than the model
+ * reads" until the rope fields that stretch it are previewed).
+ */
+export function answeringFor(preview: ProfilePreview | null, memory: number | null): ProfilePreview | null {
+  const asked = tokensOf(valueOf(preview, KNOB.context));
+  return asked !== null && memory !== null && asked !== memory ? null : preview;
 }
 
 export function memoryNoteOf(preview: ProfilePreview | null, memory: number | null): MemoryNote | null {

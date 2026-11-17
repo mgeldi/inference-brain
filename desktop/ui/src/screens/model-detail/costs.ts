@@ -140,6 +140,11 @@ export function cardMib(preview: { readonly gpu: { total_mib: number | null } } 
  * `null` is a price that cannot be carried to a stop (no cache figure, no card), and never a stop
  * the page did not ask about; the smallest stop is the answer when even it does not fit only when
  * the launch fits it, which is why a `null` says "the page names no stop that fits".
+ *
+ * An engine whose weights are not on the card (Strata, whose Pack rule keeps the experts in system
+ * memory and only a window of the cache on the card) has no total in the estimate
+ * (`EstimateInput::parts`), so no stop of it is projected here: the daemon's own fit judges it
+ * (`rail.ts`). That is why an extended Strata memory of 512K or 1M is not marked as over the card.
  */
 /** The estimate of one launch, as far as a stop's projection reads it: a priced option, a preview,
  * or nothing. */

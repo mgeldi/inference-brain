@@ -25,8 +25,9 @@
 
 use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::SessionLanguage;
-use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
+use inference_brain::desktop::preview::ProfilePreview;
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_edits::StagedEdits;
 use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::{
     ConnectionState, CrashSummary, CredentialsView, DashboardView, EnergyHistory, EnergyQuery,
@@ -137,15 +138,16 @@ pub(crate) async fn product_snapshot(
     blocking(&bridge, |shell| shell.product_snapshot()).await
 }
 
-/// The preview of one model row with the knob edits the window stages, over the raw arguments the
-/// person is still typing when `args` is there, and with the picture reader it has staged when
+/// The preview of one model row with the knob edits the window stages (a list of fields to set, or
+/// an object with `set` and `unset`: the fields that leave the row, applied first), over the raw
+/// arguments the person is still typing when `args` is there, and with the picture reader it has staged when
 /// `reader` is there. Nothing is written, and no daemon is asked: the catalog and the weights file
 /// are read, so it answers with the daemon gone.
 #[tauri::command]
 pub(crate) async fn profile_preview(
     bridge: State<'_, Shared>,
     model_key: String,
-    edits: Vec<KnobEdit>,
+    edits: StagedEdits,
     args: Option<Vec<String>>,
     reader: Option<StagedReader>,
 ) -> Result<ProfilePreview, ShellError> {

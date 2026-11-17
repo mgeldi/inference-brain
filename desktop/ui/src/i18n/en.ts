@@ -364,7 +364,6 @@ export const en = {
       scale: 'All bars on one scale, 0 to {max} GB, at the memory set for each model',
     },
     tag: { moe: 'MoE', moeActive: 'MoE · {active}B active', vision: 'Images', default: 'Default' },
-    contextK: '{count}K',
     empty: {
       title: 'No models yet',
       body: 'Models you add or download appear here, each with a verdict on whether it fits this PC.',
@@ -1372,6 +1371,7 @@ export const en = {
     millisecond: 'ms',
     now: 'now',
     thousand: 'K',
+    million: 'M',
   },
 } as const;
 

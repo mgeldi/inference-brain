@@ -34,13 +34,39 @@ pub(crate) struct ModelCeiling {
     pub(crate) widened_by_rope_scaling: bool,
 }
 
+/// The three rope fields of a launch as it states them, each in the engine's own spelling: what
+/// the ceiling is worked out from. A plan states them in its command ([`of_plan`]); a caller with
+/// no plan reads them off a row's arguments and profile ([`of_words`]).
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct RopeWords<'a> {
+    /// `--rope-scaling`: `none`, `linear` or `yarn`.
+    pub(crate) scaling: Option<&'a str>,
+    /// `--rope-scale`.
+    pub(crate) scale: Option<&'a str>,
+    /// `--yarn-orig-ctx`.
+    pub(crate) original_context: Option<&'a str>,
+}
+
 /// The greatest context `plan`'s launch can serve over `facts`, the metadata of the file that
 /// launch names: the trained length, multiplied by the rope scale when the launch states a
 /// scaling that is not `none`. `None` for a file that states no length, for an artifact that is
 /// not a GGUF, and for a launch the caller read no file for.
 pub(crate) fn of_plan(plan: &LaunchPlan, facts: &GgufFacts) -> Option<ModelCeiling> {
+    let stated = |field: &str| plan.command_states(Knob::Rope, field);
+    of_words(
+        RopeWords {
+            scaling: stated("scaling"),
+            scale: stated("scale"),
+            original_context: stated("original_context"),
+        },
+        facts,
+    )
+}
+
+/// [`of_plan`] for a launch that is known by its rope `words` alone.
+pub(crate) fn of_words(words: RopeWords<'_>, facts: &GgufFacts) -> Option<ModelCeiling> {
     let trained = facts.context_length?;
-    match rope_ceiling(plan, facts, trained) {
+    match rope_ceiling(words, facts, trained) {
         Some(widened) if widened > trained => Some(ModelCeiling {
             tokens: widened,
             widened_by_rope_scaling: true,
@@ -56,13 +82,12 @@ pub(crate) fn of_plan(plan: &LaunchPlan, facts: &GgufFacts) -> Option<ModelCeili
 /// scaling starts from times the scale it states, and `None` for a launch that states no scaling
 /// above 1. The start is the launch's `--yarn-orig-ctx` or the file's original context under
 /// `yarn`, and the trained length under any other method.
-fn rope_ceiling(plan: &LaunchPlan, facts: &GgufFacts, trained: u64) -> Option<u64> {
-    let stated = |field: &str| plan.command_states(Knob::Rope, field);
-    let scaling = stated("scaling")?;
+fn rope_ceiling(words: RopeWords<'_>, facts: &GgufFacts, trained: u64) -> Option<u64> {
+    let scaling = words.scaling?;
     // A scaling of `none` widens nothing, and neither does a launch that states no scale, a
     // scale that is not a number, or a scale of one.
     let scale: f64 = (scaling != "none")
-        .then_some(stated("scale"))
+        .then_some(words.scale)
         .flatten()?
         .parse()
         .ok()?;
@@ -70,7 +95,8 @@ fn rope_ceiling(plan: &LaunchPlan, facts: &GgufFacts, trained: u64) -> Option<u6
         return None;
     }
     let base = if scaling == "yarn" {
-        stated("original_context")
+        words
+            .original_context
             .and_then(|base| base.parse::<u64>().ok())
             .filter(|base| *base > 0)
             .or(facts.rope_original_context.filter(|base| *base > 0))

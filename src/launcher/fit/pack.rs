@@ -34,7 +34,7 @@
 //! on_card  = min(expert, left)                       (what the card's cache holds)
 //! locked   = kv_pinned + (ple_table  iff  --ple-io ram)        (RAM the engine locks)
 //! in_ram   = the arena: expert  |  the mapping: expert − on_card   (what system memory holds)
-//! usable   = ram − 4 GiB                            (the engine's own headroom)
+//! usable   = ram − reserve                          (the engine's own 4 GiB headroom, or 5 % of the RAM)
 //!
 //! does_not_fit   iff  card_min > budget  or  locked > usable
 //!                     or  the arena and  in_ram + locked > usable
@@ -58,9 +58,11 @@
 //! mapping holds none in RAM. Linux reports no commit and the rule is as above.
 //!
 //! The daemon reads the host's **total** memory, and the engine judges its arena against the
-//! memory *available*: the headroom stands in for what the operating system and other programs
-//! hold, and is the engine's own constant for its resident copy. A busy host can still refuse a
-//! launch this rule calls `system_memory`.
+//! memory *available*: the reserve ([`ram_margin::reserve_mib`]: the engine's own 4 GiB headroom for
+//! its resident copy, or 5 % of the RAM where that is more) stands in for what the operating system
+//! and other programs hold, and is the one reserve every judgement of system memory keeps. A busy
+//! host can still refuse a launch this rule calls `system_memory`, and the model page, which knows
+//! what the programs running now hold, says so against the same reserve.
 //!
 //! The parts of the model are the bytes of its tensors as the GGUF's own tensor-info table names
 //! them (`model_file::gguf_weights`), summed over every shard and only when every shard weighed.
@@ -95,16 +97,13 @@
 //! and the fit weighs that file.
 
 use super::super::preflight::{LaunchFacts, MemoryFacts};
+use super::ram_margin;
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PackRule, PleIo};
 use crate::launch::estimate::FIXED_MIB;
 use crate::model_file::gguf_weights::WeightBytes;
 use crate::protocol::models::{FitCommitDto, FitSplitDto, FitVerdict};
 
 const BYTES_PER_MIB: u64 = 1_048_576;
-/// The memory the engine keeps free of its resident copy: `--resident-experts` is documented with
-/// "4 GiB headroom" (`STRATA_RESIDENT_HEADROOM_GIB`). The rule keeps it free of every claim the
-/// engine makes on the host's RAM.
-const RAM_HEADROOM_MIB: u64 = 4_096;
 
 /// The Pack rule's figures for one launch: the split of its model file, the KV window the engine
 /// keeps on the card and the pinned copy of the whole cache, the reserve, the projector, the
@@ -199,11 +198,15 @@ pub(crate) fn placed(
 }
 
 /// What system memory holds for the launch beside `experts`: the per-layer table where the row
-/// reads it from memory, and the engine's own host part (`PackRule::engine_host_mib`), so the
-/// model list says the figure the recommendation offers the model with (`pairs::judge`).
+/// reads it from memory, the KV cache the engine pins there while it streams a window (the whole
+/// cache: at a million tokens that is 12 GiB the verdict already counts, so the figure shown says
+/// it too), and the engine's own host part (`PackRule::engine_host_mib`), so the model list says
+/// the figure the recommendation offers the model with (`pairs::judge`). A row that states no
+/// window pins nothing and is as it was.
 fn in_memory(figures: PackFigures, experts: u64) -> u64 {
     experts
         .saturating_add(table_in_ram(figures).unwrap_or(0))
+        .saturating_add(figures.kv_pinned_mib.unwrap_or(0))
         .saturating_add(figures.engine_host_mib)
 }
 
@@ -304,7 +307,7 @@ fn place(figures: PackFigures, memory: &MemoryFacts) -> Placement {
         .saturating_add(projector)
         .saturating_add(draft)
         .saturating_add(figures.allowance_mib);
-    let usable = ram.saturating_sub(RAM_HEADROOM_MIB);
+    let usable = ram.saturating_sub(ram_margin::reserve_mib(ram));
     let locked = pinned.saturating_add(table);
     if card_min > budget || locked > usable {
         return Placement {

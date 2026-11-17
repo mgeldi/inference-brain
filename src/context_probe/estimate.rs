@@ -220,7 +220,7 @@ pub(super) fn estimate_for_probe_model(
     let metadata = read_gguf_metadata(&model_path).ok();
     let metadata_context = metadata
         .as_ref()
-        .and_then(|metadata| metadata.context_length)
+        .and_then(|metadata| metadata.row_ceiling(model))
         .or(Some(model.context as u64));
     let kv_mib_per_token = metadata
         .as_ref()

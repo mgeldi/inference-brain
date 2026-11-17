@@ -21,7 +21,8 @@ anderes nennt ([Modelle laufen lassen](running-models.md)).
 3. Ein Ergebnis öffnen. Unter **„Version (Quant)“** hat die App die Version gewählt, die zu diesem PC
    passt („Nach Dateigröße gewählt“). Ein kleinerer Quant ist eine kleinere Datei mit etwas
    schlechteren Antworten; siehe [Glossar](glossary.md#quant). Die Zeile „Warum diese“ erklärt die
-   Wahl.
+   Wahl. Bei einem PC ohne Grafikkarte hält die Wahl 4 GiB des Arbeitsspeichers frei, bei einem
+   großen PC 5 %.
 4. Die **Lizenz** prüfen. Ein Modell, dessen Seite keine Lizenz nennt, wird nicht heruntergeladen.
    Ein **„Geschützt“** markiertes Modell braucht das Hugging-Face-Token eines Kontos, das der Autor freigegeben
    hat: „Token hinzufügen“ speichert es in der Windows-Anmeldeinformationsverwaltung.

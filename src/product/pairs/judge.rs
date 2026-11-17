@@ -48,7 +48,7 @@ use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo
 use crate::launch::estimate::{EstimateInput, EstimateParts, FIXED_MIB};
 use crate::launch::kv_size::KvSize;
 use crate::launch::projector::ProjectorBytes;
-use crate::launcher::fit::{pack, resident, screen_reserve};
+use crate::launcher::fit::{pack, ram_margin, resident, screen_reserve};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
 use crate::product::engine_recommendation::Machine;
 use crate::product::service::hf::SPACE_MARGIN_BYTES;
@@ -64,7 +64,7 @@ pub(crate) const CARD_RESERVE_MIN_MIB: u64 = screen_reserve::SCREEN_RESERVE_MIN_
 pub(crate) const CARD_RESERVE_DIVISOR: u64 = screen_reserve::SCREEN_RESERVE_DIVISOR;
 /// The least system memory keeps for everything else on the PC, in MiB. A comfort rule of the
 /// recommendation, not a fit rule.
-pub(crate) const RAM_RESERVE_MIN_MIB: u64 = 4_096;
+pub(crate) const RAM_RESERVE_MIN_MIB: u64 = ram_margin::RESERVE_MIN_MIB;
 /// System memory keeps this fraction of itself (1 in `RAM_RESERVE_DIVISOR`) when that is more than
 /// `RAM_RESERVE_MIN_MIB`. A comfort rule of the recommendation, not a fit rule.
 pub(crate) const RAM_RESERVE_DIVISOR: u64 = 4;
@@ -170,8 +170,10 @@ pub(super) fn launch_reserve(card_mib: u64) -> u64 {
     screen_reserve::launch_mib(card_mib)
 }
 
+/// What the recommendation keeps of the system memory: a quarter of it, and never less than the
+/// reserve every fit keeps ([`ram_margin::reserve_mib`]).
 fn ram_reserve(ram_mib: u64) -> u64 {
-    RAM_RESERVE_MIN_MIB.max(ram_mib / RAM_RESERVE_DIVISOR)
+    ram_margin::reserve_mib(ram_mib).max(ram_mib / RAM_RESERVE_DIVISOR)
 }
 
 /// The smallest total of a pool that leaves `demand_mib` after its reserve (`min_mib`, or 1 in

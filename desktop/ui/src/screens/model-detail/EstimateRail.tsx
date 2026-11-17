@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
 import { DASH, MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { KNOB, availability } from './knobs';
-import type { RailModel, RailPart, VerdictModel } from './rail';
+import { ramShortOf, type RailModel, type RailPart, type VerdictModel } from './rail';
 import type { ModelDetail } from './useModelDetail';
 import { kText } from './words';
 import { MIB_PER_GIB, gbFromMib, gbText, placementFromMib, tenthsOf } from '../../lib/size';
@@ -143,6 +143,18 @@ function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
       state: plan === null || plan.verdict === 'gpu' ? 'ready' : 'half',
       statement: placement ?? t('modelDetail.rail.fits'),
       meta: t('modelDetail.rail.holdsMeta', { model: gbFromMib(i18n, rail.modelMib ?? 0), total: gbFromMib(i18n, rail.capacityMib ?? 0) }),
+      reason: null,
+    };
+  }
+  // A launch the daemon judged to fit may still leave the host less system memory than its reserve once
+  // the programs running now are counted: the class of "not enough free now", with the system memory's
+  // figures (the system may close other programs when it runs short, which is what this verdict is for).
+  const short = ramShortOf(plan, rail.ram);
+  if (short !== null) {
+    return {
+      state: 'half',
+      statement: t('modelDetail.rail.tight'),
+      meta: t('modelDetail.rail.tightRamMeta', { need: gbFromMib(i18n, short.needMib), free: gbFromMib(i18n, short.freeMib), reserve: gbFromMib(i18n, short.reserveMib) }),
       reason: null,
     };
   }

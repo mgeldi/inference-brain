@@ -6,16 +6,16 @@ import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import type { PresetId, ThinkingId } from './choices';
 import type { Offer } from './choices';
-import { K_SUFFIX, TOKENS_PER_K } from './context';
+import { tokenSize } from '../../lib/tokens';
 import { liftSentence } from './liftWords';
 import type { Upgrade } from '../recipes/UpgradeAction';
 import type { ChangeKind } from './staging';
 import type { Restart } from './restart';
 
 
-/** A context as a "K" figure: 204,800 tokens is `200K`. */
+/** A context as a "K" figure: 204,800 tokens is `200K`; from a million up it is `1M` (`lib/tokens.ts`). */
 export function kText(i18n: I18n, tokens: number): string {
-  return `${i18n.format.number(Math.round(tokens / TOKENS_PER_K))}${K_SUFFIX}`;
+  return tokenSize(i18n.format, tokens);
 }
 
 export function presetName(i18n: I18n, id: PresetId): string {

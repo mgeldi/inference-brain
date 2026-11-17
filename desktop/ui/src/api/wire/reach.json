@@ -1,0 +1,112 @@
+{
+  "offered": {
+    "trained_tokens": 262144,
+    "row": "none",
+    "family": {
+      "id": "qwen3.8-flash-next",
+      "label": "Qwen3.8 Flash Next",
+      "extends": true
+    },
+    "extension": {
+      "method": "yarn",
+      "original_context": 262144,
+      "max_tokens": 1048576,
+      "stops": [
+        {
+          "tokens": 524288,
+          "scale": "2"
+        },
+        {
+          "tokens": 1048576,
+          "scale": "4"
+        }
+      ],
+      "basis": "maker",
+      "scale_stated": true,
+      "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+      "companions": [
+        {
+          "field": "kv_resident",
+          "value": "32768"
+        }
+      ]
+    }
+  },
+  "managed": {
+    "trained_tokens": 262144,
+    "row": "managed",
+    "family": {
+      "id": "qwen3.8-flash-next",
+      "label": "Qwen3.8 Flash Next",
+      "extends": true
+    },
+    "extension": {
+      "method": "yarn",
+      "original_context": 262144,
+      "max_tokens": 1048576,
+      "stops": [
+        {
+          "tokens": 524288,
+          "scale": "2"
+        },
+        {
+          "tokens": 1048576,
+          "scale": "4"
+        }
+      ],
+      "basis": "maker",
+      "scale_stated": true,
+      "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+      "companions": []
+    }
+  },
+  "custom": {
+    "trained_tokens": 262144,
+    "row": "custom",
+    "family": {
+      "id": "qwen3.8-flash-next",
+      "label": "Qwen3.8 Flash Next",
+      "extends": true
+    },
+    "extension": null
+  },
+  "unlisted": {
+    "trained_tokens": 262144,
+    "row": "none",
+    "family": null,
+    "extension": null
+  },
+  "engine_only": {
+    "trained_tokens": 40960,
+    "row": "none",
+    "family": {
+      "id": "qwen3-dense",
+      "label": "Qwen3 4B, 8B, 14B and 32B",
+      "extends": true
+    },
+    "extension": null
+  },
+  "native": {
+    "trained_tokens": 1048576,
+    "row": "none",
+    "family": {
+      "id": "glm-5.3-flash",
+      "label": "GLM 5.3 Flash",
+      "extends": false
+    },
+    "extension": null
+  },
+  "edits": {
+    "set": [
+      {
+        "field": "context_per_slot",
+        "value": "262144"
+      }
+    ],
+    "unset": [
+      "rope.scale",
+      "rope.original_context",
+      "rope.scaling"
+    ]
+  }
+}

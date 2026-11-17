@@ -16,6 +16,12 @@ export interface SliderStop {
    * plain strength: where the launch stands is said by the value and the verdict, not by a mark.
    */
   readonly tone?: 'offload' | 'over';
+  /**
+   * The stop is in a zone the control marks apart (the memory past the length the model was trained
+   * for): a divider stands on the track before the first stop of the zone, and its label is set in
+   * italics. A second property of a stop, independent of `tone`: a stop can be both extended and over the card.
+   */
+  readonly zone?: 'extended';
 }
 
 export interface SliderAnchor {
@@ -52,6 +58,17 @@ interface SliderProps {
   /** Only the track and the thumb: no header, ticks or helper (a small slider inside a row). */
   readonly bare?: boolean;
   readonly className?: string;
+}
+
+/**
+ * Where the divider of a zone stands: halfway between the last stop before the zone and its first.
+ * `null` for a slider with no zone, or one that starts inside it (nothing to divide from). The
+ * thumb's centre runs from 8 px to 8 px short of the other end, which is what the stops' own layout
+ * (`px-2` under the track) matches.
+ */
+export function dividerAt(stops: readonly Pick<SliderStop, 'zone'>[]): number | null {
+  const first = stops.findIndex((stop) => stop.zone === 'extended');
+  return first <= 0 ? null : (first - 0.5) / (stops.length - 1);
 }
 
 const TICK_TONE: Readonly<Record<'quiet' | 'offload' | 'over', string>> = {
@@ -96,6 +113,7 @@ export function Slider({
   const last = stops.length - 1;
   const off = disabled || overriddenBy !== undefined;
   const stop = stops[index];
+  const divider = dividerAt(stops);
   return (
     <div className={className}>
       <div className={cn('mb-2.5 flex items-center gap-1.5', bare && 'sr-only')}>
@@ -125,6 +143,14 @@ export function Slider({
       >
         <Primitive.Track className="relative h-1 grow rounded-[2px] bg-line-strong">
           <Primitive.Range className="absolute h-full rounded-[2px] bg-iris" />
+          {divider === null || bare ? null : (
+            <span
+              aria-hidden="true"
+              data-slider-divider=""
+              style={{ left: `calc(8px + (100% - 16px) * ${String(divider)})` }}
+              className="pointer-events-none absolute top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-fg-3"
+            />
+          )}
         </Primitive.Track>
         <Primitive.Thumb
           aria-labelledby={titleId}
@@ -140,6 +166,7 @@ export function Slider({
             className={cn(
               'relative flex w-0 justify-center text-2xs leading-4 whitespace-nowrap tabular-nums',
               position === index ? 'font-medium text-fg' : TICK_TONE[entry.tone ?? 'quiet'],
+              entry.zone === 'extended' && 'italic',
             )}
           >
             {position === markerIndex ? (
@@ -152,7 +179,11 @@ export function Slider({
       {anchors === undefined || bare ? null : (
         <div aria-hidden="true" className="mt-1.5 flex justify-between px-2">
           {stops.map((entry, position) => (
-            <span key={`${String(position)}-${entry.label}`} className="flex w-0 justify-center text-xs leading-4 whitespace-nowrap text-fg-2">
+            <span
+              key={`${String(position)}-${entry.label}`}
+              // The words under the first and last stop lean into the track: centred, a long one ("Bookshelf", "Bücherregal") would stand out of the card.
+              className={cn('flex w-0 text-xs leading-4 whitespace-nowrap text-fg-2', position === last ? 'justify-end' : position === 0 ? 'justify-start' : 'justify-center')}
+            >
               {anchors.find((anchor) => anchor.index === position)?.label}
             </span>
           ))}

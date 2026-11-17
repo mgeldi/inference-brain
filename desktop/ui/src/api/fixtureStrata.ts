@@ -9,6 +9,7 @@
 // arguments that has no place in the typed profile. `?engine=strata` is the row as a catalog has it
 // (the reader and a level in the arguments); `?engine=strata-bare` is one that states neither.
 import type { Known } from './fixtureExpert';
+import { ROPE_KNOBS } from './fixtureRope';
 import type { Dashboard, ModelRow, ProductSnapshot } from './types';
 
 export type StrataMode = 'set' | 'bare' | 'nomemory';
@@ -67,6 +68,7 @@ export const STRATA: readonly Known[] = [
     held: true,
     bound: 'within',
   },
+  ...ROPE_KNOBS,
   {
     name: 'enabled',
     knob: 'vision',

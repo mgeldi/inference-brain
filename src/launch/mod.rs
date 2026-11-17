@@ -7,12 +7,14 @@
 //! has never run is expected to cost the card: the VRAM estimate (`estimate`), the cache types it
 //! states (`kv_precision`), the dimensions of the model's cache (`kv_shape`) and the bytes the two
 //! make (`kv_size`), the projector its card holds (`projector`), whether it reads images at all
-//! (`vision`) and the ceiling of the model it loads (`max_context`).
+//! (`vision`), the ceiling of the model it loads (`max_context`) and how far a model's memory may be
+//! stretched by evidence (`context_reach`).
 //! A leaf of the catalog, of the backend adapters and of the gateway's wire edit: it names
 //! `backend_kind`, `model_file` and the catalog's error type, and `json_keys` names nothing at
 //! all.
 
 pub(crate) mod argv;
+pub(crate) mod context_reach;
 mod error;
 pub(crate) mod estimate;
 pub(crate) mod file_rules;
@@ -35,6 +37,12 @@ mod types;
 pub(crate) mod vision;
 
 #[cfg(test)]
+mod context_reach_evidence_tests;
+#[cfg(test)]
+mod context_reach_table_tests;
+#[cfg(test)]
+mod context_reach_tests;
+#[cfg(test)]
 mod file_rules_tests;
 #[cfg(test)]
 mod kv_hybrid_tests;
@@ -46,6 +54,8 @@ mod lift_codes_tests;
 mod lift_fields_tests;
 #[cfg(test)]
 mod lift_tests;
+#[cfg(test)]
+mod lift_unset_tests;
 #[cfg(test)]
 mod resolve_tests;
 #[cfg(test)]

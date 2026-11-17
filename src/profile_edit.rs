@@ -23,6 +23,11 @@
 //! (`Spelling::Switch`); the table of cells does not say which fields those are, so `candidate`
 //! writes one spelling, reads the text back, and writes the other when that does not read back.
 //!
+//! A field can also leave the row (`lift_all_with`, on `launch::lift::unset`): its raw occurrences go
+//! out of `args` like a lifted token, and its typed key is taken out of the profile, a table left
+//! without a key going with it and a profile left without a field too; the other bytes stay. Such a
+//! write has no words and is never a value spliced where it stands.
+//!
 //! The same path works on a list of edits, one after the other, each on the row as the last left
 //! it. `apply` is the whole typed edit for the two doors that write: `ib profile set` and the
 //! product service's `ProductAction::ApplyProfileEdits` both call it, and the desktop preview,
@@ -52,7 +57,7 @@ use crate::config::{Config, ConfigError, ModelConfig, Profile, parse_config};
 use crate::config_edit::ConfigEditError;
 use crate::launch::knobs::{PrecedenceNote, RowKeys};
 use crate::launch::lift::{
-    KnobEdit as LiftEdit, LiftError, LiftResult, ProfileWrite, edit_of, field_names, lift,
+    KnobEdit as LiftEdit, LiftError, LiftResult, ProfileWrite, edit_of, field_names, lift, unset,
 };
 
 mod raw_args;
@@ -256,7 +261,11 @@ fn same_row(read: &ModelConfig, made: &ModelConfig) -> bool {
 /// the arguments stay as they are, the `context` key stays, and every field to write is a number
 /// or a string the file already states. `None` for any other edit.
 fn splice(original: &str, edit: &RowEdit<'_>) -> Result<Option<String>, RewriteError> {
-    if edit.drop_context || edit.writes.is_empty() {
+    // A field that leaves the row is never a replacement of a value where it stands.
+    if edit.drop_context
+        || edit.writes.is_empty()
+        || edit.writes.iter().any(|write| write.words.is_empty())
+    {
         return Ok(None);
     }
     let document = Document::parse(original)?;
@@ -504,6 +513,10 @@ fn write_profile(row: &mut dyn TableLike, edit: &RowEdit<'_>) -> Result<(), Rewr
     if edit.writes.is_empty() {
         return Ok(());
     }
+    // Fields that leave a row that has no profile have nothing to leave.
+    if !row.contains_key("profile") && edit.writes.iter().all(|write| write.words.is_empty()) {
+        return Ok(());
+    }
     if !row.contains_key("profile") {
         let mut table = new_table();
         table.set_implicit(true);
@@ -519,6 +532,10 @@ fn write_profile(row: &mut dyn TableLike, edit: &RowEdit<'_>) -> Result<(), Rewr
         })?;
     for write in edit.writes {
         put(profile, write, edit)?;
+    }
+    // A profile every field of which left goes with them.
+    if profile.is_empty() {
+        row.remove("profile");
     }
     Ok(())
 }
@@ -540,12 +557,33 @@ fn put(
         Some((section, leaf)) => (Some(section), leaf),
         None => (None, write.field),
     };
+    if write.words.is_empty() {
+        take_out(profile, section, leaf);
+        return Ok(());
+    }
     let table = match section {
         None => profile,
         Some(section) => section_mut(profile, section, write, edit.model)?,
     };
     set_value(table, leaf, write, edit.spelling);
     Ok(())
+}
+
+/// Takes the key `leaf` out of the profile or of its table `section`, and the table with it when
+/// that leaves it without a key. A key that is not there is no change. The comment that stood above
+/// the key goes with it: it described what is no longer there.
+fn take_out(profile: &mut dyn TableLike, section: Option<&str>, leaf: &str) {
+    let Some(section) = section else {
+        profile.remove(leaf);
+        return;
+    };
+    let Some(table) = profile.get_mut(section).and_then(Item::as_table_like_mut) else {
+        return;
+    };
+    table.remove(leaf);
+    if table.is_empty() {
+        profile.remove(section);
+    }
 }
 
 /// The table `section` of the profile, made if it is not there. The KV type is the one section
@@ -713,6 +751,20 @@ pub(crate) fn lift_all(
     file: &ModelConfig,
     edits: &[KnobEdit],
 ) -> Result<Lifted, ProfileEditError> {
+    lift_all_with(spec, file, &[], edits)
+}
+
+/// [`lift_all`] after the fields named in `unset` have left the row: their raw occurrences go out
+/// of `args` and their place in the profile is cleared (`launch::lift::unset`), each on the row as
+/// the last left it, and then the edits are applied. A field the row does not state is no change; a
+/// field the engine does not declare, or one a catalog key states (the memory), is refused as an
+/// unknown field is.
+pub(crate) fn lift_all_with(
+    spec: &EngineSpec,
+    file: &ModelConfig,
+    unset_fields: &[String],
+    edits: &[KnobEdit],
+) -> Result<Lifted, ProfileEditError> {
     let mut profile = file.profile.clone().unwrap_or_default();
     let mut args = file.args.clone();
     let mut context = file.context;
@@ -723,6 +775,18 @@ pub(crate) fn lift_all(
         notes: Vec::new(),
         writes: Vec::new(),
     };
+    for field in unset_fields {
+        let one = unset(spec, &args, &mut profile, field).ok_or_else(|| {
+            ProfileEditError::UnknownField {
+                model: file.key.clone(),
+                field: field.clone(),
+                engine: file.backend_kind().as_str(),
+                known: known_fields(spec),
+            }
+        })?;
+        args.clone_from(&one.args);
+        carried = carry(carried, one, &args);
+    }
     for edit in edits {
         let named = lift_edit(spec, file, edit)?;
         let keys = RowKeys {
@@ -902,3 +966,5 @@ mod rewrite_tests;
 mod tests;
 #[cfg(test)]
 mod text_key_tests;
+#[cfg(test)]
+mod unset_tests;

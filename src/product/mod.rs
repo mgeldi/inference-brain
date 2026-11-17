@@ -63,6 +63,7 @@ pub use locate_runtime::{
     VersionHeldReason, locate_runtime,
 };
 pub(crate) use pairs::SetupDoor;
+pub(crate) use pairs::context_table;
 pub use pairs::{
     FailBecause, FolderSetupRequest, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair,
     PairBasis, PairLead, PairMachine, PairRecommendation, PairRole, PairSetupRequest, PairSpeed,

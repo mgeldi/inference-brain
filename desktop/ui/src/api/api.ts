@@ -111,8 +111,10 @@ export interface IbApi {
   /** The preview of `modelKey` with `edits` staged: the estimate, the knob states, the effective
    * command, the ladder, the warnings and the diff a first lift makes. Nothing is saved, no model
    * is restarted and no daemon is asked: the library reads the catalog and the weights' metadata.
-   * `reader` is the picture reader the page has staged and not applied: the estimate counts it. */
-  preview(modelKey: string, edits: readonly KnobEdit[], reader?: StagedReader): Promise<ProfilePreview>;
+   * `reader` is the picture reader the page has staged and not applied: the estimate counts it.
+   * `unset` names profile fields that leave the row before `edits` are applied (the rope fields of an
+   * extension taken back); the shell is sent the object form only when there are some. */
+  preview(modelKey: string, edits: readonly KnobEdit[], reader?: StagedReader, unset?: readonly string[]): Promise<ProfilePreview>;
   /**
    * What the Engines screen reads beyond the product snapshot (how far a build is tested, whether
    * its program is there, the pinned versions, the guided setup, the offers of newer versions). The

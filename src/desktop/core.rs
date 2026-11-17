@@ -77,6 +77,7 @@ use super::poller::{Link, Mailbox, Paces, Poller, PollerOptions, WindowCell};
 use super::prefs::{PrefsCell, UiPrefs};
 use super::preview::{self, KnobEdit, MachineMemory, PreviewSource, ProfilePreview};
 use super::preview_costs::{self as costs, CostCandidate, CostPreview};
+use super::preview_edits::StagedEdits;
 use super::preview_reader::StagedReader;
 use super::product_link;
 use super::restart_guard;
@@ -622,7 +623,9 @@ impl DesktopCore {
 
     /// [`DesktopCore::profile_preview`] with the picture reader the window has staged: the estimate
     /// and the fit count its bytes (on) or none (off) for the projector, as the model page shows
-    /// the switch before it is applied (`preview_reader`).
+    /// the switch before it is applied (`preview_reader`), and with the fields that leave the row
+    /// beside the fields to set (`preview_edits::StagedEdits`): the Memory slider takes the rope
+    /// fields out of the row when it goes back below a model's trained length.
     ///
     /// # Errors
     ///
@@ -630,12 +633,12 @@ impl DesktopCore {
     pub fn profile_preview_staged(
         &self,
         model_key: &str,
-        edits: &[KnobEdit],
+        edits: &StagedEdits,
         args: Option<&[String]>,
         reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, DesktopError> {
         let source = PreviewSource::new(self.service.catalog_path(), self.sample_machine());
-        Ok(preview::profile_preview_staged(
+        Ok(preview::profile_preview_edited(
             &source, model_key, edits, args, reader,
         )?)
     }

@@ -29,6 +29,8 @@ pub(crate) mod quant;
 pub(crate) mod soundness;
 
 #[cfg(test)]
+mod gguf_base_model_tests;
+#[cfg(test)]
 mod gguf_cache_tests;
 #[cfg(test)]
 mod gguf_hybrid_tests;

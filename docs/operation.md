@@ -1284,7 +1284,8 @@ reader on the card (`false`, and for a service that does not say). The word `nul
 `/models` row (`vision`) says whether the launch reads images **now**; this says what the switch can do.
 
 The picture reader the model page has staged but not applied is counted by the profile preview
-(`DesktopCore::profile_preview_staged(key, edits, args, reader)`, `reader` being `{"on": <bool>,
+(`DesktopCore::profile_preview_staged(key, edits, args, reader)`, `edits` the fields to set and the
+fields that leave the row (`StagedEdits`), `reader` being `{"on": <bool>,
 "bytes": <number, optional>}`): the estimate and the fit count the bytes for the projector when on, none
 when off, and nothing at all (no figure, never zero) for an on with no size. The memory check at the
 restart stays the gate. The tests are in `product::vision_tests`, `product::vision_edit_tests`,

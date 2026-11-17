@@ -44,12 +44,14 @@ export interface UsePreview {
   readonly flush: () => void;
 }
 
-/** What the preview is asked for: the typed edits, the raw arguments when they are being typed, and the picture reader when it is staged. */
+/** What the preview is asked for: the typed edits and the fields that leave the row, the raw arguments when they are being typed, and the picture reader when it is staged. */
 interface Wanted {
   readonly edits: readonly KnobEdit[];
   readonly args: readonly string[] | null;
   /** The picture reader the page has staged and not applied: the estimate counts it. */
   readonly reader: StagedReader | null;
+  /** Profile fields that leave the row before the edits are applied. */
+  readonly unset: readonly string[];
 }
 
 /**
@@ -65,14 +67,15 @@ export function useProfilePreview(
   enabled = true,
   args: readonly string[] | null = null,
   reader: StagedReader | null = null,
+  unset: readonly string[] = [],
 ): UsePreview {
   const api = useApi();
   const i18n = useI18n();
   const [state, setState] = useState<PreviewState>(FIRST);
   const sequence = useRef(0);
-  const signature = JSON.stringify([edits, args, reader]);
-  const latest = useRef<Wanted>({ edits, args, reader });
-  latest.current = { edits, args, reader };
+  const signature = JSON.stringify([edits, args, reader, unset]);
+  const latest = useRef<Wanted>({ edits, args, reader, unset });
+  latest.current = { edits, args, reader, unset };
 
   const ask = useMemo(
     () =>
@@ -84,8 +87,8 @@ export function useProfilePreview(
           const staged = wanted.reader ?? undefined;
           const answer =
             wanted.args !== null && api.expert !== undefined
-              ? api.expert.previewArgs(modelKey, wanted.edits, wanted.args, staged)
-              : api.preview(modelKey, wanted.edits, staged);
+              ? api.expert.previewArgs(modelKey, wanted.edits, wanted.args, staged, wanted.unset)
+              : api.preview(modelKey, wanted.edits, staged, wanted.unset);
           answer.then(
             (preview) => {
               if (mine === sequence.current) setState({ preview, pending: false, error: null });
@@ -101,7 +104,7 @@ export function useProfilePreview(
     [api, modelKey, i18n],
   );
 
-  const empty = edits.length === 0 && args === null;
+  const empty = edits.length === 0 && args === null && unset.length === 0;
   useEffect(() => {
     if (!enabled) return undefined;
     ask.ask(latest.current);

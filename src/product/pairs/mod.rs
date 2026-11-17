@@ -18,6 +18,10 @@
 //!   of a profile's model, the file it names and its size on disk. Its figures are kept by
 //!   `pairs::Library` (a stamp of the two files, the registered versions, the candidates and this
 //!   PC's rig), so the window's watch reads them when something moved and not at every look;
+//! - `reach` is beside the ranking too: the table `pairs/context.toml`, the evidence per model family
+//!   of how far its memory may be stretched, which the model page's Memory slider reads
+//!   (`launch::context_reach`; `desktop::preview_reach`) and a setup never does: a pair is set up at
+//!   the memory it was measured at;
 //! - `types` is what crosses to the window as `ProductSnapshot::pairs`, as codes: the window words
 //!   them;
 //! - `membw` is beside the ranking, not inside it: the measurement of *this* PC's system memory
@@ -52,6 +56,7 @@ mod offer;
 mod prepared;
 mod progress;
 mod rank;
+mod reach;
 mod setup;
 mod shipped;
 mod speed;
@@ -90,6 +95,8 @@ mod folder_tests;
 #[cfg(test)]
 mod gpus_tests;
 #[cfg(test)]
+mod judge_reserve_tests;
+#[cfg(test)]
 mod judge_tests;
 #[cfg(test)]
 mod membw_tests;
@@ -101,6 +108,8 @@ mod prepared_tests;
 mod rank_gaps_tests;
 #[cfg(test)]
 mod rank_tests;
+#[cfg(test)]
+mod reach_tests;
 #[cfg(test)]
 mod roles_tests;
 #[cfg(test)]
@@ -151,6 +160,7 @@ pub use progress::{
     FailBecause, FolderSetupRequest, PairSetupRequest, PartState, SetupPart, SetupProgress,
     SkipBecause,
 };
+pub(crate) use reach::table as context_table;
 pub use setup::SetupError;
 pub(crate) use setup::{Resolved, SetupDoor, validate as validate_setup};
 pub(crate) use shipped::MEASURED;

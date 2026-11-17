@@ -21464,7 +21464,8 @@
   },
   "ram": {
    "total_mib": 94208,
-   "free_mib": 86016
+   "free_mib": 86016,
+   "reserve_mib": 4710
   },
   "verdict": {
    "state": "fits",
