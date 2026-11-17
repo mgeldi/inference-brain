@@ -15,6 +15,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter } from '../../component
 import { Field, FieldMessage, Input } from '../../components/ui/Field';
 import { Select } from '../../components/ui/Select';
 import { useI18n } from '../../i18n/react';
+import { dateTimeFormat } from '../../lib/intl';
 import { CURRENCIES, formatAmount, parseAmount } from './price';
 import { useTariff } from './useTariff';
 
@@ -59,7 +60,7 @@ function PriceForm({ onClose }: { readonly onClose: () => void }) {
   const whole = price.isFirst || currencyChanged;
   const sent: Applies = whole ? 'whole_history' : applies;
   const entries = CURRENCIES.includes(currency) ? CURRENCIES : [currency, ...CURRENCIES];
-  const date = price.since === null ? null : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(price.since);
+  const date = price.since === null ? null : dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(price.since);
 
   const finish = (outcome: { readonly ok: boolean }): void => {
     if (outcome.ok) {

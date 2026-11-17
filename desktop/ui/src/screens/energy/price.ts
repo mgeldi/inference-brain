@@ -1,5 +1,6 @@
 // The electricity price as a person types it: a number with a comma or a point, in the language's
 // own way, and the currencies the dialog offers. Pure.
+import { numberFormat } from '../../lib/intl';
 
 /** The currencies of the picker (ISO 4217); the price's own is added when it is another. */
 export const CURRENCIES: readonly string[] = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK'];
@@ -20,5 +21,5 @@ export function parseAmount(text: string): number | null {
 
 /** The amount as the field shows it: the language's decimal separator, no grouping, up to four digits. */
 export function formatAmount(amount: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 4 }).format(amount);
+  return numberFormat(locale, { useGrouping: false, maximumFractionDigits: 4 }).format(amount);
 }

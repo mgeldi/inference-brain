@@ -6,6 +6,7 @@
 // daylight-saving change has 23 or 25 hours and the page does not mind.
 import type { EnergyStep } from '../../api/energy';
 import type { I18n } from '../../i18n';
+import { dateTimeFormat } from '../../lib/intl';
 
 export type PeriodKind = 'day' | 'week' | 'month' | 'year' | 'custom';
 
@@ -161,7 +162,7 @@ export function isoWeek(ms: number): number {
 /** The words of a period: "November 2026", "Week 45 · 3 Nov – 9 Nov", "Mon, 3 Nov 2026", "2026", or the two dates. */
 export function periodLabel(period: Period, i18n: I18n): string {
   const { locale, t } = i18n;
-  const text = (ms: number, options: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat(locale, options).format(ms);
+  const text = (ms: number, options: Intl.DateTimeFormatOptions): string => dateTimeFormat(locale, options).format(ms);
   const lastDay = period.toMs - 1;
   switch (period.kind) {
     case 'day':
@@ -183,7 +184,7 @@ export function periodLabel(period: Period, i18n: I18n): string {
 
 /** The label of a bucket on the axis and in the tooltip, by the width of the buckets. */
 export function bucketLabel(step: EnergyStep, ms: number, i18n: I18n): string {
-  const text = (options: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat(i18n.locale, options).format(ms);
+  const text = (options: Intl.DateTimeFormatOptions): string => dateTimeFormat(i18n.locale, options).format(ms);
   if (step === '1h') return text({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   if (step === '1mo') return text({ month: 'short', year: 'numeric' });
   return text({ weekday: 'short', day: 'numeric', month: 'short' });

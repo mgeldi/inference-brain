@@ -1,6 +1,7 @@
 // Times of day as the Activity screen writes them: "13:12" for today, "yesterday 21:40" for the day
 // before and "Oct 29 21:40" beyond. The day is the calendar day of the machine, not 24 hours back.
 import { NBSP, type I18n } from '../../i18n';
+import { dateTimeFormat } from '../../lib/intl';
 import { SPACE } from '../../lib/symbols';
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -21,7 +22,7 @@ export function whenOf(i18n: I18n, ms: number, nowMs: number): string {
   const days = daysBefore(ms, nowMs);
   if (days === 0) return clock;
   if (days === 1) return `${i18n.t('activity.when.yesterday')}${SPACE}${clock}`;
-  const date = new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'short' }).format(ms);
+  const date = dateTimeFormat(i18n.locale, { day: 'numeric', month: 'short' }).format(ms);
   return `${date}${SPACE}${clock}`;
 }
 
@@ -35,7 +36,7 @@ export function spanOf(i18n: I18n, fromMs: number, toMs: number, nowMs: number):
 
 /** `14:31:07`: the time of day to the second, for the log and for a chart of minutes. */
 export function clockSeconds(i18n: I18n, ms: number): string {
-  return new Intl.DateTimeFormat(i18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(ms);
+  return dateTimeFormat(i18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(ms);
 }
 
 /** The time of a chart sample: to the second for minutes and an hour, with its day for a persisted day. */

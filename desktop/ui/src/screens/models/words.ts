@@ -19,6 +19,7 @@ import type { ModelFile } from './remove';
 import { MIN_DECODE_TOKENS, MIN_SESSIONS, measurable, measuredOf } from './measured';
 import { speedWords } from '../wizard/pairWords';
 import { rowEngineName } from '../engines/words';
+import { dateTimeFormat } from '../../lib/intl';
 import { BYTES_PER_GIB, gbText, placementText } from '../../lib/size';
 
 /** The fit verdict in words, with the tone that draws it. */
@@ -353,7 +354,7 @@ function parts(...pieces: readonly (string | null)[]): string {
  */
 export function archivedDate(at: string, locale: string): string {
   const stamp = Date.parse(at);
-  return Number.isNaN(stamp) ? at : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(stamp));
+  return Number.isNaN(stamp) ? at : dateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(stamp));
 }
 
 /** The line of an archived card, from its served row: when its data went and what that freed. */

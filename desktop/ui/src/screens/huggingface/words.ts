@@ -4,6 +4,7 @@ import type { HubFile, ModelFolder, RepoHit } from '../../api/huggingface';
 import type { I18n } from '../../i18n';
 import type { Verdict } from '../models/words';
 import { bytesText as modelBytesText } from '../models/words';
+import { numberFormat } from '../../lib/intl';
 import { SPACE, MIDDLE_DOT } from '../../lib/symbols';
 import { engineLabel } from '../engines/words';
 import { FOLDER_BLOCK_KEY, FOLDER_REFUSAL_KEY, type FolderBlock, type FolderOffer, type FolderRefusal } from './folder';
@@ -16,7 +17,7 @@ export function bytesText(bytes: number, i18n: I18n): string {
 
 /** `1.2M`, `340`, `12K`: a count of downloads or likes, in the language's own compact form. */
 export function compact(i18n: I18n, value: number): string {
-  return new Intl.NumberFormat(i18n.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  return numberFormat(i18n.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
 /** The name of the repository `id` (`owner/name`) without its owner. */

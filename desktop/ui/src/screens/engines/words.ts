@@ -4,6 +4,7 @@
 import type { BuildChoice, ModelRow, RuntimeRegistration } from '../../api';
 import type { BuildCompute, EngineFacts } from '../../api/engines';
 import { createI18n, type I18n, type MessageKey } from '../../i18n';
+import { dateTimeFormat } from '../../lib/intl';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { gapReason as reasonOfGap } from '../home/gapReason';
 import { FAMILIES, familyOf, type FamilyId, type Health, type Telemetry } from './model';
@@ -162,7 +163,7 @@ export function gapReason(telemetry: Extract<Telemetry, { state: 'gap' }>, i18n:
 
 /** `Oct 24` in English, `24. Okt.` in German: a day, without the year. */
 export function dayText(epochMs: number, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(epochMs));
+  return dateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(epochMs));
 }
 
 /** Joins the parts of a secondary line with the middle dot, leaving out what is empty. */

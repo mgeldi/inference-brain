@@ -2,6 +2,7 @@ import { StrictMode, useMemo } from 'react';
 
 import { FIXTURE_SENTINEL, parseFixtureOptions } from '../../api/fixtureOptions';
 import { TooltipProvider } from '../../components/ui/Tooltip';
+import { numberFormat } from '../../lib/intl';
 import { catalogFor, localeFor, type SpecimenLang } from './copy';
 import { Frame } from './frame';
 import { PAGE } from './docs';
@@ -38,7 +39,7 @@ export function Specimen({ lang }: { readonly lang: SpecimenLang }) {
   const format = useMemo(() => {
     const locale = localeFor(lang);
     return (value: number, digits = 0): string =>
-      new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+      numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   }, [lang]);
   return (
     <StrictMode>

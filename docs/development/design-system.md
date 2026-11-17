@@ -895,7 +895,7 @@ Seven lifecycle states. Each is a glyph (silhouette), a label (from i18n) and a 
 - Components never contain user-facing strings. Every label, state name, helper, error, tooltip, kbd name and unit comes from the i18n files (EN and DE) by key, passed in as props.
 - **The wording follows the [copy guide](copy.md):** its rules, its examples in both languages and its word list. The words in the mockup and the specimen are placeholders that show length and tone; they are not copy and must not be copied into code as defaults.
 - Design for German: about 30 % longer. No fixed widths on text; buttons and segments grow; single-line identifiers truncate with a tooltip; table headers may wrap to two lines; the 112 px key-value label column is the minimum, not a fixed width.
-- Numbers, dates and sizes format through `Intl` with the UI locale (`27,4 GB`, `14:31`). Units use a non-breaking space. Relative times (“2m”) come from i18n too.
+- Numbers, dates and sizes format through `Intl` with the UI locale (`27,4 GB`, `14:31`), with a formatter from `src/lib/intl.ts`, which builds one per locale and options and keeps it (a screen writes hundreds of figures per dashboard tick; the lint refuses `new Intl.NumberFormat` and its kin anywhere else). Units use a non-breaking space. Relative times (“2m”) come from i18n too.
 - Keyboard names are localised (`Strg K`).
 - Errors name the problem and the recovery; buttons name their action. These are rules for whoever writes the strings, not strings.
 

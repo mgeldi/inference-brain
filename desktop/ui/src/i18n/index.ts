@@ -4,6 +4,7 @@
 // without `{ model }` does not compile.
 import { de } from './de';
 import { en, type Catalog } from './en';
+import { pluralRules } from '../lib/intl';
 import { createFormat, intlLocale, type Format } from './format';
 import { mapLeaves, pseudo } from './pseudo';
 
@@ -119,7 +120,7 @@ export function createI18n(language: Language): I18n {
   const catalog = catalogOf(language);
   const locale = intlLocale(language);
   const format = createFormat(locale, catalog.unit);
-  const plurals = new Intl.PluralRules(locale);
+  const plurals = pluralRules(locale);
   const read = (key: string): unknown => lookup(catalog, key);
   return {
     language,

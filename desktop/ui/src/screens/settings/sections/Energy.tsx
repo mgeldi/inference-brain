@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 
 import { Button } from '../../../components/ui/Button';
 import { useI18n } from '../../../i18n/react';
+import { dateTimeFormat } from '../../../lib/intl';
 import { EN_DASH } from '../../../lib/symbols';
 import { priceText } from '../../energy/format';
 import { PriceDialog } from '../../energy/PriceDialog';
@@ -22,7 +23,7 @@ export function Energy() {
   const { known, supported, tariff, since } = useTariff();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
-  const date = since === null ? null : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(since);
+  const date = since === null ? null : dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(since);
   return (
     <SetSection id={ENERGY_ID} title={t('settings.energy.title')}>
       <SetRow id="energy-price" label={t('settings.energy.price')} description={t('settings.energy.priceHint')}>

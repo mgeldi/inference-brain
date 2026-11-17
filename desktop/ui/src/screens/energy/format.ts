@@ -4,6 +4,7 @@
 // number is a field of the daemon's documents, and this only formats it; nothing is worked out here.
 import type { ElectricityRate } from '../../api/energy';
 import { NBSP, type I18n } from '../../i18n';
+import { numberFormat } from '../../lib/intl';
 import { LESS_THAN } from '../../lib/symbols';
 
 /** The digits of a kilowatt hour: three under 1, two under 10 and one above, as a meter reads, chosen after rounding (9.996 is 10.0, not 10.00). */
@@ -42,14 +43,14 @@ export function energyText(wh: number, i18n: I18n): string {
 /** The decimals the currency has by its own custom (2 for the euro, 0 for the yen, 3 for the dinar); 2 for a code `Intl` refuses. */
 function currencyDigits(currency: string, locale: string): number {
   try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+    return numberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
   } catch {
     return 2;
   }
 }
 
 function currencyText(amount: number, currency: string, locale: string, digits: number): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+  return numberFormat(locale, { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
 }
 
 /**
@@ -76,7 +77,7 @@ export function money(amount: number, currency: string, i18n: I18n): string {
 export function priceText(perKwh: number, currency: string, i18n: I18n): string {
   const base = currencyDigits(currency, i18n.locale);
   try {
-    return new Intl.NumberFormat(i18n.locale, { style: 'currency', currency, minimumFractionDigits: base, maximumFractionDigits: Math.max(4, base) }).format(perKwh);
+    return numberFormat(i18n.locale, { style: 'currency', currency, minimumFractionDigits: base, maximumFractionDigits: Math.max(4, base) }).format(perKwh);
   } catch {
     return `${i18n.format.number(perKwh, 2)}${NBSP}${currency}`;
   }

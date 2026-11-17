@@ -424,7 +424,7 @@ says so.
 | --- | --- |
 | `dev` | The Vite dev server on `127.0.0.1:1420`, which the dev build of the shell loads |
 | `typecheck` | `tsc --noEmit` over the app (`tsconfig.json`) and over configs, specs and tools (`tsconfig.node.json`) |
-| `lint` | ESLint (flat config): typescript-eslint strict, react-hooks, jsx-a11y, no network API (`fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`) outside tests and the fixture build, no string literal as JSX text or as a readable prop, no default export |
+| `lint` | ESLint (flat config): typescript-eslint strict, react-hooks, jsx-a11y, no network API (`fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`) outside tests and the fixture build, no string literal as JSX text or as a readable prop, no `Intl` formatter or `toLocaleString` built outside `src/lib/intl.ts` (which keeps one per locale and options), no default export |
 | `test` | Vitest: unit tests of the token mapping, of the shell, of the dist audit, of the API contract (`src/api/__tests__`: every scenario against the schemas, the daemon's golden files against the schemas, the fixture API) and of the comparison tool |
 | `build` | The production build into `dist/`, then the dist audit |
 | `build:fixture` | The fixture build (`--mode fixture`, `VITE_IB_API=fixture`) into `dist-fixture/`, which the browser specs serve |

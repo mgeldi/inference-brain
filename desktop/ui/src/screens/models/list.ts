@@ -1,5 +1,6 @@
 // Narrowing and ordering the rows of the Models screen: the filter chips, the search and the sort.
 // Pure and linear in the number of rows, so that a catalog of 150 stays within a frame.
+import { collator } from '../../lib/intl';
 import type { ModelItem } from './items';
 import { comparatorOf, SORT_WORDS } from './orders';
 
@@ -78,10 +79,10 @@ export function narrow(items: readonly ModelItem[], filter: Filter, query: strin
 
 /** `items` in the order `sort` names; rows that tie keep the catalog's order. */
 export function ordered(items: readonly ModelItem[], sort: Sort, locale: string): readonly ModelItem[] {
-  const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
+  const collation = collator(locale, { numeric: true, sensitivity: 'base' });
   // The recommended order reads the figures of each row once up front (`orders.ts`), so that the sort
   // stays within the n log n of the rows it is given.
-  const compare = comparatorOf(items, sort, collator);
+  const compare = comparatorOf(items, sort, collation);
   return items
     .map((item, index) => ({ item, index }))
     .sort((a, b) => compare(a.item, b.item) || a.index - b.index)

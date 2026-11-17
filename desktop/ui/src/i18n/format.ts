@@ -1,6 +1,7 @@
 // Numbers, sizes, durations and times for people, through `Intl` with the UI locale. A unit is
 // always preceded by a no-break space, so a value never parts from its unit at a line end, and
 // the German decimal comma comes from `Intl`. The unit words come from the catalog (`unit.*`).
+import { dateTimeFormat, listFormat, numberFormat } from '../lib/intl';
 
 /** The no-break space between a value and its unit. */
 export const NBSP = ' ';
@@ -60,7 +61,7 @@ function withUnit(value: string, unit: string): string {
 /** The format helpers of a locale, with the unit words of its catalog. */
 export function createFormat(locale: string, units: FormatUnits): Format {
   const number = (value: number, digits = 0): string =>
-    new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   const whole = (value: number): string => number(Math.floor(value));
   const part = (value: number, unit: string): string => withUnit(whole(value), unit);
   // Days take the catalog's abbreviation like hours and minutes ("3 d 4 h", "3 Tg. 4 Std."): a written
@@ -115,17 +116,17 @@ export function createFormat(locale: string, units: FormatUnits): Format {
   };
 
   const clock = (epochMs: number): string =>
-    new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(epochMs);
+    dateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(epochMs);
 
   return {
     number,
     rate: (value) => number(value, Number.isInteger(value) ? 0 : 1),
-    percent: (fraction) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(fraction),
+    percent: (fraction) => numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(fraction),
     bytes,
     duration,
     durationExact,
     ago,
     clock,
-    list: (items) => new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(items),
+    list: (items) => listFormat(locale, { style: 'long', type: 'conjunction' }).format(items),
   };
 }

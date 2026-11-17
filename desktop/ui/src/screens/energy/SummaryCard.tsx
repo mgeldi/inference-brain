@@ -12,6 +12,7 @@ import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { PlainPill } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
+import { dateTimeFormat } from '../../lib/intl';
 import { EN_DASH } from '../../lib/symbols';
 import { reports, sourceNote, type Part } from '../activity/energyCardModel';
 import { energyText, money, priceText } from './format';
@@ -43,7 +44,7 @@ function currentPrice(tariff: TariffInForce | null, since: number | null, i18n: 
   if (tariff === null) return null;
   const price = priceText(tariff.per_kwh, tariff.currency, i18n);
   if (since === null) return i18n.t('activity.energy.perKwh', { price });
-  const date = new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(since);
+  const date = dateTimeFormat(i18n.locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(since);
   return i18n.t('energy.summary.priceSince', { price, date });
 }
 

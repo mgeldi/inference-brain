@@ -4,6 +4,7 @@
 // shows both: "€0.30 per kWh, from Nov 6, 2026: €0.32". Pure.
 import type { EnergyHistory } from '../../api/energy';
 import type { I18n } from '../../i18n';
+import { dateTimeFormat } from '../../lib/intl';
 import { priceText } from './format';
 
 /** The words of the price of a period; `null` when the answer names none (no price, or no answer yet). */
@@ -13,7 +14,7 @@ export function periodPrices(history: EnergyHistory | null, i18n: I18n): string 
   const first = steps[0];
   if (currency === null || first === undefined) return null;
   const { t, locale } = i18n;
-  const date = (ms: number): string => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(ms);
+  const date = (ms: number): string => dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(ms);
   const price = (perKwh: number): string => priceText(perKwh, currency, i18n);
   if (steps.length === 1) {
     return first.from_ms > 0 ? t('energy.summary.priceSince', { price: price(first.per_kwh), date: date(first.from_ms) }) : t('activity.energy.perKwh', { price: price(first.per_kwh) });
