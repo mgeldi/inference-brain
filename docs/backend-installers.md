@@ -868,7 +868,7 @@ a PC with four threads needs a few times as long as the one that measured them.
 
 | Engine | Install through the product, click to published runtime (16 threads) | Build steps only, by hand | Disk |
 | --- | --- | --- | --- |
-| Edge0 0.3.0 | not run (0.2.0: 256 s) | `strata` 163 s, `edge0-infer` 22 s, configure 2 s (2026-11-17, CUDA Toolkit 13.5; 0.2.0: 160, 21 and 4 s) | of 0.2.0: staging peaked at about 0.65 GB; the published runtime is 476 MB |
+| Edge0 0.3.0 | 356 s (2026-11-17, while another model was loaded and answering on the same PC; 0.2.0 on an idle PC: 256 s) | `strata` 163 s, `edge0-infer` 22 s, configure 2 s (2026-11-17, CUDA Toolkit 13.5; 0.2.0: 160, 21 and 4 s) | the published runtime is 482 MB; staging was not measured (0.2.0: a peak of about 0.65 GB) |
 | PolyStrata 0.1.45-poly.9 | 158 s | `strata-poly` 105 s, configure 2 s | the published runtime is 424 MB; the build folder of poly.8 was 305 MB, with the ggml source (173 MB) and the Python (330 MB), and poly.9's was not measured |
 | NInfer 64d10fb | 213 s | `ninfer-serve` 235 s, configure 1 s | the published runtime is 286 MB; the build tree is about 3.5 GB (the owner's tree of that commit) |
 

@@ -25,11 +25,12 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   CUDA launch templates and the server are the same files, `serve --help` prints the same text, and
   `inspect --json` gives the same report with one more field. The engine inside is still edge0-strata
   0.1.55, and `edge0-infer` itself still states 0.2.0, so an adopted checkout of `v0.3.0` reads as
-  0.2.0. An install of 0.2.0 keeps running; "Update" installs 0.3.0 beside it. Verified on Linux by
-  hand, not through the installer: the recipe's four `cmake` steps built the pinned source (RTX 5090,
-  CUDA Toolkit 13.5, GCC 16; 163 s and 22 s), and its checks passed (`edge0-infer serve --help`,
-  `strata --version` reporting 0.1.55; `inspect --json` on the Edge0 145B Q3_K folder equal to
-  0.2.0's). No model was started on 0.3.0, so the measured figure of the pair stays the one of 0.2.0
+  0.2.0. An install of 0.2.0 keeps running; "Update" installs 0.3.0 beside it. Verified on Linux
+  (RTX 5090, CUDA Toolkit 13.5, GCC 16): "Install" on the Engines screen of the real window, in a
+  fresh home, built and published 0.3.0 in 356 s while another model was answering (482 MB; the job
+  log has the three checks passing, `strata --version` reporting 0.1.55), and by hand the recipe's
+  four `cmake` steps took 163 s and 22 s and `inspect --json` on the Edge0 145B Q3_K folder equals
+  0.2.0's. No model was started on 0.3.0, so the measured figure of the pair stays the one of 0.2.0
   and is shown as taken on another build. The Windows ZIP was unpacked and listed, never run; its
   engine is now built with `nvcc` 13.1 (0.2.0: toolkit 13.5), beside the same cuBLAS 13.5 DLLs.
 

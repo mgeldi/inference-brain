@@ -32,9 +32,9 @@ on the graphics card and how much in system memory.
 
 **Engines shows every engine in one place:** which are installed, which version the app
 installs, and a link to each project. Engines are installed one by one and only when you ask; in
-this picture the first six are installed. The table [below](#the-seven-engines) has the same overview.
+this picture all seven are installed. The table [below](#the-seven-engines) has the same overview.
 
-![The Engines screen with all six engines installed, their builds and versions](docs/images/engines.png)
+![The Engines screen with all seven engines installed, their builds and versions](docs/images/engines.png)
 
 **A model has its own page.** It shows the memory the model needs on the graphics card and in
 system memory, and the context length you can choose.

@@ -197,6 +197,13 @@ archives and fake tools and say nothing about a real compiler.
   (`backend_port`; see [Operation](../operation.md#lifecycle-and-readiness) and the changelog). With it,
   eight back-to-back switches NInfer, PolyStrata, NInfer, Edge0, NInfer, NInfer, PolyStrata, Edge0 were
   ready in 4 to 16 s each and all answered.
+- **Edge0 0.3.0, 2026-11-17.** After the pin moved to `v0.3.0` (commit `bc2dc409`), the same PC (driver
+  620.70.06, CUDA Toolkit 13.5) installed it through the Engines screen of the real window, in a fresh
+  home on a private display: 356 s from the click to the published runtime (482 MB), while a Swift 1.5
+  model was loaded and answering on Strata, so the time is not comparable with the 256 s above. The job
+  log has the three checks passing (`strata` reporting 0.1.55). PolyStrata (185 s) and NInfer (240 s)
+  were installed in the same session under the same load, as were llama.cpp, Strata, vLLM and FreeToken:
+  all seven engines read "Tested, pinned". No model was started on Edge0 0.3.0.
 
 **Not verified:** a PC without the toolchain or with an old CMake or toolkit (unit tests with fake tools
 only); a driver as old as 580.65; a PC with several cards (the list of capabilities such as `86;120`
