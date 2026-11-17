@@ -59,6 +59,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use inference_brain::desktop::timing::{self, Timing};
 use inference_brain::desktop::{DesktopCore, DesktopOptions, EventSink};
 use tauri::{AppHandle, Manager, RunEvent, Runtime, WindowEvent, Wry};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -81,6 +82,7 @@ pub(crate) mod notify;
 pub(crate) mod shell;
 pub(crate) mod startup;
 pub(crate) mod text;
+pub(crate) mod timing_log;
 pub(crate) mod told;
 pub(crate) mod tray;
 mod tray_start;
@@ -107,6 +109,8 @@ mod shell_tests;
 mod startup_tests;
 #[cfg(test)]
 mod text_tests;
+#[cfg(test)]
+mod timing_log_tests;
 #[cfg(test)]
 mod told_tests;
 #[cfg(test)]
@@ -209,6 +213,8 @@ pub const SAFE_RENDER_VARIABLE: &str = inference_brain::desktop::SAFE_RENDER_ENV
 /// (a dialog and a notification, `startup`) before the process leaves with a failure status; a
 /// session start that the "Start at login" toggle refuses is a plain exit, status 0.
 pub fn run() -> ExitCode {
+    // the one read of INFERENCE_BRAIN_TIMING, and the instant the start-up timeline counts from
+    timing::install(Timing::from_env());
     let args: Vec<String> = std::env::args().skip(1).collect();
     match Flags::from_args(args) {
         Ok(flags) => start(flags),
@@ -306,6 +312,7 @@ fn setup(
     parts: Parts,
 ) -> impl FnOnce(&mut tauri::App<Wry>) -> Result<(), Box<dyn std::error::Error>> {
     move |app| {
+        timing::mark("toolkit");
         let handle = app.handle().clone();
         parts.door.arm(&parts.shell, &handle);
         parts.board.arm(&handle);
@@ -333,6 +340,7 @@ fn boot(handle: &AppHandle<Wry>, parts: &Parts) -> Result<(), Leave> {
     // From here the lines the shell says are in the log folder too, the lines said so far first.
     inference_brain::desktop::shell_log::start(&core.log_dir());
     shell.set_core(core);
+    timing::mark("core");
     // A window beside the tray app has no icon of its own: the tray app is the icon, and a second
     // one would be the same daemon twice in the panel.
     // An icon Windows does not take yet (os error 1460 while Explorer is busy) does not end the
@@ -345,8 +353,10 @@ fn boot(handle: &AppHandle<Wry>, parts: &Parts) -> Result<(), Leave> {
         shell.notify(&title, &body);
         ask_for_the_tray_again(handle, shell);
     }
+    timing::mark("tray");
     shell.start_background();
     shell.present(&parts.flags);
+    timing::mark("window");
     Ok(())
 }
 

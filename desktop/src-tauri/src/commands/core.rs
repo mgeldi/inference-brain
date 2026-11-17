@@ -29,6 +29,7 @@ use inference_brain::desktop::preview::ProfilePreview;
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
 use inference_brain::desktop::preview_edits::StagedEdits;
 use inference_brain::desktop::preview_reader::StagedReader;
+use inference_brain::desktop::timing::{self, Kind, Stopwatch};
 use inference_brain::desktop::{
     ConnectionState, CrashSummary, CredentialsView, DashboardView, EnergyHistory, EnergyQuery,
     FoundInstall, GatewayInfo, RoleUsage, UiPrefs,
@@ -45,19 +46,29 @@ use super::{AppInfo, Shared, ShellError, noted};
 
 /// Runs `call` on the pool for blocking work, with the shell it is a call on, and answers with its
 /// result. The future the toolkit awaits holds no thread while the call waits.
+///
+/// With `INFERENCE_BRAIN_TIMING=1` the call is timed and filed under the command's name
+/// (`timing::function_of`): the closure of every wrapper is a type named after the `async fn` it is
+/// written in, so no wrapper says its own name.
 async fn blocking<T, F>(bridge: &Shared, call: F) -> Result<T, ShellError>
 where
     T: Send + 'static,
     F: FnOnce(Shared) -> Result<T, ShellError> + Send + 'static,
 {
     let shell = Shared::clone(bridge);
-    let answered = tauri::async_runtime::spawn_blocking(move || call(shell))
-        .await
-        .unwrap_or_else(|error| {
-            Err(ShellError::window(format!(
-                "the command's thread ended: {error}"
-            )))
-        });
+    let named = std::any::type_name::<F>();
+    let answered = tauri::async_runtime::spawn_blocking(move || {
+        let watch = Stopwatch::start();
+        let answer = call(shell);
+        watch.stop_by(Kind::Command, || timing::function_of(named));
+        answer
+    })
+    .await
+    .unwrap_or_else(|error| {
+        Err(ShellError::window(format!(
+            "the command's thread ended: {error}"
+        )))
+    });
     noted(answered, &|line| bridge.note(line))
 }
 

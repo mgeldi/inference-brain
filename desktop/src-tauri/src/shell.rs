@@ -29,6 +29,7 @@ use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
 use inference_brain::desktop::preview_edits::StagedEdits;
 use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::scan;
+use inference_brain::desktop::timing::{self, Kind, Stopwatch};
 use inference_brain::desktop::tray::TrayAction;
 use inference_brain::desktop::tray::TrayState;
 use inference_brain::desktop::{
@@ -48,6 +49,7 @@ use crate::clipboard::TokenClipboard;
 use crate::commands::{self, AppInfo, Bridge, ShellError};
 use crate::doors::arm_once;
 use crate::text::{self, Lang};
+use crate::timing_log;
 use crate::told::Told;
 use crate::tray::{self, TrayView};
 use crate::window::{
@@ -288,7 +290,9 @@ impl Shell {
                     self.refresh_tray();
                 }
             }
-            DesktopEvent::Dashboard(_) => self.refresh_tray(),
+            DesktopEvent::Dashboard(_) => {
+                timing::time(Kind::Poller, "tray", || self.refresh_tray())
+            }
             DesktopEvent::Window(_) | DesktopEvent::Product(_) | DesktopEvent::Connection(_) => {}
         }
     }
@@ -582,6 +586,7 @@ impl Shell {
     /// that is under way holds the exit (see [`Shell::exit_requested`]), and only the Force stop
     /// button cuts it short.
     fn leave(&self) {
+        timing_log::say_table("exit");
         if let Some(watch) = self.watch.get() {
             watch.stop();
         }
@@ -608,8 +613,16 @@ fn control(core: &DesktopCore, command: ControlAction) -> Result<(), ShellError>
 /// written is said on stderr and not sent: the window keeps the last good one.
 pub(crate) fn forward(door: &dyn Door, event: &DesktopEvent) {
     let channel = event.channel();
-    match event.payload() {
-        Ok(payload) => door.emit(channel, payload),
+    let making = Stopwatch::start();
+    let payload = event.payload();
+    let made = making.elapsed();
+    match payload {
+        Ok(payload) => {
+            let bytes = timing_log::json_bytes(&payload);
+            let sending = Stopwatch::start();
+            door.emit(channel, payload);
+            timing_log::event_sent(channel, made, &sending, bytes);
+        }
         Err(error) => {
             say!("inference-brain: the {channel} event has no payload: {error}");
         }
@@ -839,6 +852,7 @@ impl Bridge for Shell {
     /// attached yet, and an answer cannot be lost.
     fn app_ready(&self) -> Result<Option<ConnectionState>, ShellError> {
         self.watchdog.reported();
+        timing_log::page_painted(self.watchdog.since_built(Instant::now()));
         if self.quit_asked.swap(false, Ordering::SeqCst)
             && let Some(job) = self.owner.get().and_then(|core| core.setup_underway())
         {

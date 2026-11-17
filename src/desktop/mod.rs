@@ -49,6 +49,10 @@
 //! `telemetry_history` pass JSON through, which is the rule-9 exception registered in
 //! `docs/development/style.md#exceptions`.
 //!
+//! `timing` is the shell's own stopwatch, off unless `INFERENCE_BRAIN_TIMING=1`: the time of each
+//! command, each event and each turn of the poller, and of the start, kept in memory and said to
+//! `desktop.log` by the shell (`docs/development.md`, "Measuring the window").
+//!
 //! `preview` is the profile preview of a model row: the estimate, the state of every knob, the
 //! effective command and the precedence ladder, worked out on a candidate catalog text. It takes
 //! the catalog path and the machine figures as data ([`preview::PreviewSource`]), reads the file
@@ -146,6 +150,7 @@ pub mod raw_refusal;
 pub mod restart_guard;
 pub mod scan;
 pub mod shell_log;
+pub mod timing;
 pub mod token;
 pub mod tray;
 pub mod usage;
@@ -298,6 +303,8 @@ mod parity_wire_tests;
 mod poller_state_tests;
 #[cfg(all(test, unix))]
 mod poller_tests;
+#[cfg(all(test, unix))]
+mod poller_timing_tests;
 #[cfg(test)]
 mod prefs_tests;
 #[cfg(test)]
@@ -358,6 +365,8 @@ mod suggestions_core_tests;
 mod suggestions_tests;
 #[cfg(test)]
 mod telemetry_fixture_tests;
+#[cfg(test)]
+mod timing_tests;
 #[cfg(all(test, unix))]
 mod token_tests;
 #[cfg(test)]

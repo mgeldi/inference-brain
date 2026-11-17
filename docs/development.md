@@ -959,6 +959,70 @@ swaps the heap when memory is short: on the measuring machine, which holds a mod
 hidden process tree stood at 9.6 MB resident (35.6 MB swapped) a minute later. Only a shell that
 never builds a window stays at the 64 MB of the tray (`--no-window`).
 
+### Measuring the window
+
+`INFERENCE_BRAIN_TIMING=1` in the environment of the desktop shell switches on the timing probes
+(`inference_brain::desktop::timing`). Off, which is the default, a probe is one atomic load; the
+variable is read once, in `run`, and nothing changes while the process lives. The daemon has no
+probe, on purpose: a line on its standard error during its start lands in the capture the shell
+shows as the reason a daemon died (`app::daemon_child`). The daemon's start is measured from outside
+instead (below).
+
+What is timed, each under a name:
+
+| `kind` | `name` | What the time is |
+| --- | --- | --- |
+| `command` | the command (`dashboard`, `engine_facts`, ...) | the call on the pool for blocking work, from its start to its answer. The name is the `async fn` the wrapper is written in (`commands::core::blocking` reads it from the closure's type name; `commands/timing_tests.rs` walks the whole table and fails on a name that is not a command) |
+| `event` | the channel (`ib://dashboard`, `ib://product`, ...) | making the payload and handing it to the toolkit, with the payload's size in bytes as JSON beside it |
+| `payload` | the channel | the part of an event that makes the payload |
+| `poller` | `fetch`, `answer`, `poll`, `revive`, `product`, `tray`, `turn` | `fetch`: the read of the dashboard, which waits for the daemon; `answer`: what is done with it (the merge, the mailbox, the event, the tray, the notices); `poll`: both and the merge between them; `revive` and `product`: the two other parts of a turn; `tray`: the redraw of the tray after a dashboard (inside `answer`); `turn`: all of it, without the sleep |
+| `window` | `page_paint` | from the build of a page, in the shell, to the page's own report that it painted (`app_ready`): a webview process, the page's load and its first four commands |
+
+The table is said, one line per name, when the window is destroyed (`at=window_closed`) and when the
+shell leaves (`at=exit`); a window that is never closed leaves its table at the end of the run, and a
+shell that is killed leaves none. The start-up timeline is one line, said once, when the first page
+reports (`at=startup`). A line is the Unix time and then words, `key=value`, a space apart:
+
+```text
+1763337600 inference-brain: timing at=exit kind=command name=engine_facts count=3 p50_ms=2.115 p95_ms=2.340 max_ms=2.340
+1763337600 inference-brain: timing at=exit kind=event name=ib://dashboard count=212 p50_ms=0.310 p95_ms=0.620 max_ms=1.904 bytes_p50=26112 bytes_p95=26240 bytes_max=26311
+1763337600 inference-brain: timing at=startup prepare_ms=14.210 service_open_ms=11.804 daemon_ms=0.006 attach_ms=21.350 look_ms=1.022 toolkit_at_ms=88.301 core_at_ms=129.774 tray_at_ms=131.020 window_at_ms=131.552 ready_at_ms=402.118 page_paint_ms=270.141
+```
+
+`count` and `max_ms` are over every sample of a name; `p50_ms` and `p95_ms` are over its last 1,024.
+Each table repeats what the one before said and adds to it: a script takes the last line of a name.
+In the start-up line `<step>_ms` is how long a step of the core's own start took (`prepare` holds
+`service_open`, the hardware inventory and the catalog; `daemon` is the attach or the start of the
+idle daemon up to its first answer; `attach` the service's attach, waited for; `look` the first
+status read) and `<mark>_at_ms` is the time since the process's first line of Rust (`toolkit`: `setup`
+began; `core`: the core is up; `tray`; `window`: the show of the window was posted; `ready`: the first
+page reported). `page_paint_ms` is `ready` minus the build of the window as the first-paint watchdog
+counts it.
+
+To run it on a virtual display without touching the desktop: `scripts/desktop-smoke.sh --xvfb`
+with the variable in its environment keeps the shell's log of the run beside the screenshot,
+`target/desktop-shots/smoke/<screen>-<scenario>-<theme>.desktop.log` (the script runs the shell on a
+fake daemon, attach only, in a private directory it removes at the end):
+
+```bash
+INFERENCE_BRAIN_TIMING=1 scripts/desktop-smoke.sh --xvfb --scenario many-models
+grep ' timing ' target/desktop-shots/smoke/*many-models*.desktop.log
+```
+
+On a real window (Windows too, where the same binary with the same variable is the measurement):
+set the variable, open the screens a person opens, close the window, and read `desktop.log` in the
+log folder the "Logs" entry opens. Which screens and which actions are timed is whatever the person
+or the script does; the tables do not say which screen asked.
+
+The daemon's own start, from spawn to its first answer, is timed from outside with a scratch daemon
+on a private socket and a copy of the catalog: start `ib daemon` with `INFERENCE_BRAIN_SOCKET`,
+`INFERENCE_BRAIN_LOG_DIR` and the cache directories of the run's own, and loop `ib status` until it
+answers. `time` of the loop is the figure; a model file's cache can be dropped without privileges
+with `dd if=FILE iflag=nocache count=0`.
+
+The probes are for reading, not for a gate: no test asserts a duration (style rule 15), only that
+every name is there and that a line has the words above.
+
 ## Hooks
 
 Enable the pre-commit hook once per clone:

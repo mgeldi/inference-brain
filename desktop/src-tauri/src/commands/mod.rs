@@ -333,3 +333,5 @@ pub(crate) use self::core::{COMMANDS, handlers};
 mod core_tests;
 #[cfg(test)]
 mod kind_tests;
+#[cfg(test)]
+mod timing_tests;

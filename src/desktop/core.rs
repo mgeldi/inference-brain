@@ -85,6 +85,7 @@ use super::route::RouteMemory;
 use super::start::{self, ATTACH_BUDGET, Prepared, Tuning};
 use super::stop_saves::{self, StopKind};
 use super::suggestions;
+use super::timing::{self, StartTimes};
 use super::token::{self, RevealedToken, SecretSink};
 use super::tray::{self, TrayState};
 use super::usage::RoleUsage;
@@ -259,14 +260,24 @@ impl DesktopCore {
         tuning: &Tuning,
         sink: Arc<dyn EventSink>,
     ) -> Result<Self, DesktopError> {
+        let began = Instant::now();
         let mut prepared = start::prepare(options, tuning)?;
+        let mut times = StartTimes {
+            prepare: began.elapsed(),
+            service_open: prepared.service_open,
+            ..StartTimes::default()
+        };
         // from here a failure stops the daemon this call started, before the lock is released
+        let lap = Instant::now();
         let spawned = start::open_daemon(&prepared)?;
+        times.daemon = lap.elapsed();
         if spawned.holds_a_daemon() {
+            let lap = Instant::now();
             let attach = product_link::attach(&prepared.service)?;
             // a service that has not attached in its bound is not a failed start: the attach job
             // answers as a product event, and the poller attaches again once the daemon answers
             product_link::wait_settled(&prepared.service, &attach, ATTACH_BUDGET);
+            times.attach = lap.elapsed();
         }
         announce(sink.as_ref(), std::mem::take(&mut prepared.notices));
         let core = Self::assemble(prepared, spawned.release(), tuning.paces, sink);
@@ -274,7 +285,10 @@ impl DesktopCore {
         // the window's first snapshot must speak of the catalog the daemon on the socket runs, not
         // of the file this process happens to have in its `app.toml`; nothing was shown before,
         // so a move to the daemon's file is not a refusal of anything
+        let lap = Instant::now();
         core.link.look(&core.client);
+        times.look = lap.elapsed();
+        timing::keep_start(times);
         Ok(core)
     }
 

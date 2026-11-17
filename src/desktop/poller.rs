@@ -45,6 +45,10 @@
 //! preferences cell for a copy and for the store of its result, and talks to the socket and the
 //! file with no lock held, so it adds nothing to the lock order below.
 //!
+//! With `INFERENCE_BRAIN_TIMING=1` every turn is timed (`timing`): the poll, the revival and the product watch,
+//! the read of the dashboard (`fetch`, which waits for the daemon) apart from what is done with the
+//! answer (`answer`: the merge, the mailbox, the event and the notices), and the whole turn.
+//!
 //! The product service is watched on every turn, whatever the poll answered ([`ProductWatch`]):
 //! an engine install or a model download runs while the daemon is down, and the webview does not
 //! poll. When the connection comes back the lifecycle attach of the service is made again if it
@@ -65,6 +69,7 @@ use super::idle_start::{self, IdleStart};
 use super::login_watch::LoginWatch;
 use super::product_link::ProductWatch;
 use super::revive::{Revival, Turn};
+use super::timing::{self, Kind, Stopwatch};
 use crate::app::daemon_child::{DaemonChild, Liveness};
 use crate::app::model;
 use crate::product::ProductService;
@@ -395,9 +400,11 @@ impl Loop {
     /// wake or the stop.
     fn run(mut self, woken: &Receiver<()>, stop: &AtomicBool) {
         while !stop.load(Ordering::SeqCst) {
-            self.poll();
-            self.revive(stop);
-            self.watch_product(stop);
+            let turn = Stopwatch::start();
+            timing::time(Kind::Poller, "poll", || self.poll());
+            timing::time(Kind::Poller, "revive", || self.revive(stop));
+            timing::time(Kind::Poller, "product", || self.watch_product(stop));
+            turn.stop(Kind::Poller, "turn");
             let pace = self.pace();
             match woken.recv_timeout(pace) {
                 Ok(()) | Err(mpsc::RecvTimeoutError::Timeout) => {}
@@ -424,12 +431,14 @@ impl Loop {
     fn poll(&mut self) {
         let mut held = self.held_revision();
         for _ in 0..2 {
-            let view = match self.fetch(held) {
+            let view = match timing::time(Kind::Poller, "fetch", || self.fetch(held)) {
                 Ok(view) => view,
                 Err(words) => return self.failed(&words),
             };
             match view.merged_with(self.mailbox.latest().as_ref()) {
-                Some(merged) => return self.answered(&merged),
+                Some(merged) => {
+                    return timing::time(Kind::Poller, "answer", || self.answered(&merged));
+                }
                 None => {
                     self.revision = None;
                     self.advertised = false;

@@ -214,6 +214,7 @@ pub(crate) fn window_event(door: &dyn Door, label: &str, fact: WindowFact) {
             focused,
         }),
         WindowFact::Destroyed => {
+            crate::timing_log::say_table("window_closed");
             door.note_window(hid());
             door.window_destroyed();
         }
@@ -365,6 +366,13 @@ impl Watchdog {
     #[cfg(test)]
     pub(crate) fn is_running(&self) -> bool {
         self.started.load(Ordering::SeqCst) != 0
+    }
+
+    /// How long ago the page now being waited for was built: `None` while no window has been shown.
+    pub(crate) fn since_built(&self, now: Instant) -> Option<Duration> {
+        let nanos = self.started.load(Ordering::SeqCst).checked_sub(1)?;
+        let built = self.base.checked_add(Duration::from_nanos(nanos))?;
+        Some(now.saturating_duration_since(built))
     }
 
     /// The page painted: stood down until the next page is built.

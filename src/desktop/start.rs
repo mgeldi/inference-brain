@@ -50,7 +50,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How long `start` waits for the attach of the product service to answer: its probe is bound to
 /// three seconds, and the job runs behind the service's serial worker. A job that is still open
@@ -140,6 +140,9 @@ pub(super) struct Prepared {
     pub(super) prefs: UiPrefs,
     pub(super) notices: Vec<Notice>,
     pub(super) service: ProductService,
+    /// How long opening the service took: the hardware inventory and the catalog
+    /// (`timing::StartTimes::service_open`).
+    pub(super) service_open: Duration,
     /// How long a start of the daemon waits for its answer, and whether a daemon that died is
     /// started again (`Tuning::start_timeout`, `Tuning::revive`).
     pub(super) idle: super::idle_start::IdleTuning,
@@ -253,7 +256,9 @@ pub(super) fn prepare(
     let login = login_target(window_only, exe, &control, tuning);
     let prefs_path = UiPrefs::path_for(&app_config);
     let (prefs, notices) = prefs::load(&prefs_path);
+    let opening = Instant::now();
     let service = open_service(tuning.data_root.as_deref(), &app, &control)?;
+    let service_open = opening.elapsed();
     Ok(Prepared {
         app,
         app_config,
@@ -268,6 +273,7 @@ pub(super) fn prepare(
         prefs,
         notices,
         service,
+        service_open,
         idle: super::idle_start::IdleTuning {
             timeout: tuning.start_timeout,
             revive: tuning.revive,

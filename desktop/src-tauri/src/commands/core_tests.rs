@@ -57,7 +57,7 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// A token value no command may carry anywhere but through `token_reveal`.
 const CANARY: &str = "ib_test_canary_0f1e2d3c4b5a";
 /// The commands of the shell task, in the order the shell registers them.
-const DOCUMENTED: [&str; 41] = [
+pub(super) const DOCUMENTED: [&str; 41] = [
     "app_info",
     "dashboard",
     "telemetry_history",
@@ -258,7 +258,7 @@ fn the_recipe() -> tuning::Recipe {
 
 /// The core the commands are wired to. Every answer is built from data no test has to hide: the
 /// canary lives in this fake's keyring and goes out through `token_reveal` and the clipboard only.
-struct Fake {
+pub(super) struct Fake {
     clipboard: Sender<String>,
     events: Sender<Value>,
     calls: Sender<String>,
@@ -302,7 +302,7 @@ impl Gate {
 }
 
 impl Fake {
-    fn new() -> (
+    pub(super) fn new() -> (
         Arc<Self>,
         Receiver<String>,
         Receiver<Value>,
@@ -767,7 +767,7 @@ fn dashboard_view() -> DashboardView {
 /// The app of the mock runtime: the window's command table, the shell's real context (its
 /// capabilities and its access list), and a fake core behind it. The ACL is not a formality here:
 /// a command the capability does not allow is refused, which is what the test reads.
-fn mock_app(bridge: Arc<dyn Bridge>) -> App<MockRuntime> {
+pub(super) fn mock_app(bridge: Arc<dyn Bridge>) -> App<MockRuntime> {
     let app = mock_builder()
         .invoke_handler(handlers())
         .manage(bridge)
@@ -812,7 +812,7 @@ fn call(app: &App<MockRuntime>, cmd: &str, body: Value) -> Value {
 }
 
 /// Every command of the table, called as the front end calls it.
-fn every_call(app: &App<MockRuntime>) -> Vec<(String, Value)> {
+pub(super) fn every_call(app: &App<MockRuntime>) -> Vec<(String, Value)> {
     DOCUMENTED
         .into_iter()
         .map(|name| {

@@ -22,7 +22,11 @@
 #   3. waits for the window to map and for --settle seconds (default 4) so the first paint and the
 #      first poll are done;
 #   4. saves target/desktop-shots/smoke/<screen>-<scenario>-<theme>.png of the window;
-#   5. stops the app, the fake daemon and the display it started, and puts the clipboard back.
+#   5. stops the app, the fake daemon and the display it started, and puts the clipboard back. The
+#      shell's own log of the run (desktop.log of its private log folder) is kept first, as
+#      <screen>-<scenario>-<theme>.desktop.log beside the shot: with INFERENCE_BRAIN_TIMING=1 in the
+#      environment of this script it holds the `timing` lines (docs/development.md, "Measuring the
+#      window").
 # The theme is asked for with the GTK theme the app is started with (Adwaita, or Adwaita:dark); the
 # shot's top-left pixel is then read, and a run whose window rendered the other theme fails, naming
 # it, instead of saving a shot with the wrong name. WebKitGTK takes prefers-color-scheme from the
@@ -297,6 +301,8 @@ launch_app() {
     env_display=(env -u WAYLAND_DISPLAY "DISPLAY=$display" GDK_BACKEND=x11 WEBKIT_DISABLE_DMABUF_RENDERER=1
       LIBGL_ALWAYS_SOFTWARE=1)
   fi
+  # Every app has a shell log of its own: the one of the run before it is gone (keep_shell_log).
+  find "$work/xdg" -name 'desktop.log*' -delete 2>/dev/null || true
   # A person who has been through the setup, so that the window opens on the start page and not on the setup.
   mkdir -p "$work/xdg/config/inference-brain"
   printf 'wizard_done = true\n' >"$work/xdg/config/inference-brain/ui.toml"
@@ -352,6 +358,23 @@ check_theme() {
   fi
 }
 
+# Keeps the shell's own log of the run beside the shot, once the app has left: the private directory
+# is removed at the end, and the log is where the timing probes say their table at exit. The app
+# says it about a second after the signal (its watch looks once a second), so a run with the probes
+# on waits for the line, at most ten seconds; launch_app starts every app on a log of its own.
+keep_shell_log() {
+  local file=$1 log
+  log=$(find "$work/xdg" -name desktop.log -print -quit 2>/dev/null || true)
+  [ -n "$log" ] || return 0
+  if [ "${INFERENCE_BRAIN_TIMING:-}" = 1 ]; then
+    for _ in $(seq 1 100); do
+      grep -q ' timing at=exit ' "$log" 2>/dev/null && break
+      sleep 0.1
+    done
+  fi
+  cp -- "$log" "${file%.png}.desktop.log"
+}
+
 # --- the run --------------------------------------------------------------------------------------
 
 IFS=, read -r -a scenario_list <<<"$scenarios"
@@ -371,6 +394,7 @@ for scenario in "${scenario_list[@]}"; do
     check_theme "$file"
     printf '[smoke] %s\n' "$file"
     stop_app
+    keep_shell_log "$file"
   done
   stop_daemon
 done
