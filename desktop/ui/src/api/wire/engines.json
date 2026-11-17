@@ -338,7 +338,7 @@
       },
       {
         "backend": "edge0",
-        "pinned_version": "0.2.0",
+        "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
       }
@@ -503,7 +503,7 @@
       },
       {
         "backend": "edge0",
-        "pinned_version": "0.2.0",
+        "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
       }
@@ -668,7 +668,7 @@
       },
       {
         "backend": "edge0",
-        "pinned_version": "0.2.0",
+        "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
       }
@@ -863,7 +863,7 @@
       },
       {
         "backend": "edge0",
-        "pinned_version": "0.2.0",
+        "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
       }
@@ -1043,7 +1043,7 @@
       },
       {
         "backend": "edge0",
-        "pinned_version": "0.2.0",
+        "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
       }
@@ -1238,7 +1238,7 @@
       },
       {
         "backend": "edge0",
-        "pinned_version": "0.2.0",
+        "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
       }

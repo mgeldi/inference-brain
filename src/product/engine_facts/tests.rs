@@ -520,7 +520,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("freetoken", Some("0.1.3".to_owned())),
             ("strata", Some("0.1.59".to_owned())),
             ("polystrata", Some("0.1.45-poly.9".to_owned())),
-            ("edge0", Some("0.2.0".to_owned())),
+            ("edge0", Some("0.3.0".to_owned())),
         ]
     );
     assert_eq!(
@@ -532,7 +532,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("freetoken", Some("0.2.2+g9866a699f".to_owned())),
             ("strata", Some("0.1.59".to_owned())),
             ("polystrata", Some("0.1.45-poly.9".to_owned())),
-            ("edge0", Some("0.2.0".to_owned())),
+            ("edge0", Some("0.3.0".to_owned())),
         ]
     );
     assert!(

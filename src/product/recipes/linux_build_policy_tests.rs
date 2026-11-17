@@ -78,7 +78,7 @@ fn each_engine_with_no_linux_binary_is_a_pinned_source_build_on_an_rtx_5090() {
     let pc = pc(vec![rtx_5090("580.95")]);
     // (backend, version, parts, steps, checks, the files its runtime must hold)
     let expected = [
-        ("edge0", "0.2.0", 4, 4, 3, 7),
+        ("edge0", "0.3.0", 4, 4, 3, 7),
         ("polystrata", "0.1.45-poly.9", 3, 2, 1, 3),
         ("ninfer", "64d10fb", 1, 2, 1, 1),
     ];
@@ -111,7 +111,7 @@ fn the_download_of_each_plan_is_the_sum_of_its_pinned_files() {
     // archive that holds the picture reader
     assert_eq!(
         bytes("edge0"),
-        Some(21_138_656 + 37_513_049 + 100_087_576 + 205_418_395)
+        Some(38_455_402 + 37_513_049 + 100_087_576 + 205_418_395)
     );
     assert_eq!(
         bytes("polystrata"),
@@ -172,7 +172,7 @@ fn the_pins_are_the_commits_the_windows_and_gguf_pins_name() {
     };
     // Edge0 and PolyStrata build the commit of their Windows release; both Strata engines are
     // compiled against the ggml commit the product pins for gguf-py.
-    assert!(url("edge0", 0).ends_with("/3203c39809586d6629280706dde6b9c59809ad29"));
+    assert!(url("edge0", 0).ends_with("/bc2dc409d420097b4e864d511901180d7c2c6bac"));
     assert!(url("polystrata", 0).ends_with("/83a7a33272413bf87b8d2742dc557c165e2cb2d2"));
     for backend in ["edge0", "polystrata"] {
         assert!(url(backend, 1).ends_with("/3cf03257f219afbe7334045ff7c6a06ac68c627d"));

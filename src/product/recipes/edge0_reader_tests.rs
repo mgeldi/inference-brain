@@ -73,7 +73,7 @@ fn the_windows_plan_unpacks_the_cpu_reader_beside_the_engine() {
     );
     let sum: u64 = parts.iter().filter_map(|part| part.bytes).sum();
     assert_eq!(plan.known_download_bytes, Some(sum));
-    assert_eq!(sum, 276_395_590 + 391_875_500 + 174_680_888);
+    assert_eq!(sum, 279_838_161 + 391_875_500 + 174_680_888);
 }
 
 #[test]
@@ -128,7 +128,7 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     );
     assert_eq!(
         plan.known_download_bytes,
-        Some(21_138_656 + 37_513_049 + 100_087_576 + 205_418_395)
+        Some(38_455_402 + 37_513_049 + 100_087_576 + 205_418_395)
     );
 }
 

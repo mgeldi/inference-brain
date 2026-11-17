@@ -670,7 +670,7 @@ engine package (its signed `engine-component.json`) and a lease run exist.
 
 ## Engines built from source on Linux
 
-No maker publishes a Linux binary of Edge0, PolyStrata or NInfer: Edge0's release `v0.2.0` has ZIPs for
+No maker publishes a Linux binary of Edge0, PolyStrata or NInfer: Edge0's release `v0.3.0` has ZIPs for
 macOS and Windows only, PolyStrata's own `setup.py` takes a prebuilt engine on Windows and compiles
 it on Linux, and NInfer has no release or tag at all. On a Linux x86-64 PC with a suitable NVIDIA
 card the setup therefore **builds each of them from a pinned source on the PC**, with the CMake, Ninja,
@@ -747,7 +747,7 @@ the digest and need a new pin. The Windows PolyStrata recipe takes the same risk
 
 | Part | Address | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
-| Edge0 `v0.2.0` source (commit `3203c398`, the Windows pin) | `https://codeload.github.com/Edge0-AI/Edge0/tar.gz/3203c39809586d6629280706dde6b9c59809ad29` | 21,138,656 | `95a2966b63a597e6ecba76b9e431f7135a100901b3adf463aee2c6dbf2fb904c` |
+| Edge0 `v0.3.0` source (commit `bc2dc409`, the Windows pin) | `https://codeload.github.com/Edge0-AI/Edge0/tar.gz/bc2dc409d420097b4e864d511901180d7c2c6bac` | 38,455,402 | `08ca69fd12db7ae7eae62a696a71167cbc9167380a7e21837c9570e3fd4c93d7` |
 | PolyStrata `0.1.45-poly.9` source (commit `83a7a33`, ZIP, the Windows source pin) | `https://codeload.github.com/simplexai-labs/PolyStrata/zip/83a7a33272413bf87b8d2742dc557c165e2cb2d2` | 28,612,239 | `1ed678ad3db5c865e1dee229370cf9ad359b0b9ce0c9f82245f9b35044f746b9` |
 | NInfer `64d10fb` source | `https://codeload.github.com/Neroued/ninfer/tar.gz/64d10fbf9f8e6bfc79ab0570b94674c5b9997929` | 11,275,102 | `48123f26643ff3dd4d04666cc810a1e8bfdd2f8b2529b560e28c1211e86f1daf` |
 | ggml source (llama.cpp `3cf03257`), for Edge0 and PolyStrata | `https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d` | 37,513,049 | `c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280` |
@@ -773,7 +773,7 @@ from that source would compile llama.cpp's `mtmd` with the PC's compiler, which 
 Windows could not follow. The archive's size and digest were checked against the release (size by
 `curl -I`, digest on the downloaded file) on 2026-11-17; the program was unpacked, not run.
 
-### Edge0 0.2.0
+### Edge0 0.3.0
 
 Needs: CMake 3.24 or newer, a CUDA Toolkit 13.0 or newer, Ninja and a C++ compiler; an RTX 20, 30, 40 or
 50 series card with driver 580.65 or newer (the floor of Strata's CUDA 13 engine). The engine is
@@ -781,7 +781,7 @@ compiled for the compute capability of every supported card of the PC, without t
 `;` (`120`, or `86;120` beside an RTX 3090), as for PolyStrata: `edge0-strata/CMakeLists.txt` at the pin
 walks `CMAKE_CUDA_ARCHITECTURES` as a list of numbers and upstream's own `setup.py` passes one the same
 way. `native` is not used, because it compiles for every visible card and CUDA 13's `nvcc` cannot target a
-GTX 1080 beside the supported one. The install of 2026-11-16 passed `-DCMAKE_CUDA_ARCHITECTURES=120` on a PC
+GTX 1080 beside the supported one. The install of 2026-11-16 (Edge0 0.2.0) and the build by hand of 0.3.0 on 2026-11-17 passed `-DCMAKE_CUDA_ARCHITECTURES=120` on a PC
 whose only card is an RTX 5090; a list of several cards (`86;120`) was not built. The build folder holds the source at its root (`edge0-infer`,
 `edge0-strata`, `LICENSE`, `NOTICE`), ggml in `edge0-strata/third_party/llama.cpp`, the Python in
 `strata-python` and the picture reader in `strata-reader`.
@@ -868,7 +868,7 @@ a PC with four threads needs a few times as long as the one that measured them.
 
 | Engine | Install through the product, click to published runtime (16 threads) | Build steps only, by hand | Disk |
 | --- | --- | --- | --- |
-| Edge0 0.2.0 | 256 s | `strata` 160 s, `edge0-infer` 21 s, configure 4 s | staging peaked at about 0.65 GB; the published runtime is 476 MB |
+| Edge0 0.3.0 | not run (0.2.0: 256 s) | `strata` 163 s, `edge0-infer` 22 s, configure 2 s (2026-11-17, CUDA Toolkit 13.5; 0.2.0: 160, 21 and 4 s) | of 0.2.0: staging peaked at about 0.65 GB; the published runtime is 476 MB |
 | PolyStrata 0.1.45-poly.9 | 158 s | `strata-poly` 105 s, configure 2 s | the published runtime is 424 MB; the build folder of poly.8 was 305 MB, with the ggml source (173 MB) and the Python (330 MB), and poly.9's was not measured |
 | NInfer 64d10fb | 213 s | `ninfer-serve` 235 s, configure 1 s | the published runtime is 286 MB; the build tree is about 3.5 GB (the owner's tree of that commit) |
 
@@ -1147,17 +1147,19 @@ qualification are separate.
 ## Edge0 on Windows with an NVIDIA card
 
 The recipe (`src/product/recipes/edge0.rs`) installs upstream's own Windows x64 binary release,
-`edge0-chat-0.2.0-windows-x64.zip` of release `v0.2.0` of `Edge0-AI/Edge0` (276,395,590 bytes,
-SHA-256 `c7146b76d51c7986723b81a3643893e1ccbb09ce4f365a5090dc99e476bb31b9`, built from commit
-`3203c39809586d6629280706dde6b9c59809ad29`). Of it, `edge0-infer.exe`, the `edge0-strata` folder
-(the engine `build\strata.exe` with `strata_kq.dll`, its launch contract, version 4 in this release,
+`edge0-chat-0.3.0-windows-x64.zip` of release `v0.3.0` of `Edge0-AI/Edge0` (279,838,161 bytes,
+SHA-256 `3a14c033b8a8334f38e7c54caeb2335809b3b32a3cc0adb2ee23499dc2dc2560`, built from commit
+`bc2dc409d420097b4e864d511901180d7c2c6bac`). Of it, `edge0-infer.exe`, the `edge0-strata` folder
+(the engine `build\strata.exe` with `strata_kq.dll`, its launch contract, version 5 in this release,
 the server `serve\server.py` and a bundled Python 3.12 in `.venv\Scripts\`), `LICENSE` and `NOTICE`
 are unpacked; the desktop chat app of the archive is not. Both programs come from one commit, so the
-contract matches. The release's engine is built with the CUDA toolkit 13.5 for compute capability
-7.5, 8.6, 8.9 and 12.0 and loads `cublas64_13.dll`, which the release leaves to a CUDA Toolkit; the
-recipe puts the two DLLs of NVIDIA's `nvidia-cublas` 13.5.1.27 wheel (391,875,500 bytes, SHA-256
-`234a2e89682080421431d2f2ea422fc2ad7d0b462336ccdfde76c559c906c670`, the cuBLAS of that toolkit
-release) beside `strata.exe`, where Windows finds a DLL first. `edge0-infer` then warns that
+contract matches. The release's engine (edge0-strata 0.1.55, as in `v0.2.0`) is built with `nvcc`
+13.1 for compute capability 7.5, 8.6, 8.9 and 12.0 and loads `cublas64_13.dll`, which the release
+leaves to a CUDA Toolkit; the recipe puts the two DLLs of NVIDIA's `nvidia-cublas` 13.5.1.27 wheel
+(391,875,500 bytes, SHA-256 `234a2e89682080421431d2f2ea422fc2ad7d0b462336ccdfde76c559c906c670`, a
+later release of the same `cublas64_13` line; `v0.2.0` was built with toolkit 13.5.37, and that this
+cuBLAS serves an engine built with 13.1 was not run) beside `strata.exe`, where Windows finds a DLL
+first. `edge0-infer` then warns that
 `CUDA_PATH` holds no cuBLAS and starts the engine anyway, as its documentation states.
 
 The release ships no picture reader, and the engine reads a picture only when its launch template
@@ -1167,8 +1169,8 @@ names one. A third part puts Strata 0.1.59's CPU reader beside the engine: `stra
 smallest Windows archive that carries it, the name says AMD and the reader uses no GPU; the program is
 4,969,984 bytes, imports `KERNEL32.dll` and `ADVAPI32.dll` only, and its SHA-256 is
 `cae59b9254b3c5708bd05de90d9b157157410ce926bf599ac56e9a09c033989f`), unpacked with an include filter to
-`edge0-strata\build\strata-vision.exe`. The download is 276,395,590 + 391,875,500 + 174,680,888 =
-842,951,978 bytes. The launcher writes the template before a start that states images; an install
+`edge0-strata\build\strata-vision.exe`. The download is 279,838,161 + 391,875,500 + 174,680,888 =
+846,394,549 bytes. The launcher writes the template before a start that states images; an install
 made before this part has no reader and is refused such a start with the reinstall words. Size and
 digest were checked against the release on 2026-11-17 (`curl -I`, a download, `sha256sum`); the
 program was unpacked, never run, and nothing of this was run on Windows.
@@ -1178,18 +1180,25 @@ It requires Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card (compute 
 server's packages with the bundled interpreter and run `edge0-infer.exe serve --help` (the bare `--help` exits 2); the required
 files are the engine, its DLL, both cuBLAS DLLs, the contract, the 145B template, the server and
 the interpreter, and two more: the picture reader `edge0-strata\build\strata-vision.exe` and the
-120B launch template. The runtime is registered with `program` `edge0-infer.exe` and version 0.2.0. No
+120B launch template. The runtime is registered with `program` `edge0-infer.exe` and version 0.3.0, the
+release's tag: `edge0-infer.exe` of this release still states 0.2.0 (`project(edge0 VERSION 0.2.0)` at
+the tagged commit), and so does an adopted source checkout of `v0.3.0`, which the Engines screen
+therefore reads as 0.2.0. No
 model is installed: the Edge0 145B Q3_K folder (98.1 GiB, 105.4 GB) is the one-button pair
 `edge0-145b-q3k` of `pairs/candidates.toml`, downloaded file by file from the hub at its pinned
 revision.
 
-Verified synthetically only: the archive's listing and its README were read with ranged requests,
-nothing was downloaded, unpacked or run, and no model was loaded.
+Verified synthetically only, on Linux, 2026-11-17: the ZIP of `v0.3.0` was downloaded, hashed against
+the release's digest and unpacked, its README read and its listing compared with the ZIP of `v0.2.0`
+(every file the recipe unpacks and requires is there; the archive no longer stores folder entries,
+which the unpacking does not need). Nothing of it was run, on no Windows PC, and no model was loaded.
 
-Checked 2026-11-15: `v0.2.0` is still Edge0's newest release, its Windows x64 ZIP and the cuBLAS
-13.5.1.27 wheel still have their pinned sizes and digests. Edge0's `main` moved to launch contract 5
-for its macOS package; the Windows ZIP of `v0.2.0` carries contract 4, and the product only checks
-that the contract file exists.
+What `v0.3.0` changes for the product (the source of both commits compared): the launch contract is
+version 5, which is version 4 plus the Metal templates of the macOS package and an optional `prepare`
+field; the CUDA templates `edge0-145b.json` and `edge0-120b.json`, the server `serve/`, the option
+tables of `edge0-infer` for a CUDA device and its `inspect --json` fields the product reads are the
+same (the report gains `model_name`), so the adapter is unchanged. The product only checks that the
+contract file exists. An install of `0.2.0` keeps running; "Update" installs `0.3.0` beside it.
 
 ## Native Windows Python engines
 

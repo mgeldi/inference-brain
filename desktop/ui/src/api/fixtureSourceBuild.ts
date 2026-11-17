@@ -50,7 +50,7 @@ const RECIPES = {
   edge0: {
     label: 'Edge0',
     parts: [
-      part('https://codeload.github.com/Edge0-AI/Edge0/tar.gz/3203c39809586d6629280706dde6b9c59809ad29', 21_138_656, '', ['edge0-infer', 'edge0-strata', 'LICENSE', 'NOTICE']),
+      part('https://codeload.github.com/Edge0-AI/Edge0/tar.gz/bc2dc409d420097b4e864d511901180d7c2c6bac', 38_455_402, '', ['edge0-infer', 'edge0-strata', 'LICENSE', 'NOTICE']),
       { ...GGML, dest: 'edge0-strata/third_party/llama.cpp' },
       CONTROL,
     ],

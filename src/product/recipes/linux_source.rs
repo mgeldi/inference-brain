@@ -8,7 +8,7 @@
 //! install judges them before a byte is downloaded (`archive::toolchain`). No step runs pip, uv or
 //! git, and the build is told where ggml is (`-DSTRATA_GGML_DIR`) so that CMake fetches nothing.
 //!
-//! - **Edge0 0.2.0** (commit `3203c398`, the Windows pin too): `edge0-strata` is configured for the
+//! - **Edge0 0.3.0** (commit `bc2dc409`, the Windows pin too): `edge0-strata` is configured for the
 //!   compute capability of every card of the PC the recipe supports (`86;120`, as for PolyStrata:
 //!   its `CMakeLists.txt` walks `CMAKE_CUDA_ARCHITECTURES` as a list of numbers and `setup.py`
 //!   passes one the same way; `native` would compile for every visible card, also a GTX 1080 that
@@ -16,9 +16,9 @@
 //!   `cpu` preset and only its `edge0-infer` target (the default `all` fails on GCC 16, in a test
 //!   file). The tree published is that of upstream's own Windows package: `edge0-infer` beside
 //!   `edge0-strata/{.venv,build,edge0,serve,strata_cli,strata_control,tools}`, with the Python of the
-//!   Control bundle as `.venv`, so the adapter needs no change. Measured with `native` on a
-//!   16-thread PC with an RTX 5090 (the list is `120` there): configure 4 s, `strata` 160 s,
-//!   `edge0-infer` 21 s. The picture reader is the one thing of the tree that is neither built nor
+//!   Control bundle as `.venv`, so the adapter needs no change. Measured by hand
+//!   with these steps on a 16-thread PC with an RTX 5090 (the list is `120` there, CUDA Toolkit 13.5,
+//!   GCC 16): configure 2 s, `strata` 163 s, `edge0-infer` 22 s (0.2.0: 4, 160 and 21 s). The picture reader is the one thing of the tree that is neither built nor
 //!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.13`) does, as a CPU
 //!   program of 7.6 MB that needs only the C++ library the build's own compiler brings. A fourth
 //!   part unpacks it (`edge0::READER_LINUX`) and the outputs publish it as
@@ -83,11 +83,11 @@ const GGML: Zip = Zip {
     sha256: "c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280",
     bytes: 37_513_049,
 };
-/// Edge0 `v0.2.0`: commit `3203c398`, the commit of the Windows release.
+/// Edge0 `v0.3.0`: commit `bc2dc409`, the commit of the Windows release.
 const EDGE0_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/Edge0-AI/Edge0/tar.gz/3203c39809586d6629280706dde6b9c59809ad29",
-    sha256: "95a2966b63a597e6ecba76b9e431f7135a100901b3adf463aee2c6dbf2fb904c",
-    bytes: 21_138_656,
+    url: "https://codeload.github.com/Edge0-AI/Edge0/tar.gz/bc2dc409d420097b4e864d511901180d7c2c6bac",
+    sha256: "08ca69fd12db7ae7eae62a696a71167cbc9167380a7e21837c9570e3fd4c93d7",
+    bytes: 38_455_402,
 };
 /// NInfer at the commit named by [`NINFER_VERSION`].
 const NINFER_SOURCE: Zip = Zip {
@@ -291,7 +291,7 @@ fn edge0_checks() -> Vec<ValidationCheck> {
             "edge0-strata/.venv/bin/python",
             &["-B", "-I", "-c", SERVER_IMPORTS],
         ),
-        // `edge0-infer --help` exits 2 (usage); `serve --help` exits 0.
+        // `edge0-infer --help` exits 2 (usage); `serve --help` exits 0 (checked on the 0.3.0 build).
         check(
             "the edge0-infer serve help",
             "edge0-infer",

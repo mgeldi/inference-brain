@@ -63,7 +63,7 @@ fn the_three_engines_built_from_source_on_linux_have_the_tested_version_of_their
         tested_version(BackendKind::PolyStrata, &linux),
         tested_version(BackendKind::PolyStrata, &ProductPlatform::Windows)
     );
-    assert_eq!(tested_version(BackendKind::Edge0, &linux), Some("0.2.0"));
+    assert_eq!(tested_version(BackendKind::Edge0, &linux), Some("0.3.0"));
     assert_eq!(
         tested_version(BackendKind::PolyStrata, &linux),
         Some("0.1.45-poly.9")

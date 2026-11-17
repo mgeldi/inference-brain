@@ -1,16 +1,18 @@
 //! The Windows recipe of Edge0: upstream's own Windows x64 binary release, and the cuBLAS DLLs it
 //! leaves to a CUDA Toolkit, beside its engine.
 //!
-//! Release `v0.2.0` of `Edge0-AI/Edge0` ships `edge0-chat-0.2.0-windows-x64.zip`, built from commit
-//! `3203c39809586d6629280706dde6b9c59809ad29`: `edge0-infer.exe` (the launcher and API proxy),
-//! `edge0-strata\` with the engine `build\strata.exe` (CUDA 13.5, architectures 7.5, 8.6, 8.9 and
+//! Release `v0.3.0` of `Edge0-AI/Edge0` ships `edge0-chat-0.3.0-windows-x64.zip`, built from commit
+//! `bc2dc409d420097b4e864d511901180d7c2c6bac`: `edge0-infer.exe` (the launcher and API proxy),
+//! `edge0-strata\` with the engine `build\strata.exe` (CUDA 13.1, architectures 7.5, 8.6, 8.9 and
 //! 12.0), its launch contract and a bundled Python 3.12 in `.venv\Scripts\`, and the desktop chat
 //! app, which is not unpacked. Both programs come from that one commit, so their launch contract
-//! (version 4 in this release) matches. The release README says the engine loads
+//! (version 5 in this release: version 4 plus the Metal templates of the macOS package and an
+//! optional field the CUDA templates do not use) matches. The release README says the engine loads
 //! `cublas64_13.dll` from a CUDA Toolkit; the Windows CUDA policy forbids asking for one, so the
-//! recipe puts NVIDIA's cuBLAS wheel (13.5, the toolkit release the engine was built with) beside
-//! `strata.exe`, where Windows finds a DLL first. `edge0-infer` still warns that `CUDA_PATH` holds no
-//! cuBLAS and starts the engine anyway, as its documentation states.
+//! recipe puts NVIDIA's cuBLAS wheel (13.5, a later release of the same `cublas64_13` line than the
+//! 13.1 toolkit the engine was built with) beside `strata.exe`, where Windows finds a DLL first.
+//! `edge0-infer` still warns that `CUDA_PATH` holds no cuBLAS and starts the engine anyway, as its
+//! documentation states.
 //!
 //! The release ships no picture reader, and the engine reads a picture only when its launch
 //! template names one. A third part puts the CPU reader of Strata 0.1.59 beside the engine
@@ -30,16 +32,18 @@ use crate::product::types::{InstallPlan, InstallSource, ProductPlatform, Validat
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
 
-/// The release the recipe installs, as `edge0-infer info` reports it.
-pub(super) const VERSION: &str = "0.2.0";
+/// The release the recipe installs, by its tag. The programs of this release still state the one
+/// before: `project(edge0 VERSION 0.2.0)` at the tagged commit, so `edge0-infer info` and an adopted
+/// checkout of `v0.3.0` read 0.2.0, and the engine inside is edge0-strata 0.1.55 as before.
+pub(super) const VERSION: &str = "0.3.0";
 
 const RELEASE: Zip = Zip {
-    url: "https://github.com/Edge0-AI/Edge0/releases/download/v0.2.0/edge0-chat-0.2.0-windows-x64.zip",
-    sha256: "c7146b76d51c7986723b81a3643893e1ccbb09ce4f365a5090dc99e476bb31b9",
-    bytes: 276_395_590,
+    url: "https://github.com/Edge0-AI/Edge0/releases/download/v0.3.0/edge0-chat-0.3.0-windows-x64.zip",
+    sha256: "3a14c033b8a8334f38e7c54caeb2335809b3b32a3cc0adb2ee23499dc2dc2560",
+    bytes: 279_838_161,
 };
 
-/// cuBLAS 13.5, the library of the toolkit (13.5.37) the release's engine was built with.
+/// cuBLAS 13.5 (toolkit 13.5.37), the `cublas64_13.dll` the release's engine (built with 13.1) loads.
 const CUBLAS: Zip = Zip {
     url: "https://files.pythonhosted.org/packages/99/73/2c08fc3802d72931af348e8f1cf3a0b013e5dd91a6dcc235af8f52cfcb87/nvidia_cublas-13.5.1.27-py3-none-win_amd64.whl",
     sha256: "234a2e89682080421431d2f2ea422fc2ad7d0b462336ccdfde76c559c906c670",
@@ -193,7 +197,7 @@ mod tests {
         assert_eq!(parts[1].dest, PathBuf::from("edge0-strata/build"));
         assert_eq!(
             plan.known_download_bytes,
-            Some(276_395_590 + 391_875_500 + 174_680_888)
+            Some(279_838_161 + 391_875_500 + 174_680_888)
         );
         assert!(
             required_files

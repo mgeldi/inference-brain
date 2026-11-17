@@ -16,7 +16,7 @@ const WORDS = {
     setUp: 'Set up Edge0',
     installNow: 'Install the tested version',
     adopt: 'Adopt existing…',
-    title: 'Install Edge0 0.2.0',
+    title: 'Install Edge0 0.3.0',
     intro: 'Inference Brain downloads the source, builds it on this PC, checks it and keeps it for itself. No model is loaded.',
     needs: ['CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC.', 'Inference Brain installs none of them.'],
     built: 'Inference Brain downloads the engine’s source and builds it on this PC.',
@@ -26,7 +26,7 @@ const WORDS = {
     contacts: 'Contacts codeload.github.com, github.com',
     building: 'Building on this PC',
     cancel: 'Cancel',
-    installed: 'Edge0 0.2.0 is installed',
+    installed: 'Edge0 0.3.0 is installed',
     cancelledTitle: 'Install of Edge0 cancelled',
     cancelledBody: 'Nothing was kept. A new try downloads the source again and builds from the start.',
     failedTitle: 'Edge0 could not be installed',
@@ -38,7 +38,7 @@ const WORDS = {
     setUp: 'Edge0 einrichten',
     installNow: 'Getestete Version installieren',
     adopt: 'Vorhandene übernehmen …',
-    title: 'Edge0 0.2.0 installieren',
+    title: 'Edge0 0.3.0 installieren',
     intro: 'Inference Brain lädt den Quellcode herunter, baut ihn auf diesem PC, prüft das Ergebnis und legt es in seinem eigenen Ordner ab. Kein Modell wird geladen.',
     needs: ['CUDA Toolkit 13 (nvcc), CMake ab 3.24, Ninja und ein C++-Compiler müssen auf diesem PC installiert sein.', 'Inference Brain installiert nichts davon.'],
     built: 'Inference Brain lädt den Quellcode der Engine herunter und baut ihn auf diesem PC.',
@@ -48,7 +48,7 @@ const WORDS = {
     contacts: 'Verbindet sich mit codeload.github.com, github.com',
     building: 'Wird auf diesem PC gebaut',
     cancel: 'Abbrechen',
-    installed: 'Edge0 0.2.0 ist installiert',
+    installed: 'Edge0 0.3.0 ist installiert',
     cancelledTitle: 'Installation von Edge0 abgebrochen',
     cancelledBody: 'Es bleibt nichts erhalten. Ein neuer Versuch lädt den Quellcode erneut herunter und baut von vorn.',
     failedTitle: 'Edge0 ließ sich nicht installieren',
@@ -141,8 +141,8 @@ for (const lang of ['en', 'de'] as const) {
     await expect(dialog(page)).toContainText(words.from);
     await expect(dialog(page)).toContainText(words.contacts);
     for (const sentence of words.needs) await expect(dialog(page)).toContainText(sentence);
-    // 21.1 + 37.5 + 100.1 MB: the sum of the three parts, not the size of the first.
-    await expect(dialog(page)).toContainText(/151\.4|151,4/);
+    // 38.5 + 37.5 + 100.1 MB: the sum of the three parts, not the size of the first.
+    await expect(dialog(page)).toContainText(/167\.9|167,9/);
     await settled(page);
     expect(await seriousViolations(page)).toEqual([]);
     await page.screenshot({ path: shotPath('linux-src', 'engines', `plan-${lang}`) });
@@ -170,7 +170,7 @@ for (const lang of ['en', 'de'] as const) {
 
     // The build ends with the engine in the list, as every install does.
     await expect(toasts(page)).toContainText(words.installed, { timeout: 15_000 });
-    await expect(page.locator('[data-row="edge0-0.2.0"]')).toBeVisible();
+    await expect(page.locator('[data-row="edge0-0.3.0"]')).toBeVisible();
     expect(seen.problems).toEqual([]);
   });
 

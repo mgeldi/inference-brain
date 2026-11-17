@@ -163,7 +163,7 @@ const CONFIGURED: readonly RuntimeRegistration[] = [
   configuredBuild('ninfer-gsq', 'ninfer', '', '/opt/engines/ninfer-gsq/build/bin/ninfer-serve'),
   configuredBuild('strata', 'strata', '0.9.1', '/opt/engines/strata/.venv/bin/python'),
   configuredBuild('polystrata', 'polystrata', '0.9.2', '/opt/engines/polystrata/.venv/bin/python'),
-  configuredBuild('edge0', 'edge0', '0.2.0', '/opt/engines/edge0/edge0-infer/build/cpu/bin/edge0-infer'),
+  configuredBuild('edge0', 'edge0', '0.3.0', '/opt/engines/edge0/edge0-infer/build/cpu/bin/edge0-infer'),
   configuredBuild('freetoken', 'freetoken', '', '/opt/engines/freetoken/.venv/bin/python'),
   configuredBuild('vllm', 'vllm', '0.29.0', '/opt/engines/vllm-env/.venv/bin/vllm'),
 ];
@@ -240,7 +240,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   'llama-cpp': 'b12359',
   strata: '0.9.2',
   polystrata: '0.9.2',
-  edge0: '0.2.0',
+  edge0: '0.3.0',
   ninfer: '0.7.0',
   vllm: '0.29.0',
   freetoken: '0.4.1',
@@ -261,7 +261,7 @@ const GUIDED_STEPS = [
 const WINDOWS_PINS: Readonly<Record<string, string>> = {
   strata: '0.1.59',
   polystrata: '0.1.45-poly.9',
-  edge0: '0.2.0',
+  edge0: '0.3.0',
   ninfer: '0.9.1',
   freetoken: '0.2.2+g9866a699f',
   vllm: '0.33.0',
@@ -478,7 +478,7 @@ const READ_BUILD = 'b7001';
 const READ_VERSION: Readonly<Record<string, string>> = {
   strata: '0.1.44',
   polystrata: '0.1.44',
-  edge0: '0.2.0',
+  edge0: '0.3.0',
   ninfer: '0.3.1',
   vllm: '0.11.0',
   freetoken: '0.1.3',
