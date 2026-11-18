@@ -25,6 +25,15 @@ interface MissingCardProps {
 export function MissingCard({ row, engine, job, onCancel, onInstall, onAdopt }: MissingCardProps) {
   const i18n = useI18n();
   const { t } = i18n;
+  if (row.incompatibleGpu) {
+    return (
+      <Card aria-labelledby="engine-card-title">
+        <CardHeader title={<span id="engine-card-title">{engine}</span>} level={2} />
+        {job === null ? null : <InstallProgress job={job} onCancel={onCancel} />}
+        <CardBody><Note>{t('engines.fault.basalt_gpu_incompatible')}</Note></CardBody>
+      </Card>
+    );
+  }
   // An engine that is not installed is set up; the offer **beside** an engine of the owner's own says
   // which version comes and that the engine that is already there stays as it is.
   const title =

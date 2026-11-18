@@ -123,6 +123,9 @@ particular engine, a model file you already have, or a model from Hugging Face.
 "Note" line. Engines that cannot run here are listed under "Not available on this PC" with the
 reason. Choose one and press **"Install and continue"**, or "Continue" if it is already installed.
 
+On a PC with a single RTX 4090, Basalt is unavailable even if an engine folder already exists.
+The wizard omits the folder picker for Basalt.
+
 If an engine is already on this PC (for example LM Studio's llama.cpp), you can use it instead:
 "Use the llama-server found on this PC" or "Adopt an existing installation". Nothing is copied or
 moved.

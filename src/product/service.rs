@@ -50,7 +50,7 @@ use super::storage;
 use super::storage_error::StorageError;
 use super::types::{
     GpuDevice, HardwareInventory, JobId, JobStage, PreflightCheck, PreflightReport, ProductAction,
-    ProductSnapshot, RuntimeRegistration, ToolAvailability,
+    ProductPlatform, ProductSnapshot, RuntimeRegistration, ToolAvailability,
 };
 use super::{Cause, PairRecommendation, ProductError, ProductPaths, catalog};
 use crate::clock;
@@ -529,23 +529,22 @@ impl ProductService {
         on_missing: OnMissingCatalog,
         host: &HostFacts,
     ) -> Result<Self, ProductError> {
-        storage::ensure_private_layout(&paths)?;
-        if !paths.catalog.exists() && on_missing == OnMissingCatalog::Create {
-            let empty = catalog::empty_catalog(&paths.models);
-            storage::write_private(&paths.catalog, empty.as_bytes())?;
-        }
+        Self::prepare_layout(&paths, on_missing)?;
         let raw = storage::read_or_empty(&paths.catalog)?;
         let parsed = catalog::document(&raw)?;
         let state: PersistedState = storage::read_json_or(&paths.state)?;
         let binding = CatalogBinding::of(&paths.catalog);
         let engines = Self::engines_at(&paths);
+        let hardware = inspect_hardware(host);
+        let support =
+            super::recipes::support_for_hardware(&ProductPlatform::current(), Some(&hardware));
         let snapshot = ProductSnapshot {
             catalog_state: catalog_state_of(&paths.catalog),
             paths: paths.clone(),
             catalog: parsed,
             runtimes: configured::shown(&binding, state.runtimes, &raw),
-            hardware: inspect_hardware(host),
-            support: super::recipes::support_matrix(),
+            hardware,
+            support,
             jobs: Vec::new(),
             status: None,
             doctor: None,
@@ -589,6 +588,18 @@ impl ProductService {
                 reread_error: Mutex::new(None),
             }),
         })
+    }
+
+    fn prepare_layout(
+        paths: &ProductPaths,
+        on_missing: OnMissingCatalog,
+    ) -> Result<(), ProductError> {
+        storage::ensure_private_layout(paths)?;
+        if !paths.catalog.exists() && on_missing == OnMissingCatalog::Create {
+            let empty = catalog::empty_catalog(&paths.models);
+            storage::write_private(&paths.catalog, empty.as_bytes())?;
+        }
+        Ok(())
     }
 
     /// The Engines doors of a data root, made together because all three hang off it: the readers

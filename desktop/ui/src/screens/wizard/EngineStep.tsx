@@ -32,7 +32,8 @@ import { sourceOf } from '../engines/plan';
 import { useFacts } from '../engines/useFacts';
 import { computeWhy, pinnedVersionOf, planBuildName, planBuildWords, switchLabel } from '../engines/words';
 import { bytesText } from '../models/words';
-import { actionOf, adoptTargets, engineCards, firstChoice, installable, installInstead, LLAMA, type EngineCard } from './engines';
+import { adoptableBackends, hasIncompatibleGpu } from '../engines/model';
+import { actionOf, engineCards, firstChoice, installable, installInstead, LLAMA, type EngineCard } from './engines';
 import { backendName, becauseWords, cardDescription, cardName, cardNotes, routeWords, whyWords } from './engineWords';
 import { adoptablePrograms } from './found';
 import type { Nav } from './nav';
@@ -161,11 +162,11 @@ function EngineOption({ card, plan, compute, hint }: { readonly card: EngineCard
         value={card.backend}
         density="roomy"
         title={title}
-        aside={<Tag missing>{t('wizard.engine.unavailable')}</Tag>}
+        aside={<Tag missing>{t(card.incompatibleGpu ? 'engines.status.incompatible' : 'wizard.engine.unavailable')}</Tag>}
         description={cardDescription(i18n, card)}
         tags={<TierTag backend={card.backend} />}
         whyNotLead={t('wizard.engine.unavailableLead')}
-        why={becauseWords(i18n, card.route)}
+        why={card.incompatibleGpu ? t('engines.fault.basalt_gpu_incompatible') : becauseWords(i18n, card.route)}
       />
     );
   }
@@ -239,7 +240,7 @@ function Shortcuts(props: {
   readonly adoptsAlready: boolean;
   readonly busy: boolean;
   readonly onAdopt: (backend: string, program: string) => void;
-  readonly chosen: string | null;
+  readonly backendToAdopt: string | null;
 }) {
   const i18n = useI18n();
   const { t } = i18n;
@@ -259,14 +260,14 @@ function Shortcuts(props: {
           {program.backend === LLAMA ? t('wizard.engine.adoptFound') : t('wizard.engine.adoptFoundEngine', { engine: backendName(i18n, program.backend) })}
         </Button>
       ))}
-      {props.adoptsAlready ? null : (
+      {props.adoptsAlready || props.backendToAdopt === null ? null : (
         <Button
           size="sm"
           variant="ghost"
           icon={FolderOpen}
           disabled={props.busy}
           onClick={() => {
-            props.onAdopt(props.chosen ?? LLAMA, '');
+            if (props.backendToAdopt !== null) props.onAdopt(props.backendToAdopt, '');
           }}
         >
           {t('wizard.engine.adopt')}
@@ -309,10 +310,12 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
   const [adopting, setAdopting] = useState<{ readonly backend: string; readonly program: string } | null>(null);
   // The pair's engine counts as a hint only while the step can start on it.
   const hint = cards.some((entry) => entry.backend === nav.engineHint && entry.selectable) ? nav.engineHint : null;
-  const chosen = picked ?? firstChoice(cards, hint);
+  const chosen = cards.find((entry) => entry.backend === picked && entry.selectable)?.backend ?? firstChoice(cards, hint);
   const card = cards.find((candidate) => candidate.backend === chosen) ?? null;
   const job = control.jobOf(`${ROW_KEY}${chosen ?? ''}`);
-  const programs = nav.scan.state === 'ready' ? adoptablePrograms(nav.scan.installs) : [];
+  const targets = adoptableBackends(product);
+  const canAdopt = (backend: string | null): boolean => targets.some((target) => target.backend === backend);
+  const programs = nav.scan.state === 'ready' ? adoptablePrograms(nav.scan.installs).filter((program) => canAdopt(program.backend)) : [];
   const instead = installInstead(cards, card);
 
   // The tested version of every engine that installs by itself is looked up once, so that each card says what it would install.
@@ -334,7 +337,7 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
   /** Installs the tested version of `target`, which becomes the chosen card. */
   const install = async (target: EngineCard): Promise<void> => {
     const plan = plans[target.backend];
-    if (plan?.kind !== 'ready') return;
+    if (!target.selectable || plan?.kind !== 'ready') return;
     setPicked(target.backend);
     setBusy(true);
     // A press while an install of this engine is under way does nothing (`control.install` answers `false`,
@@ -343,7 +346,7 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
     setBusy(false);
     // The product snapshot of the end of the job is in the store: an engine that is there is the step done.
     const after = store.getState().product ?? product;
-    if (after.runtimes.some((runtime) => runtime.backend === target.backend)) {
+    if (!hasIncompatibleGpu(after, target.backend) && after.runtimes.some((runtime) => runtime.backend === target.backend)) {
       nav.chooseEngine(target.backend);
       nav.next();
     }
@@ -448,14 +451,14 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
         programs={programs.filter((program) => !(adoptsChosen && program.backend === chosen))}
         adoptsAlready={adoptsChosen}
         busy={busy}
-        chosen={chosen}
+        backendToAdopt={canAdopt(chosen) ? chosen : targets[0]?.backend ?? null}
         onAdopt={(backend, program) => {
           setAdopting({ backend, program });
         }}
       />
-      {adopting === null ? null : (
+      {adopting === null || !canAdopt(adopting.backend) ? null : (
         <AdoptDialog
-          targets={adoptTargets(product)}
+          targets={targets}
           backend={adopting.backend}
           initialProgram={adopting.program}
           pinnedVersion={(backend) => pinnedVersionOf(facts, backend)}

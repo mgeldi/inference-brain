@@ -44,12 +44,12 @@ export function SidePanel({ row, overview, product, family, engine, job, onOffer
   // An engine the library offers no model for on this PC is installed by a button like the others;
   // that nothing then sets a model up for it by a button is said before anyone installs it. Only
   // beside a recommendation the library made: with none at all, nothing is known of any engine.
-  const noOffer = row !== null && hasTopPair(product) && pairsOfEngine(product, row.kind === 'build' ? row.runtime.backend : row.backend).length === 0;
+  const noOffer = row !== null && !row.incompatibleGpu && hasTopPair(product) && pairsOfEngine(product, row.kind === 'build' ? row.runtime.backend : row.backend).length === 0;
   const builds = overview.families.flatMap((entry) => entry.rows.filter((candidate): candidate is Build => candidate.kind === 'build'));
   return (
     <div className="grid min-w-0 gap-(--ib-gap) [@media(min-height:1000px)]:sticky [@media(min-height:1000px)]:top-0">
       {row === null ? null : row.kind === 'build' ? (
-        <BuildCard build={row} family={family} product={product} job={job} onRepair={onRepair} onSwitch={onSwitch} onCheckAgain={onCheckAgain} onCancel={onCancel} onRemove={onRemove} sources={moveSources(row, builds)} onMove={(source) => { onMove(source, row); }} />
+        <BuildCard build={row} family={family} product={product} job={job} onRepair={onRepair} onSwitch={onSwitch} onCheckAgain={onCheckAgain} onCancel={onCancel} onRemove={onRemove} sources={row.incompatibleGpu ? [] : moveSources(row, builds)} onMove={(source) => { onMove(source, row); }} />
       ) : isGuided(row, overview.system) ? (
         <GuidedCard row={row} engine={engine} />
       ) : (

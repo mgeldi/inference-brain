@@ -471,7 +471,7 @@ fn strata_caps(
                 .is_some_and(|driver| driver >= DRIVER_FLOOR)
     };
     require_card(facts, backend, notes::LINUX_RTX_CUDA13, usable)?;
-    Ok(nvidia_cards(facts)
+    Ok(nvidia_cards(facts.hardware)
         .into_iter()
         .filter(|gpu| usable(gpu))
         .filter_map(|gpu| gpu.compute_cap)

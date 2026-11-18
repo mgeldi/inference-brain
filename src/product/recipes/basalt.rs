@@ -47,10 +47,8 @@
 //! Start at [`linux_plan`] and [`windows_plan`]. Pure: they read the inventory they are given.
 
 use super::notes::{BASELINE_LINUX, BASELINE_PYTHON, BASELINE_WINDOWS};
-use super::windows_optional::{Zip, require_card, total_bytes};
-use super::{PcFacts, RecipeError, llama_url, strata};
-use crate::backend_kind::BackendKind;
-use crate::product::DriverVersion;
+use super::windows_optional::{Zip, total_bytes};
+use super::{PcFacts, RecipeError, basalt_hardware, llama_url, strata};
 use crate::product::types::{
     ArchiveFormat, ArchivePart, InstallPlan, InstallSource, ProductPlatform, ValidationCheck,
 };
@@ -173,25 +171,10 @@ const RELEASE_INCLUDE: [&str; 5] = ["bin", "serve", "tools", "data", "requiremen
 /// interpreter holds: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf.
 const SERVER_IMPORTS: &str = "import numpy, jinja2, regex, yaml, psutil, PIL, pypdf";
 
-/// The card rule of both platforms: the one architecture the archives are built for, and a driver of
-/// the R580 branch. `floor` is the patch the platform's own line names.
-fn card_ok(floor: DriverVersion) -> impl Fn(&crate::product::types::GpuDevice) -> bool {
-    move |gpu| {
-        gpu.compute_cap.is_some_and(|cap| {
-            Some((cap.major, cap.minor)) == BackendKind::Basalt.card_architecture()
-        }) && gpu.driver_version().is_some_and(|driver| driver >= floor)
-    }
-}
-
 /// The install plan for Basalt on Linux x86-64: the release archive, the Python that runs its
 /// server and the CUDA 13 runtime libraries, all of it in the runtime's own folders.
 pub(super) fn linux_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
-    require_card(
-        facts,
-        "Basalt",
-        BASELINE_LINUX,
-        card_ok(DriverVersion::new(580, 95)),
-    )?;
+    basalt_hardware::check(facts.hardware, basalt_hardware::LINUX_FLOOR)?;
     let mut parts = vec![RELEASE_LINUX.tar_gz_part("", 1, &RELEASE_INCLUDE)];
     parts.extend(cuda_library_parts());
     parts.push(strata::linux_python_part(""));
@@ -218,12 +201,7 @@ pub(super) fn linux_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
 /// The install plan for Basalt on Windows x64: the release archive, the CUDA 13 DLLs app-local
 /// beside the program, and the Python that runs its server.
 pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
-    require_card(
-        facts,
-        "Basalt",
-        BASELINE_WINDOWS,
-        card_ok(DriverVersion::new(580, 0)),
-    )?;
+    basalt_hardware::check(facts.hardware, basalt_hardware::WINDOWS_FLOOR)?;
     let mut parts = vec![
         RELEASE_WINDOWS.part("", 1, &RELEASE_INCLUDE),
         cuda_dll_part(),

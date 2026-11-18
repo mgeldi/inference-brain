@@ -1,7 +1,7 @@
 //! Why no install recipe could be selected. The `Display` text of every variant is the message
 //! the recipe lookup produced before its errors were typed; `recipes::error::tests` pins each
 //! one.
-use super::VariantRefusal;
+use super::{BasaltHardwareError, VariantRefusal};
 use crate::backend_kind::UnknownBackend;
 use crate::product::ProductPlatform;
 use std::path::PathBuf;
@@ -22,6 +22,8 @@ pub enum RecipeError {
     /// by); the words are those of [`VariantRefusal`], which name the floor or the missing figure.
     #[error("{0}; existing installations can still be adopted")]
     StrataEngine(#[from] VariantRefusal),
+    #[error(transparent)]
+    BasaltHardware(#[from] BasaltHardwareError),
     /// No card of the PC suits the pinned CUDA build of `backend` (Windows packages and Linux
     /// source builds alike); `requirement` is the sentence that says which cards and driver do.
     #[error("the pinned {backend} build needs the following hardware and driver: {requirement}")]
@@ -61,6 +63,7 @@ impl RecipeError {
             Self::PythonMissing { .. } => Some("python_missing"),
             Self::PythonOutOfRange { .. } => Some("python_unsupported"),
             Self::StrataNeedsNvidia => Some("strata_no_card"),
+            Self::BasaltHardware(reason) => Some(reason.fault_code()),
             Self::StrataEngine(VariantRefusal::DriverTooOld { .. }) => Some("strata_driver_old"),
             Self::StrataEngine(VariantRefusal::CardUnsupported { .. }) => Some("strata_card_old"),
             Self::StrataEngine(

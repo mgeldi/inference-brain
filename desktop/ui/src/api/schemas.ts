@@ -829,6 +829,7 @@ export const ProductSnapshotSchema = z.object({
       adapter_present: z.boolean(),
       native_supported: z.boolean(),
       install_available: z.boolean(),
+      hardware_compatibility: maybe(word(['compatible', 'incompatible_gpu', 'driver_too_old', 'unknown'])),
       locally_qualified: z.boolean(),
       model_formats: z.array(str),
       requirements: z.array(str),

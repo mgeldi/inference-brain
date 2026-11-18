@@ -5,6 +5,7 @@
 import type { Dashboard, ProductSnapshot } from '../../api';
 import { liveStateOf, type LiveKind } from '../../app/liveState';
 import type { Connection } from '../../app/store';
+import { hasIncompatibleGpu } from '../engines/model';
 import { hasTopPair } from './pairs';
 import { setupFactOf, type SetupFact } from './setupJob';
 
@@ -37,7 +38,7 @@ export function factsOf(input: {
   return {
     // A runtime recorded in the product's state file does not make an engine of a catalog that is
     // not there (it was deleted, or made somewhere else): the engine step writes it again.
-    engine: product.catalog_state.state === 'present' && product.runtimes.length > 0,
+    engine: product.catalog_state.state === 'present' && product.runtimes.some((runtime) => !hasIncompatibleGpu(product, runtime.backend)),
     model: product.catalog.models.some((model) => model.available),
     pairs: hasTopPair(product),
     setupJob: setupFactOf(product.jobs),

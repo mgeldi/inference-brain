@@ -1,6 +1,6 @@
 pkgbase = inference-brain-bin
 	pkgdesc = Local model supervisor for multiple inference backends: the tray app, its window, the ib command
-	pkgver = 0.2.0_beta.1
+	pkgver = 0.3.0
 	pkgrel = 1
 	url = https://github.com/mgeldi/inference-brain
 	arch = x86_64
@@ -28,7 +28,7 @@ pkgbase = inference-brain-bin
 	provides = inference-brain
 	conflicts = inference-brain
 	conflicts = inference-brain-git
-	source = https://github.com/mgeldi/inference-brain/releases/download/v0.2.0-beta.1/inference-brain-0.2.0-beta.1-x86_64-linux.tar.gz
-	sha256sums = d921e71de90f0d159919fef2f53e658c39550ed9b98356b30c324bdb97792029
+	source = https://github.com/mgeldi/inference-brain/releases/download/v0.3.0/inference-brain-0.3.0-x86_64-linux.tar.gz
+	sha256sums = 742381a81d238e0e9d096aad6c5ba48d63a68bc5f4b181f437443c62896e848d
 
 pkgname = inference-brain-bin

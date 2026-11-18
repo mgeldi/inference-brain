@@ -61,14 +61,14 @@ export function RowMenu({ build, name, onRollback, onReinstall, onCopyPath, onRe
           collisionPadding={8}
           className={cn(MENU_PANEL, 'z-(--ib-z-popover) min-w-[232px] data-[state=open]:animate-enter')}
         >
-          <Entry
+          {build.incompatibleGpu ? null : <Entry
             label={state.rollback === 'ready' ? t('engines.action.rollback', { version: build.previous ?? '' }) : t('engines.action.rollbackIdle')}
             reason={rollbackReason}
             onSelect={() => {
               onRollback(build);
             }}
-          />
-          {state.managed ? (
+          />}
+          {state.managed && !build.incompatibleGpu ? (
             <Entry
               label={t('engines.action.reinstall')}
               onSelect={() => {

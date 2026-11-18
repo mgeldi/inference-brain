@@ -46,7 +46,12 @@ export type Update =
   /** A newer upstream version that was not tried. An offer, shown only while offers are on. */
   | { readonly kind: 'offer'; readonly version: string; readonly newer: NewerVersion };
 
-export interface Build {
+interface HardwareSupport {
+  /** The product confirmed that none of the detected GPUs can run this engine. */
+  readonly incompatibleGpu: boolean;
+}
+
+export interface Build extends HardwareSupport {
   readonly kind: 'build';
   /** The runtime id: the row's identity. */
   readonly key: string;
@@ -76,7 +81,7 @@ export interface Build {
 }
 
 /** An engine of the product with no build registered: the row says so and what it takes to set it up. */
-export interface Missing {
+export interface Missing extends HardwareSupport {
   readonly kind: 'missing';
   readonly key: string;
   readonly family: FamilyId;
@@ -235,6 +240,7 @@ function updateOf(runtime: RuntimeRegistration, fact: EngineBuildFact | undefine
 
 function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs, running: ReadonlySet<string>): Build {
   const { product, dashboard, facts } = inputs;
+  const incompatibleGpu = hasIncompatibleGpu(product, runtime.backend);
   const fact = facts?.builds.find((candidate) => candidate.runtime_id === runtime.id);
   const lost = lostProgram(product, dashboard).get(runtime.id);
   const health = healthOf(fact, lost);
@@ -245,6 +251,7 @@ function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs
   const archived = new Set(dashboard?.models.models.filter((row) => row.availability === 'archived').map((row) => row.key));
   return {
     kind: 'build',
+    incompatibleGpu,
     key: runtime.id,
     family: family.id,
     runtime,
@@ -257,7 +264,7 @@ function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs
     installedMs: fact?.installed_ms ?? null,
     compute: fact?.compute ?? null,
     models: product.catalog.models.filter((model) => model.runtime_id === runtime.id && !archived.has(model.key)).length,
-    update: updateOf(runtime, fact, facts?.offers_enabled ?? false),
+    update: incompatibleGpu ? null : updateOf(runtime, fact, facts?.offers_enabled ?? false),
     telemetry,
     // The daemon keeps the revisions oldest first, and a roll back restores the newest.
     previous: runtime.previous.at(-1)?.version ?? null,
@@ -273,6 +280,7 @@ function missingOf(family: FamilyDef, backend: string, inputs: Inputs, beside = 
   const registered = new Set(product.runtimes.map((runtime) => runtime.id));
   return {
     kind: 'missing',
+    incompatibleGpu: support?.hardware_compatibility === 'incompatible_gpu',
     key: `missing:${backend}`,
     family: family.id,
     backend,
@@ -292,7 +300,7 @@ function missingOf(family: FamilyDef, backend: string, inputs: Inputs, beside = 
 function knownBackends(family: FamilyDef, product: ProductSnapshot): readonly string[] {
   return family.backends.filter(
     (backend) =>
-      product.support.some((entry) => entry.backend === backend && (entry.native_supported || entry.install_available)) ||
+      product.support.some((entry) => entry.backend === backend && (entry.native_supported || entry.install_available || entry.hardware_compatibility === 'incompatible_gpu')) ||
       (backend === 'vllm' && systemOf(product) === 'windows') ||
       product.runtimes.some((runtime) => runtime.backend === backend),
   );
@@ -301,7 +309,7 @@ function knownBackends(family: FamilyDef, product: ProductSnapshot): readonly st
 /** The backend of the family the product can install on this system: the first of its known backends with a recipe. */
 function installableBackend(family: FamilyDef, product: ProductSnapshot): string | null {
   const installable = knownBackends(family, product).find(
-    (backend) => product.support.find((entry) => entry.backend === backend)?.install_available === true,
+    (backend) => product.support.some((entry) => entry.backend === backend && entry.install_available && entry.hardware_compatibility !== 'incompatible_gpu'),
   );
   return installable ?? null;
 }
@@ -338,6 +346,21 @@ function familyRows(family: FamilyDef, inputs: Inputs, running: ReadonlySet<stri
   return backend === null ? [] : [missingOf(family, backend, inputs)];
 }
 
+/** The support snapshot carries a positive incompatibility verdict only for confirmed hardware. */
+export function hasIncompatibleGpu(product: ProductSnapshot, backend: string): boolean {
+  return product.support.some((entry) => entry.backend === backend && entry.hardware_compatibility === 'incompatible_gpu');
+}
+
+/** Backend choices for adopting a local program in Engines or in setup. */
+export function adoptableBackends(product: ProductSnapshot): readonly { readonly backend: string; readonly family: FamilyId }[] {
+  return product.support.flatMap((entry) => {
+    const family = familyOf(entry.backend);
+    return family === null || !entry.native_supported || entry.hardware_compatibility === 'incompatible_gpu'
+      ? []
+      : [{ backend: entry.backend, family: family.id }];
+  });
+}
+
 /** Everything the screen draws. */
 export function overview(inputs: Inputs): Overview {
   const running = inUse(inputs.product, inputs.dashboard);
@@ -356,9 +379,9 @@ export function overview(inputs: Inputs): Overview {
     offersEnabled: inputs.facts?.offers_enabled ?? false,
     offersAvailable: inputs.facts?.offers_available ?? false,
     configurationUnreadable: inputs.facts?.configuration_error !== null && inputs.facts?.configuration_error !== undefined,
-    ready: builds.filter((build) => build.status !== 'broken').length,
-    needRepair: builds.filter((build) => build.status === 'broken').length,
-    missing: families.filter((family) => family.rows.every((row) => row.kind === 'missing')).map((family) => family.def.id),
+    ready: builds.filter((build) => !build.incompatibleGpu && build.status !== 'broken').length,
+    needRepair: builds.filter((build) => !build.incompatibleGpu && build.status === 'broken').length,
+    missing: families.filter((family) => family.rows.every((row) => row.kind === 'missing' && !row.incompatibleGpu)).map((family) => family.def.id),
     updates: builds.filter((build) => build.update !== null).length,
   };
 }

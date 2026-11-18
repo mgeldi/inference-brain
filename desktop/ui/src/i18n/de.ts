@@ -900,6 +900,7 @@ export const de: Catalog = {
       selected: 'Rechts gezeigt',
     },
     status: {
+      incompatible: 'Inkompatibel',
       testedPinned: 'Getestet, angepinnt',
       tested: 'Getestet',
       untested: 'Ungetestet',
@@ -1269,6 +1270,9 @@ export const de: Catalog = {
       python_unsupported: 'Python {found} kann die Engine nicht ausführen; nötig ist Python {wanted}. Eines installieren und es erneut versuchen.',
       python_not_found: 'Auf diesem PC wurde kein Python {wanted} gefunden. Eines installieren und es erneut versuchen.',
       python_missing: 'Das für diese Installation gewählte Python ist nicht mehr da. Es erneut versuchen.',
+      basalt_gpu_incompatible: 'Basalt braucht eine NVIDIA-Blackwell-GPU mit Compute Capability 12.0 als Hauptkarte. Keine der erkannten Grafikkarten erfüllt diese Anforderung.',
+      basalt_gpu_unknown: 'Inference Brain konnte die NVIDIA-GPU oder ihre Treiberversion nicht ermitteln. Prüfe mit nvidia-smi, ob der Treiber die Karte erkennt.',
+      basalt_driver_old: 'Basalt braucht den NVIDIA-Treiber {wanted} oder neuer. Installiert ist {found}. Aktualisiere den Treiber und starte Inference Brain neu.',
       strata_no_card: 'Auf diesem PC wurde keine NVIDIA-Grafikkarte gefunden. Strata läuft nur auf NVIDIA-Karten. Ist Strata schon installiert, lässt es sich übernehmen.',
       strata_driver_old: 'Der NVIDIA-Treiber {found} ist zu alt für Strata; nötig ist {wanted} oder neuer. Den Treiber aktualisieren und es erneut versuchen.',
       strata_card_old: 'Diese Grafikkarte ist zu alt für Strata: Die Compute Capability der Karte ist {found}, die Engines brauchen 6.0 oder neuer. Ist Strata schon installiert, lässt es sich übernehmen.',

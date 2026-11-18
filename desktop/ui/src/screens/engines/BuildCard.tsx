@@ -84,6 +84,7 @@ function MoveHere({ build, family, sources, onMove, i18n }: { readonly build: Bu
 
 function stateOf(build: Build, i18n: I18n): { state: 'ready' | 'stopped' | 'failed'; label: string } {
   const { t } = i18n;
+  if (build.incompatibleGpu) return { state: 'stopped', label: t('engines.status.incompatible') };
   if (build.status === 'broken') return { state: 'failed', label: t('engines.build.stateBroken') };
   // The pill, like the glyph of the row, is the build's health; its words say whether a model runs on it.
   if (build.status === 'running') return { state: 'ready', label: t('engines.build.stateRunning') };
@@ -208,15 +209,19 @@ export function BuildCard({ build, family, product, job, onRepair, onSwitch, onC
         level={2}
       />
       {job === null ? null : <InstallProgress job={job} onCancel={onCancel} />}
-      <Broken build={build} onRepair={onRepair} onCheckAgain={onCheckAgain} i18n={i18n} />
+      {build.incompatibleGpu ? (
+        <div className="border-b border-line px-4 py-3">
+          <Note>{t('engines.fault.basalt_gpu_incompatible')}</Note>
+        </div>
+      ) : <Broken build={build} onRepair={onRepair} onCheckAgain={onCheckAgain} i18n={i18n} />}
       <OnTheProcessor build={build} onSwitch={onSwitch} i18n={i18n} />
       <OptIn build={build} onSwitch={onSwitch} i18n={i18n} />
-      {runtime.ownership === 'managed' && build.verification !== 'tested' && build.status !== 'broken' ? (
+      {!build.incompatibleGpu && runtime.ownership === 'managed' && build.verification !== 'tested' && build.status !== 'broken' ? (
         <div className="border-b border-line px-4 py-3">
           <Note>{t(build.answeredHere ? 'engines.details.answeredHere' : 'engines.details.installChecked')}</Note>
         </div>
       ) : null}
-      {build.verification === 'untested' ? (
+      {!build.incompatibleGpu && build.verification === 'untested' ? (
         <div className="border-b border-line px-4 py-3">
           <Note lead={t('engines.status.untested')}>{t('engines.details.untestedBody')}</Note>
         </div>

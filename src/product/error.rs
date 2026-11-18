@@ -10,7 +10,7 @@
 use super::archive::{ArchiveError, BuildError};
 use super::catalog_error::CatalogError;
 use super::pairs::SetupError;
-use super::recipes::{RecipeError, VariantRefusal};
+use super::recipes::{BasaltHardwareError, RecipeError, VariantRefusal};
 use super::service::hf::HfError;
 use super::service::move_models::KeptModel;
 use super::service::refusal::PreflightRefusal;
@@ -823,6 +823,10 @@ impl ProductError {
             }
             // The driver the PC has and the floor of the oldest engine; or the card's capability.
             Self::Recipe(RecipeError::StrataEngine(VariantRefusal::DriverTooOld {
+                found,
+                floor,
+            }))
+            | Self::Recipe(RecipeError::BasaltHardware(BasaltHardwareError::DriverTooOld {
                 found,
                 floor,
             })) => {

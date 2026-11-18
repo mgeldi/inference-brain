@@ -7,8 +7,8 @@ use super::{PcFacts, RecipeError, strata};
 use crate::backend_kind::GpuVendor;
 use crate::product::engine_recommendation::Machine;
 use crate::product::types::{
-    ArchiveFormat, ArchivePart, GpuDevice, InstallPlan, InstallSource, ProductPlatform,
-    ValidationCheck,
+    ArchiveFormat, ArchivePart, GpuDevice, HardwareInventory, InstallPlan, InstallSource,
+    ProductPlatform, ValidationCheck,
 };
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
@@ -154,7 +154,7 @@ pub(super) fn require_card(
     requirement: &'static str,
     supports: impl Fn(&GpuDevice) -> bool,
 ) -> Result<(), RecipeError> {
-    if nvidia_cards(facts).into_iter().any(supports) {
+    if nvidia_cards(facts.hardware).into_iter().any(supports) {
         Ok(())
     } else {
         Err(RecipeError::CudaEngine {
@@ -165,10 +165,9 @@ pub(super) fn require_card(
 }
 
 /// The NVIDIA cards of the inventory, in its order.
-pub(super) fn nvidia_cards<'a>(facts: &PcFacts<'a>) -> Vec<&'a GpuDevice> {
-    let cards = Machine::of(facts.hardware).cards;
-    facts
-        .hardware
+pub(super) fn nvidia_cards(hardware: &HardwareInventory) -> Vec<&GpuDevice> {
+    let cards = Machine::of(hardware).cards;
+    hardware
         .gpu
         .iter()
         .zip(cards)

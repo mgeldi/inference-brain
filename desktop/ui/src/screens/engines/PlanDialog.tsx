@@ -152,6 +152,8 @@ export function PlanDialog({ request, find, onConfirm, onAdopt, onClose, onClose
   }, [find, request]);
 
   const plan = phase.kind === 'ready' ? phase.plan : null;
+  const incompatible = phase.kind === 'failed' && phase.fault?.code === 'basalt_gpu_incompatible';
+  const failureTitle = incompatible ? t('engines.status.incompatible') : t('engines.plan.noPlanTitle');
   const confirmWords =
     request.intent === 'update'
       ? t('engines.plan.confirmUpdate')
@@ -168,7 +170,7 @@ export function PlanDialog({ request, find, onConfirm, onAdopt, onClose, onClose
       }}
     >
       <DialogContent
-        title={phase.kind === 'failed' ? t('engines.plan.noPlanTitle') : titleOf(request, plan, i18n)}
+        title={phase.kind === 'failed' ? failureTitle : titleOf(request, plan, i18n)}
         closeLabel={t('engines.plan.close')}
         onCloseAutoFocus={onCloseAutoFocus}
         icon={phase.kind === 'failed' ? <Icon icon={TriangleAlert} className="text-warn" /> : undefined}
@@ -193,9 +195,9 @@ export function PlanDialog({ request, find, onConfirm, onAdopt, onClose, onClose
         </DialogBody>
         <DialogFooter summary={plan === null ? undefined : contactsWords(plan, i18n)}>
           <DialogClose asChild>
-            <Button variant="ghost">{t('engines.plan.cancel')}</Button>
+            <Button variant="ghost">{incompatible ? t('engines.plan.close') : t('engines.plan.cancel')}</Button>
           </DialogClose>
-          {phase.kind === 'failed' ? (
+          {phase.kind === 'failed' ? !incompatible && (
             <Button
               variant="secondary"
               onClick={() => {

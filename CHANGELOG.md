@@ -4,6 +4,11 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.3.0 (unreleased)
+
+- The Engines screen marks Basalt as incompatible when the detected GPUs lack the required
+  compute capability. The install and folder-selection actions are hidden for those PCs.
+
 ## 0.2.0-beta.1 (unreleased candidate, build B)
 
 Build A (`0.1.0`) with four engines on newer pins: llama.cpp, Strata, PolyStrata and vLLM (Windows),

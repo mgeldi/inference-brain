@@ -906,6 +906,7 @@ export const en = {
       selected: 'Shown on the right',
     },
     status: {
+      incompatible: 'Incompatible',
       testedPinned: 'Tested, pinned',
       tested: 'Tested',
       untested: 'Untested',
@@ -1272,6 +1273,9 @@ export const en = {
       python_unsupported: 'Python {found} cannot run the engine. It needs Python {wanted}. Install one and try again.',
       python_not_found: 'No Python {wanted} was found on this PC. Install one and try again.',
       python_missing: 'The Python chosen for this install is not there any more. Try again.',
+      basalt_gpu_incompatible: 'Basalt requires an NVIDIA Blackwell GPU with compute capability 12.0 as its primary card. None of the detected graphics cards meets this requirement.',
+      basalt_gpu_unknown: 'Inference Brain could not identify the NVIDIA GPU or its driver version. Run nvidia-smi to check whether the driver detects the card.',
+      basalt_driver_old: 'Basalt requires NVIDIA driver {wanted} or newer. This PC has {found}. Update the driver and restart Inference Brain.',
       strata_no_card: 'No NVIDIA graphics card was found on this PC. Strata runs on NVIDIA cards only. If Strata is already installed, adopt it.',
       strata_driver_old: 'The NVIDIA driver {found} is too old for Strata. It needs {wanted} or newer. Update the driver and try again.',
       strata_card_old: 'This graphics card is too old for Strata: its compute capability is {found}, and the engines need 6.0 or newer. If Strata is already installed, adopt it.',

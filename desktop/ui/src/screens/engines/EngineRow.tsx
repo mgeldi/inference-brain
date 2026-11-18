@@ -48,6 +48,7 @@ interface EngineRowProps extends RowHandlers {
  */
 export function glyphOf(row: Row, job: JobSnapshot | null): GlyphName {
   if (job !== null) return 'dl';
+  if (row.incompatibleGpu) return 'stopped';
   if (row.kind === 'missing') return 'none';
   if (row.status === 'broken') return 'failed';
   return row.healthKnown ? 'ready' : 'stopped';
@@ -56,6 +57,7 @@ export function glyphOf(row: Row, job: JobSnapshot | null): GlyphName {
 function stateWord(row: Row, job: JobSnapshot | null, i18n: I18n): string {
   const { t } = i18n;
   if (job !== null) return t('engines.status.installing');
+  if (row.incompatibleGpu) return t('engines.status.incompatible');
   if (row.kind === 'missing') return t('engines.build.stateMissing');
   return row.status === 'running' ? t('engines.build.stateRunning') : row.status === 'broken' ? t('engines.build.stateBroken') : t('engines.build.stateIdle');
 }

@@ -204,6 +204,8 @@ export function StatusCell({ row, system, job }: StatusCellProps) {
     <div className="flex min-w-0 flex-col gap-0.5">
       {job !== null ? (
         <Installing job={job} i18n={i18n} />
+      ) : row.incompatibleGpu ? (
+        <Line>{i18n.t('engines.status.incompatible')}</Line>
       ) : row.kind === 'build' ? (
         <BuildLines build={row} i18n={i18n} />
       ) : (

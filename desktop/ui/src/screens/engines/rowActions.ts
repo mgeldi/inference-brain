@@ -19,6 +19,7 @@ export function isGuided(row: Missing, system: System): boolean {
 /** The one button of a row, or `null` when the row needs nothing. */
 export function primaryOf(row: Row, system: System, installing: boolean): Primary | null {
   if (installing) return { kind: 'cancel', reason: null };
+  if (row.incompatibleGpu) return null;
   if (row.kind === 'missing') {
     if (isGuided(row, system)) return { kind: 'setUp', reason: null };
     return { kind: row.installable ? 'install' : 'adopt', reason: null };

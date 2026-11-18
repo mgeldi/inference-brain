@@ -127,6 +127,10 @@ und „Hinweis“. Engines, die hier nicht laufen, stehen unter „Auf diesem PC
 Grund. Eine wählen und **„Installieren und weiter“** drücken, oder „Weiter“, wenn sie schon
 installiert ist.
 
+Auf einem PC mit einer RTX 4090 als einziger Grafikkarte lässt sich Basalt auch dann nicht
+auswählen, wenn bereits ein Engine-Ordner vorhanden ist. Der Assistent bietet dafür keine
+Ordnerauswahl an.
+
 Liegt eine Engine schon auf dem PC (etwa das llama.cpp von LM Studio), lässt sie sich stattdessen
 nutzen: „Den gefundenen llama-server verwenden“ oder „Vorhandene Installation übernehmen“. Nichts
 wird kopiert oder verschoben.

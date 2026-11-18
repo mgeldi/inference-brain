@@ -27,6 +27,22 @@ describe('the cause of a failed install', () => {
     expect(fault?.key).toBe('engines.fault.package_not_found');
   });
 
+  it('distinguishes a Basalt GPU mismatch from missing hardware information and an old driver', () => {
+    for (const code of ['basalt_gpu_incompatible', 'basalt_gpu_unknown', 'basalt_driver_old']) {
+      const fault = faultOf(job('failed', { error_code: code, found: '576.80', wanted: '580.0' }));
+      expect(fault?.key).toBe(`engines.fault.${code}`);
+      if (fault === null) throw new Error(code);
+      for (const language of ['de', 'en'] as const) {
+        const text = createI18n(language).dynamic(fault.key, fault.values);
+        if (code === 'basalt_driver_old') {
+          expect(text).toContain('576.80');
+          expect(text).toContain('580.0');
+        }
+        if (code === 'basalt_gpu_incompatible') expect(text).toContain('12.0');
+      }
+    }
+  });
+
   it('keeps the Python it found and the range the engine needs for the words that name them', () => {
     const fault = faultOf(job('failed', { error_code: 'python_unsupported', found: '3.14', wanted: '3.10 to 3.13' }));
     expect(fault?.values).toEqual({ found: '3.14', wanted: '3.10 to 3.13' });

@@ -46,9 +46,13 @@ libraries: beside the program on Windows, in a folder of the install on Linux.
 
 Some engines need a supported NVIDIA card and driver. The app refuses an install the driver of
 this PC is too old for and says which driver is needed. NInfer needs an RTX 5090 (on Windows its
-port, on Linux the build below). Basalt needs an NVIDIA Blackwell card (compute capability 12.0)
-with a driver of the R580 branch or newer; on a PC whose cards hold no such card the app says what
-Basalt needs and downloads nothing, and the engine itself stops a start on another card.
+port, on Linux the build below). Basalt needs an NVIDIA Blackwell GPU with compute capability 12.0
+and a compatible driver from the R580 branch or newer. On a multi-GPU PC, select the Blackwell
+card first for Basalt. On a PC with a single
+RTX 4090, the Engines screen shows **“Incompatible”** and omits the install and folder selection
+actions. Updating the driver cannot change the card’s compute capability. If the GPU or driver
+details are unavailable, the app explains this when you try to install Basalt.
+
 llama.cpp's CUDA build needs driver 620 or newer on Windows; with an older driver the app installs
 the Vulkan build and says that a driver update brings CUDA. A CUDA build installed before keeps
 running; after the driver update the row offers "Switch to the CUDA build".

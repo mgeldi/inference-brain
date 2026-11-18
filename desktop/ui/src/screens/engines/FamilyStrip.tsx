@@ -8,7 +8,7 @@ import { familyTiles, type Tile, type TileState } from './families';
 import type { Overview } from './model';
 import { familyName } from './words';
 
-const GLYPH: Record<TileState, GlyphName> = { active: 'ready', ready: 'ready', repair: 'failed', missing: 'none' };
+const GLYPH: Record<TileState, GlyphName> = { active: 'ready', ready: 'ready', repair: 'failed', missing: 'none', incompatible: 'stopped' };
 
 export function FamilyStrip({ overview, selected, onSelect }: { readonly overview: Overview; readonly selected: string | null; readonly onSelect: (rowKey: string) => void }) {
   const i18n = useI18n();
@@ -35,7 +35,7 @@ export function FamilyStrip({ overview, selected, onSelect }: { readonly overvie
               <StateGlyph name={GLYPH[tile.state]} />
               <span className="truncate text-sm font-medium">{familyName(i18n, tile.id)}</span>
             </span>
-            <span className="text-xs text-fg-2">{t(`engines.strip.${tile.state}`)}</span>
+            <span className="text-xs text-fg-2">{t(tile.state === 'incompatible' ? 'engines.status.incompatible' : `engines.strip.${tile.state}`)}</span>
             <span className={tile.partRepair ? 'text-xs text-warn-fg' : 'text-xs text-fg-3'}>
               {tile.partRepair ? t('engines.strip.partRepair') : tile.models > 0 ? tn('engines.strip.models', tile.models) : t('engines.strip.noModels')}
             </span>

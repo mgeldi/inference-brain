@@ -5,7 +5,7 @@
 // recommendation. Nothing here ranks: it reads the order, the reasons and the route, and decides
 // what the primary button of the step does for the card that is chosen. Pure, no words.
 import type { EngineRank, ProductSnapshot, Reason, Route, RuntimeRegistration } from '../../api';
-import { familyOf, type FamilyId } from '../engines/model';
+import { familyOf, hasIncompatibleGpu, type FamilyId } from '../engines/model';
 
 export const LLAMA = 'llama-cpp';
 
@@ -26,6 +26,7 @@ export interface EngineCard {
   readonly installed: RuntimeRegistration | null;
   /** Whether it can be chosen: it can be used here, or it is there already. */
   readonly selectable: boolean;
+  readonly incompatibleGpu: boolean;
 }
 
 /** What the primary button of the step does for the chosen card. */
@@ -54,16 +55,18 @@ function cardOf(product: ProductSnapshot, rank: EngineRank): EngineCard | null {
   const family = familyOf(rank.backend);
   if (family === null) return null;
   const installed = installedOf(product, rank.backend);
+  const incompatibleGpu = hasIncompatibleGpu(product, rank.backend);
   return {
     backend: rank.backend,
     family: family.id,
     place: rank.place,
-    recommended: rank.recommended,
+    recommended: rank.recommended && !incompatibleGpu,
     route: rank.route,
     reasons: rank.reasons,
     cautions: rank.cautions,
     installed,
-    selectable: installed !== null || usable(rank.route),
+    selectable: !incompatibleGpu && (installed !== null || usable(rank.route)),
+    incompatibleGpu,
   };
 }
 
@@ -81,13 +84,14 @@ export function engineCards(product: ProductSnapshot): readonly EngineCard[] {
  * recommendation, else the first engine that can be chosen.
  */
 export function firstChoice(cards: readonly EngineCard[], hint: string | null = null): string | null {
-  const hinted = hint === null ? undefined : cards.find((card) => card.backend === hint && card.selectable);
-  const choice = cards.find((card) => card.installed !== null) ?? hinted ?? cards.find((card) => card.recommended) ?? cards.find((card) => card.selectable);
+  const choices = cards.filter((card) => card.selectable);
+  const choice = choices.find((card) => card.installed !== null) ?? choices.find((card) => card.backend === hint) ?? choices.find((card) => card.recommended) ?? choices[0];
   return choice?.backend ?? null;
 }
 
 /** What the primary button does for `card`. */
 export function actionOf(card: EngineCard): Action {
+  if (!card.selectable) return 'blocked';
   if (card.installed !== null) return 'continue';
   switch (card.route.kind) {
     case 'automatic':
@@ -109,18 +113,10 @@ export function installInstead(cards: readonly EngineCard[], chosen: EngineCard 
   if (chosen === null) return null;
   const action = actionOf(chosen);
   if (action !== 'adopt' && action !== 'guided') return null;
-  return cards.find((card) => card.installed === null && card.route.kind === 'automatic') ?? null;
+  return cards.find((card) => actionOf(card) === 'install') ?? null;
 }
 
 /** The engines that take a tested version from the product: the ones whose plan the step looks up. */
 export function installable(cards: readonly EngineCard[]): readonly string[] {
-  return cards.filter((card) => card.installed === null && card.route.kind === 'automatic').map((card) => card.backend);
-}
-
-/** The backends that can be adopted: every adapter the system has, as the Engines screen offers them. */
-export function adoptTargets(product: ProductSnapshot): readonly { readonly backend: string; readonly family: FamilyId }[] {
-  return product.support.flatMap((entry) => {
-    const family = familyOf(entry.backend);
-    return family === null ? [] : [{ backend: entry.backend, family: family.id }];
-  });
+  return cards.filter((card) => actionOf(card) === 'install').map((card) => card.backend);
 }

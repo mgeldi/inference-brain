@@ -8,7 +8,9 @@ use super::llama_build::TestPc;
 use super::notes::{BASELINE_BLACKWELL_ONLY, BASELINE_LINUX, BASELINE_PYTHON, BASELINE_WINDOWS};
 use super::{ProductPlatform, RecipeError, find_on};
 use crate::product::types::{InstallPlan, InstallSource};
-use crate::product::{ComputeCap, GpuDevice, HardwareInventory};
+use crate::product::{
+    ComputeCap, GpuDevice, HardwareCompatibility, HardwareInventory, ProductError,
+};
 use std::path::PathBuf;
 
 /// A PC with one card of the architecture the archives are built for and a driver of the R580
@@ -46,6 +48,26 @@ fn ampere_pc() -> TestPc {
 
 fn plan(platform: &ProductPlatform, pc: &TestPc) -> Result<InstallPlan, RecipeError> {
     find_on(platform.clone(), "x86_64", "basalt", None, &pc.facts())
+}
+
+#[test]
+fn windows_reports_the_reason_a_pc_cannot_install_basalt() {
+    let mut unknown = blackwell_pc("615.78");
+    unknown.hardware.gpu[0].compute_cap = None;
+    let mut amd = ampere_pc();
+    amd.hardware.gpu[0].name = "AMD Radeon".into();
+    amd.hardware.gpu[0].compute_cap = None;
+    for (pc, code) in [
+        (ampere_pc(), "basalt_gpu_incompatible"),
+        (TestPc::default(), "basalt_gpu_unknown"),
+        (unknown, "basalt_gpu_unknown"),
+        (amd, "basalt_gpu_unknown"),
+        (blackwell_pc("[N/A]"), "basalt_gpu_unknown"),
+        (blackwell_pc("579.99"), "basalt_driver_old"),
+    ] {
+        let error = plan(&ProductPlatform::Windows, &pc).unwrap_err();
+        assert_eq!(error.fault_code(), Some(code));
+    }
 }
 
 fn parts(plan: &InstallPlan) -> Vec<&str> {
@@ -340,31 +362,57 @@ fn the_check_imports_the_servers_packages_on_the_installed_interpreter() {
     }
 }
 
-/// A card of another architecture, and a driver below the branch the release was built with, are
-/// refused in the plan's own words before a byte is fetched.
+/// A compatible GPU's own driver determines whether it can run the release. The UI receives both
+/// figures in the failed plan so it can give the driver update in the person's language.
 #[test]
-fn a_pc_without_the_card_the_release_is_built_for_is_refused_in_words() {
-    let pc = ampere_pc();
-    for platform in [ProductPlatform::Linux, ProductPlatform::Windows] {
-        let requirement = match platform {
-            ProductPlatform::Linux => BASELINE_LINUX,
-            _ => BASELINE_WINDOWS,
-        };
-        let error = plan(&platform, &pc).unwrap_err();
-        assert!(
-            matches!(&error, RecipeError::CudaEngine { backend, requirement: said }
-                     if *backend == "Basalt" && *said == requirement),
-            "{platform:?}: {error}"
+fn a_driver_update_names_the_detected_version_and_the_platform_floor() {
+    let pc = blackwell_pc("579.99");
+    for (platform, floor) in [
+        (ProductPlatform::Linux, "580.95"),
+        (ProductPlatform::Windows, "580.0"),
+    ] {
+        let error = ProductError::Recipe(plan(&platform, &pc).unwrap_err());
+        assert_eq!(
+            error.job_result(),
+            Some(serde_json::json!({
+                "error_code": "basalt_driver_old", "found": "579.99", "wanted": floor,
+            }))
         );
     }
-    for driver in ["579.99", "550.54.14", ""] {
-        let pc = blackwell_pc(driver);
-        let error = plan(&ProductPlatform::Linux, &pc).unwrap_err();
-        assert!(
-            matches!(error, RecipeError::CudaEngine { .. }),
-            "driver {driver}: {error}"
-        );
+}
+
+fn hardware_status(pc: &TestPc) -> HardwareCompatibility {
+    super::support_for_hardware(&ProductPlatform::Windows, Some(&pc.hardware))
+        .iter()
+        .find(|row| row.backend == "basalt")
+        .unwrap()
+        .hardware_compatibility
+        .unwrap()
+}
+
+#[test]
+fn the_engines_screen_and_plan_accept_either_order_of_a_4090_and_a_5090() {
+    let mut pc = blackwell_pc("580.0");
+    pc.hardware.gpu.push(GpuDevice {
+        name: "NVIDIA GeForce RTX 4090".into(),
+        memory_mib: Some(24_576),
+        driver: Some("580.0".into()),
+        compute_cap: Some(ComputeCap::new(8, 9)),
+    });
+    for _ in 0..2 {
+        assert_eq!(hardware_status(&pc), HardwareCompatibility::Compatible);
+        assert!(plan(&ProductPlatform::Windows, &pc).is_ok());
+        pc.hardware.gpu.reverse();
     }
+    pc.hardware.gpu.remove(0);
+    assert_eq!(hardware_status(&pc), HardwareCompatibility::IncompatibleGpu);
+    assert!(plan(&ProductPlatform::Windows, &pc).is_err());
+    pc.hardware.gpu[0].compute_cap = None;
+    assert_eq!(hardware_status(&pc), HardwareCompatibility::Unknown);
+    pc.hardware.gpu.extend(blackwell_pc("579.99").hardware.gpu);
+    assert_eq!(hardware_status(&pc), HardwareCompatibility::Unknown);
+    pc.hardware.gpu.remove(0);
+    assert_eq!(hardware_status(&pc), HardwareCompatibility::DriverTooOld);
 }
 
 /// The support row of the engine says the same thing as the refusal: one card architecture.

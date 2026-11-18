@@ -11,14 +11,15 @@
 //! Edge0, PolyStrata and NInfer, which no maker publishes a Linux binary for, are installed on Linux
 //! by building a pinned source on the PC with the PC's own tools (`linux_source`).
 use super::types::{
-    ArchiveFormat, ArchivePart, BuildChoice, BuildWhy, InstallPlan, InstallSource, ModelFormat,
-    ProductPlatform, ValidationCheck,
+    ArchiveFormat, ArchivePart, BuildChoice, BuildWhy, HardwareCompatibility, HardwareInventory,
+    InstallPlan, InstallSource, ModelFormat, ProductPlatform, ValidationCheck,
 };
 use crate::backend_kind::BackendKind;
 use crate::backends::adapter::adapter;
 use std::path::PathBuf;
 
 mod basalt;
+mod basalt_hardware;
 mod edge0;
 mod error;
 mod gpu_stack;
@@ -35,6 +36,7 @@ pub mod tuning;
 mod windows_optional;
 pub(crate) mod windows_python;
 
+pub use basalt_hardware::BasaltHardwareError;
 pub use error::RecipeError;
 pub(crate) use gpu_stack::{CudaRuntime, GpuStack};
 #[cfg(test)]
@@ -202,6 +204,14 @@ pub fn support_matrix() -> Vec<super::types::BackendSupport> {
 /// What each backend supports on `platform`: `support_matrix` for the system the product runs on,
 /// and a synthetic system for a test or a fixture.
 pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types::BackendSupport> {
+    support_for_hardware(platform, None)
+}
+
+/// What each backend supports on this PC, including the pinned recipe's hardware assessment where one exists.
+pub(crate) fn support_for_hardware(
+    platform: &ProductPlatform,
+    hardware: Option<&HardwareInventory>,
+) -> Vec<super::types::BackendSupport> {
     let platform = platform.clone();
     BackendKind::ALL
         .into_iter()
@@ -221,6 +231,8 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
                 adapter_present,
                 native_supported,
                 install_available,
+                hardware_compatibility: hardware
+                    .and_then(|inventory| hardware_compatibility(kind, &platform, inventory)),
                 locally_qualified: false,
                 model_formats: formats(kind),
                 requirements,
@@ -230,6 +242,24 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
             }
         })
         .collect()
+}
+
+fn hardware_compatibility(
+    kind: BackendKind,
+    platform: &ProductPlatform,
+    hardware: &HardwareInventory,
+) -> Option<HardwareCompatibility> {
+    let floor = match (kind, platform) {
+        (BackendKind::Basalt, ProductPlatform::Linux) => basalt_hardware::LINUX_FLOOR,
+        (BackendKind::Basalt, ProductPlatform::Windows) => basalt_hardware::WINDOWS_FLOOR,
+        _ => return None,
+    };
+    Some(
+        basalt_hardware::check(hardware, floor)
+            .map_or_else(BasaltHardwareError::compatibility, |()| {
+                HardwareCompatibility::Compatible
+            }),
+    )
 }
 
 fn runtime_notes(

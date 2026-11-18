@@ -49,10 +49,15 @@ Windows neben dem Programm, unter Linux in einem Ordner der Installation.
 
 Manche Engines brauchen eine unterstützte NVIDIA-Karte und einen passenden Treiber. Ist der Treiber
 des PCs zu alt, lehnt die App die Installation ab und nennt den nötigen Treiber. NInfer braucht eine
-RTX 5090 (unter Windows seine Portierung, unter Linux der Build unten). Basalt braucht eine
-NVIDIA-Blackwell-Karte (Compute Capability 12.0) und einen Treiber aus dem Zweig R580 oder neuer;
-hält der PC keine solche Karte, nennt die App, was Basalt braucht, und lädt nichts herunter. Die
-Engine selbst beendet einen Start auf einer anderen Karte mit einem Fehler. Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
+RTX 5090 (unter Windows seine Portierung, unter Linux der Build unten). Basalt braucht für die Inferenz
+eine NVIDIA-Blackwell-GPU mit Compute Capability 12.0 und einen passenden Treiber ab R580.
+Bei mehreren GPUs muss diese Karte als erste für Basalt ausgewählt sein. Auf einem PC mit einer
+RTX 4090 als einziger Grafikkarte zeigt die App **„Inkompatibel“**.
+Eine Installation oder die Auswahl eines Engine-Ordners entfällt. Ein Treiberupdate ändert die
+Compute Capability der Karte nicht. Fehlen Angaben zur GPU oder zum Treiber, erklärt die App
+das beim Installationsversuch.
+
+Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
 ab 620; mit einem älteren installiert die App die Vulkan-Variante und sagt, dass ein neuerer Treiber
 CUDA bringt. Eine früher installierte CUDA-Variante läuft weiter; nach dem Treiber-Update bietet die
 Zeile „Auf die CUDA-Variante wechseln“ an.

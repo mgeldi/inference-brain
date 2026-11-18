@@ -1315,9 +1315,11 @@ by an install, and nothing is downloaded or started for a model.
 **The card, judged before a byte is fetched.** The archives are built for NVIDIA Blackwell
 (`sm_120`): a plan is refused on a PC whose cards hold none of compute capability 12.0, and on a
 driver older than the R580 branch — 580.95.05 on Linux, which is what the page states as CUDA 13.0.2's
-minimum, and 580.0 on Windows. The words name the card and the driver the PC has
-([Windows CUDA policy](#windows-cuda-policy)). Nothing is offered for an AMD card or an older NVIDIA
-one; the engine stops its own start with an error there, and the product says it first.
+minimum, and 580.0 on Windows. The Engines screen marks a confirmed architecture mismatch as
+**Incompatible** and omits both the install and adoption actions for Basalt. An RTX 4090 reports
+compute capability 8.9 even with a current driver. A compatible GPU and driver on the same card
+qualify a multi-GPU PC. Missing hardware information and an outdated driver have their own
+install-plan errors. See [Windows CUDA policy](#windows-cuda-policy).
 
 **The CUDA 13 runtime libraries.** `bin/basalt` is linked against `libcudart.so.13`, `libcublas.so.13`
 and `libcublasLt.so.13` on Linux and against the three DLLs on Windows. On Windows the plan unpacks

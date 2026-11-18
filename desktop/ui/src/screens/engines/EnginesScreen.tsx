@@ -23,7 +23,7 @@ import { FamilyStrip } from './FamilyStrip';
 import { LAYOUT } from './layout';
 import {
   displayNames,
-  familyOf,
+  adoptableBackends,
   overview as overviewOf,
   runningInstall,
   type Build,
@@ -95,7 +95,7 @@ export function EnginesScreen() {
   // What the rows of the running configuration are called: a refusal of the product service names them
   // by their key, and the window answers with the name it knows.
   const modelNames = useMemo(() => displayNames(dashboard), [dashboard]);
-  const builds = useMemo(() => rows.filter((row): row is Build => row.kind === 'build'), [rows]);
+  const builds = useMemo(() => rows.filter((row): row is Build => row.kind === 'build' && !row.incompatibleGpu), [rows]);
   const shown = useMemo(() => rows.find((row) => row.key === selected) ?? (overview === null ? null : firstToShow(overview)), [rows, selected, overview]);
   const nameOf = useCallback((id: Row['family']) => familyName(i18n, id), [i18n]);
 
@@ -127,11 +127,7 @@ export function EnginesScreen() {
   }, []);
 
   const targets = useMemo<readonly AdoptTarget[]>(
-    () =>
-      (product?.support ?? []).flatMap((entry) => {
-        const family = familyOf(entry.backend);
-        return family === null || !entry.native_supported ? [] : [{ backend: entry.backend, family: family.id }];
-      }),
+    () => product === null ? [] : adoptableBackends(product),
     [product],
   );
 
@@ -357,7 +353,7 @@ export function EnginesScreen() {
           onCloseAutoFocus={focusRow(moving.to.key)}
         />
       )}
-      {adopting === null ? null : (
+      {adopting === null || targets.length === 0 || (adopting.backend !== null && !targets.some((entry) => entry.backend === adopting.backend)) ? null : (
         <AdoptDialog
           targets={targets}
           backend={adopting.backend}

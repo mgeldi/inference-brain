@@ -488,6 +488,17 @@ impl ModelFormat {
     }
 }
 
+/// Whether the pinned engine can run on any card in the hardware inventory.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HardwareCompatibility {
+    Compatible,
+    IncompatibleGpu,
+    DriverTooOld,
+    #[serde(other)]
+    Unknown,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BackendSupport {
     pub backend: String,
@@ -495,6 +506,9 @@ pub struct BackendSupport {
     pub adapter_present: bool,
     pub native_supported: bool,
     pub install_available: bool,
+    /// The recipe's hardware check. Absent for older snapshots and engines without this assessment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hardware_compatibility: Option<HardwareCompatibility>,
     pub locally_qualified: bool,
     /// What the engine reads, as codes the window words in its own language (`gguf`, `hf_directory`).
     pub model_formats: Vec<ModelFormat>,
