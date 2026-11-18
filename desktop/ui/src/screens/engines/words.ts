@@ -102,7 +102,7 @@ export function pinnedVersionOf(facts: EngineFacts | null, backend: string): str
 }
 
 /** The codes of `ModelFormat` (src/product/types.rs), each with its words in `engines.format.<code>`. */
-const MODEL_FORMATS = ['gguf', 'hf_directory', 'ninfer_artifact', 'ftw_directory', 'gguf_pack', 'gguf_single', 'edge0_folder'] as const;
+const MODEL_FORMATS = ['gguf', 'hf_directory', 'ninfer_artifact', 'ftw_directory', 'gguf_pack', 'gguf_single', 'edge0_folder', 'basalt_pack'] as const;
 
 /** What an engine reads, in the window's language; a code this build has no words for shows as it is. */
 export function modelFormatWords(i18n: I18n, code: string): string {
@@ -223,6 +223,10 @@ const NOTES = [
   'engines.note.edge0LinuxRuntimeOnly',
   'engines.note.pypiDownload',
   'engines.note.ownEnvironment',
+  'engines.note.baselineBlackwellOnly',
+  'engines.note.baselineLinux',
+  'engines.note.baselineWindows',
+  'engines.note.baselinePython',
 ] as const satisfies readonly MessageKey[];
 
 const english = createI18n('en');

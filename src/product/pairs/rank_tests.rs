@@ -829,7 +829,7 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 23);
+    assert_eq!(shipped::candidates().len(), 25);
     assert_eq!(llama_cpp_offers().len(), 16);
 }
 

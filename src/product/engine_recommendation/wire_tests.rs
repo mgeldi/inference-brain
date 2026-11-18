@@ -46,6 +46,7 @@ fn fixture_machine() -> Machine {
             vendor: GpuVendor::Nvidia,
             name: "NVIDIA GeForce RTX 5090".to_owned(),
             memory_mib: Some(32_768),
+            compute_cap: None,
         }],
         ram_mib: Some(92 * 1024),
         processor_graphics: false,

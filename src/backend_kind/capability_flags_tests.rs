@@ -18,6 +18,7 @@ fn only_a_request_log_is_still_there_after_the_process_exits() {
         TelemetryStrategy::LlamaCppMetrics,
         TelemetryStrategy::FreeTokenStats,
         TelemetryStrategy::StrataMetrics,
+        TelemetryStrategy::BasaltMetrics,
         TelemetryStrategy::Unavailable(TelemetryGap::NotRead),
     ] {
         assert!(!strategy.readable_after_exit(), "{strategy:?}");

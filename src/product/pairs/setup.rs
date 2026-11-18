@@ -115,6 +115,7 @@ pub(crate) fn validate(
     let engine = engines.iter().find(|engine| engine.kind == offer.backend);
     let (true, Some(size_bytes), Some(sha256), SetupRoute::OneButton) = (
         offer.is_folder()
+            || offer.is_own_pack()
             || matches!(
                 offer.format(),
                 ModelFormat::Gguf | ModelFormat::GgufPrepared

@@ -262,6 +262,8 @@ class PairCandidateContentTests(unittest.TestCase):
     # Edge0's released folder is named by its experts file.
     FOLDER_ENGINES = ("vllm", "freetoken")
     RELEASED_FOLDER_ENGINES = ("edge0",)
+    # Basalt reads one file of its own, a pack that holds the whole model.
+    PACK_ENGINES = ("basalt",)
 
     def test_a_candidate_names_a_public_model_and_a_gguf_file_in_it(self):
         for candidate in self.candidates():
@@ -276,6 +278,8 @@ class PairCandidateContentTests(unittest.TestCase):
                 if candidate["backend"] in self.FOLDER_ENGINES
                 else ".bin"
                 if candidate["backend"] in self.RELEASED_FOLDER_ENGINES
+                else ".basalt"
+                if candidate["backend"] in self.PACK_ENGINES
                 else ".gguf"
             )
             self.assertTrue(model["file"].endswith(ending), f"{name}: file is not a {ending} file")

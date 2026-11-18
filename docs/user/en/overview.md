@@ -47,6 +47,7 @@ You do not have to pick one: the setup chooses. The Engines screen lists them al
 | Strata | Very large mixture-of-experts (MoE) models, with the experts in system memory | NVIDIA | A GGUF file of a Qwen3.8 Flash Next model; the app prepares its pack when it is added | Yes (the Swift 1.5 and Flash Next models) |
 | PolyStrata | MoE models in a single file, a Strata variant | NVIDIA | A single GGUF file plus its tokenizer | No; add a file yourself |
 | Edge0 | Edge0's own 145B and 120B MoE models | NVIDIA | The released Edge0 model folder | Yes (Edge0 145B) |
+| Basalt | The whole model in one file, its experts in system memory; a Strata relative for one card | NVIDIA Blackwell only (compute capability 12.0) | A single `.basalt` file: the weights, tokenizer, chat template, drafter and picture reader are inside it | No; add a file yourself |
 | NInfer | Its own model format, fast on one card | NVIDIA; the Windows port and the Linux build target the RTX 5090 | `.ninfer` files (format version 3) | No; add a file yourself |
 | vLLM | Many requests at the same time | NVIDIA only | A Hugging Face model folder | Yes (a small Qwen3 model) |
 | FreeToken | Small, frugal models | NVIDIA | A model folder | Yes (a small Qwen3 model) |

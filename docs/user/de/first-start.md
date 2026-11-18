@@ -66,7 +66,7 @@ Engine, mit einer Warnung (siehe unten).
 | Antworttempo | Wie schnell die Antwort geschrieben wird, in Tokens pro Sekunde (ein Token ist etwas weniger als ein Wort). Siehe unten. |
 | Grundlage | Worauf das Tempo beruht: „Gemessen auf gleicher Hardware“, „Empfehlung des Maintainers“ oder „Geschätzt“. Für eine Grafikkarte mit 24 GB und etwa 48 GB Arbeitsspeicher ist noch nichts gemessen; die Reihenfolge dort (Swift IQ2_XS vorn, IQ3_XXS als „Bessere Antworten“) steht als „Geschätzt“. |
 | Gedächtnis (Kontext) | Wie viel Text das Modell im Blick behält, in Tokens. „von … gesenkt, damit es passt“ heißt: Die Einrichtung hat weniger gewählt, damit es auf die Karte passt. |
-| Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. „Sparmodus für den Arbeitsspeicher“ heißt: Ein Teil des Modells wird beim Antworten von der SSD gelesen, was es bremsen kann. |
+| Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „X GB Grafikkarte · Y GB Arbeitsspeicher“, wenn ein Teil im Arbeitsspeicher liegt (die Experten eines großen Modells oder der Anteil, den ein Basalt-Pack ab 4 GB dort festhält); „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. „Sparmodus für den Arbeitsspeicher“ heißt: Ein Teil des Modells wird beim Antworten von der SSD gelesen, was es bremsen kann. |
 | Download | Wie viel heruntergeladen wird und wie lange das etwa dauert. „Keiner · das Modell ist schon auf diesem PC“, wenn es schon da ist. |
 | Bilder | Nur bei einem Modell, das Bilder lesen kann. „Liest Bilder (Vision) · Bildleser …, im Download“ heißt: Die Einrichtung schaltet Bilder ein und lädt den Bildleser mit dem Modell; „… Bildleser schon auf diesem PC“ heißt: Er ist schon da. „Zunächst aus · …“ sagt, warum nicht: Mit dem Bildleser sänke das Gedächtnis von … auf …, er passt auf diesem PC nicht neben das Modell, oder auf dem Datenträger fehlt der Platz dafür. Bilder lassen sich dann auf der Modellseite einschalten. Ein Vorschlag mit eingeschalteten Bildern trägt das Etikett „Bilder“. Der Bildleser von Edge0 läuft auf dem Prozessor und braucht nichts von der Karte und nichts vom Speicher, den das Modell braucht; darum schaltet die Einrichtung bei einem Edge0-Vorschlag auf jedem PC die Bilder ein, und nur ein Datenträger ohne Platz für den Bildleser lässt sie aus. |
 | Engine | Die Engine und ob sie sich selbst installiert oder schon installiert ist. |
@@ -151,9 +151,11 @@ Arbeitsspeicher, dieser PC hat 47 GB“. Sie werden nie empfohlen. „Einrichten
 **„Trotzdem einrichten“** richtet sie ein, „Abbrechen“ lässt es. Ein solches Modell kann beim Laden
 scheitern oder sehr langsam sein.
 
-Darunter lässt sich ein vorhandenes Modell nehmen („Eine Datei, die schon da ist“: **„Datei
-wählen“**, bei Engines, die Ordner lesen, „Ordner wählen“) oder mit **„Bei Hugging Face suchen“**
-eines finden. Dann **„Dieses Modell nehmen“** drücken.
+Darunter lässt sich ein vorhandenes Modell nehmen („Eine Datei, die schon da ist“). Die Auswahl
+fragt nach dem, was die gewählte Engine liest: eine GGUF-Datei, eine `.ninfer`-Datei, eine
+`.basalt`-Datei oder ein Modellordner; der Knopf heißt **„Datei wählen“**, bei Engines, die Ordner
+lesen, „Ordner wählen“. Oder mit **„Bei Hugging Face suchen“** eines finden. Dann **„Dieses Modell
+nehmen“** drücken.
 
 **Ein eigenes Modell für Strata.** Strata startet nur Modelle, die für Strata vorbereitet (gepackt)
 sind. Eine eigene GGUF-Datei bereitet Inference Brain beim Hinzufügen vor; das dauert bei den

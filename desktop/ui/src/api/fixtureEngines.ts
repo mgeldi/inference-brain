@@ -32,15 +32,18 @@ function windowsSupport(entry: Support, legacyWsl: boolean): Support {
     ninfer: note.ninferWindowsCuda,
     polystrata: note.polyWindowsCuda,
     edge0: note.edge0Requirement,
+    basalt: note.baselineWindows,
     strata: note.nvidiaStrataWindows,
     vllm: note.vllmWindowsCuda,
   };
-  const limitations: Readonly<Record<string, string>> = {
-    strata: note.strataRuntimeOnly,
-    ninfer: note.ninferWindowsModel,
-    edge0: note.edge0RuntimeOnly,
+  const limitations: Readonly<Record<string, readonly string[]>> = {
+    strata: [note.strataRuntimeOnly],
+    ninfer: [note.ninferWindowsModel],
+    edge0: [note.edge0RuntimeOnly],
+    // Basalt runs on one card architecture only, and its plan brings the Python the server runs under.
+    basalt: [note.baselineBlackwellOnly, note.baselinePython],
   };
-  const limitation = limitations[entry.backend] ?? null;
+  const extra = limitations[entry.backend] ?? [];
   const requirement = requirements[entry.backend];
   return {
     ...entry,
@@ -48,7 +51,7 @@ function windowsSupport(entry: Support, legacyWsl: boolean): Support {
     native_supported: install,
     install_available: install,
     requirements: requirement === undefined ? [] : [requirement],
-    limitations: limitation === null ? [note.untested] : [note.untested, limitation],
+    limitations: [note.untested, ...extra],
   };
 }
 
@@ -58,6 +61,7 @@ const PROJECT_PAGES: Readonly<Record<string, string>> = {
   strata: 'https://github.com/Niko1221/Strata',
   polystrata: 'https://github.com/simplexai-labs/PolyStrata',
   edge0: 'https://github.com/Edge0-AI/Edge0',
+  basalt: 'https://github.com/jesdga95/basalt',
   ninfer: 'https://github.com/Neroued/ninfer',
   vllm: 'https://github.com/vllm-project/vllm',
   freetoken: 'https://github.com/FlashML-org/FreeToken',
@@ -137,6 +141,7 @@ const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
+  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
@@ -164,6 +169,7 @@ const CONFIGURED: readonly RuntimeRegistration[] = [
   configuredBuild('strata', 'strata', '0.9.1', '/opt/engines/strata/.venv/bin/python'),
   configuredBuild('polystrata', 'polystrata', '0.9.2', '/opt/engines/polystrata/.venv/bin/python'),
   configuredBuild('edge0', 'edge0', '0.3.0', '/opt/engines/edge0/edge0-infer/build/cpu/bin/edge0-infer'),
+  configuredBuild('basalt', 'basalt', '0.4.1', '/opt/engines/basalt/bin/basalt'),
   configuredBuild('freetoken', 'freetoken', '', '/opt/engines/freetoken/.venv/bin/python'),
   configuredBuild('vllm', 'vllm', '0.29.0', '/opt/engines/vllm-env/.venv/bin/vllm'),
 ];
@@ -241,6 +247,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   strata: '0.9.2',
   polystrata: '0.9.2',
   edge0: '0.3.0',
+  basalt: '0.4.1',
   ninfer: '0.7.0',
   vllm: '0.29.0',
   freetoken: '0.4.1',
@@ -415,6 +422,7 @@ const LABELS: Readonly<Record<string, string>> = {
   strata: 'Strata',
   polystrata: 'PolyStrata',
   edge0: 'Edge0',
+  basalt: 'Basalt',
   ninfer: 'NInfer',
   vllm: 'vLLM',
   freetoken: 'FreeToken',
@@ -445,6 +453,7 @@ const PROGRAMS: Readonly<Record<string, string>> = {
   strata: 'python',
   polystrata: 'python',
   edge0: 'edge0-infer',
+  basalt: 'basalt',
 };
 
 /** The folder below an engine's folder that holds its program in the fixture's synthetic installs. */
@@ -456,6 +465,7 @@ const PROGRAM_FOLDER: Readonly<Record<string, string>> = {
   strata: '.venv/bin',
   polystrata: '.venv/bin',
   edge0: 'edge0-infer/build/cpu/bin',
+  basalt: 'bin',
 };
 
 /** The engines whose registration keeps the folder that holds their Python environment as its runtime directory. */
@@ -479,6 +489,7 @@ const READ_VERSION: Readonly<Record<string, string>> = {
   strata: '0.1.44',
   polystrata: '0.1.44',
   edge0: '0.3.0',
+  basalt: '0.4.1',
   ninfer: '0.3.1',
   vllm: '0.11.0',
   freetoken: '0.1.3',

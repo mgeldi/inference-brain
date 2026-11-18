@@ -24,6 +24,7 @@ import { ROW_COLUMN_HIDING } from '../../components/domain/ModelRow';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import type { WizardAsk } from '../wizard/nav';
+import { shownKind } from '../wizard/pairs';
 import { compactWords, pairSizeWords } from '../wizard/pairWords';
 import { forgetStarted, pairOfId, readStarted, setUpIn, startedStateOf } from './interruptedSetup';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
@@ -31,7 +32,7 @@ import { CELL, GRID } from './suggestionGrid';
 
 /** Where a pair runs, as the fit column of the models says it. */
 function placementVerdict(pair: Pair, i18n: I18n): { readonly tone: FitTone; readonly label: string } {
-  switch (pair.placement?.kind) {
+  switch (pair.placement === null ? null : shownKind(pair.placement)) {
     case 'card':
       return { tone: 'good', label: i18n.t('models.fit.gpu') };
     case 'experts_in_memory':

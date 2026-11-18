@@ -35,14 +35,17 @@ on past it where the page offers an extended memory (below). The pack does not d
 memory: another value only needs a restart. The estimate beside it says whether it fits; a long
 memory takes room on the card from the experts, so the model runs a little slower.
 
-Every engine takes the memory at its start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata
-and Edge0), so the slider moves on every model page, and a change applies at the next start (a
+Every engine takes the memory at its start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata,
+Edge0 and Basalt), so the slider moves on every model page, and a change applies at the next start (a
 running model restarts for it). The slider stops at the length the model's own header states, or
 further where an extended memory is on offer (below): the GGUF of a llama.cpp, Strata or PolyStrata
 model, the `config.json` of a vLLM or FreeToken folder, the skeleton of an Edge0 folder (262,144
 tokens for Edge0 145B, "256K", with nothing longer on offer); where the file states none,
 the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
-accepts. A page of an engine that offers no memory setting would say "This engine does not offer
+accepts. A `.basalt` file states none here: the app reads nothing inside it, so the slider has no
+length of the file to stop at: it offers its ladder up to 1,048,576 tokens, and the number the row
+ends with is what the start is given (`--max-context`). A request longer than that is refused with a
+400 that names the length. A page of an engine that offers no memory setting would say "This engine does not offer
 a memory setting here. It runs with the memory the model is set up with."; none does today. If an
 expert setting sets the memory, the page says "Set by raw argument" and points to Expert.
 
@@ -133,7 +136,7 @@ switch, on and off. The line under it says what stands behind it:
 | "Off. Switched on, the picture reader runs on the processor and takes no GPU memory." | Images are off, the picture reader file is already on this PC, and Edge0 runs it on the processor. |
 | "Off. Switching on fetches the picture reader (…); it runs on the processor and takes no GPU memory." | The picture reader file is not here yet, and Edge0 runs it on the processor once it is. |
 | "Lets the model read images in requests. The picture reader takes extra GPU memory." | The size of the picture reader is not known, on or off. |
-| "Off. Whether this model file carries a picture reader is not known here; without one the model may not start with images on." | For an engine whose picture reader is inside the model file (NInfer). |
+| "Off. Whether this model file carries a picture reader is not known here; without one the model may not start with images on." | For an engine whose picture reader is inside the model file (NInfer and Basalt). |
 
 The difference is the engine's: llama.cpp keeps the picture reader on the graphics card for as long
 as the model runs, which is why its lines name the GPU memory it takes. Edge0 reads pictures with a
@@ -144,7 +147,11 @@ name no figure of GPU memory. Strata starts the picture
 reader with the first picture and stops it after two minutes without one, so it holds no GPU memory
 otherwise (with a full card it reads on the processor); only a Strata model set up to decode two or
 more requests at once (`--batch` or `--slots` of 2 or more) keeps it on the card, and then the lines
-name the memory again.
+name the memory again. Basalt carries its picture reader inside the model file and reads it from
+there: the switch names no reader file, downloads nothing and starts no helper program. With images
+on it writes the engine's `--vision dynamic`, which runs the reader inside the engine on the model's
+card and holds no GPU memory at rest; a row can also name a card (`--vision 1`) or the processor
+(`--vision cpu`) in Expert.
 
 The switch is a change like the others: the bar lists "Images on" or "Images off", and, where the
 picture reader has to be downloaded, "Images on · fetches …". A running model restarts for it, and
@@ -191,6 +198,7 @@ How an engine takes it differs, and the page follows the engine:
 | llama.cpp, NInfer | Off, Short, Thorough | the mode and the budget of thinking |
 | Strata, PolyStrata | Off, Short, Thorough | the level (`--reasoning-effort`, "Thorough" is the highest) |
 | Edge0 | Off, Short, Thorough | the level, as a word of the engine's own command line (`--strata-arg --reasoning-effort <level>`; "Thorough" is the engine's `high`) |
+| Basalt | Off, Short, Thorough | the level (`--reasoning-effort`: `none`, `low`, `medium`, `high`, `xhigh` or `max`; "Off" is the engine's `none`, "Thorough" its `xhigh`) |
 | vLLM | Off, On | the chat template's default keywords (`--default-chat-template-kwargs '{"enable_thinking": …}'`) |
 | FreeToken | none | nothing: "FreeToken has no thinking setting at start. Apps can ask for thinking in each request, or the model decides." |
 

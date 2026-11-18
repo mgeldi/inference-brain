@@ -1,5 +1,7 @@
-//! The candidates and measurements the build ships: the embedded file loads and validates, holds the
-//! eleven candidates of the brief and the Strata one, and each of them is what one button needs.
+//! The candidates and measurements the build ships: the embedded file loads and validates, holds
+//! the twenty-five candidates the briefs and the engine work have gathered — the llama.cpp list,
+//! the Strata and Edge0 entries and the two Basalt packs — and each of them is what one button
+//! needs.
 
 use super::check;
 use super::shipped::{CANDIDATES, FILE, MEASURED, candidates};
@@ -9,7 +11,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 23] = [
+const IDS: [&str; 25] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -33,6 +35,8 @@ const IDS: [&str; 23] = [
     "strata-swift-1-5-iq2-xs",
     "strata-unsloth-ud-iq4-xs",
     "edge0-145b-q3k",
+    "qwen38-27b-basalt",
+    "qwen38-flash-next-basalt",
 ];
 
 #[test]
@@ -77,11 +81,16 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         let strata = offer.backend == BackendKind::Strata;
         let swift = offer.id.starts_with("strata-swift-");
         let edge0 = offer.backend == BackendKind::Edge0;
+        let basalt = offer.backend == BackendKind::Basalt;
         let (backend, licence) = if strata {
             (BackendKind::Strata, "other")
         } else if edge0 {
             // The Edge0 Community Model License beside the Qwen licence of the base model.
             (BackendKind::Edge0, "other")
+        } else if basalt {
+            // A Basalt pack carries its makers' own terms; its summary names the checkpoint the
+            // pack was built from, and the 27B's Apache-2.0 checkpoint with it.
+            (BackendKind::Basalt, "other")
         } else if offer.is_folder() {
             // A model folder runs on the engine that reads that layout.
             (offer.backend, "apache-2.0")
@@ -95,6 +104,9 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         assert!(
             !edge0 || says("Edge0 Community Model License 1.0") && says("Qwen Community License")
         );
+        assert!(!basalt || says("NVFP4"));
+        assert!(offer.id != "qwen38-27b-basalt" || says("Apache-2.0"));
+        assert!(offer.id != "qwen38-flash-next-basalt" || says("NVIDIA"));
         // Edge0 offers 128K, measured on a 32 GB card at no cost in speed; every other candidate 32K.
         let context = if edge0 { 131_072 } else { 32_768 };
         assert_eq!(offer.context, context, "{}", offer.id);
@@ -106,6 +118,16 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
 #[test]
 fn every_header_sizes_the_cache_of_its_model_and_every_candidate_is_one_button() {
     for offer in candidates() {
+        if offer.is_own_pack() {
+            // A Basalt pack states no head shapes the product reads, so no launch is sized from
+            // its header: it ships the hub's facts of its one file and the measured floor its
+            // `needs` answers with (the `basalt_pair_tests` tests hold the figures).
+            assert!(offer.shape().is_none(), "{}", offer.id);
+            assert!(offer.kv().is_none(), "{}", offer.id);
+            assert!(offer.floor.is_some(), "{}", offer.id);
+            assert!(offer.has_download_facts(), "{}", offer.id);
+            continue;
+        }
         let shape = offer.shape().expect("the header states a shape");
         assert_eq!(shape.basis, Basis::Model, "{}", offer.id);
         assert!(offer.kv().is_some(), "{}", offer.id);
@@ -146,14 +168,16 @@ fn the_mixture_of_experts_models_state_their_experts() {
 
 #[test]
 fn every_shipped_measurement_parses_as_a_measured_tuning_recipe() {
-    // The ids of the ten shipped measurements, in file-name order, as `MEASURED` lists them.
-    const RECIPE_IDS: [&str; 10] = [
+    // The ids of the twelve shipped measurements, in file-name order, as `MEASURED` lists them.
+    const RECIPE_IDS: [&str; 12] = [
         "measured-edge0-145b-q3k-rtx5090-edge0-0.2.0",
         "measured-gpt-oss-20b-rtx5090-b11960",
         "measured-qwen3-14b-rtx5090-b11960",
         "measured-qwen3-30b-a3b-instruct-2507-rtx5090-b11960",
         "measured-qwen3-4b-rtx5090-b11960",
         "measured-qwen3-8b-rtx5090-b11960",
+        "measured-qwen38-27b-basalt-rtx5090-basalt-0.4.1",
+        "measured-qwen38-flash-next-basalt-rtx5090-basalt-0.4.1",
         "measured-strata-swift-1-5-iq3-s-rtx5090-strata-0.1.57",
         "measured-strata-swift-1-5-iq3-s-rtx5090-strata-0.1.59",
         "measured-strata-swift-1-5-iq3-xxs-rtx5090-strata-0.1.57",

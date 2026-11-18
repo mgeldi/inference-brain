@@ -18,6 +18,7 @@ pub(super) fn machine(vendor: Option<GpuVendor>, card_mib: u64, ram_gib: u64) ->
                 vendor,
                 name: "Example Card".to_owned(),
                 memory_mib: Some(card_mib),
+                compute_cap: None,
             })
             .collect(),
         ram_mib: Some(ram_gib * 1024),

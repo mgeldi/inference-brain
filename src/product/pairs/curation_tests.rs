@@ -49,9 +49,11 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 23);
+    assert_eq!(shipped_offers().len(), 25);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
-    // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one).
+    // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one); the
+    // Basalt packs lead where backed and are the balanced picks of their classes (Flash-Next on a
+    // 32 GB card with about 64 GiB of RAM, the 27B on the same card with about 32 GiB).
     for offer in shipped_offers() {
         match offer.id.as_str() {
             "qwen3-0.6b"
@@ -137,6 +139,26 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 Curation {
                     leads: Leads::WhereBacked,
                     ..Curation::default()
+                }
+            ),
+            // The recommendation of the two Basalt pairs: Flash-Next on a 32 GB Blackwell card
+            // with about 64 GiB of RAM or more, the 27B on the same card with less memory.
+            "qwen38-27b-basalt" | "qwen38-flash-next-basalt" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: vec![Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 31_000,
+                        ram_mib: if offer.id.ends_with("27b-basalt") {
+                            30_000
+                        } else {
+                            60_000
+                        },
+                        stated_on: "2026-11-18".to_owned(),
+                        maintainer: true,
+                    }],
                 }
             ),
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),

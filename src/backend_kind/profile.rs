@@ -149,6 +149,16 @@ impl crate::backend_kind::BackendKind {
             _ => None,
         }
     }
+
+    /// The one compute capability (major, minor) of NVIDIA card this kind's engine runs on, `None`
+    /// for a kind that takes any card of its makers. Basalt's engine is built for Blackwell alone
+    /// (12.0) and stops its start on any other card.
+    pub fn card_architecture(self) -> Option<(u8, u8)> {
+        match self {
+            Self::Basalt => Some(super::basalt::COMPUTE_CAP),
+            _ => None,
+        }
+    }
 }
 
 /// PolyStrata's `strata-poly` engine runs single-file mixture-of-experts models behind Strata's

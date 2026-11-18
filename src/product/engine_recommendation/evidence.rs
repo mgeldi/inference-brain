@@ -77,17 +77,24 @@ impl Evidence {
 
     /// Whether the figure was taken on a rig of the class of this PC.
     fn fits(&self, machine: &Machine) -> bool {
-        let card = matches!(
-            (self.card_mib, machine.largest_card_mib()),
-            (Some(measured), Some(here)) if same_class(measured, here)
-        );
-        let cards = usize::try_from(self.gpu_count.unwrap_or(1)) == Ok(machine.card_count());
         let memory = !keeps_weights_in_memory(self.backend)
             || matches!(
                 (self.ram_mib, machine.ram_mib),
                 (Some(measured), Some(here)) if same_class(measured, here)
             );
-        card && cards && memory && self.flavour != CPU_FLAVOUR
+        self.fits_cards(machine) && memory
+    }
+
+    /// Whether the figure was taken on a card of the class of this PC's, the same number of cards,
+    /// and a build that is no processor build: the part of [`Self::fits`] that does not read the
+    /// system memory.
+    fn fits_cards(&self, machine: &Machine) -> bool {
+        let card = matches!(
+            (self.card_mib, machine.largest_card_mib()),
+            (Some(measured), Some(here)) if same_class(measured, here)
+        );
+        let cards = usize::try_from(self.gpu_count.unwrap_or(1)) == Ok(machine.card_count());
+        card && cards && self.flavour != CPU_FLAVOUR
     }
 }
 
@@ -284,7 +291,37 @@ pub(crate) fn measured_for(
         .iter()
         .filter(|figure| figure.backend == backend && figure.model == model && figure.fits(machine))
         .collect::<Vec<_>>();
-    let speaker = speaker_of(&figures, reference)?;
+    measured_among(&figures, reference)
+}
+
+/// What the evidence says of a **pack** of an engine's own format (`backend`, `model`) on a PC like
+/// `machine`: [`measured_for`] with one difference, the system memory. A pack states its own floor
+/// of system memory (`pairs::own_pack`), and the placement has checked this PC against it before a
+/// speed is asked for, so the figure's class of system memory is the floor and not a factor of two
+/// around the rig the figure was taken on: a figure measured on a PC with more memory speaks for
+/// every PC that meets the pack's floors, on a card of the same class. The card rule is unchanged,
+/// and the caller has run the judge on the rig of the figure (`speed::same_placement`), so the rig
+/// met the floors too.
+pub(crate) fn measured_for_pack(
+    machine: &Machine,
+    evidence: &[Evidence],
+    backend: BackendKind,
+    model: &str,
+    reference: Option<&str>,
+) -> Option<Measured> {
+    let figures = evidence
+        .iter()
+        .filter(|figure| {
+            figure.backend == backend && figure.model == model && figure.fits_cards(machine)
+        })
+        .collect::<Vec<_>>();
+    measured_among(&figures, reference)
+}
+
+/// The figure that speaks for the build the person gets (`reference`), or the newest measured one,
+/// among `figures` the class rule has passed.
+fn measured_among(figures: &[&Evidence], reference: Option<&str>) -> Option<Measured> {
+    let speaker = speaker_of(figures, reference)?;
     let rig = figures
         .iter()
         .copied()

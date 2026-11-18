@@ -3,11 +3,13 @@
 //!
 //! Per purpose, over the candidates that list it:
 //!
-//! 1. **The engine must be usable**: installed, or its route available. Else the pair is counted
-//!    `engine_unavailable`. Two candidates of one model file on different engines and of the same
-//!    route (both by one button, or both by hand) keep the one whose engine has the better place in
-//!    the engine ranking; a pair by hand never takes the place of the pair by one button. The
-//!    engine's rank is a filter, a tie-break and the words of the route; it is never a multiplier.
+//! 1. **The engine must be usable**: installed, or its route available, and a card of this PC one it
+//!    runs on (an engine built for one architecture, Basalt's Blackwell, is no pick on any other
+//!    card, nor on one that reports none). Else the pair is counted `engine_unavailable`. Two
+//!    candidates of one model file on different engines and of the same route (both by one button,
+//!    or both by hand) keep the one whose engine has the better place in the engine ranking; a pair
+//!    by hand never takes the place of the pair by one button. The engine's rank is a filter, a
+//!    tie-break and the words of the route; it is never a multiplier.
 //! 2. **The route**: one button when the engine reads the GGUF file as it comes from the hub and the
 //!    candidate states its size and digest, and the engine is installed or installs by itself;
 //!    otherwise by hand. The first usable pair by hand (file order) is listed and never judged.
@@ -217,7 +219,10 @@ fn usable_offers<'a>(
         if !offer.lists(purpose) {
             continue;
         }
-        if world.engine(offer.backend).is_some_and(EngineFact::usable) {
+        // The engine is usable when it is installed or installs by itself, and a card of this PC is
+        // one it runs on (`Machine::runs`): Basalt stops its start on any card but Blackwell.
+        let usable_engine = world.engine(offer.backend).is_some_and(EngineFact::usable);
+        if usable_engine && world.machine.runs(offer.backend) {
             usable.push((index, offer));
         } else {
             left_out.engine_unavailable += 1;
@@ -266,6 +271,9 @@ pub(super) fn route_for(engine: Option<&EngineFact>, offer: &Offer) -> SetupRout
     let format = match offer.format() {
         ModelFormat::GgufPrepared if offer.prepares() => ModelFormat::Gguf,
         ModelFormat::Own if offer.is_folder() => ModelFormat::Gguf,
+        // A Basalt pack is one weights file of a size and a digest, like a GGUF: what the button
+        // downloads and what the row names differ only in the engine that reads it.
+        ModelFormat::Own if offer.is_own_pack() => ModelFormat::Gguf,
         other => other,
     };
     let because = match (format, &engine.rank.route, &engine.installed) {

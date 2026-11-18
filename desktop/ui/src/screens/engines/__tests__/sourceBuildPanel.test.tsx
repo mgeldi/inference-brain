@@ -36,7 +36,7 @@ function panel(row: Missing, language: 'en' | 'de'): string {
 describe('the sentence of the product that an engine is built on this PC', () => {
   it('is on the three engines Linux builds and on no other', async () => {
     for (const backend of ['edge0', 'polystrata', 'ninfer']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(true);
-    for (const backend of ['llama-cpp', 'strata', 'vllm', 'freetoken']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(false);
+    for (const backend of ['llama-cpp', 'strata', 'vllm', 'freetoken', 'basalt']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(false);
     // Windows downloads a finished engine for every one of them.
     for (const backend of ['edge0', 'polystrata', 'ninfer']) expect(builtHere((await missing(backend, 'windows')).limitations), backend).toBe(false);
   });

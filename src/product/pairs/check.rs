@@ -16,6 +16,7 @@ use super::error::PairsError;
 use super::offer::{Offer, is_folder_weights};
 use super::prepared::unknown_word;
 use super::types::{Purpose, QualityTier};
+use crate::backend_kind::basalt::BASALT_PACK_SUFFIX;
 use crate::backend_kind::{BackendKind, ModelFormat};
 use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
 use crate::product::recipes::tuning::{
@@ -539,20 +540,26 @@ fn check_experts(name: &str, header: &CandidateHeader) -> Result<(), PairsError>
 
 /// The preparation fields belong to a prepared format only; there the extra files state a name,
 /// a size and a digest, and `check_steps` reads the steps. A model folder (`Offer::is_folder`) states
-/// its further files as `extra` too, and nothing else of a preparation.
+/// its further files as `extra` too, and nothing else of a preparation. The two formats that state
+/// no preparation of their own take a `floor` of their own: a folder (Edge0) and a pack of an
+/// engine's own format (a Basalt `.basalt` file).
 fn check_prepared(
     name: &str,
     format: ModelFormat,
     candidate: &Candidate,
 ) -> Result<(), PairsError> {
     let folder = format == ModelFormat::Own && is_folder_weights(&candidate.model.file);
+    // A pack of an engine's own format (a Basalt `.basalt` file) is one file with a size and a
+    // digest; it may state the memory floor its load needs at the least, and nothing else of a
+    // preparation.
+    let pack = format == ModelFormat::Own && candidate.model.file.ends_with(BASALT_PACK_SUFFIX);
     // A folder states its further files as `extra`, and may state the arguments of its row and the
     // memory floor its engine needs (Edge0); it is never prepared.
     let stated = [
         ("extra", !candidate.extra.is_empty() && !folder),
         ("prepare", !candidate.prepare.is_empty()),
         ("row_args", !candidate.row_args.is_empty() && !folder),
-        ("floor", candidate.floor.is_some() && !folder),
+        ("floor", candidate.floor.is_some() && !(folder || pack)),
         ("low_ram", candidate.low_ram.is_some() && !folder),
     ];
     if folder {

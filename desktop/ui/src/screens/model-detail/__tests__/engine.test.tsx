@@ -38,6 +38,7 @@ describe('modelFormatCode', () => {
     expect(modelFormatCode('a/model.gguf'.toUpperCase(), 'llama-cpp')).toBe('gguf');
     expect(modelFormatCode('a/model.ninfer', 'ninfer')).toBe('ninfer_artifact');
     expect(modelFormatCode('a/model.ftw', 'freetoken')).toBe('ftw_directory');
+    expect(modelFormatCode('a/model.basalt', 'basalt')).toBe('basalt_pack');
     expect(modelFormatCode('a/folder', 'vllm')).toBe('hf_directory');
     expect(modelFormatCode('a/folder', 'llama-cpp')).toBe('hf_directory');
     expect(modelFormatCode('a/folder', 'freetoken')).toBe('ftw_directory');

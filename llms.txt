@@ -1,6 +1,6 @@
 # Inference Brain
 
-> A desktop app and background service for Windows 11 and Linux (NVIDIA first) that installs local LLM engines (llama.cpp, Strata, PolyStrata, Edge0, NInfer, vLLM, FreeToken), sets up models by button and serves every model behind one OpenAI-compatible address, by default `http://127.0.0.1:8081/v1` with a bearer key. One model runs at a time; naming another model in a request switches to it (tens of seconds).
+> A desktop app and background service for Windows 11 and Linux (NVIDIA first) that installs local LLM engines (llama.cpp, Strata, PolyStrata, Edge0, NInfer, vLLM, FreeToken, Basalt), sets up models by button and serves every model behind one OpenAI-compatible address, by default `http://127.0.0.1:8081/v1` with a bearer key. One model runs at a time; naming another model in a request switches to it (tens of seconds).
 
 ## Using a running Inference Brain
 
@@ -12,7 +12,7 @@
 ## User manual (English)
 
 - [Index](docs/user/en/README.md): the manual for people who use the desktop app.
-- [Overview](docs/user/en/overview.md): what the app does, hardware needs, the seven engines.
+- [Overview](docs/user/en/overview.md): what the app does, hardware needs, the engines.
 - [Install on Windows](docs/user/en/install-windows.md): install, SmartScreen, update, uninstall with or without data, file locations.
 - [First start](docs/user/en/first-start.md): the setup wizard, the recommendation, "Choose manually", estimated vs measured speed.
 - [Start screen](docs/user/en/home.md): running model, speed, memory card, the Connect values.

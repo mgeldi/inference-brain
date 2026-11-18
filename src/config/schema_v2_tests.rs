@@ -75,7 +75,7 @@ fn profile_of(config: &Config) -> &Profile {
     config.models[0].profile.as_ref().unwrap()
 }
 
-const PUBLIC_V1_CATALOGS: [(&str, &str); 10] = [
+const PUBLIC_V1_CATALOGS: [(&str, &str); 11] = [
     (
         "inference-brain.models.toml",
         include_str!("../../inference-brain.models.toml"),
@@ -115,6 +115,10 @@ const PUBLIC_V1_CATALOGS: [(&str, &str); 10] = [
     (
         "examples/edge0.models.toml",
         include_str!("../../examples/edge0.models.toml"),
+    ),
+    (
+        "examples/basalt.models.toml",
+        include_str!("../../examples/basalt.models.toml"),
     ),
 ];
 

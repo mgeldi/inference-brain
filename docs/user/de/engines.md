@@ -11,9 +11,9 @@ Engines werden einzeln installiert und nur auf Wunsch. Die Einrichtung installie
 braucht.
 
 Die Engines stehen in zwei Stufen. **llama.cpp, Strata und Edge0** sind der Kern: Sie werden mit
-einem Modell per Knopf eingerichtet, gestartet und gemessen. **vLLM, FreeToken, PolyStrata und
-NInfer** tragen das Etikett **„Vorschau“**: Sie laufen, sind aber weniger geprüft und brauchen meist
-ein eigenes Modell. Ausgeblendet wird keine.
+einem Modell per Knopf eingerichtet, gestartet und gemessen. **vLLM, FreeToken, PolyStrata, NInfer
+und Basalt** tragen das Etikett **„Vorschau“**: Sie laufen, sind aber weniger geprüft und brauchen
+meist ein eigenes Modell. Ausgeblendet wird keine.
 
 ## Die Übersicht
 
@@ -43,11 +43,16 @@ installiert“, „Übernommen“), das Programm, die Modelldateien, die sie lie
 
 Eine Installation lädt kein Modell. Bei einem Abbruch bleibt das Heruntergeladene erhalten, ein neuer
 Versuch macht dort weiter (eine Engine, die auf diesem PC gebaut wird, unten, behält nichts). Manche Installationen sind groß: vLLM und FreeToken bringen unter Windows
-ihr eigenes Python und eigene CUDA-Bibliotheken mit (mehrere Gigabyte).
+ihr eigenes Python und eigene CUDA-Bibliotheken mit (mehrere Gigabyte). Die Installation von Basalt
+bringt das Python seines Servers ebenfalls mit und die CUDA-13-Laufzeitbibliotheken: unter
+Windows neben dem Programm, unter Linux in einem Ordner der Installation.
 
 Manche Engines brauchen eine unterstützte NVIDIA-Karte und einen passenden Treiber. Ist der Treiber
 des PCs zu alt, lehnt die App die Installation ab und nennt den nötigen Treiber. NInfer braucht eine
-RTX 5090 (unter Windows seine Portierung, unter Linux der Build unten). Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
+RTX 5090 (unter Windows seine Portierung, unter Linux der Build unten). Basalt braucht eine
+NVIDIA-Blackwell-Karte (Compute Capability 12.0) und einen Treiber aus dem Zweig R580 oder neuer;
+hält der PC keine solche Karte, nennt die App, was Basalt braucht, und lädt nichts herunter. Die
+Engine selbst beendet einen Start auf einer anderen Karte mit einem Fehler. Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
 ab 620; mit einem älteren installiert die App die Vulkan-Variante und sagt, dass ein neuerer Treiber
 CUDA bringt. Eine früher installierte CUDA-Variante läuft weiter; nach dem Treiber-Update bietet die
 Zeile „Auf die CUDA-Variante wechseln“ an.
@@ -139,6 +144,14 @@ bringt PyTorch 2.14 mit. Ein schon vorhandenes vLLM 0.29.0 läuft weiter, bis �
 wird, und „Zurück auf …“ kehrt zu ihm zurück. Die Schritte für vLLM in WSL2 installieren die
 Linux-Version von vLLM, die vorerst bei 0.29.0 bleibt.
 
+Basalt installiert die App in der Version 0.4.1, unter Linux wie unter Windows, aus dem Archiv der
+Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC. Das Archiv enthält weder eine
+Python-Umgebung noch CUDA-Bibliotheken, deshalb bringt die Installation das Python mit, unter dem
+der Server läuft, seinen PDF-Leser und die CUDA-13-Laufzeitbibliotheken: unter Windows die DLLs neben
+dem Programm, unter Linux die drei Bibliotheken in einem Ordner der Installation, mit dem die Engine
+gestartet wird; der PC braucht also kein eigenes CUDA 13. Basalt ist eine Verwandte von Strata für
+eine einzige Karte: die NVIDIA-Blackwell-Karte und sonst keine.
+
 ## Neuere, ungetestete Versionen
 
 Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen anbieten“**, dass die App
@@ -148,5 +161,5 @@ angepinnt; ein Angebot wird nie von selbst installiert.
 ## Wenn eine Engine kein Modell im Angebot hat
 
 „Kein Modell im Angebot“ heißt: Für diese Engine hat Inference Brain auf diesem PC kein Modell zum
-Herunterladen (zum Beispiel PolyStrata und NInfer). Ein Modell dafür wird unter „Modelle“ mit „Modell
+Herunterladen (zum Beispiel PolyStrata, NInfer und Basalt). Ein Modell dafür wird unter „Modelle“ mit „Modell
 hinzufügen“ selbst eingetragen: siehe [Modelle hinzufügen](adding-models.md).

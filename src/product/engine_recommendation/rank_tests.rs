@@ -61,10 +61,12 @@ fn fastest(build: &str, tokens_per_second: f64) -> Reason {
     }
 }
 
-const DECLARED_ON_NVIDIA: [&str; 7] = [
+const DECLARED_ON_NVIDIA: [&str; 8] = [
     "strata",
     "polystrata",
     "edge0",
+    // Basalt offloads experts too, on its one card architecture and with a model format of its own.
+    "basalt",
     "ninfer",
     "llama-cpp",
     "vllm",
@@ -121,6 +123,11 @@ fn a_reason_is_a_strength_or_a_measurement_and_a_caution_is_kept_apart() {
         codes("polystrata"),
         (vec![Reason::MoeOffload], vec![Reason::PreparedModels])
     );
+    assert_eq!(
+        codes("basalt"),
+        (vec![Reason::MoeOffload], vec![Reason::OwnModelFormat]),
+        "the pack format is the caution, the offload the strength"
+    );
     // No engine says "uses the graphics card": it tells one card from another nothing.
     for rank in &ranking.engines {
         assert!(!format!("{:?}", rank.reasons).contains("UsesGpu"));
@@ -141,12 +148,14 @@ fn every_engine_is_listed_with_the_way_it_gets_onto_the_pc() {
         InstallRoute::Automatic
     );
     assert_eq!(engine(&ranking, "edge0").route, InstallRoute::Automatic);
+    // Basalt's maker publishes a binary for both systems, so it is installed, not built.
+    assert_eq!(engine(&ranking, "basalt").route, InstallRoute::Automatic);
     let places = ranking
         .engines
         .iter()
         .map(|engine| engine.place)
         .collect::<Vec<_>>();
-    assert_eq!(places, [1, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(places, [1, 2, 3, 4, 5, 6, 7, 8]);
 }
 
 #[test]
@@ -162,7 +171,8 @@ fn too_little_system_memory_takes_the_offload_engines_off_the_top_and_says_why()
             "freetoken",
             "strata",
             "polystrata",
-            "edge0"
+            "edge0",
+            "basalt"
         ]
     );
     let strata = engine(&ranking, "strata");
@@ -184,7 +194,7 @@ fn an_amd_card_leaves_the_nvidia_engines_unavailable_and_llama_cpp_on_top() {
     let needs_nvidia = InstallRoute::Unavailable(Unavailable::NeedsGpu {
         vendors: vec![GpuVendor::Nvidia],
     });
-    for backend in ["vllm", "ninfer", "strata", "polystrata"] {
+    for backend in ["vllm", "ninfer", "strata", "polystrata", "basalt"] {
         let rank = engine(&ranking, backend);
         assert_eq!(rank.route, needs_nvidia, "{backend}");
         assert!(
@@ -205,7 +215,10 @@ fn an_amd_card_leaves_the_nvidia_engines_unavailable_and_llama_cpp_on_top() {
         .iter()
         .map(|engine| engine.route.is_available())
         .collect::<Vec<_>>();
-    assert_eq!(usable, [true, true, false, false, false, false, false]);
+    assert_eq!(
+        usable,
+        [true, true, false, false, false, false, false, false]
+    );
 }
 
 #[test]
@@ -308,6 +321,7 @@ fn a_measurement_reorders_only_the_engines_it_compared_inside_the_slots_they_hel
             "strata",
             "polystrata",
             "edge0",
+            "basalt",
             "ninfer",
             "vllm",
             "llama-cpp",
@@ -348,6 +362,7 @@ fn two_groups_that_share_no_model_do_not_mix_their_shares() {
             "strata",
             "polystrata",
             "edge0",
+            "basalt",
             "ninfer",
             "llama-cpp",
             "freetoken",
@@ -370,6 +385,7 @@ fn a_measurement_that_puts_llama_cpp_ahead_of_strata_trades_their_slots_only() {
             "llama-cpp",
             "polystrata",
             "edge0",
+            "basalt",
             "ninfer",
             "strata",
             "vllm",

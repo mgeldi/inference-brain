@@ -1,6 +1,6 @@
 # Inference Brain
 
-Inference Brain is an inference manager: like LM Studio, but with seven engines under the hood
+Inference Brain is an inference manager: like LM Studio, but with eight engines under the hood
 instead of one. It looks at your PC, recommends a model and an engine that fit it, and one button
 downloads, installs and starts both. Every model you have is then reachable through one
 OpenAI-compatible address that switches models on the fly, which a single engine cannot do.
@@ -32,7 +32,8 @@ on the graphics card and how much in system memory.
 
 **Engines shows every engine in one place:** which are installed, which version the app
 installs, and a link to each project. Engines are installed one by one and only when you ask; in
-this picture all seven are installed. The table [below](#the-seven-engines) has the same overview.
+this picture all seven that had been verified here are installed. The table
+[below](#the-eight-engines) has the same overview.
 
 ![The Engines screen with all seven engines installed, their builds and versions](docs/images/engines.png)
 
@@ -135,7 +136,7 @@ tens of seconds. Which request fields and routes work beyond chat completions de
 that runs. More: [client integrations](docs/integrations/README.md) and
 [the routed switch](docs/operation.md#the-routed-switch-on-the-public-inference-port).
 
-## The seven engines
+## The eight engines
 
 | Engine | Tier | Good for | On Windows with an NVIDIA card | On Linux, the app installs it as |
 | --- | --- | --- | --- | --- |
@@ -146,17 +147,22 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 | [FreeToken](https://github.com/FlashML-org/FreeToken) | Preview | Small, frugal models from a local folder | Installed, started, answered | Pinned packages in its own Python environment |
 | [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Preview | Single-file GGUF models behind Strata's server | Installed, started, answered | Built on the PC from pinned source |
 | [NInfer](https://github.com/Neroued/ninfer) | Preview | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered | Built on the PC from pinned source (RTX 5090 only) |
+| [Basalt](https://github.com/jesdga95/basalt) | Preview | One `.basalt` pack per model on an NVIDIA Blackwell card, experts in system memory | Pinned recipe and adapter; never installed or run on Windows | Release archives and NVIDIA's CUDA 13 libraries (Blackwell card needed) |
 
 Core engines are set up with a model by one button, started and measured. Preview engines ("Vorschau"
 in the German window) run, are less tested and mostly need a model of your own; the app tags them
 and hides none.
 
-All seven were set up through the app and answered through the endpoint on one Windows 11 PC with an
-NVIDIA RTX 5090. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
+Seven of the eight were set up through the app and answered through the endpoint on one Windows 11
+PC with an NVIDIA RTX 5090. Basalt is the eighth and is not among them: its recipe, adapter and
+model format are pinned to release 0.4.1 and were run on Linux only (installed by the app in 44 s on
+one RTX 5090, then chat, streaming, the Anthropic route, an image, a switch between its two published
+packs and an unload, 2026-11-18); on Windows they are compiled and linted, never run, so its row says
+so where the others state what was measured. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 
-On Linux all seven engines install from the app. llama.cpp, Strata, vLLM and FreeToken come from their
-makers' releases or pinned packages; Edge0, PolyStrata and NInfer, which publish no Linux binary, are built
+On Linux all eight engines install from the app. llama.cpp, Strata, vLLM, FreeToken and Basalt come
+from their makers' releases or pinned packages; Edge0, PolyStrata and NInfer, which publish no Linux binary, are built
 on the PC from a source pinned by SHA-256, with the PC's own CUDA Toolkit, CMake, Ninja and compiler.
 The app installs none of those tools, and an install on a PC without them is refused before anything is
 downloaded ([how](docs/backend-installers.md#engines-built-from-source-on-linux)). The table's Windows

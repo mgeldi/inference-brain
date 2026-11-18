@@ -846,6 +846,7 @@ export const en = {
       strata: { name: 'Strata', desc: 'Very large MoE models with offloading' },
       polystrata: { name: 'PolyStrata', desc: 'Single-file MoE models with offloading' },
       edge0: { name: 'Edge0', desc: 'Edge0’s 145B and 120B MoE models on their own engine' },
+      basalt: { name: 'Basalt', desc: 'Models in one file, experts in system memory' },
       ninfer: { name: 'NInfer', desc: 'Own formats, fast on one GPU' },
       vllm: { name: 'vLLM', desc: 'Many parallel requests, GPU only' },
       /** Its install brings CUDA 13 wheels on Linux (the `[accel]` extra) and on Windows: no CPU-only build. */
@@ -870,6 +871,7 @@ export const en = {
       gguf_pack: 'GGUF plus compatible pack, MTP, tokenizer and expert profile',
       gguf_single: 'Single-file GGUF (split shards allowed) plus tokenizer',
       edge0_folder: 'Released Edge0 model folder, used as provided',
+      basalt_pack: 'Basalt model file (.basalt) with its tokenizer, chat template and drafter',
     },
     summary: {
       ready: { one: '{count} build ready', other: '{count} builds ready' },
@@ -1339,6 +1341,13 @@ export const en = {
         'Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.',
       edge0LinuxRuntimeOnly:
         'Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. The Edge0 model folder is a separate download of about 98 GB.',
+      baselineBlackwellOnly: 'Basalt runs on an NVIDIA Blackwell card (compute capability 12.0) only, and says so when it is started on anything else.',
+      baselineLinux:
+        'Linux on a 64-bit PC and an NVIDIA Blackwell card (compute capability 12.0) with driver 580.95.05 or newer. Inference Brain installs the CUDA 13.5 runtime libraries alongside Basalt.',
+      baselineWindows:
+        'Windows on a 64-bit PC and an NVIDIA Blackwell card (compute capability 12.0) with an R580 or newer driver. Inference Brain installs the CUDA 13.5 runtime DLLs alongside Basalt.',
+      baselinePython:
+        'The install brings the Python that Basalt’s server runs under. No CUDA toolkit, compiler or administrator rights are needed, and no model is downloaded or started.',
       pythonVersion: 'Python {from} to {to} must be installed on this PC.',
     },
   },

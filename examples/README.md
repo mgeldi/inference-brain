@@ -11,6 +11,7 @@ installation, or hardware tuning:
 | [freetoken.models.toml](freetoken.models.toml) | FreeToken virtualenv Python and a supported model directory |
 | [strata.models.toml](strata.models.toml) | Python, compatible Strata checkout/engine, GGUF, prepared pack and MTP artifacts |
 | [edge0.models.toml](edge0.models.toml) | `edge0-infer` with its `edge0-strata` folder (the Windows release or a source build) and a released Edge0 model folder |
+| [basalt.models.toml](basalt.models.toml) | Installed `basalt` (the release archive's `bin/`, with the `python/` of its `requirements.txt` beside it) on an NVIDIA Blackwell card, and a published `.basalt` pack, which is the whole model |
 | [schema-v2.models.toml](schema-v2.models.toml) | Installed `llama-server` and a GGUF; shows `schema = 2` and a row's `[models.profile]` table instead of a hand-multiplied `context` |
 
 Copy the chosen example to your working catalog, then edit it for your model:

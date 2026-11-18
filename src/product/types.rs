@@ -231,7 +231,9 @@ impl From<VisionSwitch> for VisionSwitchWord {
             VisionSwitch::ProjectorKey { .. }
             | VisionSwitch::ProjectorAndFlag { .. }
             | VisionSwitch::ProjectorInTemplate(_) => Self::Projector,
-            VisionSwitch::Flag { .. } => Self::Flag,
+            // One flag states the images, and the weights carry the reader: NInfer's bare flag and
+            // Basalt's flag with the engine's word for the mode.
+            VisionSwitch::Flag { .. } | VisionSwitch::FlagWithValue { .. } => Self::Flag,
             VisionSwitch::Own => Self::Own,
             VisionSwitch::None => Self::None,
         }
@@ -465,6 +467,9 @@ pub enum ModelFormat {
     GgufSingle,
     /// A released Edge0 model folder, used as provided (Edge0).
     Edge0Folder,
+    /// Basalt's own single pack file: weights, tokenizer, chat template, drafter and vision
+    /// projector in one `.basalt` file, read where it lies (Basalt).
+    BasaltPack,
 }
 
 impl ModelFormat {
@@ -478,6 +483,7 @@ impl ModelFormat {
             Self::GgufPack => "gguf_pack",
             Self::GgufSingle => "gguf_single",
             Self::Edge0Folder => "edge0_folder",
+            Self::BasaltPack => "basalt_pack",
         }
     }
 }

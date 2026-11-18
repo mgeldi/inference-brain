@@ -231,7 +231,7 @@ test.describe('engines_are_called_by_their_names', () => {
   test('the list says PolyStrata, never "Strata · polystrata", and an adoption of it carries that name', async ({ page }) => {
     const dialog = await open(page, 'scenario=empty&lang=en');
     await dialog.getByRole('combobox', { name: 'Engine' }).click();
-    await expect(page.getByRole('option')).toHaveText(['llama.cpp', 'Strata', 'PolyStrata', 'Edge0', 'NInfer', 'vLLM', 'FreeToken']);
+    await expect(page.getByRole('option')).toHaveText(['llama.cpp', 'Strata', 'PolyStrata', 'Edge0', 'Basalt', 'NInfer', 'vLLM', 'FreeToken']);
     await page.getByRole('option', { name: 'PolyStrata', exact: true }).click();
     await expect(dialog.getByRole('combobox', { name: 'Engine' })).toContainText('PolyStrata');
     await pickFolder(page, dialog, '/opt/engines/empty');

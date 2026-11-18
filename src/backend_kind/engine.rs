@@ -26,6 +26,9 @@ pub(crate) enum EngineFamily {
     FreeToken,
     Strata,
     Edge0,
+    /// Basalt's `basalt serve`, a fork of Strata for Blackwell cards, with a Python server of its
+    /// own in front of the engine.
+    Basalt,
 }
 
 impl EngineFamily {
@@ -38,6 +41,7 @@ impl EngineFamily {
             Self::FreeToken => "freetoken",
             Self::Strata => "strata",
             Self::Edge0 => "edge0",
+            Self::Basalt => "basalt",
         }
     }
 }
@@ -292,6 +296,7 @@ impl BackendKind {
             Self::Strata => &capabilities::STRATA_SPEC,
             Self::PolyStrata => &capabilities::POLYSTRATA_SPEC,
             Self::Edge0 => &super::edge0::EDGE0_SPEC,
+            Self::Basalt => &super::basalt::BASALT_SPEC,
         }
     }
 }
@@ -399,6 +404,7 @@ mod tests {
             ),
             (BackendKind::PolyStrata, none),
             (BackendKind::Edge0, none),
+            (BackendKind::Basalt, none),
         ];
         assert_eq!(expected.map(|(kind, _)| kind), BackendKind::ALL);
         for (kind, hooks) in expected {
@@ -537,6 +543,7 @@ mod tests {
                 (EngineFamily::Strata, None),
                 (EngineFamily::Strata, Some("poly")),
                 (EngineFamily::Edge0, None),
+                (EngineFamily::Basalt, None),
             ]
         );
     }

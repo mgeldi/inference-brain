@@ -25,7 +25,12 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+mod basalt;
+mod basalt_ledger;
 mod error;
+use basalt::basalt_accounts;
+pub(crate) use basalt::parse_basalt_metrics;
+use basalt_ledger::{BasaltAccounts, BasaltLedger};
 pub(crate) use error::PerformanceError;
 
 const LLAMA_METRIC_PREFIX: &str = "llamacpp:";
@@ -206,8 +211,8 @@ pub(crate) struct PerformanceSessionIdentity {
 #[derive(Clone, Debug)]
 enum PerformanceSessionSource {
     /// A backend endpoint polled over HTTP: llama.cpp's `/metrics`, FreeToken's `/v1/stats`
-    /// (JSON) or Strata's `/metrics` (live rates, totals and its own record of each finished
-    /// request). The strategy says which and how to read it.
+    /// (JSON), Strata's or Basalt's `/metrics` (live rates, totals and its own record of each
+    /// finished request). The strategy says which and how to read it.
     Polled(TelemetryStrategy),
     NinferRequestLog(Box<NinferLogCollector>),
     Unavailable {
@@ -230,7 +235,8 @@ impl PreparedPerformanceSession {
         match strategy {
             TelemetryStrategy::LlamaCppMetrics
             | TelemetryStrategy::FreeTokenStats
-            | TelemetryStrategy::StrataMetrics => Some(Self {
+            | TelemetryStrategy::StrataMetrics
+            | TelemetryStrategy::BasaltMetrics => Some(Self {
                 source: PerformanceSessionSource::Polled(strategy),
             }),
             TelemetryStrategy::NinferRequestLog | TelemetryStrategy::Unavailable(_) => None,
@@ -267,6 +273,7 @@ impl PreparedPerformanceSession {
             cached_poll_in_flight: None,
             freetoken_requests: FreeTokenRequests::default(),
             strata_requests: RecentRequests::default(),
+            basalt_ledger: BasaltLedger::default(),
         }
     }
 }
@@ -286,6 +293,9 @@ pub(crate) struct PerformanceSession {
     /// Strata serves its last dozen requests with every reading; this ring keeps the ones
     /// seen across readings, up to the RECENT cap.
     strata_requests: RecentRequests,
+    /// The times and drafts Basalt's request records add up to, each record counted once across
+    /// readings.
+    basalt_ledger: BasaltLedger,
 }
 
 /// One observation of a session, made of copies so that it can run without the supervisor lock:
@@ -304,6 +314,7 @@ pub(crate) struct PerformanceObservation {
     result: Result<PerformanceSnapshot, PerformanceError>,
     polled_ninfer_collector: Option<Box<NinferLogCollector>>,
     freetoken_completions: Option<FreeTokenCompletions>,
+    basalt_accounts: Option<BasaltAccounts>,
 }
 
 #[derive(Clone, Debug)]
@@ -378,6 +389,15 @@ where
                 .and_then(|body| parse_strata_metrics(&body));
             PerformanceObservation::of(identity, ticket, result)
         }
+        TelemetryStrategy::BasaltMetrics => {
+            let body = fetch_backend_body(identity.port, "/metrics");
+            let basalt_accounts = body.as_deref().ok().and_then(basalt_accounts);
+            let result = body.and_then(|body| parse_basalt_metrics(&body));
+            PerformanceObservation {
+                basalt_accounts,
+                ..PerformanceObservation::of(identity, ticket, result)
+            }
+        }
         TelemetryStrategy::LlamaCppMetrics => {
             let result = fetch_backend_body(identity.port, "/metrics")
                 .and_then(|metrics| parse_llama_metrics(&metrics));
@@ -406,6 +426,7 @@ impl PerformanceObservation {
             result,
             polled_ninfer_collector: None,
             freetoken_completions: None,
+            basalt_accounts: None,
         }
     }
 }
@@ -511,6 +532,7 @@ impl PerformanceSession {
             result,
             polled_ninfer_collector,
             freetoken_completions,
+            basalt_accounts,
         } = observation;
         if self.identity != identity {
             return false;
@@ -523,12 +545,18 @@ impl PerformanceSession {
         }
 
         match result {
-            Ok(snapshot) => self.apply_success(
-                snapshot,
-                ticket,
-                polled_ninfer_collector,
-                freetoken_completions,
-            ),
+            Ok(mut snapshot) => {
+                // The ledger counts each record once, whatever the order the readings arrive in.
+                if let Some(accounts) = basalt_accounts {
+                    self.basalt_ledger.fill(accounts, &mut snapshot);
+                }
+                self.apply_success(
+                    snapshot,
+                    ticket,
+                    polled_ninfer_collector,
+                    freetoken_completions,
+                )
+            }
             Err(error) => self.apply_failure(error, ticket),
         }
     }
@@ -610,7 +638,9 @@ impl PerformanceSession {
         }
         if matches!(
             self.source,
-            PerformanceSessionSource::Polled(TelemetryStrategy::StrataMetrics)
+            PerformanceSessionSource::Polled(
+                TelemetryStrategy::StrataMetrics | TelemetryStrategy::BasaltMetrics
+            )
         ) {
             self.strata_requests
                 .merge_newest_first(std::mem::take(&mut snapshot.recent_requests));
@@ -2473,6 +2503,10 @@ fn current_phase(current: &PerformanceCurrent) -> Option<&'static str> {
     }
 }
 
+#[cfg(test)]
+mod basalt_figures_tests;
+#[cfg(test)]
+mod basalt_tests;
 #[cfg(test)]
 mod error_tests;
 #[cfg(test)]

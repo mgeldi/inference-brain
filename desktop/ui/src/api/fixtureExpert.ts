@@ -44,7 +44,7 @@ export interface ExpertOptions {
   readonly sparse?: boolean;
   /** The scenario's model is a Strata row: with its arguments set, or bare. `null` leaves it what the scenario says. */
   readonly strata?: StrataMode | null;
-  /** The scenario's model is a row of another engine (`?engine=vllm`, `ninfer`, `freetoken`, `polystrata`, `edge0`): the library's own knobs of that engine. */
+  /** The scenario's model is a row of another engine (`?engine=vllm`, `ninfer`, `freetoken`, `polystrata`, `edge0`, `basalt`): the library's own knobs of that engine. */
   readonly engine?: FixtureEngine | null;
   /** The scenario's model reaches further than its file's 256K, or says what it does not (`?reach=offered|native|unlisted|hand`, `fixtureReach.ts`). */
   readonly reach?: ReachKind | null;

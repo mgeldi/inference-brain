@@ -1,0 +1,68 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+# Basalt 0.4.1 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
+# 12.0) and driver 580.95.05 or newer. The install puts the release, its `data/` folder, its Python
+# and the CUDA 13 runtime libraries it needs under `runtimes/basalt/`, and the launch names that
+# Python to the server and the libraries' folder to the loader; a `.basalt` file is one file that
+# holds the weights, the tokenizer, the chat template, the drafter and the vision projector, so
+# nothing else is named. `--max-context` is written from each row's `context`, and `--gpu 0` is the
+# card the host names.
+[settings]
+default_model = "qwen38-27b"
+fallback_model = "qwen38-27b"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.basalt]
+kind = "basalt"
+# The install unpacks the release under `runtimes/basalt/`, keeping the archive's own `bin/` and
+# `data/` beside each other; `python/` beside them holds the interpreter the server runs under.
+program = "runtimes/basalt/bin/basalt"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "qwen38-27b"
+display_name = "Qwen3.8 27B QUASAR NVFP4"
+file = "Qwen3.8-27B-QUASAR-NVFP4.basalt"
+alias = "qwen38_27b"
+served_model_id = "qwen38_27b"
+purpose = "general"
+context = 196608
+quant = "NVFP4"
+kv = "int8"
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+hint = "The published 27B pack (21.1 GB, 16.0 GiB on the card); one file holds the weights, the tokenizer, the template, the drafter and the vision projector. Measured 2026-11-18 on an RTX 5090 (32 GB, 1.5 GiB of it used by the desktop), Basalt 0.4.1, --kv int8, --vision dynamic: --max-context 196608 with --parallel 2 and --vram-reserve-mib 2048 was ready in 5.3 s and held 25.0 GiB of the card. At 262144 the engine refused the start (exit 1, \"lower --max-context or --parallel\") with 4 slots and with 2, with a reserve of 2717 and of 2048 MiB and with --vision off, although its own two figures said the sessions fit."
+args = [
+  "--kv", "int8",
+  "--parallel", "2",
+  "--vram-reserve-mib", "2048",
+  "--gpu", "0",
+  "--vision", "dynamic",
+]
+
+[[models]]
+key = "qwen38-fn"
+display_name = "Qwen3.8 Flash-Next NVFP4 DQ6_K"
+file = "Qwen3.8-FN-NVFP4-DQ6_K.basalt"
+alias = "qwen38_fn"
+served_model_id = "qwen38_fn"
+purpose = "general"
+context = 65536
+quant = "NVFP4"
+kv = "int8"
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+hint = "A Flash-Next pack: eleven are published, 65 to 179 GiB, this is the default. Measured 2026-11-18 on an RTX 5090 with 91 GiB of RAM at --kv int8: the cache reached 7.8 GiB of the card at 262144 with two full-context slots. Raise --vram-reserve-mib and pin --expert-cache on a busy card."
+args = [
+  "--kv", "int8",
+  "--expert-cache", "auto",
+  "--vram-reserve-mib", "2048",
+  "--gpu", "0",
+  "--vision", "dynamic",
+]

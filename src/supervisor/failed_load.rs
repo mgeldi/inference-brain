@@ -18,6 +18,7 @@
 use super::Supervisor;
 use crate::hibernation::{Phase, RememberedTarget};
 use crate::launcher::fallback_request;
+use crate::sync::LockExt;
 
 /// The launch the gate was waiting for when its process exited: the gate still `Loading` or
 /// `Waking` on it, so it never became ready.
@@ -78,5 +79,22 @@ impl Supervisor {
             self.publish_routing_view();
         }
         parked
+    }
+}
+
+impl Supervisor {
+    /// The reason the engine of the primary launch gave for refusing its start, when it gave one
+    /// (`readiness::StartupProgress::observe_refusal`): the text the events of an exit carry, so a
+    /// model that stopped before it served says why.
+    pub(super) fn start_refusal(&self) -> Option<String> {
+        let startup = self.primary.startup.as_ref()?;
+        startup.lock_recover().refusal().map(str::to_owned)
+    }
+
+    /// ` reason=<text>` for the message of an event about the primary's exit, or nothing when the
+    /// engine stated none.
+    pub(super) fn refusal_suffix(&self) -> String {
+        self.start_refusal()
+            .map_or_else(String::new, |reason| format!(" reason={reason}"))
     }
 }

@@ -3,8 +3,8 @@
 //! state, so the UI never has to guess why a busy model shows nothing.
 use super::BackendKind;
 use super::telemetry::{
-    FREETOKEN_STATS_SOURCE, LLAMA_METRICS_SOURCE, NINFER_REQUEST_LOG_SOURCE, STRATA_METRICS_SOURCE,
-    TelemetryGap, TelemetryStrategy,
+    BASALT_METRICS_SOURCE, FREETOKEN_STATS_SOURCE, LLAMA_METRICS_SOURCE, NINFER_REQUEST_LOG_SOURCE,
+    STRATA_METRICS_SOURCE, TelemetryGap, TelemetryStrategy,
 };
 
 /// A stable machine word: lower-case ASCII, digits and the given separator, starting with a letter.
@@ -56,6 +56,7 @@ fn a_strategy_with_a_source_never_has_a_gap_and_the_other_way_round() {
         TelemetryStrategy::NinferRequestLog,
         TelemetryStrategy::FreeTokenStats,
         TelemetryStrategy::StrataMetrics,
+        TelemetryStrategy::BasaltMetrics,
     ] {
         assert!(strategy.source().is_some(), "{strategy:?}");
         assert_eq!(strategy.gap(), None, "{strategy:?}");
@@ -90,6 +91,7 @@ fn the_source_words_are_the_ones_the_telemetry_document_has_always_used() {
         (TelemetryStrategy::NinferRequestLog, "ninfer-request-log"),
         (TelemetryStrategy::FreeTokenStats, "freetoken-stats"),
         (TelemetryStrategy::StrataMetrics, "strata-metrics"),
+        (TelemetryStrategy::BasaltMetrics, "basalt-metrics"),
     ];
     for (strategy, word) in words {
         assert_eq!(strategy.source(), Some(word));
@@ -98,6 +100,7 @@ fn the_source_words_are_the_ones_the_telemetry_document_has_always_used() {
     assert_eq!(NINFER_REQUEST_LOG_SOURCE, "ninfer-request-log");
     assert_eq!(FREETOKEN_STATS_SOURCE, "freetoken-stats");
     assert_eq!(STRATA_METRICS_SOURCE, "strata-metrics");
+    assert_eq!(BASALT_METRICS_SOURCE, "basalt-metrics");
 }
 
 #[test]

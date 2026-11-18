@@ -841,6 +841,7 @@ export const de: Catalog = {
       strata: { name: 'Strata', desc: 'Sehr große MoE-Modelle mit Auslagerung' },
       polystrata: { name: 'PolyStrata', desc: 'MoE-Modelle in einer Datei mit Auslagerung' },
       edge0: { name: 'Edge0', desc: 'Die MoE-Modelle 145B und 120B von Edge0 auf eigener Engine' },
+      basalt: { name: 'Basalt', desc: 'Modelle in einer Datei, Experten im Arbeitsspeicher' },
       ninfer: { name: 'NInfer', desc: 'Eigene Formate, schnell auf einer GPU' },
       vllm: { name: 'vLLM', desc: 'Viele parallele Anfragen, nur GPU' },
       freetoken: { name: 'FreeToken', desc: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte' },
@@ -864,6 +865,7 @@ export const de: Catalog = {
       gguf_pack: 'GGUF plus passendes Pack, MTP, Tokenizer und Expertenprofil',
       gguf_single: 'Einzelne GGUF-Datei (geteilte Teile erlaubt) plus Tokenizer',
       edge0_folder: 'Veröffentlichter Edge0-Modellordner, unverändert',
+      basalt_pack: 'Basalt-Modelldatei (.basalt) mit Tokenizer, Chat-Vorlage und Drafter',
     },
     summary: {
       ready: { one: '{count} Build bereit', other: '{count} Builds bereit' },
@@ -1337,6 +1339,13 @@ export const de: Catalog = {
         'Inference Brain lädt den Quellcode der Engine herunter und baut ihn auf diesem PC. Das dauert einige Minuten und lastet alle Prozessorkerne aus. Die Engine nutzt danach die CUDA-Bibliotheken dieses Toolkits; es muss deshalb installiert bleiben.',
       edge0LinuxRuntimeOnly:
         'Inference Brain baut edge0-infer und dessen Engine edge0-strata, installiert aber kein Modell. Der Edge0-Modellordner ist ein eigener Download von etwa 98 GB.',
+      baselineBlackwellOnly: 'Basalt läuft nur auf einer NVIDIA-Blackwell-Grafikkarte (Compute-Fähigkeit 12.0) und sagt das auch, wenn es auf einer anderen gestartet wird.',
+      baselineLinux:
+        'Linux auf einem 64-Bit-PC und eine NVIDIA-Blackwell-Grafikkarte (Compute-Fähigkeit 12.0) mit Treiber 580.95.05 oder neuer. Inference Brain installiert die CUDA-13.5-Laufzeitbibliotheken zusammen mit Basalt.',
+      baselineWindows:
+        'Windows auf einem 64-Bit-PC und eine NVIDIA-Blackwell-Grafikkarte (Compute-Fähigkeit 12.0) mit einem Treiber der Serie R580 oder neuer. Inference Brain legt die CUDA-13.5-Laufzeit-DLLs neben Basalt.',
+      baselinePython:
+        'Die Installation bringt das Python mit, unter dem Basalts Server läuft. CUDA-Toolkit, Compiler oder Administratorrechte sind nicht nötig; ein Modell wird nicht heruntergeladen oder gestartet.',
       pythonVersion: 'Auf diesem PC muss Python {from} bis {to} installiert sein.',
     },
   },

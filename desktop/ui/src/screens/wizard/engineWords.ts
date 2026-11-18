@@ -28,6 +28,8 @@ export function cardDescription(i18n: I18n, card: Pick<EngineCard, 'backend' | '
       return i18n.t('wizard.engine.strata');
     case 'edge0':
       return i18n.t('wizard.engine.edge0');
+    case 'basalt':
+      return i18n.t('wizard.engine.basalt');
     case 'ninfer':
       return i18n.t('wizard.engine.ninfer');
     case 'vllm':

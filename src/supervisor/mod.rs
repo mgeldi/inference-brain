@@ -645,6 +645,7 @@ impl Supervisor {
             BackendKind::Strata => "strata".to_string(),
             BackendKind::PolyStrata => "polystrata".to_string(),
             BackendKind::Edge0 => "edge0".to_string(),
+            BackendKind::Basalt => "basalt".to_string(),
         });
     }
 

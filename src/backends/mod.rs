@@ -17,6 +17,7 @@
 //! spawn.
 
 pub(crate) mod adapter;
+pub(crate) mod basalt;
 pub(crate) mod builds;
 pub(crate) mod common;
 pub(crate) mod edge0;

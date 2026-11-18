@@ -18,6 +18,7 @@ use crate::backend_kind::BackendKind;
 use crate::backends::adapter::adapter;
 use std::path::PathBuf;
 
+mod basalt;
 mod edge0;
 mod error;
 mod gpu_stack;
@@ -124,6 +125,8 @@ pub(crate) fn find_on(
         BackendKind::Strata if platform == ProductPlatform::Windows => strata::windows_plan(facts),
         BackendKind::Edge0 if platform == ProductPlatform::Windows => edge0::windows_plan(facts),
         BackendKind::Edge0 if platform == ProductPlatform::Linux => linux_source::edge0(facts),
+        BackendKind::Basalt if platform == ProductPlatform::Linux => basalt::linux_plan(facts),
+        BackendKind::Basalt if platform == ProductPlatform::Windows => basalt::windows_plan(facts),
         kind => Err(RecipeError::NoInstaller {
             backend: kind.as_str(),
             platform,
@@ -152,6 +155,9 @@ pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&
         (BackendKind::NInfer, ProductPlatform::Linux) => Some(linux_source::NINFER_VERSION),
         (BackendKind::Edge0, ProductPlatform::Linux | ProductPlatform::Windows) => {
             Some(edge0::VERSION)
+        }
+        (BackendKind::Basalt, ProductPlatform::Linux | ProductPlatform::Windows) => {
+            Some(basalt::VERSION)
         }
         (BackendKind::Vllm, ProductPlatform::Linux) => python_lock::pinned_version("vllm"),
         (BackendKind::Vllm | BackendKind::FreeToken, ProductPlatform::Windows) => {
@@ -275,6 +281,16 @@ fn runtime_notes(
         (BackendKind::Edge0, _) => {
             requirements.push(notes::LINUX_RTX_CUDA13.into());
             limitations.push(notes::EDGE0_INSTALLER.into());
+        }
+        (BackendKind::Basalt, ProductPlatform::Linux) => {
+            requirements.push(notes::BASELINE_LINUX.into());
+            limitations.push(notes::BASELINE_BLACKWELL_ONLY.into());
+            limitations.push(notes::BASELINE_PYTHON.into());
+        }
+        (BackendKind::Basalt, ProductPlatform::Windows) => {
+            requirements.push(notes::BASELINE_WINDOWS.into());
+            limitations.push(notes::BASELINE_BLACKWELL_ONLY.into());
+            limitations.push(notes::BASELINE_PYTHON.into());
         }
         _ => {}
     }
@@ -743,6 +759,7 @@ fn formats(kind: BackendKind) -> Vec<ModelFormat> {
         BackendKind::Strata => ModelFormat::GgufPack,
         BackendKind::PolyStrata => ModelFormat::GgufSingle,
         BackendKind::Edge0 => ModelFormat::Edge0Folder,
+        BackendKind::Basalt => ModelFormat::BasaltPack,
     }]
 }
 
@@ -772,7 +789,7 @@ mod tests {
     #[test]
     fn every_engine_installs_on_linux_and_the_three_without_a_binary_build_from_source() {
         let matrix = support_matrix_for(&ProductPlatform::Linux);
-        assert_eq!(matrix.len(), 7);
+        assert_eq!(matrix.len(), BackendKind::ALL.len());
         for row in &matrix {
             assert!(
                 row.native_supported && row.install_available,
@@ -794,6 +811,9 @@ mod tests {
         assert!(!support_matrix_for(&ProductPlatform::Other)[0].install_available);
     }
 }
+
+#[cfg(test)]
+mod basalt_tests;
 
 #[cfg(test)]
 mod build_plan_tests;

@@ -1,0 +1,48 @@
+# Measured, not a guarantee: one machine, one session, one cold run of each fixture, no spread
+# measured. The figure below is the decode rate of an almost empty context (the `conv` fixture, a
+# prompt of 38 tokens): what the pack does on this one PC when nothing has piled up in the cache yet,
+# and no statement about a long prompt or another card.
+# Basalt 0.4.1, build d3b7574296, the pack with its DFlash 2 block drafter inside and drafting on at the
+# engine's default, fp16 KV cache.
+# Linux, 2026-11-18: one RTX 5090 (32 GB) at a 480 W limit, Ryzen 7 9800X3D, 91 GiB of system
+# memory. The memory the pack holds when it is ready is the floor in `pairs/candidates.toml`
+# (16.0 GiB on the card, 2.4 GiB of page-locked system memory).
+# The 91 GiB is no class of this figure: a pack's class of system memory is its own floor
+# (`measured_for_pack`, `pairs/own_pack.rs`), so the figure holds for every PC that meets the
+# pack's floors on a card of this class (within a factor of two of 32 GB, one card). The pack keeps
+# everything but 2.4 GiB of token embedding on the card, so its decode speed does not depend on the
+# amount of system memory; a PC of 32 GiB gets this figure.
+# Method: `basalt-bench` decode fixtures `conv`, `struct` and `prose` (prompts of 38, 98 and 19
+# tokens), one cold run each: conv 232 tokens/s, struct 703, prose 186. Without drafting
+# (`--spec 0`), conv 92 tokens/s. Not measured: a long prompt, int8 KV, other cards.
+id = "measured-qwen38-27b-basalt-rtx5090-basalt-0.4.1"
+label = "Qwen3.8 27B NVFP4 on a 32 GB card, with its drafter"
+summary = "Measured: Qwen3.8 27B NVFP4 as a Basalt pack, one 32 GB Blackwell card, decode of an almost empty context with the drafter on."
+summary_de = "Gemessen: Qwen3.8 27B NVFP4 als Basalt-Pack, eine 32-GB-Blackwell-Karte, Dekodierung eines fast leeren Kontexts mit dem Entwurfsmodell."
+status = "measured"
+
+[model]
+repo = "jesdga/Qwen3.8-27B-Basalt"
+file = "Qwen3.8-27B-QUASAR-NVFP4.basalt"
+quant = "NVFP4"
+size_bytes = 21149505930
+
+[engine]
+backend = "basalt"
+build = "0.4.1"
+flavour = "cuda13"
+
+[knobs]
+kv_cache = "fp16"
+
+[throughput]
+decode_tokens_per_second = 232.0
+
+[provenance]
+measured_on = "2026-11-18"
+hardware = "one 32 GB GPU (GeForce RTX 5090, 480 W limit), Ryzen 7 9800X3D, Linux and 91 GiB of system memory"
+vram_mib = 32607
+gpu_count = 1
+ram_mib = 93184
+backend_revision = "Basalt 0.4.1, build d3b7574296"
+method = "basalt-bench decode fixtures conv, struct, prose (prompts of 38, 98, 19 tokens), drafting on, fp16 KV, one cold run each: conv 232 (the figure), struct 703, prose 186; conv without drafting (--spec 0) 92."

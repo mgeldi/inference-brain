@@ -53,6 +53,18 @@ describe('a file added from disk', () => {
     expect(runtimeFor('C:/models/Qwen3.5-2B-Q4_K_M.gguf', installed, served)).toBe('llama-cpp-b11960');
   });
 
+  it('preselects Basalt for a .basalt file, by the support matrix the daemon serves', async () => {
+    const { loadScenario } = await import('../../../api/fixtureData');
+    const loaded = await loadScenario('windows');
+    const served = loaded.product.support;
+    const installed = [
+      { id: 'llama-cpp-b11960', backend: 'llama-cpp' },
+      { id: 'basalt-0.4.1', backend: 'basalt' },
+    ] as unknown as ProductSnapshot['runtimes'];
+    expect(runtimeFor('C:/models/Qwen3.8-27B.basalt', installed, served)).toBe('basalt-0.4.1');
+    expect(runtimeFor('C:/models/Qwen3.8-27B.BASALT', installed, served)).toBe('basalt-0.4.1');
+  });
+
   it('keeps a dot before a digit in the name of a folder', async () => {
     const { nameFrom } = await import('../addModel');
     expect(nameFrom('C:/models/qwen3-0.6b')).toBe('qwen3-0.6b');

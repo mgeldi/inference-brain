@@ -9,6 +9,13 @@
 //! weight on the card, the experts in system memory, the processor), because a figure measured fully
 //! on a 24 GiB card says nothing about the same model with its experts in memory on a 12 GiB one.
 //!
+//! **A pack of an engine's own format** (a Basalt `.basalt` file) is never estimated: it states no
+//! shape to work the bytes of a token from, so its speed is a measurement of this PC's class or
+//! nothing (`estimated_tps_at`). Its class of system memory is its own floor, not a factor of two
+//! around the rig it was measured on (`measured_for_pack`): the placement has checked the PC against
+//! the floor, so a figure measured on a PC with more memory holds for every PC that meets it, on a
+//! card of the same class.
+//!
 //! **Estimated** is a model of a decoder that waits for memory: every token reads the weights it
 //! works on *and the cache its context has grown to*, at the bandwidth of the memory they sit in, and
 //! pays a fixed cost of its own. The bytes are `active_bytes` and the cache of the working depth
@@ -33,7 +40,7 @@ use super::judge::{self, Pools};
 use super::offer::Offer;
 use super::types::{PairSpeed, Placement, PlacementKind, SpeedClass};
 use super::world::World;
-use crate::product::engine_recommendation::{Evidence, measured_for};
+use crate::product::engine_recommendation::{Evidence, measured_for, measured_for_pack};
 
 /// The bandwidth of system memory, GB/s: **the fallback until this PC's own figure is measured**
 /// (`membw`), which is what the estimate uses as soon as it has one.
@@ -142,12 +149,18 @@ pub(crate) fn estimated_tps(offer: &Offer, placement: &Placement, pools: &Pools)
 /// The rate worked out for `placement` with the cache of `depth` tokens read for every token,
 /// tokens per second: the model of a decoder that waits for memory. Each term is the seconds a
 /// token spends on one pool; `PER_TOKEN_SECONDS` is the token's own cost on top of the waiting.
+/// `None` for a pack of an engine's own format (`own_pack`): it states neither the bytes a token reads
+/// nor a cache, so its speed is a measurement of its class or nothing, and `calibrate` has no
+/// estimate of it to set a figure against.
 pub(crate) fn estimated_tps_at(
     offer: &Offer,
     placement: &Placement,
     pools: &Pools,
     depth: u64,
 ) -> Option<f64> {
+    if offer.is_own_pack() {
+        return None;
+    }
     let active = active_bytes(offer)? as f64;
     if active <= 0.0 {
         return None;
@@ -207,7 +220,13 @@ pub(crate) fn speed_of(offer: &Offer, placement: &Placement, world: &World<'_>) 
         .filter(|figure| !low_ram && same_placement(offer, figure, placement.kind))
         .cloned()
         .collect::<Vec<_>>();
-    if let Some(measured) = measured_for(
+    // A pack's class of system memory is its own floor, which the placement has checked.
+    let measure = if offer.is_own_pack() {
+        measured_for_pack
+    } else {
+        measured_for
+    };
+    if let Some(measured) = measure(
         world.machine,
         &comparable,
         offer.backend,

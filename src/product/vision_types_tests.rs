@@ -140,6 +140,7 @@ fn every_engine_has_one_of_the_four_words() {
             ("strata", json!("projector")),
             ("polystrata", json!("none")),
             ("edge0", json!("projector")),
+            ("basalt", json!("flag")),
         ]
     );
 }

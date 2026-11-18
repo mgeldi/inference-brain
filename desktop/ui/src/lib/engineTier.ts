@@ -3,7 +3,7 @@
 // mostly need a model of their own. Nothing is hidden: a preview engine carries one compact tag.
 
 /** The engines of the preview tier, by backend id (the Engines screen's family ids are the same words). */
-const PREVIEW: ReadonlySet<string> = new Set(['vllm', 'freetoken', 'polystrata', 'ninfer']);
+const PREVIEW: ReadonlySet<string> = new Set(['vllm', 'freetoken', 'polystrata', 'ninfer', 'basalt']);
 
 export type EngineTier = 'core' | 'preview';
 

@@ -69,6 +69,7 @@ repos = [
     "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
     "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
     "ukisai/Swift1.5-Qwen3.8-Flash-Next",
+    "jesdga/Qwen3.8-Flash-Next-Basalt",
 ]
 names = ["Qwen3.8 Flash Next", "Qwen3.8-Flash-Next", "Swift Flash Next"]
 candidates = [
@@ -76,6 +77,7 @@ candidates = [
     "strata-swift-1-5-iq3-xxs",
     "strata-swift-1-5-iq2-xs",
     "strata-unsloth-ud-iq4-xs",
+    "qwen38-flash-next-basalt",
 ]
 
 [[family.reach]]
@@ -110,6 +112,16 @@ source = "https://github.com/Niko1221/Strata/blob/main/docs/DETAILS.md"
 quote = "Long real-document Q&A worked with `yarn` 2 at 421K and `yarn` 4 at 714K (8/8 each), and a 1M-token `yarn` 4 run read end to end. One machine and one quant."
 checked = "2026-11-17"
 note = "The engine's own document, which calls the feature experimental; read at its commit c7757280. A 1M run with factor 4 was measured on one RTX 4080 SUPER with an IQ3_S pack. Where this record speaks the page says the engine's makers call it experimental."
+
+[[family.reach]]
+method = "native"
+max_context = 262144
+engines = ["basalt"]
+basis = "maker"
+source = "https://github.com/jesdga95/basalt/blob/v0.4.1/README.md"
+quote = "Context | up to 262,144 (longer with YaRN)"
+checked = "2026-11-18"
+note = "The Basalt release's own model table (the Flash-Next column), read in the docs of the v0.4.1 release archive; the model guide names the 8,192 default and records runs at 64K and 262,144. Past 262,144 the release allows its own rope pair (`--rope-scaling yarn --rope-scale F`) but states no ceiling for this model, so no record with a maximum extends it on Basalt."
 
 # ---- Qwen3.6 and Qwen3.5 ---------------------------------------------------------------------
 
@@ -369,3 +381,24 @@ source = "https://docs.z.ai/guides/llm/glm-5.3-flash"
 quote = "Context Length 1M ... Text parameters are consistent with GLM-5.3, with support for a 1M-token context window."
 checked = "2026-11-17"
 note = "One million tokens is the model's own length, not an extension: its files state it and carry no rope scaling. The makers state nothing beyond it."
+
+# ---- Qwen3.8 27B: the Basalt pack of the dense 27B --------------------------------------------
+
+[[family]]
+id = "qwen3.8-27b"
+label = "Qwen3.8 27B"
+trained_context = 262144
+architecture = "qwen35"
+repos = ["jesdga/Qwen3.8-27B-Basalt"]
+names = ["Qwen3.8 27B", "Qwen3.8-27B", "Qwen3.8-27B QUASAR NVFP4"]
+candidates = ["qwen38-27b-basalt"]
+
+[[family.reach]]
+method = "native"
+max_context = 262144
+engines = ["basalt"]
+basis = "maker"
+source = "https://github.com/jesdga95/basalt/blob/v0.4.1/docs/models/qwen38-27b.md"
+quote = "Context: `--max-context`, default 8,192, up to the model's 262,144; past it with `--rope-scaling yarn --rope-scale F`"
+checked = "2026-11-18"
+note = "Read in the docs of the v0.4.1 release archive. The pack's architecture id is `qwen35` (the release's word for the dense Qwen3.5, 3.6 and 3.8 models); the row matches this family by its repository alone, and the pack states nothing a product header reads. Past 262,144 the release allows its own rope pair, and its precision document records a YaRN x2 passphrase run over 500,573 tokens but names no ceiling: no record with a maximum extends it on Basalt."

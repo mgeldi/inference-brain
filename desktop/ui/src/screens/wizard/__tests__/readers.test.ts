@@ -51,6 +51,7 @@ describe('what "Choose" asks for after an engine was chosen', () => {
     { backend: 'vllm', model_formats: ['hf_directory'] },
     { backend: 'freetoken', model_formats: ['hf_directory', 'ftw_directory'] },
     { backend: 'ninfer', model_formats: ['ninfer_artifact'] },
+    { backend: 'basalt', model_formats: ['basalt_pack'] },
   ];
 
   it('is a GGUF file with no engine chosen or for an engine that reads one', () => {
@@ -62,6 +63,23 @@ describe('what "Choose" asks for after an engine was chosen', () => {
     expect(pickFor({ support }, 'ninfer')).toBe('ninfer');
     expect(pickFor({ support }, 'vllm')).toBe('folder');
     expect(pickFor({ support }, 'freetoken')).toBe('folder');
+  });
+
+  it('is a .basalt file for Basalt', () => {
+    expect(pickFor({ support }, 'basalt')).toBe('basalt');
+  });
+
+  it('is never a GGUF row in disguise: no engine that reads a GGUF also declares basalt_pack', () => {
+    // `pickFor` checks the GGUF/needsPack branch before the Basalt one, so a row that named a
+    // GGUF code AND `basalt_pack` would be picked as 'gguf' and hide the kind. The product's own
+    // matrix (`formats()` in src/product/recipes.rs) gives each backend one code; the orchestrator
+    // checked every `support` array of desktop/ui/src/api on this worktree: the 16 rows naming
+    // basalt each list exactly ["basalt_pack"], no row pairs basalt_pack with gguf, gguf_pack
+    // or gguf_single. This pins that fact for the fixture the pick tests above use.
+    for (const row of support) {
+      const readsGguf = row.model_formats.includes('gguf') || row.model_formats.includes('gguf_pack');
+      expect(readsGguf && row.model_formats.includes('basalt_pack'), row.backend).toBe(false);
+    }
   });
 });
 

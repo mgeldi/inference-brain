@@ -204,11 +204,11 @@ fn split_repository(repo: &str) -> Result<(&str, &str), ProductError> {
 /// leading `/`, no backslash, no drive or stream colon, no space) that Windows keeps as written (no
 /// device name, no trailing dot). Nothing else becomes a path.
 fn check_file(file: &str) -> Result<(), ProductError> {
-    if !(is_gguf_name(file) || is_folder_file(file)) {
+    if !(is_gguf_name(file) || is_basalt_pack(file) || is_folder_file(file)) {
         return Err(ProductError::from(HfError::UnsafeName {
             name: format!("model file `{file}`"),
-            detail: "only a GGUF file, or a file of a model folder (`.safetensors`, `.json`, \
-                     `.txt`, `.bin`, `.f32`, `.jinja`), is downloaded"
+            detail: "only a GGUF file, a Basalt pack, or a file of a model folder \
+                     (`.safetensors`, `.json`, `.txt`, `.bin`, `.f32`, `.jinja`), is downloaded"
                 .to_owned(),
         }));
     }
@@ -218,6 +218,15 @@ fn check_file(file: &str) -> Result<(), ProductError> {
 /// A path that ends in `.gguf` and is more than that ending.
 fn is_gguf_name(file: &str) -> bool {
     file.ends_with(".gguf") && !file.ends_with("/.gguf") && file != ".gguf"
+}
+
+/// A path that ends in `.basalt`: the one file a Basalt model is (weights, tokenizer, template,
+/// drafter and picture reader inside, as `backend_kind::basalt` states the suffix). The engine
+/// reads the file where it stands and unpacks nothing from it, so the download writes one file and
+/// no sibling of it, as for a GGUF.
+fn is_basalt_pack(file: &str) -> bool {
+    let suffix = crate::backend_kind::basalt::BASALT_PACK_SUFFIX;
+    file.ends_with(suffix) && !file.ends_with(&format!("/{suffix}")) && file != suffix
 }
 
 /// The endings of the files of a model folder: what an engine reading the Hugging Face layout loads
@@ -251,9 +260,11 @@ pub(super) fn is_repository(id: &str) -> bool {
     split_repository(id).is_ok()
 }
 
-/// Whether `name` is a file this client can download: the listing offers only such files.
+/// Whether `name` is a file this client can download: the listing offers only such files. A GGUF,
+/// which every GGUF engine reads, and a Basalt pack, which only Basalt reads, are single weights
+/// files; a folder file is a part of a model folder (vLLM, FreeToken, Edge0).
 pub(super) fn is_downloadable_file(name: &str) -> bool {
-    is_gguf_name(name) && repo_path(name).is_ok()
+    (is_gguf_name(name) || is_basalt_pack(name)) && repo_path(name).is_ok()
 }
 
 /// Whether `file` is a path inside a repository this client can write: the rule the candidate check

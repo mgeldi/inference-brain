@@ -14,6 +14,7 @@ import { hardwareWords } from '../recipes/words';
 import { kText } from '../model-detail/words';
 import { bytesText, commitTightWords } from '../models/words';
 import { backendName } from './engineWords';
+import { shownKind } from './pairs';
 import { MIB_PER_GIB, gbFromMib, placementFromMib } from '../../lib/size';
 
 /** Stands for a part of the compact line that the library did not say. */
@@ -112,7 +113,7 @@ export function memoryWords(i18n: I18n, placement: Placement | null, short = fal
 export function runsOnWords(i18n: I18n, placement: Placement | null, machine: PairMachine | null): string | null {
   if (placement === null) return null;
   const { card_mib: card, ram_mib: ram } = placement;
-  switch (placement.kind) {
+  switch (shownKind(placement)) {
     case 'card':
       if (card === null) return null;
       return i18n.t('wizard.recommend.runsOn.card', { used: gbFromMib(i18n, card), card: gbFromMib(i18n, machine?.card_mib ?? card) });

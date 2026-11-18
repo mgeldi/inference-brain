@@ -65,7 +65,7 @@ with a warning (see below).
 | Answer speed | How fast the answer is written, in tokens per second (a token is about three quarters of a word). See below. |
 | Basis | What the speed rests on: "Measured on the same hardware", "Maintainer's recommendation" or "Estimated". Nothing is measured yet for a 24 GB card with about 48 GB of system memory; the order there (Swift IQ2_XS on top, IQ3_XXS as "Better answers") reads "Estimated". |
 | Memory (context) | How much text the model keeps in view, in tokens. "lowered from … to fit" means the setup chose less so that it fits your card. |
-| Runs on | "Graphics card · X of Y" when it fits the card, "Processor · X of Y system memory" when it runs on the processor. "Low-memory mode" means part of the model is read from the SSD while it answers, which can slow it down. |
+| Runs on | "Graphics card · X of Y" when it fits the card, "X GB graphics card · Y GB system memory" when part of it stands in system memory (the experts of a large model, or the share a Basalt pack pins there from 4 GB), "Processor · X of Y system memory" when it runs on the processor. "Low-memory mode" means part of the model is read from the SSD while it answers, which can slow it down. |
 | Download | How much is downloaded and about how long it takes. "None · the model is on this PC" when it is already here. |
 | Images | Only for a model that can read images. "Reads images (Vision) · picture reader …, in the download" means the setup turns images on and fetches the picture reader with the model; "… picture reader already on this PC" means it is here. "Off at first · …" says why not: with the picture reader the memory would drop from … to …, it does not fit beside the model on this PC, or there is no room on the disk for it. Images can then be switched on on the model's page. A suggestion with images on carries the tag "Images". Edge0's picture reader runs on the processor and takes nothing of the card or of the memory the model needs, so the setup turns images on for an Edge0 suggestion on every PC; only a disk without room for the picture reader leaves them off. |
 | Engine | The engine and whether it "installs by itself" or is already installed. |
@@ -145,9 +145,10 @@ short warning and the figures, such as "Probably does not fit: needs 73 GB of sy
 has 47 GB". They are never recommended. "Set up" asks once; **"Set up anyway"** sets one up, "Cancel"
 leaves it. Such a model may fail to load or be very slow.
 
-Below that you can take a model you already have ("A file you already have": **"Choose a
-file"**, or "Choose a folder" for engines that read folders), or **"Search Hugging Face"** to find
-one. Then press **"Take this model"**.
+Below that you can take a model you already have ("A file you already have"). The picker asks for
+what the engine you chose reads: a GGUF file, a `.ninfer` file, a `.basalt` file or a model folder;
+the button is **"Choose a file"**, or "Choose a folder" for engines that read folders. Or press
+**"Search Hugging Face"** to find one. Then press **"Take this model"**.
 
 **A model of your own for Strata.** Strata starts only models prepared (packed) for it. Inference
 Brain prepares a GGUF file of your own when it is added; for the GSQ-RCO files of ISTA-DASLab and

@@ -14,7 +14,7 @@
 //! This module reads no file and starts nothing; whether the model's own weights can read images
 //! is not the launch's to say.
 
-use super::argv::{has_option, wrapped_flags};
+use super::argv::{has_option, last_stated_value, wrapped_flags};
 use super::plan::LaunchPlan;
 use super::projector::{self, Projector};
 use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
@@ -33,6 +33,11 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
         ),
         VisionSwitch::ProjectorAndFlag { .. } => Some(projector::of(plan) != Projector::None),
         VisionSwitch::Flag { flag } => Some(has_option(&plan.built().args, flag)),
+        // The flag states images with a word of the engine's own that is not its `off`.
+        VisionSwitch::FlagWithValue { flag, off, .. } => Some(
+            last_stated_value(&plan.built().args, flag)
+                .is_some_and(|word| !word.is_empty() && word != off),
+        ),
         VisionSwitch::ProjectorInTemplate(reader) => {
             Some(states_images(reader, &plan.built().args))
         }

@@ -18,6 +18,7 @@ fn only_a_strategy_with_an_endpoint_makes_a_polled_session() {
         TelemetryStrategy::LlamaCppMetrics,
         TelemetryStrategy::FreeTokenStats,
         TelemetryStrategy::StrataMetrics,
+        TelemetryStrategy::BasaltMetrics,
     ] {
         let session = PreparedPerformanceSession::polled(strategy)
             .unwrap_or_else(|| panic!("{strategy:?} has an endpoint"))

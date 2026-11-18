@@ -15,7 +15,9 @@
 //! counts none there: such a pair is on wherever it is offered, and only the disk can say no. So is
 //! a reader that is a program of its own on the processor (`VisionSwitch::reader_on_processor`:
 //! Edge0's, about a gigabyte of system memory and nothing of the card), which is why the pair of
-//! Edge0 145B is on on every class it is offered on.
+//! Edge0 145B is on on every class it is offered on; so is an engine that runs the encoder inside
+//! itself and adds nothing of the card (`VisionSwitch::adds_nothing_to_the_card`: Basalt's
+//! `--vision dynamic`, whose projector lies inside the model file).
 //! The ranking states the decision on the pair (`Pair::vision`), and an `on` pair is the pair with
 //! the reader counted: its card figure and its download include it, so the wizard's bar agrees with
 //! the model's row once it is set up. The chain decides again when it runs (`images_now`), after the
@@ -68,7 +70,7 @@ fn decide(offer: &Offer, room: &Room<'_>, first: &Placed<'_>) -> Option<Decision
     let reader = offer.reader()?;
     let here = room.holds(offer, &reader);
     let switch = offer.backend.capabilities().vision;
-    let off_the_card = switch.reader_on_demand() || switch.reader_on_processor();
+    let off_the_card = switch.reader_on_demand() || switch.adds_nothing_to_the_card();
     let projector = if off_the_card {
         ProjectorBytes::Absent
     } else {
@@ -198,7 +200,12 @@ pub(super) fn images_now(offer: &Offer, facts: &ProductSnapshot) -> ImagesNow {
         models_dir: Some(&facts.paths.models),
         free_disk_bytes: free_disk_bytes(&facts.paths.models),
     };
-    if offer.backend.capabilities().vision.reader_on_processor() {
+    if offer
+        .backend
+        .capabilities()
+        .vision
+        .adds_nothing_to_the_card()
+    {
         return disk_only(offer, &room);
     }
     let Some(placement) = judge::place(offer, &pools) else {

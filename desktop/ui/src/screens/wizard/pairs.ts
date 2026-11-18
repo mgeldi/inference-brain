@@ -178,6 +178,28 @@ export interface BarShape {
 const gb = (mib: number): number => mib / MIB_PER_GB;
 
 /**
+ * From this much system memory beside the card, a pair placed on the card by its floor is also in
+ * system memory for the person who reads it. A pack of an engine's own format is placed by the
+ * floor it states (the library calls it `card`, because the engine places it itself and its row
+ * carries no placement field), and the figure beside the card is what it pins in system memory:
+ * 2.4 GiB of token embedding for one pack, 40.3 GiB for another. The first is the engine's own
+ * overhead, which the product's reserve of system memory (4 GiB at the least) already covers, and
+ * the second is half of the pack.
+ */
+const MEMORY_BESIDE_THE_CARD_MIB = 4096;
+
+/**
+ * Where a placement is to be told: `card` for a model that stands on the card, `processor`, and
+ * `experts_in_memory` for the card and the system memory together, which is also what a pack on the
+ * card with a large pinned share in system memory reads as. The kind the library sent stays what the
+ * one button asks for (`requestOf`); this is only how the placement is worded and drawn.
+ */
+export function shownKind(placement: Placement): Placement['kind'] {
+  if (placement.kind === 'card' && (placement.ram_mib ?? 0) >= MEMORY_BESIDE_THE_CARD_MIB) return 'experts_in_memory';
+  return placement.kind;
+}
+
+/**
  * Where a pair stands against the memory it runs in, at the scale of that memory so that the pairs
  * of one list compare: the card (a model on the card), the system memory (on the processor), or the
  * card and the system memory together with the mark at the end of the card (the experts of a large
@@ -189,7 +211,7 @@ export function barOf(placement: Placement | null, machine: PairMachine | null):
   const ram = placement.ram_mib;
   const cardTotal = machine?.card_mib ?? null;
   const ramTotal = machine?.ram_mib ?? null;
-  switch (placement.kind) {
+  switch (shownKind(placement)) {
     case 'card': {
       if (card === null) return null;
       const scale = gb(Math.max(cardTotal ?? 0, card));

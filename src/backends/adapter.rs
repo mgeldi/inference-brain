@@ -26,6 +26,7 @@ use std::borrow::Cow;
 use std::path::Path;
 use std::sync::LazyLock;
 
+use super::basalt::BasaltAdapter;
 use super::edge0::Edge0Adapter;
 use super::freetoken::FreeTokenAdapter;
 use super::llama_cpp::LlamaCppAdapter;
@@ -315,6 +316,8 @@ static POLYSTRATA: PolyStrataAdapter = PolyStrataAdapter;
 
 static EDGE0: Edge0Adapter = Edge0Adapter;
 
+static BASALT: BasaltAdapter = BasaltAdapter;
+
 /// The adapter of `kind`.
 pub(crate) fn adapter(kind: BackendKind) -> &'static dyn EngineAdapter {
     match kind {
@@ -325,6 +328,7 @@ pub(crate) fn adapter(kind: BackendKind) -> &'static dyn EngineAdapter {
         BackendKind::Strata => &STRATA,
         BackendKind::PolyStrata => &POLYSTRATA,
         BackendKind::Edge0 => &EDGE0,
+        BackendKind::Basalt => &BASALT,
     }
 }
 

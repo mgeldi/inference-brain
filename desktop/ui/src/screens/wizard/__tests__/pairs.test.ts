@@ -229,7 +229,7 @@ describe('the pairs of the engine the person chose (the model step, WIN-174)', (
 describe('the model step says it lists nothing only when it lists nothing', () => {
   it('knows an engine with pairs, one with pairs that fit nowhere, and one without', () => {
     const product = snapshot('rtx4090');
-    const engines = ['strata', 'llama-cpp', 'vllm', 'free-token', 'edge0', 'ninfer', 'polystrata'];
+    const engines = ['strata', 'llama-cpp', 'vllm', 'free-token', 'edge0', 'ninfer', 'polystrata', 'basalt'];
     for (const engine of engines) {
       const listed = pairsOfEngine(product, engine).length > 0 || product.pairs.lists.some((list) => (list.too_big ?? []).some((pair) => pair.backend === engine));
       expect(engineOffers(product, engine), engine).toBe(listed);

@@ -43,7 +43,7 @@ use super::types::{ProductSnapshot, RuntimeRegistration};
 use crate::backend_kind::BackendKind;
 use std::path::Path;
 
-pub(crate) use evidence::{Evidence, measured_for, version_numbers};
+pub(crate) use evidence::{Evidence, measured_for, measured_for_pack, version_numbers};
 pub(crate) use library::Library;
 pub(crate) use machine::Machine;
 #[cfg(test)]

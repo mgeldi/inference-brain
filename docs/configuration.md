@@ -243,7 +243,7 @@ control a daemon started with `--socket`, export the same path.
 ## Models and presets
 
 A model row selects its adapter with `backend_kind` (`llama-cpp`, `vllm`,
-`ninfer`, `freetoken`, `strata`, `polystrata`, or `edge0`) and its declared runtime with
+`ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`, or `basalt`) and its declared runtime with
 `backend_runtime`. The runtime ID names a `[backends.<id>]` entry; its `kind`
 must match the model's `backend_kind`.
 
@@ -347,7 +347,9 @@ card is 2047 MiB, the value that flickered on the 32 GB card. A row that states 
 older build, a hand-written row, an own file added while the card was unknown) launches with
 2717 MiB all the same: the adapter adds it, and the fit counts it. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
 sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
-chat apps open. Every Edge0 launch leaves 4096 MiB unless its row states a reserve: at 2717 its engine still filled the card to 97.1 % while
+chat apps open. Every Basalt launch leaves the same 2717 MiB unless its row states a
+reserve: `vram-reserve-mib` is what the engine leaves for itself (700 MiB by default), and the
+desktop and the browser are not the engine. Every Edge0 launch leaves 4096 MiB unless its row states a reserve: at 2717 its engine still filled the card to 97.1 % while
 it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed; on Linux (2026-11-16) the engine's own defaults, with no reserve, failed on every answer with "verify: instantiate: out of memory" and reserves of 3000, 2048 and 1500 MiB were no faster than 4096
 ([record](development/linux-acceptance.md#edge0-on-linux)). The floor of the
 notice below stays the larger of 1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
@@ -530,6 +532,123 @@ edge0-strata's `/metrics`, which `serve` passes through; `/unload` is not passed
 is the signal to `serve`, which stops its engine (and the process group, or the Job on Windows,
 owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0.models.toml).
 
+### Basalt models
+
+A Basalt row runs `basalt serve` (the runtime's `program` is `runtimes/basalt/bin/basalt`, or
+`bin\basalt.exe` on Windows), the Python server of the release. A `.basalt` file is the whole
+model: its weights, its tokenizer, its chat template, its drafter and its vision projector, and
+"Nothing is unpacked from the model file" (Basalt's own [model file](https://github.com/jesdga95/basalt)
+manual, `docs/model-file.md`). The row therefore names one file under `model_dir` and nothing beside
+it, and `file` ends in `.basalt`: that suffix is what makes a file a Basalt pack for the window, the
+setup and the pair finder, and no other engine reads it.
+
+The adapter writes, in this order: `serve`, the pack file as the argument after it, `--alias` with
+the row's served id, `--host 127.0.0.1`, `--port` with the port the launcher assigned, and
+`--max-context` with the row's `context`. Then three defaults, each written only when none of the
+row, the preset and the request carries the option:
+
+- `--python` with the interpreter of the install (`python/bin/python3` beside `bin/`,
+  `python/python.exe` on Windows). The server looks for a `.venv` at the top of its own tree and
+  takes `--python <path>` for any other; this install keeps its Python under `python/`, so the
+  launch names it. A row that wants another interpreter states `--python` itself and wins, because
+  the row's arguments come later on the line;
+- `--gpu <index>`, the card `[host] gpu` names, as `nvidia-smi` numbers it;
+- `--vram-reserve-mib 2717`, the floor every Strata and llama.cpp launch leaves.
+
+On Linux the launch also carries `LD_LIBRARY_PATH`: the install's `cuda/` folder (beside `bin/`, where the
+install puts `libcudart.so.13`, `libcublas.so.13` and `libcublasLt.so.13`), then whatever the row's
+`env` states for the variable. `bin/basalt` asks for those libraries by a `RUNPATH` into
+`/usr/local/cuda-13.0`, which the loader searches only after `LD_LIBRARY_PATH`, so the install's own
+folder answers first and the PC needs no CUDA 13 of its own. A row whose `LD_LIBRARY_PATH` is a
+`@credential:` reference is left as it is and the folder is not added. The daemon's own value of the
+variable is not carried into the engine's. Windows gets no such variable: the DLLs sit beside
+`bin/basalt.exe`, where Windows finds them first.
+
+Then the row's arguments, the preset's and the request's, as written. `--model`, `--host`, `--port`,
+`--alias`, `--max-context` and `--api-key` are refused in all three sources, because the adapter
+writes them; so is a llama.cpp spelling of what this line states otherwise (`-m`, `-c`,
+`--ctx-size`, `-ngl`, `--n-gpu-layers`, `-np`, `--slot-save-path`, `--mmproj`,
+`--no-context-shift`), which `serve` would refuse with less to say. `--parallel` is not refused:
+`serve` takes that very word for its slots.
+
+The name the row serves matters: the server answers a request that names any other model with a 404
+whose `code` is `model_not_found`, so the launch always carries `--alias` and a row never serves
+under the file's name.
+
+The typed profile of a Basalt row has ten knobs, and the window's model page offers what it can: the
+memory (`--max-context`, the row's `context`), the requests at once (`--parallel`, 1 to 8), the
+precision of the cache (`--kv`: `fp16`, `int8`, `q4_0`, `k8v4` or `fp8`), the cells of it kept on the
+card (`--kv-resident`), the cards (`--gpu`: `"0"`, `"0,1"`, `auto`), the expert cache
+(`--expert-cache`: `auto` or a count), the reserve (`--vram-reserve-mib`, at least 128 on Linux), the
+file mapping instead of the RAM copy (`--mmap-experts`), the level of the thinking
+(`--reasoning-effort`: `none`, `low`, `medium`, `high`, `xhigh`, `max`; the page's **off** is the
+engine's `none`) and pictures (`--vision`). Two constraints come from the engine's own words:
+`--kv k8v4` is not with `--kv-resident` (R-03), and `--kv-resident` is at most the context (R-15).
+
+A Basalt row reads images when its `args` state `--vision` with a word that is not `off`: the
+window's "Understand images" switch writes `--vision dynamic`, and a row may name a card
+(`--vision 1`) or the processor (`--vision cpu`) instead. No projector file is named and no reader
+program is started: the encoder reads the projector in place from the pack's own `vision/mmproj`
+section, and it stands on no card until a picture arrives. Nothing is added to the request body for
+a launch that reads images: the server already takes bodies up to 256 MiB (`--max-payload-mib`
+raises it), which is what a llama.cpp or Edge0 launch is given.
+
+Memory is judged as Strata's is, over the parts a row states (`launcher/fit/pack.rs`): the expert
+cache `--expert-cache auto` sizes, the KV cells `--kv-resident` keeps on the card, and the reserve.
+What the card does not hold of the experts goes to system RAM and falls back to a file mapping when
+the RAM is short, so nothing is refused for the RAM a row asks for. The pack's own parts are unknown
+here: `.basalt` is no GGUF and Inference Brain reads nothing inside it, so a Basalt row's verdict
+reads `unknown` and the model screen says as much. What the file cannot be asked about is judged
+where the engine is installed instead: the recipe refuses a PC whose cards hold no NVIDIA card of
+compute capability 12.0 and no driver of the R580 branch, before it downloads anything
+([installing a backend](backend-installers.md)).
+
+How far one card goes is known for one machine and two packs, measured 2026-11-18 on an RTX 5090
+(32 GB, 1.5 GiB of it used by the desktop) with 91 GiB of RAM, Basalt 0.4.1. The 27B pack
+(`--kv int8`, `--vision dynamic`) did not start at its full length, and the engine's refusal names two
+figures that say it would fit, so no memory formula is stated here; what was measured is:
+
+| `--max-context` | `--parallel` | `--vram-reserve-mib` | Result |
+| ---: | ---: | ---: | --- |
+| 262144 | 4 | 2717 | refused (status 1): 4 sessions of 65536 cells "need 11931 MiB, 13677 MiB are free" |
+| 262144 | 2 | 2717 | refused: 2 sessions of 131072 cells "need 11182 MiB, 13679 MiB are free" |
+| 262144 | 2 | 2048 | refused, the same line |
+| 262144 | 2 | 2048, `--vision off` | refused, the same line |
+| 196608 | 2 | 2048 | ready in 5.3 s, 25.0 GiB of the card held |
+
+The example row of the 27B is therefore `context = 196608` with `--parallel 2` and
+`--vram-reserve-mib 2048`, which is the row that started; a longer context on a card that also draws a
+desktop is the engine's to refuse, and the refusal reaches the status as the reason of the start
+([operation](operation.md#lifecycle-and-readiness)). The Flash-Next default
+`Qwen3.8-FN-NVFP4-DQ6_K` (`--kv int8`) starts and serves at `--max-context 1048576` with the engine's own rope
+words `--rope-scaling yarn --rope-scale 4`, its cache then reaching 15.4 GiB of the card, and it
+starts at `--max-context 262144` with `--parallel 2 --slot-full-context`, the cache then reaching
+7.8 GiB. Both of those flag pairs are a row's to write: the app never states a rope word, and
+`--max-context` stops at 1,048,576, the longest context a Basalt document or a run here states.
+
+Readiness is `/health`, which answers while the pack is still being read: a load reports
+`{"status":"ok","loaded":false,"loading":true,"percent":8}`, so the wait is on `loaded` turning true
+and never on `status`, and the console line `[server] ready` marks the same moment. The wait is
+watched afterwards too: an unloaded model is a `loaded` of false, not a healthy idle. The engine's
+own `--idle-unload` and `--idle-sleep` are options of a model entry and the product writes neither.
+
+The request figures are read from the server's `/metrics` (source `basalt-metrics`): the live phase
+and rates and the busy slots (`live`), the cumulative prompt, reused and generated token counts
+(`totals`), and the engine's own record of its newest finished requests (`requests`: when each
+ended, its prompt, reused and output tokens, the time to its first token, its decode rate and its
+draft counts). The times are not `totals.decode_ms` and `totals.prompt_ms`, which are not the times
+the engine's own rates stand on (one 600-token request read 782 tokens/s from them where the
+engine said 387.4, and a long prompt's `prompt_ms` is near zero): the decode time is the sum of
+`output_tokens / decode_tok_s` over the records, the prompt time the sum of the times to the first
+token, and the average speeds are tokens over those times. The server keeps only its newest records, so a
+session counts each record once, by its request number, and keeps the sums for the run; a session
+that joined a server late states the prompt time only when its records cover every prompt token the
+server counted. The draft totals are the sums of `drafts_offered` and `drafts_accepted`. `/slots` is
+not read. There is no documented HTTP unload,
+so a stop is the signal to the process group, which owns the server and the engine beside it. An
+example catalog is
+[examples/basalt.models.toml](../examples/basalt.models.toml).
+
 ## Catalog reference
 
 Every key the catalog parser accepts, table by table. The parser lives in
@@ -642,7 +761,7 @@ uses the adapter's own name. Two IDs that give the same
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `kind` | string | yes | none | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata` or `edge0`. A model that names this runtime must have the same `backend_kind`. |
+| `kind` | string | yes | none | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0` or `basalt`. A model that names this runtime must have the same `backend_kind`. |
 | `program` | path | yes | none | The executable. For FreeToken, Strata and PolyStrata it is the Python interpreter. A bare name is a path, not a `PATH` lookup. |
 | `runtime_dir` | path | no | none | The runtime's checkout, for adapters that need one (Strata, PolyStrata). |
 
@@ -766,7 +885,7 @@ data profile launches them in that order, and builds them the way a built-in row
 | `quant` | string | yes | none | Free text; the quantization (`Q4_K_M`, `backend-defined`). Shown, not interpreted. A row that the desktop app registers from a GGUF file (a chosen file, a finished download) gets the name its header states (`general.file_type`: `17` is `Q5_K_M`) unless the registration states one; a file whose header states none this build knows, and a file that is not a GGUF, leave the default `unspecified`. |
 | `kv` | string | yes | none | KV-cache type label, such as `K=q8_0,V=q8_0` or `backend-default`. The context probe reads the `K=` and `V=` types from it for its memory estimate. The label is **not** what the launch caches at: the VRAM estimate, the OOM preflight and the fit of the row read the cache types of the launch itself (the profile's `kv`, or `-ctk` and `-ctv` in its arguments), and a row whose label and launch disagree is estimated by its launch. |
 | `backend` | string | yes | none | Display label. It also selects the adapter when `backend_kind` is absent: a label containing `vllm` selects vLLM, any other label llama.cpp. |
-| `backend_kind` | string | no | from `backend` | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata` or `edge0`. Set it on every row. |
+| `backend_kind` | string | no | from `backend` | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0` or `basalt`. Set it on every row. |
 | `backend_runtime` | string | no | the adapter's name | ID of the `[backends.<id>]` entry to run on. Its `kind` must equal `backend_kind`. The desktop app's engine choice moves a row onto a registered runtime by writing this key and `backend_kind` for that one row (`ProductAction::SetModelEngine`, refused for a runtime that cannot read the row's file, whose program is gone, or of a row the user catalog redefines); `ProductAction::MoveModels` writes the same two keys for every row that runs on one runtime, in one edit (see [Moving every model of an engine](operation.md#moving-every-model-of-an-engine)). |
 | `hint` | string | yes | none | Free text; a short note for people choosing a model. May be empty. |
 | `traits` | string list | no | empty | Routing metadata: free-form tags (`high-throughput`) in the token form below. |
@@ -1077,6 +1196,7 @@ The name the server reports (`alias`, `served_model_id`):
 | NInfer | `--model-id`: `served_model_id`, else the first non-empty alias | yes | a row without any alias; a blank `served_model_id` |
 | FreeToken | `--served-model-name`: the same rule as NInfer | yes | the same |
 | Strata, PolyStrata | `--served-model-name`: `served_model_id`, else the first alias | yes | a blank `served_model_id`; a blank first alias when no `served_model_id` is set |
+| Basalt | `--alias` with the whole `alias` string, commas included | no | nothing |
 
 The context (`context`):
 
@@ -1087,6 +1207,7 @@ The context (`context`):
 | NInfer | `--max-context`, and the default of `--kv-capacity` | `--max-context` in the request's arguments, else the preset's, else the row's | refused, as is a value above the server's integer limit |
 | FreeToken | `--max-seq-len-override` and `--num-tokens` | nothing: those options, `-c` and `--ctx-size` are refused in every argument source | passed on |
 | Strata, PolyStrata | `--max-context` | nothing: `--max-context` is refused in every argument source | refused |
+| Basalt | `--max-context` | nothing: `--max-context` is refused in every argument source | refused |
 
 The arguments (`args` of the row, the preset and the request):
 
@@ -1098,6 +1219,7 @@ The arguments (`args` of the row, the preset and the request):
 | FreeToken | The row's, then the preset's, then the request's, after the options the adapter adds (and `--gpu <index>` when the overlay names a GPU and no source carries `--gpu`). `--model`, `--model-path`, `--host`, `--port`, `--served-model-name`, `--max-seq-len-override`, `--num-tokens` (an unambiguous abbreviation counts), `--shell-mode` and llama.cpp-only options are refused anywhere. |
 | Strata | Only the options listed in [Strata models](#strata-models), from all three sources. Any other option is refused. |
 | PolyStrata | Only the policy options the adapter lists (`VALUE_OPTIONS` and `FLAG_OPTIONS` in its module; see [PolyStrata models](#polystrata-models)), from all three sources. Any other option is refused. |
+| Basalt | The row's, then the preset's, then the request's, after what the adapter writes itself (see [Basalt models](#basalt-models)), which includes `--gpu <index>` when the overlay names a card and no source carries `--gpu`, and `--vram-reserve-mib 2717` where none states a reserve. The options the adapter writes and llama.cpp's spellings of them are refused anywhere. |
 
 Tool calling depends on the engine. llama.cpp answers a request that carries
 `tools` from the model's own chat template. vLLM answers every such request with
@@ -1533,7 +1655,7 @@ silent.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `backend` | string | yes | none | A backend kind of this crate: `llama-cpp`, `strata`, `polystrata`, `vllm`, `freetoken`, `ninfer`, `edge0`. Any other name is refused. |
+| `backend` | string | yes | none | A backend kind of this crate: `llama-cpp`, `strata`, `polystrata`, `vllm`, `freetoken`, `ninfer`, `edge0`, `basalt`. Any other name is refused. |
 | `build` | string | yes | none | The engine build the values were measured on, as the engine names it (`b11960`). |
 | `flavour` | string | no | empty | The build flavour (`cpu`, `vulkan`, …). Empty is the engine's default. |
 
@@ -1687,7 +1809,13 @@ the same kind the engine with the better place in the engine ranking stays.
   and its row states the prompt batch with the placement (`prefill_chunk = 2048`, and the row's
   `-ub 2048`, which the typed profile has no field for): a spelling of the launch the judge's
   arithmetic does not count, whose allowance is the fixed 2 GiB whatever the batch. A
-  dense model is never partly offloaded, and several cards are judged on the largest.
+  dense model is never partly offloaded, and several cards are judged on the largest. **A pack of
+  an engine's own format** (a Basalt `.basalt` file) states no head shapes and none of this applies:
+  it is placed by its [floor](#candidatefloor) alone, `card` when the card less its reserve holds
+  the floor's card share (`memory_mib` less `ram_mib`) and system memory less its reserve holds
+  `ram_mib`, with the memory (context) of the candidate unlowered, and the card figures of the
+  floor as the placement's own. The place is `card` because the row the setup writes then states no
+  placement of its own: the engine's expert cache decides.
 - **The comfort reserves.** The judge keeps the card `max(1 GiB, a sixteenth)` and system memory
   `max(4 GiB, a quarter)` free for the desktop and everything else. They are rules of the
   recommendation, not of the fit, so a later `/models` verdict of the same row differs from this
@@ -1743,10 +1871,24 @@ the same kind the engine with the better place in the engine ranking stays.
   keeps the experts in memory. The recipes are those of the `recipes`
   directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
   card with llama.cpp b11960 CUDA 13.4, three Strata candidates on the same card with Strata
-  0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, and Edge0 145B Q3_K on Linux with Edge0
-  0.2.0, the build the product pins). Since the pins are `b12359` and Strata 0.1.59, the llama.cpp set and the
+  0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, Edge0 145B Q3_K on Linux with Edge0
+  0.2.0, the build the product pins, and the two Basalt packs on Linux with Basalt 0.4.1, the
+  build the product pins: the decode of an almost empty context, 232 tokens/s for the 27B pack and
+  247 for Flash-Next, each one cold run on an RTX 5090 with 91 GiB, read as every other figure is,
+  by the class rule above). Since the pins are `b12359` and Strata 0.1.59, the llama.cpp set and the
   0.1.57 figures speak as figures of another build, until a PC has `b11960` (or Strata 0.1.57)
-  registered or a figure of the new build is added.
+  registered or a figure of the new build is added. **A pack of an engine's own format is never
+  estimated**: it states neither the bytes a token reads nor a cache, so its speed is a measurement
+  of a rig of this PC's class or nothing, and a pack placed on a PC no figure speaks for is listed
+  with the pairs that fit nowhere (`left_out.too_big`), with its needs, as it was before it could be
+  placed. The class of system memory of a pack's figure is **the pack's own floor** (`ram_mib` of its
+  `floor`) and not a factor of two around the rig: the placement has checked the PC against the floor, so a
+  figure measured on a PC with more memory speaks for every PC that meets the pack's floors on the same
+  class of card (the 27B pack keeps all but 2.4 GiB of token embedding on the card, so its speed does not
+  depend on system memory, and it gets its figure on a PC with 32 GiB; Flash-Next pins 40.3 GiB, so its
+  floor keeps a small PC out by itself). The card rule is the one above: for the two shipped packs a card
+  above about 64 GiB or below about 16 GiB, which the figures (a 32 GB card) are no class of, still
+  gives no figure.
   **This PC's own use counts as a measurement too**: a model the person has already run through
   Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate this
   PC answered it at — the catalog row of the model names the file, the file on disk must have the size
@@ -1832,7 +1974,10 @@ the same kind the engine with the better place in the engine ranking stays.
   The basis of the whole recommendation is `measured` when any pair it shows (an overall top or
   alternative, or an engine's pick) is, else `estimated`.
 - **Left out**, counted by cause: too big for the memory, too slow, not enough free disk space for
-  the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC. When
+  the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC: one whose route is unavailable (no card of its makers), and
+  one built for a single card architecture that no card of this PC reports (Basalt runs on NVIDIA
+  Blackwell, compute capability 12.0, and on no other; a card that reports no capability is not taken for it,
+  as the install recipe refuses it too). When
   nothing is left, the list says why: memory not read, the least demanding candidate needs more than
   there is (in system memory when that was read, else on the card), the disk, or no candidate. When no
   memory of the PC was read, nothing is judged and nothing is counted.
@@ -1868,7 +2013,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. Only for an engine whose models are prepared (Strata), or for a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM, FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder here (the other shards, `config.json`, the tokenizer files). Such a candidate is set up by one button: the setup downloads the files side by side into `models/<owner>/<name>/` and the row names that folder. |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
-| `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
+| `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine, a model folder (Edge0) and a Basalt pack (`.basalt`). |
 | `low_ram` | table | no | none | A lower floor at which the pair still runs in its engine's low-RAM mode, with arguments added to its row; see [`[candidate.low_ram]`](#candidatelow_ram). Only with `floor`. |
 | `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while any current pair is on it, and those hidden pairs are not counted under left out (the list per engine keeps the best one of an engine with no current pair as `older_model`); otherwise it stays, behind every current pair. |
 | `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |
@@ -1947,6 +2092,26 @@ folder by: moved by how much more or less expert weight that folder has than the
 | --- | --- | --- | --- | --- |
 | `ram_mib` | integer | yes | none | The system memory the PC must have, MiB. |
 | `memory_mib` | integer | yes | none | System memory plus the largest card, MiB. |
+
+**The floor of a Basalt pack** (a `.basalt` file, one file of the engine's own format) is the memory
+its load holds, **measured**, and the comment above its entry in `pairs/candidates.toml` says on what:
+the hardware (one RTX 5090, 32 GB, with 91 GiB of system memory), the engine revision (Basalt 0.4.1),
+the configuration (the published pack as the engine loads it, the cache not counted; the Flash-Next pack through the row of
+[examples/basalt.models.toml](../examples/basalt.models.toml)) and the method (the memory the pack holds
+when it is ready). The 27B pack holds 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5
+GiB on the card and 40.3 GiB of page-locked RAM. A pack states no head shapes the judge could size a
+launch from, so `needs_card_mib` (`memory_mib` less `ram_mib`) and `needs_ram_mib` are all it answers
+with. A pack may state a floor and nothing else of a preparation. **The recommendation places a pack
+by this floor** ([the placement](#what-is-derived-and-never-stated)): the card less its reserve (a
+sixteenth, at least 1 GiB) must hold `memory_mib` less `ram_mib`, and system memory less its reserve (a
+quarter, at least 4 GiB) must hold `ram_mib`, so the 27B pack needs a card of about 17.1 GiB and 6.4
+GiB of system memory, Flash-Next a card of about 29.3 GiB and 53.7 GiB of system memory. A PC below
+either stays among the pairs that fit nowhere with these needs. The `curated` statements then apply:
+on a PC with a Blackwell card of 31000 MiB and 60000 MiB of system memory Flash-Next is the engine's
+pick, with less system memory (30000 MiB) the 27B pack. It is offered only on a PC with a card of
+compute capability 12.0. The floor does not count the cache, which comes on top and grows with the
+memory (context); the offer states the candidate's own, and the start's memory check and the engine
+decide a launch.
 
 ### `[candidate.low_ram]`
 

@@ -81,6 +81,7 @@ const SWITCH_OF_KIND: Readonly<Record<string, VisionOffer['switch']>> = {
   'llama-cpp': 'projector',
   strata: 'projector',
   ninfer: 'flag',
+  basalt: 'flag',
   vllm: 'own',
   freetoken: 'own',
   edge0: 'projector',

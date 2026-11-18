@@ -573,11 +573,21 @@ impl Supervisor {
         // either reads the store again.
         self.clear_primary_identity();
         self.publish_phase(TransitionPhase::Idle);
-        self.last_event = LastEvent::of(EventKind::ModelStayedStoppedAfterUnexpectedExit);
+        // The engine's own reason for refusing the start, when it gave one, is what the status and
+        // the event say after the exit.
+        self.last_event = match self.start_refusal() {
+            Some(reason) => {
+                LastEvent::because(EventKind::ModelStayedStoppedAfterUnexpectedExit, reason)
+            }
+            None => LastEvent::of(EventKind::ModelStayedStoppedAfterUnexpectedExit),
+        };
         self.record_event(
             EventKind::ModelStayedStoppedAfterUnexpectedExit,
             EventSeverity::Warn,
-            format!("{failed_model} stays stopped after an unexpected exit ({source})"),
+            format!(
+                "{failed_model} stays stopped after an unexpected exit ({source}){}",
+                self.refusal_suffix()
+            ),
             EventSubject::model(Some(failed_model)),
         );
     }
@@ -681,7 +691,11 @@ impl Supervisor {
         self.publish_phase(TransitionPhase::Failed);
         self.last_event = LastEvent::because(
             EventKind::ModelExitedUnexpected,
-            format!("status={status} pid={pid}", status = exit.status),
+            format!(
+                "status={status} pid={pid}{reason}",
+                status = exit.status,
+                reason = self.refusal_suffix()
+            ),
         );
         self.record_unexpected_exit(exit);
         // Clear the stale last-model file to prevent a crash loop on the next boot; a
@@ -746,15 +760,18 @@ impl Supervisor {
             status,
             uptime_ms,
         } = exit;
+        let reason = self.refusal_suffix();
         if self.terminal_output {
             error_line!(
-                "[inference-brain] unexpected_model_exit source={source} model={model} pid={pid} uptime_ms={uptime_ms} status={status}"
+                "[inference-brain] unexpected_model_exit source={source} model={model} pid={pid} uptime_ms={uptime_ms} status={status}{reason}"
             );
         }
         self.record_event(
             EventKind::ModelExitedUnexpected,
             EventSeverity::Error,
-            format!("unexpected exit source={source} model={model} pid={pid} status={status}"),
+            format!(
+                "unexpected exit source={source} model={model} pid={pid} status={status}{reason}"
+            ),
             EventSubject::model(self.primary.model.clone())
                 .with_pid(*pid)
                 .with_duration(*uptime_ms),

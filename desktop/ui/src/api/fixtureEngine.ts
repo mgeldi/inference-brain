@@ -1,5 +1,5 @@
 // A row of any engine for the fixture build: the scenario's model, made an engine of the page's
-// choosing (`?engine=vllm`, `ninfer`, `freetoken`, `polystrata` or `edge0`), with the knobs that
+// choosing (`?engine=vllm`, `ninfer`, `freetoken`, `polystrata`, `edge0` or `basalt`), with the knobs that
 // engine declares as the library's preview lists them. FIXTURE-ONLY: nothing here is in the production
 // bundle (the dist audit finds no trace of it), and every row it describes is synthetic.
 //
@@ -14,7 +14,7 @@ import { ProfilePreviewSchema, type ProfilePreview } from './preview';
 import wire from './wire/engine-previews.json';
 
 /** The engines this fixture row can be (llama.cpp is the scenario's own, Strata has its own fixture). */
-export const FIXTURE_ENGINES = ['vllm', 'ninfer', 'freetoken', 'polystrata', 'edge0'] as const;
+export const FIXTURE_ENGINES = ['vllm', 'ninfer', 'freetoken', 'polystrata', 'edge0', 'basalt'] as const;
 export type FixtureEngine = (typeof FIXTURE_ENGINES)[number];
 
 /** What the page calls each engine on its row. */
@@ -24,6 +24,7 @@ const LABELS: Readonly<Record<FixtureEngine, string>> = {
   freetoken: 'FreeToken',
   polystrata: 'PolyStrata',
   edge0: 'Edge0',
+  basalt: 'Basalt',
 };
 
 /** The engine the page asked for, if it asked for one of these. */

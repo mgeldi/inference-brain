@@ -189,6 +189,9 @@ fn watch_lines<R: Read>(reader: R, context: &LogWatcherContext) {
         if should_capture_child_log(&line) || throughput_trace.keep(&line, Instant::now()) {
             context.capture(&line);
         }
+        if let Some(reason) = context.observe_refusal(&line) {
+            context.record_refusal(&reason);
+        }
         let (event, claimed_restore) = context.observe_startup(&line);
         if claimed_restore {
             context.start_cache_restore();
@@ -239,6 +242,21 @@ impl LogWatcherContext {
         (event, claimed)
     }
 
+    /// The reason `line` states when it is the engine's own refusal of this launch's start
+    /// (`readiness::StartupProgress::observe_refusal`): `Some` once per launch.
+    fn observe_refusal(&self, line: &str) -> Option<String> {
+        self.reporter.progress.lock_recover().observe_refusal(line)
+    }
+
+    /// The refusal as an event of the launch: an error, so the window shows it beside the exit.
+    fn record_refusal(&self, reason: &str) {
+        self.reporter.announce(
+            EventKind::ModelStartRefused,
+            EventSeverity::Error,
+            format!("the engine refused the start: {reason}"),
+        );
+    }
+
     fn start_cache_restore(&self) {
         if let Some(restore) = self.restore.clone() {
             crate::readiness::spawn_cache_restore(restore, self.reporter.clone(), None);
@@ -250,6 +268,9 @@ impl LogWatcherContext {
             .announce(EventKind::StartupMarker, EventSeverity::Info, event);
     }
 }
+
+#[cfg(test)]
+mod refusal_tests;
 
 #[cfg(all(test, unix))]
 mod tests {

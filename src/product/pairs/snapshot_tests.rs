@@ -60,9 +60,12 @@ fn a_missing_data_directory_is_no_failure() {
     assert_eq!(machine.free_disk_bytes, Some(FREE));
     let general = &recommendation.lists[0];
     assert_eq!(general.purpose, Purpose::General);
+    // The card of the scenario is a Blackwell one with 92 GiB of system memory: the class the
+    // maintainer states the Flash-Next pack for (`pairs/candidates.toml`, 31000 MiB and 60000 MiB), where
+    // the Swift pair led before the Basalt packs could be placed.
     assert_eq!(
         general.top.as_ref().map(|pair| pair.id.as_str()),
-        Some("strata-swift-1-5-iq3-s")
+        Some("qwen38-flash-next-basalt")
     );
     // The shipped measurements (`pairs/measured/`) speak on this 32 GiB-card PC of the rig's class,
     // but the rig has 32607 MiB and this PC 32768: a comparison figure, no pair is measured here,
@@ -89,11 +92,12 @@ fn the_data_directory_adds_candidates_and_a_broken_file_is_named() {
             .as_ref()
             .map(|pair| pair.id.as_str())
     };
-    // The shipped Swift candidate is curated for a PC of this class and leads both lists. The
-    // machine's own candidate, a step above the other shipped ones in answers, is what llama.cpp
-    // picks for the everyday list and is not offered for coding, which it does not list.
-    assert_eq!(top(0), Some("strata-swift-1-5-iq3-s"));
-    assert_eq!(top(1), Some("strata-swift-1-5-iq3-s"));
+    // The shipped Flash-Next pack (Basalt) is curated for a PC of this class and leads both lists,
+    // as the Swift candidate did before a pack could be placed. The machine's own candidate, a step
+    // above the other shipped ones in answers, is what llama.cpp picks for the everyday list and is
+    // not offered for coding, which it does not list.
+    assert_eq!(top(0), Some("qwen38-flash-next-basalt"));
+    assert_eq!(top(1), Some("qwen38-flash-next-basalt"));
     let llama_pick = |purpose: usize| {
         recommendation.lists[purpose]
             .by_engine

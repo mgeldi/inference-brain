@@ -13,6 +13,9 @@ use crate::testkit::isolate_cache_dirs;
 use crate::units::Port;
 
 pub(crate) mod adapter_resolution;
+mod basalt_command;
+mod basalt_example_row;
+mod basalt_library_path;
 mod current_slots_path;
 mod edge0_command;
 mod edge0_vision;

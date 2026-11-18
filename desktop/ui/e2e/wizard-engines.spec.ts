@@ -15,7 +15,7 @@ import { calls, chooseManually, overflow, push, ready, sayAdopt, seriousViolatio
 
 const primary = (page: Page): Locator => page.locator('footer').getByRole('button').last();
 const card = (page: Page, backend: string): Locator => page.locator(`[role="radio"][value="${backend}"]`);
-const BACKENDS = ['strata', 'polystrata', 'edge0', 'ninfer', 'llama-cpp', 'vllm', 'freetoken'];
+const BACKENDS = ['strata', 'polystrata', 'edge0', 'basalt', 'ninfer', 'llama-cpp', 'vllm', 'freetoken'];
 
 async function openEngineStep(page: Page, query: string, theme: (typeof THEMES)[number] = 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
@@ -46,7 +46,7 @@ async function order(page: Page): Promise<(string | null)[]> {
 }
 
 test.describe('every engine is a card, in the library order', () => {
-  test('all seven are listed, the first one that can be used is recommended and chosen, and each says why', async ({ page, baseURL }) => {
+  test('all eight are listed, the first one that can be used is recommended and chosen, and each says why', async ({ page, baseURL }) => {
     const seen = await watch(page, baseURL ?? '');
     await openEngineStep(page, 'scenario=empty&lang=en');
     expect(await order(page)).toEqual(BACKENDS);
@@ -55,7 +55,7 @@ test.describe('every engine is a card, in the library order', () => {
     await expect(card(page, 'strata').getByText('Recommended', { exact: true })).toHaveCount(1);
     await expect(page.getByText('Recommended', { exact: true })).toHaveCount(1);
     // The reasons are short words, and the old promise of "later, under Engines" is gone.
-    await expect(page.locator('[data-why]')).toHaveCount(7);
+    await expect(page.locator('[data-why]')).toHaveCount(8);
     await expect(page.locator('[data-why="strata"]')).toContainText('Built for large mixture-of-experts (MoE) models');
     // What to know is kept apart from why: a caveat is not a reason to choose an engine.
     await expect(page.locator('[data-why="strata"]')).not.toContainText('prepared');
@@ -74,8 +74,8 @@ test.describe('every engine is a card, in the library order', () => {
 
   test('each card says how the engine gets onto the PC', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
-    // A Linux PC installs all seven: Edge0, PolyStrata and NInfer are built on it from pinned source.
-    await expect(page.locator('[data-route="automatic"]')).toHaveCount(7);
+    // A Linux PC installs all eight: Edge0, PolyStrata and NInfer are built on it from pinned source, Basalt comes from its archive.
+    await expect(page.locator('[data-route="automatic"]')).toHaveCount(8);
     await expect(page.locator('[data-route="adopt"]')).toHaveCount(0);
     await expect(card(page, 'llama-cpp').getByText('Installs automatically')).toBeVisible();
     await expect(card(page, 'llama-cpp').getByText('Tested version b12359')).toBeVisible();
@@ -84,7 +84,7 @@ test.describe('every engine is a card, in the library order', () => {
     for (const backend of ['polystrata', 'edge0', 'ninfer']) await expect(card(page, backend).getByText('Installs automatically')).toBeVisible();
     // Where the product has no recipe the person brings the engine.
     await sayAdopt(page, ['polystrata', 'edge0', 'ninfer']);
-    await expect(page.locator('[data-route="automatic"]')).toHaveCount(4);
+    await expect(page.locator('[data-route="automatic"]')).toHaveCount(5);
     await expect(page.locator('[data-route="adopt"]')).toHaveCount(3);
     await expect(card(page, 'polystrata').getByText('Only if PolyStrata is already on this PC. Inference Brain cannot install it yet.')).toBeVisible();
   });
@@ -193,11 +193,11 @@ test.describe('the primary button follows the route of the chosen card', () => {
     expect(installs).toHaveLength(1);
   });
 
-  test('on Windows all seven engines offer an installation on the RTX 5090 fixture', async ({ page }) => {
+  test('on Windows all eight engines offer an installation on the RTX 5090 fixture', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en&platform=windows');
     await card(page, 'strata').click();
     await expect(card(page, 'strata')).toBeChecked();
-    for (const backend of ['strata', 'llama-cpp', 'ninfer', 'polystrata', 'edge0', 'vllm', 'freetoken']) {
+    for (const backend of ['strata', 'llama-cpp', 'ninfer', 'polystrata', 'edge0', 'basalt', 'vllm', 'freetoken']) {
       const engine = card(page, backend);
       await expect(engine).toBeEnabled();
       await engine.click();
@@ -214,8 +214,8 @@ test.describe('the recommendation follows the machine and the measurements', () 
     await expect(card(page, 'strata')).toBeChecked();
     await expect(page.getByText('Recommended', { exact: true })).toHaveCount(1);
     await sayRanking(page, 'nvidia_linux_llama_newer_build_faster');
-    // llama.cpp and Strata trade the slots they held; PolyStrata and NInfer, which were not compared, keep theirs.
-    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'polystrata', 'edge0', 'ninfer', 'strata', 'vllm', 'freetoken']);
+    // llama.cpp and Strata trade the slots they held; PolyStrata, Edge0, Basalt and NInfer, which were not compared, keep theirs.
+    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'polystrata', 'edge0', 'basalt', 'ninfer', 'strata', 'vllm', 'freetoken']);
     // The pair that was shown stays chosen (Strata's), and its card says it comes from the recommendation of the pair:
     // the ranking has moved on, so the card is no longer "Recommended" as an engine.
     await expect(card(page, 'strata')).toBeChecked();
@@ -234,10 +234,10 @@ test.describe('the recommendation follows the machine and the measurements', () 
   test('an AMD card: llama.cpp leads and the NVIDIA engines stay listed, not available, with the reason', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
     await sayRanking(page, 'amd_linux');
-    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'freetoken', 'vllm', 'ninfer', 'strata', 'polystrata', 'edge0']);
+    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'freetoken', 'vllm', 'ninfer', 'strata', 'polystrata', 'edge0', 'basalt']);
     await expect(card(page, 'llama-cpp')).toBeChecked();
-    for (const backend of ['vllm', 'ninfer', 'strata', 'polystrata', 'edge0']) await expect(card(page, backend)).toBeDisabled();
-    await expect(page.getByText('it needs a graphics card from NVIDIA.')).toHaveCount(5);
+    for (const backend of ['vllm', 'ninfer', 'strata', 'polystrata', 'edge0', 'basalt']) await expect(card(page, backend)).toBeDisabled();
+    await expect(page.getByText('it needs a graphics card from NVIDIA.')).toHaveCount(6);
     await settled(page);
     await page.screenshot({ path: shotPath('r2c', 'engine-step', 'en-amd-1280x1200') });
   });

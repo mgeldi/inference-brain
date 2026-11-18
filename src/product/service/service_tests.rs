@@ -262,6 +262,7 @@ fn catalog_accepts_the_example_catalog_through_the_validator() {
         include_str!("../../../examples/strata.models.toml"),
         include_str!("../../../examples/vllm.models.toml"),
         include_str!("../../../examples/edge0.models.toml"),
+        include_str!("../../../examples/basalt.models.toml"),
     ];
     for text in catalogs {
         let fixture = Fixture::validating();

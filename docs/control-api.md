@@ -353,7 +353,7 @@ whatever the engine reports.
 | Key | Meaning |
 | --- | --- |
 | `model` | The catalog key the figures are about; `null` while no model is loaded (then `source` and `gap` are `null` and every count is `0`) |
-| `source` | The word of the source the engine's figures come from: `llama-cpp-metrics`, `ninfer-request-log`, `freetoken-stats` or `strata-metrics` (the `source` of `GET /telemetry`); `null` when the engine gives none |
+| `source` | The word of the source the engine's figures come from: `llama-cpp-metrics`, `ninfer-request-log`, `freetoken-stats`, `strata-metrics` or `basalt-metrics` (the `source` of `GET /telemetry`); `null` when the engine gives none |
 | `gap` | `null`, or `{"code": ..., "reason": ...}` when the engine's figures are not read: `code` is a stable `snake_case` word and `reason` one sentence for a person. The words: `not_read` (the engine serves figures that Inference Brain does not read yet; vLLM). A client treats a code it does not know as such and shows `reason` |
 | `gateway.started` | Requests the public port **admitted** for the model since the daemon started. A request the port refused *before* admitting it is not counted: the 401 and 403 of the head check, the 413 of a body over `gateway_max_body_mib`, a route the port does not speak, a model it has no row for, the gate's 503 (blocked, GPU lease, no model on the endpoint) |
 | `gateway.finished` | Of those, requests whose answer from the backend reached its end, whatever its status: a backend's 4xx answer is a finished answer, and an answer of 500 or above is a failed one |

@@ -30,12 +30,13 @@ fn every_kind_declares_the_rule_that_judges_its_rows() {
         (BackendKind::Vllm, "share"),
         (BackendKind::FreeToken, "stream"),
         (BackendKind::Edge0, "folder"),
+        (BackendKind::Basalt, "pack"),
     ] {
         assert_eq!(declared(kind), rule, "{kind:?}");
     }
     assert_eq!(
         BackendKind::ALL.len(),
-        7,
+        8,
         "a new kind needs its rule in the table above, and the tests of the rules"
     );
 }
@@ -45,7 +46,11 @@ fn every_flag_a_pack_rule_names_is_a_knob_row_of_its_own_engine() {
     // A renamed option moves the rule with it. The rule data is checked against the engine's own
     // knob rows; the cases the rules stand for (the arena, the mapped modes, the table) are
     // asserted by their behaviour in `launcher::fit::pack_tests`, from the engine's help.
-    for kind in [BackendKind::Strata, BackendKind::PolyStrata] {
+    for kind in [
+        BackendKind::Strata,
+        BackendKind::PolyStrata,
+        BackendKind::Basalt,
+    ] {
         let pack = kind.capabilities().fit.as_pack().expect("a Pack rule");
         let fields = kind.spec().knobs;
         let names = |field: KnobField| {
@@ -68,6 +73,37 @@ fn every_flag_a_pack_rule_names_is_a_knob_row_of_its_own_engine() {
             assert!(names(field), "{kind:?}: {} is a knob row", field.field);
         }
     }
+}
+
+/// Basalt splits its model over the card and the RAM with the engine's own words: the experts go
+/// through the file cache, which falls back to a file mapping when RAM is short
+/// (`docs/configuration/index.md`: "`resident-experts` … Falls back to a file mapping when RAM is
+/// short"), so there is no arena to leave and no hard gate on the launch. The reserve it leaves is
+/// the engine's own default, and no weight of a row stands outside the one pack file.
+#[test]
+fn basalt_places_its_experts_through_the_file_cache_and_leaves_the_engine_default() {
+    let basalt = BackendKind::Basalt
+        .capabilities()
+        .fit
+        .as_pack()
+        .expect("Pack");
+    assert_eq!(basalt.experts, ExpertsRule::FileCache);
+    assert_eq!(basalt.unplaced, []);
+    assert_eq!(
+        (basalt.ple_io, basalt.draft_head),
+        (None, None),
+        "the pack file carries the drafter and there is no embedding table to place"
+    );
+    assert_eq!(
+        basalt.default_reserve_mib,
+        Some(700),
+        "`vram-reserve-mib` … 700: the engine sizes its own cache from what the card has left"
+    );
+    assert_eq!(
+        basalt.expert_cache.map(|field| field.field),
+        Some("expert_cache"),
+        "`--expert-cache auto|N` is the word that sizes the cache on the card"
+    );
 }
 
 #[test]

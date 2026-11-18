@@ -30,11 +30,11 @@ function card(cards: readonly EngineCard[], backend: string): EngineCard {
 }
 
 describe('every engine the product has an adapter for is a card', () => {
-  it('lists all seven, in the library order, on either system', async () => {
+  it('lists all eight, in the library order, on either system', async () => {
     for (const platform of ['linux', 'windows'] as const) {
       const cards = engineCards(await scene('empty', platform));
-      expect(cards.map((entry) => entry.backend).sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
-      expect(cards.map((entry) => entry.place)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      expect(cards.map((entry) => entry.backend).sort()).toEqual(['basalt', 'edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
+      expect(cards.map((entry) => entry.place)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
       expect(cards.filter((entry) => entry.recommended)).toHaveLength(1);
     }
   });
@@ -51,7 +51,7 @@ describe('every engine the product has an adapter for is a card', () => {
     const product = await scene('empty');
     const engines = [...product.engine_ranking.engines, { backend: 'future-engine', place: 8, recommended: false, route: { kind: 'adopt' as const }, reasons: [], cautions: [] }];
     const cards = engineCards({ ...product, engine_ranking: { ...product.engine_ranking, engines } });
-    expect(cards).toHaveLength(7);
+    expect(cards).toHaveLength(8);
   });
 
   it('has no cards for a producer that does not say', async () => {
@@ -67,14 +67,16 @@ describe('the primary button follows the route of the chosen card', () => {
     const cards = engineCards(await scene('empty'));
     expect(actionOf(card(cards, 'llama-cpp'))).toBe('install');
     expect(actionOf(card(cards, 'strata'))).toBe('install');
-    // Linux builds PolyStrata, Edge0 and NInfer from pinned source: the three install too (an RTX 5090 is the fixture's card).
-    for (const backend of ['polystrata', 'edge0', 'ninfer']) expect(actionOf(card(cards, backend)), backend).toBe('install');
+    // Linux builds PolyStrata, Edge0 and NInfer from pinned source: the three install too, as does Basalt from its archive (an RTX 5090 is the fixture's card).
+    for (const backend of ['polystrata', 'edge0', 'ninfer', 'basalt']) expect(actionOf(card(cards, backend)), backend).toBe('install');
     // What the product has no recipe for on a system is adopted.
     expect(actionOf({ ...card(cards, 'polystrata'), route: { kind: 'adopt' } })).toBe('adopt');
     const windows = engineCards(await scene('empty', 'windows'));
     expect(actionOf(card(windows, 'strata'))).toBe('install');
     expect(actionOf(card(windows, 'vllm'))).toBe('install');
     expect(actionOf(card(windows, 'freetoken'))).toBe('install');
+    // Basalt installs from its archive on Windows too, with the CUDA 13 runtime DLLs beside it.
+    expect(actionOf(card(windows, 'basalt'))).toBe('install');
   });
 
   it('offers PolyStrata and the RTX 5090 build of NInfer on the Windows fixture', async () => {
@@ -88,8 +90,8 @@ describe('the primary button follows the route of the chosen card', () => {
     const cards = engineCards(product);
     expect(card(cards, 'llama-cpp').installed?.backend).toBe('llama-cpp');
     expect(actionOf(card(cards, 'llama-cpp'))).toBe('continue');
-    // Only Edge0 and vLLM have no build in the scenario: the others are there, so no plan is looked up for them.
-    expect(installable(cards)).toEqual(['edge0', 'vllm']);
+    // Only Edge0, Basalt and vLLM have no build in the scenario: the others are there, so no plan is looked up for them.
+    expect(installable(cards)).toEqual(['edge0', 'basalt', 'vllm']);
   });
 
   it('starts on an engine that is there already, so that the step is done and the button goes on', async () => {
@@ -123,9 +125,9 @@ describe('the primary button follows the route of the chosen card', () => {
   });
 
   it('looks up the tested version of the engines that install by themselves, and of no other', async () => {
-    // Linux too: Edge0, PolyStrata and NInfer are built there from pinned source, so all seven have a tested version to look up.
-    expect([...installable(engineCards(await scene('empty')))].sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
-    expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
+    // Linux too: Edge0, PolyStrata and NInfer are built there from pinned source, so all eight have a tested version to look up.
+    expect([...installable(engineCards(await scene('empty')))].sort()).toEqual(['basalt', 'edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
+    expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['basalt', 'edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
   });
 });
 
@@ -140,7 +142,7 @@ describe('the recommendation changes with the machine and with the measurements'
   it('recommends llama.cpp on an AMD card and shows the NVIDIA engines as not available', async () => {
     const cards = engineCards(ranked(await scene('empty'), 'amd_linux'));
     expect(firstChoice(cards)).toBe('llama-cpp');
-    for (const backend of ['vllm', 'ninfer', 'strata', 'polystrata']) {
+    for (const backend of ['vllm', 'ninfer', 'strata', 'polystrata', 'basalt']) {
       expect(card(cards, backend).selectable, backend).toBe(false);
     }
   });
@@ -153,7 +155,7 @@ describe('the recommendation changes with the machine and with the measurements'
 
   it('offers nothing to choose on a system the product does not run on', async () => {
     const cards = engineCards(ranked(await scene('empty'), 'mac'));
-    expect(cards).toHaveLength(7);
+    expect(cards).toHaveLength(8);
     expect(firstChoice(cards)).toBeNull();
     expect(cards.every((entry) => actionOf(entry) === 'blocked')).toBe(true);
   });

@@ -13,7 +13,9 @@
 //! exactly one effective value of it, the one that was typed, in no option written twice.
 //! Synthetic: the programs are placeholders and nothing is started.
 
-use super::{catalog, edge0_command, model_mut, polystrata_config, request, strata_config};
+use super::{
+    basalt_command, catalog, edge0_command, model_mut, polystrata_config, request, strata_config,
+};
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::knobs::{Knob, KnobDecl, RowKey, ValueRule};
 use crate::config::{Config, ModelConfig};
@@ -40,6 +42,7 @@ fn config_of(kind: BackendKind, root: &TempDir) -> (Config, &'static str) {
         BackendKind::Strata => (strata_config(root), "llama-test"),
         BackendKind::PolyStrata => (polystrata_config(root), "polystrata-test"),
         BackendKind::Edge0 => (edge0_command::catalog(root), "edge0-test"),
+        BackendKind::Basalt => (basalt_command::catalog(root), "basalt-test"),
     }
 }
 
@@ -141,9 +144,10 @@ fn thinking_of(kind: BackendKind) -> Result<(Knob, &'static str), &'static str> 
         BackendKind::LlamaCpp => Ok((Knob::Reasoning, "mode")),
         BackendKind::Vllm => Ok((Knob::Reasoning, "mode")),
         BackendKind::NInfer => Ok((Knob::Reasoning, "mode")),
-        BackendKind::Strata | BackendKind::PolyStrata | BackendKind::Edge0 => {
-            Ok((Knob::Reasoning, "effort"))
-        }
+        BackendKind::Strata
+        | BackendKind::PolyStrata
+        | BackendKind::Edge0
+        | BackendKind::Basalt => Ok((Knob::Reasoning, "effort")),
         BackendKind::FreeToken => Err(
             "FreeToken's `ft serve` has no option for the thinking (docs/cli.md lists none): its \
              thinking comes with each request, in `chat_template_kwargs`",
@@ -217,6 +221,11 @@ fn spellings(kind: BackendKind) -> Vec<Vec<&'static str>> {
             ]
         }
         BackendKind::Edge0 => vec![vec![], vec!["--context", "8192"]],
+        BackendKind::Basalt => vec![
+            vec![],
+            vec!["--max-context", "8192"],
+            vec!["--max-context=8192"],
+        ],
     }
 }
 
@@ -307,6 +316,9 @@ fn thinking_off(kind: BackendKind) -> Option<(&'static str, Vec<&'static str>)> 
             "off",
             vec!["--strata-arg", "--reasoning-effort", "--strata-arg", "none"],
         )),
+        // The engine's word for no thinking, which the catalog word `off` stands for
+        // (`KnobDecl::words`): `none`, `low`, `medium`, `high`, `xhigh` and `max` are its levels.
+        BackendKind::Basalt => Some(("off", vec!["--reasoning-effort", "none"])),
         BackendKind::FreeToken => None,
     }
 }
@@ -334,6 +346,7 @@ fn thinking_spellings(kind: BackendKind) -> Vec<Vec<&'static str>> {
             vec![],
             vec!["--strata-arg", "--reasoning-effort", "--strata-arg", "low"],
         ],
+        BackendKind::Basalt => vec![vec![], vec!["--reasoning-effort", "high"]],
         BackendKind::FreeToken => vec![vec![]],
     }
 }

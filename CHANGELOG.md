@@ -13,6 +13,48 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
 
 ### Build B candidate: engine upgrades (after build A, not yet accepted)
 
+- Basalt 0.4.1 is the eighth engine, installed by the app on Linux x86-64 and on Windows x64 from
+  its release archives (66,303,795 and 64,982,457 bytes, the digests the release states), beside the
+  CPython the Strata recipe carries (unpacked as `python/`, named to the server with `--python`) and,
+  on Windows, the CUDA 13.5 runtime DLLs beside `bin/basalt.exe`, and on Linux the three CUDA 13.5
+  libraries `bin/basalt` is linked against (`libcudart.so.13`, `libcublas.so.13`, `libcublasLt.so.13`,
+  taken out of NVIDIA's two PyPI wheels into a `cuda/` folder of the install, which the launch puts in
+  front of the loader's path with `LD_LIBRARY_PATH`); `pypdf` 7.0.1 goes into that Python's
+  `site-packages` on both systems, because the server reads PDF documents with it. No CUDA toolkit,
+  compiler or administrator rights are asked for. A PC whose cards hold no NVIDIA card of compute
+  capability 12.0, or no driver of the R580 branch, is refused before a byte is fetched, and there is
+  no adopt-only path. The adapter writes `serve <pack> --alias <served id> --host 127.0.0.1 --port
+  <port> --max-context <context>` and then the host's card (`--gpu`) and the setup's 2717 MiB reserve
+  (`--vram-reserve-mib`) when no source states one; ten typed knobs cover the memory, the slots, the
+  cache, the placement, the thinking and the pictures, and readiness waits for `loaded` to turn true on
+  `/health`, which the server answers while it is still reading the pack. Its request figures are read
+  from the server's `/metrics` (`basalt-metrics`: live rates, cumulative tokens and the engine's own
+  record of each finished request, from which the decode and prompt times, the average speeds and the
+  draft counts are summed, as the server's own totals of time are not the times its rates stand on). An engine that states its refusal of a start in a line of its own
+  (Basalt's `[server] error: ...`) has that text as the reason of the start: `startup.last_error`, an
+  error event and the words of the exit's events carry it, where the status showed nothing before. A `.basalt` file is the
+  model format: one file holds the weights, the tokenizer, the template, the drafter and the vision
+  projector, so a Basalt model has no projector file and no reader program, and the "Understand images"
+  switch writes `--vision dynamic`. Nothing inside a pack is read here, so a Basalt row's fit verdict
+  says `unknown`. The 27B example row is the shape that started on an RTX 5090 with the desktop running
+  (`--max-context 196608`, `--parallel 2`, a reserve of 2048 MiB): the engine refused 262144, with 4 slots
+  and with 2, although its own two figures said it fit. Both published packs (the 27B and the Flash-Next
+  default) are offered as pairs, each with the memory floor its load was measured at (a candidate may now
+  state a floor for a `.basalt` pack): the recommendation places a pack by that floor on a PC with a card
+  of compute capability 12.0 and gives it the speed measured on one RTX 5090 (the decode of an almost
+  empty context, 232 tokens/s for the 27B pack and 247 for Flash-Next, one cold run each), so that on a
+  Blackwell card with 31000 MiB and 60000 MiB of system memory Flash-Next is the engine's pick and, with
+  less system memory, the 27B pack. A pack is never given an estimated speed, and its class of
+  system memory is its own floor (the 27B keeps all but 2.4 GiB on the card), so the figure speaks for
+  every PC that meets the pack's floors on a card of the same class, a 32 GiB PC with a 5090 included;
+  a PC it does not speak for (a card above about 64 GiB or below about 16 GiB) still lists the pair
+  with its needs among those that fit nowhere. The wizard's "Choose a file"
+  asks for a `.basalt` file when the chosen engine is Basalt. An example catalog is [examples/basalt.models.toml](examples/basalt.models.toml)
+  and the install is written up under
+  [Basalt on Linux and Windows](docs/backend-installers.md#basalt-on-linux-and-windows-with-an-nvidia-blackwell-card).
+  **Basalt was installed, started and answered on Linux on one RTX 5090 (2026-11-18); on Windows it is
+  compiled and linted only.**
+
 - The Memory slider of the model page can go past the length a model's file states, for models the new table `pairs/context.toml` vouches for (the model's or the engine's makers describe a YaRN extension, with the source and the sentence quoted there), on llama.cpp and Strata only: stops at twice and four times the length the makers trained for, written as the three `rope` fields and, on Strata, a 32,768-token cache window; going back below the trained length takes them out of a row whose rope words are the slider's own (words a preset sets stay, and such a row is left to Expert). The page names who describes it (the model card where it reaches as far as the engine's document, a factor worked out here where the source states none, "experimental" where the engine's document speaks) and, for a model whose makers document more than this engine offers, says the engine is the limit. A model in no family of the table, one the makers state no extension for, and a file that already scales its own rope, ends at the length its file states. The preview answers it as `context_reach`, takes fields that leave a row (`unset`) beside the fields to set, a row's system-memory figure counts the KV cache a Strata window pins there, and the dashboard writes a million tokens as `1M`.
 
 - A Strata row that states `--rope-scaling yarn` and no `--yarn-orig-ctx` is read from the original context the engine really starts from: the header's `<arch>.rope.scaling.original_context_length`, else the 262,144 it compiles in (engine 0.1.59, `rope_scaling.hpp` and `generate.cpp`), not from the file's context length as llama.cpp does; the slider's "managed" reading and the row's memory ceiling follow it.

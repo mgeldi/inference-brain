@@ -76,6 +76,16 @@ fn every_variant_keeps_its_code_and_its_text() {
             "/metrics carried neither a live nor a totals object",
         ),
         (
+            PerformanceError::BasaltUnparsable("expected value".into()),
+            "basalt_metrics_unparsable",
+            "/metrics did not return JSON: expected value",
+        ),
+        (
+            PerformanceError::BasaltUnrecognised,
+            "basalt_metrics_unrecognised",
+            "/metrics carried neither a live nor a totals object",
+        ),
+        (
             PerformanceError::invalid_ninfer_record("field is not numeric"),
             "invalid_ninfer_record",
             "invalid NInfer request-log record: field is not numeric",

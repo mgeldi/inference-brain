@@ -10,6 +10,7 @@ use super::candidate::{
 };
 use super::curation::Curation;
 use super::types::{Purpose, QualityTier};
+use crate::backend_kind::basalt::BASALT_PACK_SUFFIX;
 use crate::backend_kind::{BackendKind, ModelFormat};
 use crate::launch::kv_precision::StatedCache;
 use crate::launch::kv_shape::{Basis, KvShape};
@@ -88,6 +89,14 @@ impl Offer {
     /// row names that folder.
     pub(crate) fn is_folder(&self) -> bool {
         self.format() == ModelFormat::Own && is_folder_weights(&self.file)
+    }
+
+    /// Whether the model is the one file of an engine that reads its own format: a Basalt pack,
+    /// which holds weights, tokenizer, template, drafter and picture reader inside. One file with a
+    /// size and a digest, so one button downloads it and writes the row that names it, as it does
+    /// for a GGUF; `is_folder` is the other shape an engine of its own format takes.
+    pub(crate) fn is_own_pack(&self) -> bool {
+        self.format() == ModelFormat::Own && self.file.ends_with(BASALT_PACK_SUFFIX)
     }
 
     /// Whether the candidate states what one button needs from the hub: the size and the digest.

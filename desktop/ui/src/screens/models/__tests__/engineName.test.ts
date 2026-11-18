@@ -21,6 +21,7 @@ describe('the engine a model card names', () => {
     expect(rowEngineName(en, row('llama-cpp'))).toBe('llama.cpp');
     expect(rowEngineName(en, row('polystrata'))).toBe('PolyStrata');
     expect(rowEngineName(en, row('vllm'))).toBe('vLLM');
+    expect(rowEngineName(en, row('basalt'))).toBe('Basalt');
     // A kind this build has no name for keeps the catalog's own label.
     expect(rowEngineName(en, row('future-engine', 'Future Engine'))).toBe('Future Engine');
   });

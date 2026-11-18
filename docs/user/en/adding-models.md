@@ -149,6 +149,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | PolyStrata | A single GGUF file (split parts allowed) of a MoE model; the app prepares the tokenizer folder the engine needs. |
 | Strata | A GGUF file of a Qwen3.8 Flash Next model (the original, Swift 1.5, the Coder, Unsloth's files; split parts allowed). Strata needs a pack prepared from it: the app writes it when the file is added (seconds for the GSQ-RCO files, minutes for others) and chooses the settings for this PC. Other models, Qwen3.6-35B-A3B included, are refused with the reason; choose llama.cpp for them. |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
+| Basalt | A single `.basalt` file: the weights, the tokenizer, the chat template, the drafter and the picture reader are inside it, and nothing is unpacked from it. There is no second file to choose, and no other engine reads the file. |
 | NInfer | A `.ninfer` file of format version 3. |
 | vLLM | A model folder as Hugging Face publishes it: `config.json` and the tokenizer beside the `.safetensors` files. |
 | FreeToken | A model folder in the format FreeToken reads. |

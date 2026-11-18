@@ -1331,6 +1331,193 @@
       "identity_change": null,
       "untyped_args": []
     },
+    "basalt": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "basalt",
+      "estimate": {
+        "weights_mib": null,
+        "kv_mib": null,
+        "projector_mib": 0,
+        "engine_mib": 0,
+        "other_mib": 0,
+        "total_mib": null
+      },
+      "max_context": null,
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000,
+        "reserve_mib": 4096
+      },
+      "verdict": {
+        "state": "unknown"
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "8192",
+          "source": "raw",
+          "takes": "a whole number from 1 to 1048576",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": "2",
+          "source": "raw",
+          "takes": "a whole number from 1 to 8",
+          "gate": {
+            "state": "set_by_raw",
+            "arg": "--parallel"
+          }
+        },
+        {
+          "name": "kv",
+          "knob": "kv",
+          "fields": [
+            "dtype"
+          ],
+          "value": "int8",
+          "source": "raw",
+          "takes": "one of `fp16`, `int8`, `q4_0`, `k8v4`, `fp8`",
+          "gate": {
+            "state": "set_by_raw",
+            "arg": "--kv"
+          }
+        },
+        {
+          "name": "kv_resident",
+          "knob": "kv",
+          "fields": [
+            "resident_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 0 or a whole number of at least 1 and at most the context",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "cards",
+          "knob": "placement",
+          "fields": [
+            "cards"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`cards` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "cards",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "expert_cache",
+          "knob": "placement",
+          "fields": [
+            "expert_cache"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `auto` or a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`expert_cache` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "expert_cache",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "vram_reserve_mib",
+          "knob": "placement",
+          "fields": [
+            "vram_reserve_mib"
+          ],
+          "value": "2717",
+          "source": "default",
+          "takes": "a whole number from 128 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`vram_reserve_mib` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "vram_reserve_mib",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "mmap_experts",
+          "knob": "placement",
+          "fields": [
+            "mmap_experts"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`mmap_experts` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "mmap_experts",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "effort"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `low`, `medium`, `high`, `xhigh`, `max`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "enabled",
+          "knob": "vision",
+          "fields": [
+            "enabled"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `off`, `dynamic`, `cpu` or any text",
+          "gate": {
+            "state": "locked",
+            "reason": "`enabled` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "enabled",
+            "link": "raw-args"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "untyped_args": []
+    },
     "edge0": {
       "model": "row",
       "catalog_revision": "fixture",

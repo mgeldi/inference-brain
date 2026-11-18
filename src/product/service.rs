@@ -2021,3 +2021,6 @@ mod python_live_tests;
 
 #[cfg(all(test, unix))]
 mod strata_live_tests;
+
+#[cfg(all(test, unix))]
+mod basalt_live_tests;

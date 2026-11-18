@@ -47,7 +47,14 @@ pub(crate) struct Candidate {
     /// Arguments of the model's row, with the same placeholders; prepared formats only.
     #[serde(default)]
     pub(crate) row_args: Vec<String>,
-    /// The memory the pair needs at the least; prepared formats only.
+    /// The memory the pair needs at the least: a table of [`CandidateFloor`]. Required of a
+    /// prepared format, allowed of a model folder (Edge0) and of a pack of an engine's own format
+    /// (a Basalt `.basalt` file). The figures of a pack are measurements, published the way this
+    /// repository publishes a measurement — the hardware (one RTX 5090, 91 GiB of system memory),
+    /// the backend revision (Basalt 0.4.1), the configuration (the published pack as the engine
+    /// loads it) and the method (the memory the pack holds when it is ready, read from the load)
+    /// — each named beside its figures in the file. From a pack's floor the pair's hardware class
+    /// follows whole: its card figure is `memory_mib` less `ram_mib`.
     pub(crate) floor: Option<CandidateFloor>,
     /// A lower floor at which the pair still runs, with arguments added to its row (Strata's
     /// low-RAM mode); the pair must state `floor` too.

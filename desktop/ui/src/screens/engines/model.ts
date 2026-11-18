@@ -6,7 +6,7 @@
 import type { Dashboard, JobSnapshot, ProductSnapshot, RuntimeRegistration } from '../../api';
 import type { BuildCompute, EngineBuildFact, EngineFacts, GuidedSetup, NewerVersion } from '../../api/engines';
 
-export type FamilyId = 'llama' | 'strata' | 'polystrata' | 'edge0' | 'ninfer' | 'vllm' | 'freetoken';
+export type FamilyId = 'llama' | 'strata' | 'polystrata' | 'edge0' | 'basalt' | 'ninfer' | 'vllm' | 'freetoken';
 
 export interface FamilyDef {
   readonly id: FamilyId;
@@ -20,6 +20,7 @@ export const FAMILIES: readonly FamilyDef[] = [
   { id: 'strata', backends: ['strata'] },
   { id: 'polystrata', backends: ['polystrata'] },
   { id: 'edge0', backends: ['edge0'] },
+  { id: 'basalt', backends: ['basalt'] },
   { id: 'ninfer', backends: ['ninfer'] },
   { id: 'vllm', backends: ['vllm'] },
   { id: 'freetoken', backends: ['freetoken'] },

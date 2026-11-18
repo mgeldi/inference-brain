@@ -341,6 +341,12 @@
         "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
+      },
+      {
+        "backend": "basalt",
+        "pinned_version": "0.4.1",
+        "runs_on": [],
+        "guided": null
       }
     ]
   },
@@ -506,6 +512,12 @@
         "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
+      },
+      {
+        "backend": "basalt",
+        "pinned_version": "0.4.1",
+        "runs_on": [],
+        "guided": null
       }
     ]
   },
@@ -669,6 +681,12 @@
       {
         "backend": "edge0",
         "pinned_version": "0.3.0",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "basalt",
+        "pinned_version": "0.4.1",
         "runs_on": [],
         "guided": null
       }
@@ -866,6 +884,12 @@
         "pinned_version": "0.3.0",
         "runs_on": [],
         "guided": null
+      },
+      {
+        "backend": "basalt",
+        "pinned_version": "0.4.1",
+        "runs_on": [],
+        "guided": null
       }
     ]
   },
@@ -1044,6 +1068,12 @@
       {
         "backend": "edge0",
         "pinned_version": "0.3.0",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "basalt",
+        "pinned_version": "0.4.1",
         "runs_on": [],
         "guided": null
       }
@@ -1239,6 +1269,12 @@
       {
         "backend": "edge0",
         "pinned_version": "0.3.0",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "basalt",
+        "pinned_version": "0.4.1",
         "runs_on": [],
         "guided": null
       }

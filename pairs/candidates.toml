@@ -1498,3 +1498,129 @@ memory_mib = 67584
 ram_mib = 27307
 memory_mib = 43683
 row_args = ["--strata-arg", "--resident-experts"]
+
+# A Basalt pack: one file with the weights, the tokenizer, the chat template, the drafter and the
+# picture reader inside (docs/model-file.md of Basalt 0.4.1); Basalt reads no other file and the
+# setup downloads this one. The size and the digest are the figures the release states for the
+# published file and the hub repeats: "19.7 GiB with the drafter (21,149,505,930 bytes, SHA-256
+# 5ec89e71b4bd461a5abf607825d3cd99e74d2476b8ba087fd690f09a067919ba for the published file)"
+# (docs/model-file.md, read 2026-11-18). The pack is built from QUASAR's quantization-aware
+# NVFP4 checkpoint (QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4, Apache-2.0, revision 4a22293a) with the
+# DFlash 2 block drafter (z-lab/Qwen3.8-27B-DFlash2, revision 50307d4c); the licence is "other"
+# because the pack and its parts carry their makers' own terms. Basalt runs on NVIDIA Blackwell
+# cards only (compute capability 12.0): the pair is a pick on such a PC and stands among the
+# pairs too large for every other.
+#
+# The floor is the load of the pack, the makers' own figures for it (docs/models/qwen38-27b.md:
+# "The BF16 token embedding stays in page-locked RAM (2.4 GiB); everything else sits on the main
+# card (16.0 GiB with the block drafter, 14.0 GiB without a drafter)"), and the load measured
+# here on 2026-11-18 (hardware: one RTX 5090 32 GB, 91 GiB of RAM; revision: Basalt 0.4.1;
+# configuration: the published pack as the engine loads it, the cache not counted, which comes on
+# top and grows with `--max-context`; method: the memory the pack holds when it is ready). MiB: 16.0 GiB is 16384, 2.4 GiB is 2458 rounded up, and the format's memory
+# figure — system memory, and system memory with the largest card — is the sum 18842. A pack
+# states no head shapes the judge could size a launch from, so the floor is all it places the pair
+# by (`pairs/own_pack.rs`): the card less its reserve holds the card's share of it and system memory
+# less its reserve the rest, on a PC with a card of compute capability 12.0, with the memory
+# (context) below unlowered; the start's memory check and the engine decide a launch. The speed is
+# the measurement of `pairs/measured/` (decode of an almost empty context on the RTX 5090 above).
+[[candidate]]
+id = "qwen38-27b-basalt"
+label = "Qwen3.8 27B NVFP4 (Basalt)"
+summary = "Qwen3.8 27B as the one Basalt pack, with its DFlash 2 drafter inside; built from QUASAR's Apache-2.0 NVFP4 checkpoint. Runs on NVIDIA Blackwell cards."
+summary_de = "Qwen3.8 27B als einzelnes Basalt-Pack mit DFlash-2-Drafter darin; gebaut aus QUASARs Apache-2.0-NVFP4-Checkpoint. Läuft auf NVIDIA-Blackwell-Karten."
+backend = "basalt"
+quality = "strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "jesdga/Qwen3.8-27B-Basalt"
+file = "Qwen3.8-27B-QUASAR-NVFP4.basalt"
+quant = "NVFP4"
+licence = "other"
+size_bytes = 21149505930
+sha256 = "5ec89e71b4bd461a5abf607825d3cd99e74d2476b8ba087fd690f09a067919ba"
+
+[candidate.header]
+# The model's own length, up to which `--max-context` reaches (docs/models/qwen38-27b.md:
+# "default 8,192, up to the model's 262,144"). The offer stays 32K, as every other candidate's
+# but Edge0's.
+context_length = 262144
+
+[candidate.floor]
+ram_mib = 2458
+memory_mib = 18842
+
+# The recommendation for the two Basalt pairs, stated 2026-11-18: on a 32 GB Blackwell card with
+# about 64 GiB of system memory or more the pick is the Flash-Next pack below; on the same card
+# with less memory the pick is this one, whose load keeps 2.4 GiB in RAM where Flash-Next pins
+# 40.3 GiB. The class sits below what the rule names and above what such PCs report (a 32 GB
+# Blackwell card reads 32607 MiB; a 32 GiB machine reads 30.5 to 32.6 GiB of RAM, a 24 GiB one
+# below 24.6 GiB). `leads` keeps the pair from topping a list the statement does not back.
+[[candidate.curated]]
+role = "balanced"
+card_mib = 31000
+ram_mib = 30000
+stated_on = "2026-11-18"
+
+# The second Basalt pair: the Flash-Next pack, the release's default file (README.md: "Packs |
+# default `Qwen3.8-FN-NVFP4-DQ6_K`, Hugging Face"). The official file is NVIDIA's checkpoint
+# (nvidia/Qwen3.8-Flash-Next-NVFP4, revision fc694b54) with the dense projections as Q6_K
+# (docs/model-file.md); eleven Flash-Next packs are published, 65 to 179 GiB, this is the
+# default. The size and the digest are the hub's figures for the published file. The licence is
+# "other": NVIDIA's checkpoint and the pack carry their makers' own terms, which the makers of
+# the pack state no shorter name for.
+#
+# The floor is the load of the pack, measured here on 2026-11-18 (hardware: one RTX 5090 32 GB,
+# 91 GiB of RAM; revision: Basalt 0.4.1; configuration: the published pack through the Flash-
+# Next row of examples/basalt.models.toml — `--kv int8 --expert-cache auto --vram-reserve-mib
+# 2048` at context 65536; method: the memory the pack holds when it is ready, which came 14 to
+# 16 s after the start): 27.5 GiB on the card and 40.3 GiB of page-locked RAM — Flash-Next keeps
+# its expert weights partly in RAM beside the card, in its own tiers (docs/models/qwen38-
+# flash-next.md). MiB: 27.5 GiB is 28160, 40.3 GiB is 41268 rounded up, and the format's memory
+# figure is the sum 69428. As for the 27B pack: the floor is what places the pair and what it is
+# listed with where it does not fit, and the start's memory check and the engine decide a launch.
+[[candidate]]
+id = "qwen38-flash-next-basalt"
+label = "Qwen3.8 Flash-Next NVFP4-DQ6_K (Basalt)"
+summary = "Qwen3.8 Flash-Next as the one Basalt pack, with its MTP drafter inside; built from NVIDIA's NVFP4 checkpoint with 6-bit dense projections. Runs on NVIDIA Blackwell cards."
+summary_de = "Qwen3.8 Flash-Next als einzelnes Basalt-Pack mit MTP-Drafter darin; gebaut aus NVIDIAs NVFP4-Checkpoint mit dichten Projektionen in 6 Bit. Läuft auf NVIDIA-Blackwell-Karten."
+backend = "basalt"
+quality = "very_strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "jesdga/Qwen3.8-Flash-Next-Basalt"
+file = "Qwen3.8-FN-NVFP4-DQ6_K.basalt"
+quant = "NVFP4-DQ6_K"
+licence = "other"
+size_bytes = 131681979197
+sha256 = "177f9b70c63ecd7efd17fc705ad85a8c8253d59e4f04dd10a001b556d15fad33"
+
+[candidate.header]
+# The pack's own figure, from the mirrored release docs: the model table's Context row reads
+# "up to 262,144" for Flash-Next (README.md, docs/models/index.md; `--max-context` default
+# 8,192). The measured load above stands at 65536; the offer stays 32K, as every other
+# candidate's but Edge0's.
+context_length = 262144
+
+[candidate.floor]
+ram_mib = 41268
+memory_mib = 69428
+
+# The recommendation of the two Basalt pairs, stated 2026-11-18: on a 32 GB Blackwell card with
+# about 64 GiB of system memory or more this pack is the pick — the class sits below what the
+# rule names and above what such a PC reports (a 32 GB Blackwell card reads 32607 MiB, a 64 GiB
+# machine 61 to 64 GiB of RAM, per Strata's note above); below that memory the 27B pack is the
+# pick, whose load keeps only 2.4 GiB in RAM. The measured load itself asks 41268 MiB of RAM,
+# which is what the pair is listed with wherever it does not fit.
+[[candidate.curated]]
+role = "balanced"
+card_mib = 31000
+ram_mib = 60000
+stated_on = "2026-11-18"

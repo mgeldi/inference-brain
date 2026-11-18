@@ -21,6 +21,9 @@ pub(crate) const NINFER_REQUEST_LOG_SOURCE: &str = "ninfer-request-log";
 pub(crate) const FREETOKEN_STATS_SOURCE: &str = "freetoken-stats";
 /// Where Strata's and PolyStrata's come from: the server's `/metrics`.
 pub(crate) const STRATA_METRICS_SOURCE: &str = "strata-metrics";
+/// Where Basalt's come from: its server's `/metrics`, which is a document of its own field names
+/// (`performance::basalt`), not Strata's.
+pub(crate) const BASALT_METRICS_SOURCE: &str = "basalt-metrics";
 
 /// Why an engine's request figures are not read. One variant per reason; a reason is added with
 /// the kind that needs it, and a reason that no kind declares fails `telemetry_tests`.
@@ -60,6 +63,9 @@ pub enum TelemetryStrategy {
     NinferRequestLog,
     FreeTokenStats,
     StrataMetrics,
+    /// Basalt's `/metrics`: the same three blocks as Strata's (`live`, `totals`, `requests`), the
+    /// engine's own field names, read by `performance::basalt`.
+    BasaltMetrics,
     /// The engine's figures are not read; the gateway's counts stand in, and this says why.
     Unavailable(TelemetryGap),
 }
@@ -68,7 +74,10 @@ impl TelemetryStrategy {
     pub fn times_requests(self) -> bool {
         matches!(
             self,
-            Self::StrataMetrics | Self::NinferRequestLog | Self::LlamaCppMetrics
+            Self::StrataMetrics
+                | Self::BasaltMetrics
+                | Self::NinferRequestLog
+                | Self::LlamaCppMetrics
         )
     }
 
@@ -85,6 +94,7 @@ impl TelemetryStrategy {
             Self::NinferRequestLog => TelemetryDeclaration::Source(NINFER_REQUEST_LOG_SOURCE),
             Self::FreeTokenStats => TelemetryDeclaration::Source(FREETOKEN_STATS_SOURCE),
             Self::StrataMetrics => TelemetryDeclaration::Source(STRATA_METRICS_SOURCE),
+            Self::BasaltMetrics => TelemetryDeclaration::Source(BASALT_METRICS_SOURCE),
             Self::Unavailable(gap) => TelemetryDeclaration::Gap(gap),
         }
     }

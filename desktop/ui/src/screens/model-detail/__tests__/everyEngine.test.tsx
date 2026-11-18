@@ -24,7 +24,7 @@ import type { ModelDetail } from '../useModelDetail';
 // of an engine that could work is greyed out. The wire is the library's, so a declaration that is added
 // or taken away fails the library's test first and this one after it.
 
-const KINDS = ['llama-cpp', 'vllm', 'ninfer', 'freetoken', 'strata', 'polystrata', 'edge0'] as const;
+const KINDS = ['llama-cpp', 'vllm', 'ninfer', 'freetoken', 'strata', 'polystrata', 'edge0', 'basalt'] as const;
 type Kind = (typeof KINDS)[number];
 
 const NAMES: Readonly<Record<Kind, string>> = {
@@ -35,6 +35,7 @@ const NAMES: Readonly<Record<Kind, string>> = {
   strata: 'Strata',
   polystrata: 'PolyStrata',
   edge0: 'Edge0',
+  basalt: 'Basalt',
 };
 
 const noop = (): void => undefined;
@@ -160,7 +161,7 @@ describe('the memory of every engine is a slider that takes an edit', () => {
 });
 
 describe('the thinking of every engine is a control where the engine has a start setting for it', () => {
-  const WITH = ['llama-cpp', 'vllm', 'ninfer', 'strata', 'polystrata', 'edge0'] as const;
+  const WITH = ['llama-cpp', 'vllm', 'ninfer', 'strata', 'polystrata', 'edge0', 'basalt'] as const;
 
   for (const kind of WITH) {
     it(`${kind}: its choices are on, and its words are the engine’s own kind of setting`, () => {

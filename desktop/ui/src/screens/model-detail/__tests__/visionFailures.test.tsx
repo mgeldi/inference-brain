@@ -226,7 +226,7 @@ function draw(vision: ReturnType<typeof visionOf>): string {
 
 describe('a row with no offer is read from its engine, and claims nothing it cannot know', () => {
   it('is a live switch with the neutral line for the engines that can read images, never "decides by the model"', () => {
-    for (const kind of ['llama-cpp', 'strata', 'ninfer', 'a-new-engine', '']) {
+    for (const kind of ['llama-cpp', 'strata', 'ninfer', 'basalt', 'a-new-engine', '']) {
       for (const reads of [true, false]) {
         const state = visionOf(reads, null, null, kind);
         expect(state, `${kind} ${String(reads)}`).toMatchObject({ hasSwitch: true, on: reads, line: 'description' });

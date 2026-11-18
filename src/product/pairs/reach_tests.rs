@@ -251,8 +251,10 @@ fn the_families_of_the_research_are_in_the_table_as_it_decided() {
             (Basis::Maker, vec!["llama-cpp", "strata"], 1_000_000),
             (Basis::Maker, vec!["llama-cpp", "strata"], 1_000_000),
             (Basis::Engine, vec!["strata"], 1_048_576),
+            (Basis::Maker, vec!["basalt"], 262_144),
         ],
-        "the Qwen card, the Swift card (which defers to it), the Strata project"
+        "the Qwen card, the Swift card (which defers to it), the Strata project, the Basalt \
+         release's own table (native only: it names no ceiling past 262,144)"
     );
     assert!(
         flash

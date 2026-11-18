@@ -53,6 +53,7 @@ mod library;
 /// the one module of this tree that starts a thread and writes a file, hence visible beside it.
 pub(crate) mod membw;
 mod offer;
+mod own_pack;
 mod prepared;
 mod progress;
 mod rank;
@@ -66,6 +67,14 @@ mod usage;
 mod vision;
 mod world;
 
+#[cfg(test)]
+mod basalt_floor_tests;
+#[cfg(test)]
+mod basalt_pair_tests;
+#[cfg(test)]
+mod basalt_place_tests;
+#[cfg(test)]
+mod basalt_ram_class_tests;
 #[cfg(test)]
 mod calibrate_tests;
 #[cfg(test)]

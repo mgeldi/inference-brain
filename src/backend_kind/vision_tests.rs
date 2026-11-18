@@ -20,6 +20,13 @@ fn declared(kind: BackendKind) -> VisionSwitch {
         },
         BackendKind::NInfer => VisionSwitch::Flag { flag: "--vision" },
         BackendKind::Vllm | BackendKind::FreeToken => VisionSwitch::Own,
+        // Basalt: one flag with a word of the engine's own (`--vision dynamic`), and the projector
+        // inside the model file, so no second artifact and no reader program.
+        BackendKind::Basalt => VisionSwitch::FlagWithValue {
+            flag: "--vision",
+            on: "dynamic",
+            off: "off",
+        },
         BackendKind::PolyStrata => VisionSwitch::None,
         BackendKind::Edge0 => VisionSwitch::ProjectorInTemplate(&TemplateReader {
             wrapper: "--strata-arg",
@@ -74,7 +81,9 @@ fn a_projector_is_declared_where_the_artifact_table_names_one() {
 fn a_declared_flag_is_the_flag_of_the_kinds_vision_knob() {
     for kind in BackendKind::ALL {
         let flag = match kind.capabilities().vision {
-            VisionSwitch::ProjectorAndFlag { flag, .. } | VisionSwitch::Flag { flag } => flag,
+            VisionSwitch::ProjectorAndFlag { flag, .. }
+            | VisionSwitch::Flag { flag }
+            | VisionSwitch::FlagWithValue { flag, .. } => flag,
             _ => continue,
         };
         let spelled = kind
@@ -125,6 +134,14 @@ fn edge0_alone_names_its_reader_in_the_launch_template() {
             declared.reader_on_demand(),
             kind == BackendKind::Strata,
             "{}: only Strata starts its reader with the first picture",
+            kind.as_str()
+        );
+        // Nothing of the reader stands on the card for Edge0's program and for Basalt, whose
+        // encoder runs inside the engine at no cost of the card at rest.
+        assert_eq!(
+            declared.adds_nothing_to_the_card(),
+            in_template || kind == BackendKind::Basalt,
+            "{}",
             kind.as_str()
         );
     }

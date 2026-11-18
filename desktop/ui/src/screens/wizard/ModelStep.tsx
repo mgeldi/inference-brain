@@ -3,7 +3,8 @@
 // adds any GGUF file in place; it works without a single suggestion, and it is the way to use one
 // whose file is not here yet. The Hugging Face search of a later step gets its place beside it.
 // After the engine step the pairs of the chosen engine come first (`EnginePairs`), or a sentence that
-// there is none, and "Choose" asks for what that engine reads: a GGUF file, a `.ninfer` file or a folder.
+// there is none, and "Choose" asks for what that engine reads: a GGUF file, a `.ninfer` file, a
+// `.basalt` file or a folder.
 // The cards are then that engine's alone, a pair already set up is taken as it is, and the Hugging
 // Face search, which finds GGUF files, is offered only to an engine that reads one.
 import { File, Search } from 'lucide-react';
@@ -146,6 +147,7 @@ function EntryCard({ entry, item, selected, markGb, gpuMib, onSelect, onGet, get
 const PICK = {
   gguf: { extensions: ['gguf'], body: 'wizard.model.choose.body', button: 'wizard.model.choose.button' },
   ninfer: { extensions: ['ninfer'], body: 'wizard.model.choose.bodyNinfer', button: 'wizard.model.choose.button' },
+  basalt: { extensions: ['basalt'], body: 'wizard.model.choose.bodyBasalt', button: 'wizard.model.choose.button' },
   folder: { extensions: null, body: 'wizard.model.choose.bodyFolder', button: 'wizard.model.choose.buttonFolder' },
 } as const satisfies Record<PickKind, unknown>;
 

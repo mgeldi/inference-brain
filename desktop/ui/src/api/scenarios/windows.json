@@ -9510,6 +9510,29 @@
      "gap": null
     },
     "project_url": null
+   },
+   {
+    "backend": "basalt",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "basalt_pack"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA Blackwell card (compute capability 12.0) with driver 580.95.05 or newer. Inference Brain installs the CUDA 13.5 runtime libraries alongside Basalt."
+    ],
+    "limitations": [
+     "Basalt runs on an NVIDIA Blackwell card (compute capability 12.0) only, and says so when it is started on anything else.",
+     "The install brings the Python that Basalt’s server runs under. No CUDA toolkit, compiler or administrator rights are needed, and no model is downloaded or started."
+    ],
+    "request_telemetry": {
+     "source": "basalt-metrics",
+     "gap": null
+    },
+    "project_url": null
    }
   ],
   "jobs": [],
@@ -9693,8 +9716,26 @@
      ]
     },
     {
-     "backend": "ninfer",
+     "backend": "basalt",
      "place": 4,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "moe_offload"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    },
+    {
+     "backend": "ninfer",
+     "place": 5,
      "recommended": false,
      "route": {
       "kind": "automatic"
@@ -9712,7 +9753,7 @@
     },
     {
      "backend": "llama-cpp",
-     "place": 5,
+     "place": 6,
      "recommended": false,
      "route": {
       "kind": "automatic"
@@ -9726,7 +9767,7 @@
     },
     {
      "backend": "vllm",
-     "place": 6,
+     "place": 7,
      "recommended": false,
      "route": {
       "kind": "automatic"
@@ -9744,7 +9785,7 @@
     },
     {
      "backend": "freetoken",
-     "place": 7,
+     "place": 8,
      "recommended": false,
      "route": {
       "kind": "automatic"

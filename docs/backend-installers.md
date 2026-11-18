@@ -674,7 +674,7 @@ No maker publishes a Linux binary of Edge0, PolyStrata or NInfer: Edge0's releas
 macOS and Windows only, PolyStrata's own `setup.py` takes a prebuilt engine on Windows and compiles
 it on Linux, and NInfer has no release or tag at all. On a Linux x86-64 PC with a suitable NVIDIA
 card the setup therefore **builds each of them from a pinned source on the PC**, with the CMake, Ninja,
-C++ compiler and CUDA Toolkit the PC already has. All seven engines install by themselves on Linux. The
+C++ compiler and CUDA Toolkit the PC already has. All eight engines install by themselves on Linux. The
 plan the window reads is `"kind": "source_build"` (`InstallSource::SourceBuild`), the three recipes are
 `src/product/recipes/linux_source.rs`, and the install is `src/product/archive/source_build.rs`, with
 `archive::toolchain` for the judgement of the PC. The rules the three share are in
@@ -1269,6 +1269,67 @@ without them, and a tool whose place cannot be ruled out is not reported. A star
 layout) names an index or store kernel that the pinned runtime's `jit_cache` lacks and the engine
 cannot build it: a tool is certainly missing, or the row sets `FREETOKEN_DISABLE_JIT`. Any unknown
 lets the start go on. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).
+
+## Basalt on Linux and Windows with an NVIDIA Blackwell card
+
+Basalt 0.4.1 is installed from the release archive on both systems; there is no adopt-only path, and
+nothing is built. The maker publishes the archives and states what they do not hold
+(`docs/platforms.md` in the release's own manual), so the recipe installs four things on both systems:
+the release, the Python its server runs under, the CUDA 13 runtime libraries and the PDF reader the
+server imports.
+
+| System | Artifact | SHA-256 | Download |
+| --- | --- | --- | ---: |
+| Linux x86-64 | `basalt-v0.4.1-linux-x64.tar.gz` | `faf89c2463e604cc8400df2573dcfd5a3074fa8893d67438f073e59c22d4199b` | 63.2 MB |
+| Linux x86-64 | NVIDIA CUDA runtime wheel `nvidia_cuda_runtime-13.5.37`, only `libcudart.so.13` | `df2b79a8852f10d1fef8c848489c49eebb5754051bf870202a862831412b179d` | 2.4 MB |
+| Linux x86-64 | NVIDIA cuBLAS wheel `nvidia_cublas-13.5.1.27`, only `libcublas.so.13` and `libcublasLt.so.13` | `db3a1f0c8bc24945a4d195ba199d83f27e650ffdfc0c32e6b8362c314f14d553` | 388.9 MB |
+| Linux x86-64 | Strata Control `0.1.59.1`, only its `python/` folder | the Control of [Strata on Linux](#strata-on-linux-with-an-nvidia-card) | 95.4 MB |
+| Linux x86-64 | `pypdf-7.0.1-py3-none-any.whl`, into the `site-packages` of that Python | `6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b` | 0.4 MB |
+| Windows x64 | `basalt-v0.4.1-windows-x64.zip` | `212c9dbb212b10e6ab02a3e3046eac3a2047abed262f8e73ffa4c6671f12aefa` | 62.0 MB |
+| Windows x64 | CUDA 13.5 runtime DLLs | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` | 406.6 MB |
+| Windows x64 | Strata Control `0.1.59`, only its `python/` folder | the Control of [Strata on Windows](#strata-on-windows-with-an-nvidia-card) | 70.2 MB |
+| Windows x64 | `pypdf-7.0.1-py3-none-any.whl`, into the `site-packages` of that Python | `6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b` | 0.4 MB |
+
+The downloads add up to 577,060,408 bytes on Linux and 565,280,139 on Windows. Both release archives
+hold a top folder of their own name with `bin/` (`basalt`, `basalt-bench`, `basalt-probe`,
+`basalt-vision`), `serve/`, `tools/`, `data/` and `requirements.txt`; each is unpacked with one
+component stripped, at the runtime root. The Python is unpacked as `python/` beside `bin/`, the way
+the Strata recipe carries its own CPython; `pypdf` is unpacked into that Python's `site-packages`
+(`python/lib/python3.12/site-packages` on Linux, `python/Lib/site-packages` on Windows), because the
+server imports it lazily to read a PDF (`serve/api/documents.py`) and answers "this server cannot read
+PDF documents" without it, and the makers' `requirements.txt` pins `pypdf==7.0.1`. The release's
+server looks for a `.venv` at the top of its
+own tree and takes `--python <path>` for any other interpreter, and this product cannot rename a
+folder it unpacked, so the launch names `python/bin/python3` (`python\python.exe` on Windows) to the
+server; see [Basalt models](configuration.md#basalt-models).
+
+`data/profiles` is a required file of both plans because the engine "refuses to start without its
+expert profiles" and looks for `data/` beside `bin/`. A plan requires `bin/basalt`
+(`bin/basalt.exe` on Windows), `bin/basalt-vision` and `requirements.txt` beside them, and on Linux the
+three libraries under `cuda/` and on both systems `pypdf/__init__.py` under the Python's `site-packages`.
+One check runs: the installed interpreter, with `-B -I -c` over
+`import numpy, jinja2, regex, yaml, psutil, PIL, pypdf`, the packages the archive's `requirements.txt`
+names and the server imports. No Basalt program is started
+by an install, and nothing is downloaded or started for a model.
+
+**The card, judged before a byte is fetched.** The archives are built for NVIDIA Blackwell
+(`sm_120`): a plan is refused on a PC whose cards hold none of compute capability 12.0, and on a
+driver older than the R580 branch — 580.95.05 on Linux, which is what the page states as CUDA 13.0.2's
+minimum, and 580.0 on Windows. The words name the card and the driver the PC has
+([Windows CUDA policy](#windows-cuda-policy)). Nothing is offered for an AMD card or an older NVIDIA
+one; the engine stops its own start with an error there, and the product says it first.
+
+**The CUDA 13 runtime libraries.** `bin/basalt` is linked against `libcudart.so.13`, `libcublas.so.13`
+and `libcublasLt.so.13` on Linux and against the three DLLs on Windows. On Windows the plan unpacks
+`cudart64_13.dll`, `cublas64_13.dll` and `cublasLt64_13.dll` from the CUDA 13.5 archive beside
+`bin/basalt.exe`, which is how the llama.cpp CUDA 13 plan, Edge0 and PolyStrata carry them; Windows
+finds a DLL beside the program first, so the install needs no `PATH`. On Linux the plan unpacks the
+three libraries out of NVIDIA's two PyPI wheels (a wheel is a zip file; only the three files are taken,
+from `nvidia/cu13/lib/` inside them) into one folder, `cuda/`, beside `bin/`. The engine finds them
+because the launch puts that folder in front of the loader's path (`LD_LIBRARY_PATH`, in front of what the
+row's `env` states): `bin/basalt` asks for them by a `RUNPATH` into `/usr/local/cuda-13.0`, which the
+loader reads only after that variable. Nothing is copied into a system directory, and the PC needs no
+CUDA 13 of its own. No CUDA toolkit, compiler or administrator rights are asked for on either system.
 
 ## Update, rollback and removal
 

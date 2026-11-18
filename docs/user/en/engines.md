@@ -9,8 +9,9 @@ model; [the overview](overview.md#the-engines) says what each one is for.
 Engines are installed one at a time and only when you ask. The setup installs the one it needs.
 
 The engines come in two tiers. **llama.cpp, Strata and Edge0** are the core: they are set up with a
-model by one button, started and measured. **vLLM, FreeToken, PolyStrata and NInfer** carry the tag
-**"Preview"**: they run, but are less tested and mostly need a model of your own. None is hidden.
+model by one button, started and measured. **vLLM, FreeToken, PolyStrata, NInfer and Basalt** carry
+the tag **"Preview"**: they run, but are less tested and mostly need a model of your own. None is
+hidden.
 
 ## The overview
 
@@ -40,10 +41,14 @@ A click on a row shows its details on the right: version, origin ("Installed by 
 No model is loaded by an install. If you cancel, what was downloaded is kept, and a new try
 continues where it stopped (an engine built on this PC, below, keeps nothing). Some installs are
 large: vLLM and FreeToken on Windows bring their own Python and CUDA libraries (several gigabytes).
+The Basalt install brings the Python its server runs under as well, and the CUDA 13 runtime
+libraries: beside the program on Windows, in a folder of the install on Linux.
 
 Some engines need a supported NVIDIA card and driver. The app refuses an install the driver of
 this PC is too old for and says which driver is needed. NInfer needs an RTX 5090 (on Windows its
-port, on Linux the build below).
+port, on Linux the build below). Basalt needs an NVIDIA Blackwell card (compute capability 12.0)
+with a driver of the R580 branch or newer; on a PC whose cards hold no such card the app says what
+Basalt needs and downloads nothing, and the engine itself stops a start on another card.
 llama.cpp's CUDA build needs driver 620 or newer on Windows; with an older driver the app installs
 the Vulkan build and says that a driver update brings CUDA. A CUDA build installed before keeps
 running; after the driver update the row offers "Switch to the CUDA build".
@@ -129,6 +134,13 @@ makers of that port tested it on an RTX 3090 only, not on an RTX 50 series card;
 0.29.0 you already have keeps running until you press "Update", and "Roll back" returns to it. The
 steps for vLLM in WSL2 install vLLM's Linux build, which stays at 0.29.0 for now.
 
+Basalt's version 0.4.1 is the one the app installs, on Linux and on Windows, from the release
+archive of its makers; it is never built on this PC. The archive holds neither a Python
+environment nor CUDA libraries, so the install brings the Python the server runs under, its PDF reader,
+and the CUDA 13 runtime libraries: the DLLs beside the program on Windows, and on Linux the three
+libraries in a folder of the install that the engine is started with, so the PC needs no CUDA 13 of its
+own. Basalt is a relative of Strata for one card: the NVIDIA Blackwell card, and nothing else.
+
 ## Newer, untested versions
 
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions
@@ -137,5 +149,5 @@ of the engines it installed. Tested versions stay pinned; an offer is never inst
 ## When an engine has no model on offer
 
 "No model on offer" means Inference Brain has no model it can download for that engine on this PC
-(PolyStrata and NInfer, for example). You add one by hand under "Models" with "Add model":
+(PolyStrata, NInfer and Basalt, for example). You add one by hand under "Models" with "Add model":
 see [adding models](adding-models.md).

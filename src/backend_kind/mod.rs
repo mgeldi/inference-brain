@@ -6,7 +6,7 @@
 //! together (`knobs`; the rows of llama.cpp, NInfer, Strata and PolyStrata are in
 //! `llama_cpp_knobs`, `ninfer_knobs`, `strata_knobs` and `polystrata_knobs`) and what it declares
 //! for the choice of an engine on a machine (`profile`) and how it turns images on (`vision`).
-//! Edge0's record is `edge0`, a table of its own beside the others.
+//! Edge0's record is `edge0`, a table of its own beside the others, and Basalt's is `basalt`.
 //!
 //! The fit of a row on the machine is a rule per engine, and the rules are data too:
 //! `fit_rules` declares which flag of each engine states which placement, and the rule with one
@@ -21,6 +21,7 @@
 //! A leaf of the catalog and of the launch types: it names only `platform`.
 
 pub(crate) mod artifacts;
+pub(crate) mod basalt;
 pub(crate) mod capabilities;
 pub(crate) mod edge0;
 pub(crate) mod engine;
@@ -32,6 +33,7 @@ mod llama_cpp_knobs;
 mod ninfer_knobs;
 mod polystrata_knobs;
 pub(crate) mod profile;
+pub(crate) mod refusal;
 mod sample;
 pub(crate) mod strata_knobs;
 pub(crate) mod telemetry;
@@ -41,6 +43,8 @@ pub(crate) mod vision;
 mod capability_flags_tests;
 #[cfg(test)]
 mod fit_rules_tests;
+#[cfg(test)]
+mod refusal_tests;
 #[cfg(test)]
 mod slot_context_tests;
 #[cfg(test)]
@@ -76,11 +80,15 @@ pub enum BackendKind {
     /// Edge0 145B and 120B latent-MoE models) and proxies its HTTP API.
     #[serde(rename = "edge0")]
     Edge0,
+    /// Basalt's `basalt serve`, the Python server of a Blackwell-only fork of Strata, which starts
+    /// the engine on its own port and reads one `.basalt` file in place.
+    #[serde(rename = "basalt")]
+    Basalt,
 }
 
 impl BackendKind {
     /// Every kind, in declaration order. A new variant goes here and into [`Self::as_str`].
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::LlamaCpp,
         Self::Vllm,
         Self::NInfer,
@@ -88,6 +96,7 @@ impl BackendKind {
         Self::Strata,
         Self::PolyStrata,
         Self::Edge0,
+        Self::Basalt,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -99,6 +108,7 @@ impl BackendKind {
             Self::Strata => "strata",
             Self::PolyStrata => "polystrata",
             Self::Edge0 => "edge0",
+            Self::Basalt => "basalt",
         }
     }
 
@@ -134,6 +144,7 @@ mod tests {
             BackendKind::Strata => 4,
             BackendKind::PolyStrata => 5,
             BackendKind::Edge0 => 6,
+            BackendKind::Basalt => 7,
         }
     }
 

@@ -9,16 +9,21 @@ import { readsFormat, type FormatSupport } from '../models/addModel';
 /** The format of the files the wizard adds and offers: GGUF. */
 export const GGUF = 'gguf';
 
-/** What "Choose" asks for: a GGUF file, a NInfer artifact, or a model folder. */
-export type PickKind = 'gguf' | 'ninfer' | 'folder';
+/** What "Choose" asks for: a GGUF file, a NInfer artifact, a `.basalt` file, or a model folder. */
+export type PickKind = 'gguf' | 'ninfer' | 'basalt' | 'folder';
+
+/** The format of an engine that reads only its own single pack file (Basalt). */
+export const BASALT_PACK = 'basalt_pack';
 
 /**
  * What the picker of the model step asks for when the person chose `engine`: a GGUF file for an
- * engine that reads one or packs one (Strata), and while no engine was chosen; a `.ninfer` artifact for NInfer, and a
- * model folder for an engine that reads the Hugging Face layout (vLLM, FreeToken).
+ * engine that reads one or packs one (Strata), and while no engine was chosen; a `.ninfer` artifact for NInfer, a
+ * `.basalt` file for Basalt, and a model folder for an engine that reads the Hugging Face layout
+ * (vLLM, FreeToken).
  */
 export function pickFor(product: { readonly support: readonly FormatSupport[] }, engine: string | null): PickKind {
   if (engine === null || readsFormat(product.support, engine, GGUF) || needsPack(product, engine)) return 'gguf';
+  if (readsFormat(product.support, engine, BASALT_PACK)) return 'basalt';
   return readsFormat(product.support, engine, 'ninfer_artifact') ? 'ninfer' : 'folder';
 }
 

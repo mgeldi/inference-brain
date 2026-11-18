@@ -246,7 +246,10 @@ pub(crate) fn prefer_of(switch: VisionSwitch) -> Option<&'static [&'static str]>
             Some(prefer)
         }
         VisionSwitch::ProjectorInTemplate(declared) => Some(declared.prefer),
-        VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => None,
+        VisionSwitch::Flag { .. }
+        | VisionSwitch::FlagWithValue { .. }
+        | VisionSwitch::Own
+        | VisionSwitch::None => None,
     }
 }
 
@@ -337,6 +340,11 @@ impl RowView {
                 self.reader.is_some() && states_images(declared, &self.args)
             }
             VisionSwitch::Flag { flag } => has_option(&self.args, flag),
+            // The flag with a word of the engine's own that is not its off word: `--vision off`
+            // states no images, which is the engine's default.
+            VisionSwitch::FlagWithValue { flag, off, .. } => {
+                stated_value(&self.args, flag).is_some_and(|word| !word.is_empty() && word != off)
+            }
             VisionSwitch::Own | VisionSwitch::None => false,
         }
     }
@@ -414,6 +422,7 @@ pub(crate) fn edit_row(
             projector_and_flag(row, flag, change, reserve_mib);
         }
         VisionSwitch::Flag { flag } => flag_only(row, flag, change),
+        VisionSwitch::FlagWithValue { flag, on, .. } => flag_with_value(row, flag, on, change),
         VisionSwitch::ProjectorInTemplate(declared) => in_template(row, declared, change),
         VisionSwitch::Own | VisionSwitch::None => {}
     }
@@ -513,6 +522,37 @@ fn flag_only(row: &mut Row, flag: &str, change: &Change) {
     put_args(row, args);
 }
 
+/// Basalt: one flag with a word of the engine's own, the projector inside the model file
+/// (`docs/running.md`: "All of them read the projector in place from the model file's
+/// `vision/mmproj` section"). On writes the pair the engine's table names
+/// (`--vision dynamic`), unless the row states the flag in a spelling its engine already reads —
+/// a row that says `--vision cpu`, or a card number, keeps the person's word. Off takes the pair
+/// away, which is the engine's own default ("`off` … Default | `off`").
+fn flag_with_value(row: &mut Row, flag: &str, on: &str, change: &Change) {
+    match change {
+        Change::On { .. } => {
+            let mut args = args_of(row);
+            add_option(&mut args, flag, on);
+            put_args(row, args);
+        }
+        Change::Off | Change::OffByKey => {
+            let all = args_of(row);
+            let prefix = format!("{flag}=");
+            let mut args: Vec<String> = Vec::with_capacity(all.len());
+            let mut rest = all.iter();
+            while let Some(arg) = rest.next() {
+                if arg == flag {
+                    // The word of the engine that stands behind the flag goes with it.
+                    rest.next();
+                } else if !arg.starts_with(&prefix) {
+                    args.push(arg.clone());
+                }
+            }
+            put_args(row, args);
+        }
+    }
+}
+
 /// The row's `mmproj` as `reader`, when there is one to name.
 fn put_reader(row: &mut Row, reader: Option<&Path>) {
     if let Some(reader) = reader {
@@ -572,7 +612,7 @@ pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> 
         VisionSwitch::ProjectorInTemplate(declared) => {
             projector_offer(&view, declared.prefer, switch)
         }
-        VisionSwitch::Flag { flag } => {
+        VisionSwitch::Flag { flag } | VisionSwitch::FlagWithValue { flag, .. } => {
             let says =
                 has_option(&view.args, flag) || view.capabilities.iter().any(|c| c == "vision");
             (says.then_some(true), None)

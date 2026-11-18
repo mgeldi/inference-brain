@@ -40,6 +40,10 @@ pub(crate) enum PerformanceError {
     StrataUnparsable(String),
     #[error("/metrics carried neither a live nor a totals object")]
     StrataUnrecognised,
+    #[error("/metrics did not return JSON: {0}")]
+    BasaltUnparsable(String),
+    #[error("/metrics carried neither a live nor a totals object")]
+    BasaltUnrecognised,
     // ---- NInfer's request log
     #[error("invalid NInfer request-log record: {0}")]
     InvalidNinferRecord(String),
@@ -98,6 +102,8 @@ impl PerformanceError {
             Self::FreetokenUnrecognised => "freetoken_stats_unrecognised",
             Self::StrataUnparsable(_) => "strata_metrics_unparsable",
             Self::StrataUnrecognised => "strata_metrics_unrecognised",
+            Self::BasaltUnparsable(_) => "basalt_metrics_unparsable",
+            Self::BasaltUnrecognised => "basalt_metrics_unrecognised",
             Self::InvalidNinferRecord(_) => "invalid_ninfer_record",
             Self::NinferLogIo { .. } => "ninfer_log_io",
             Self::WaitingForNinferServerStart => "waiting_for_ninfer_server_start",

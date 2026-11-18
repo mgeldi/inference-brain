@@ -69,7 +69,9 @@ function defaultsOf(row: Pick<ModelRow, 'backend_kind' | 'vision' | 'capabilitie
       return { reads: row.vision, offer: { switch: 'projector', can, reader: row.vision === true ? HERE : null } };
     case 'strata':
       return { reads: row.vision, offer: { switch: 'projector', can: true, reader: row.vision === true ? HERE_ON_DEMAND : TO_FETCH_ON_DEMAND } };
+    // NInfer and Basalt: one flag states the images and the model file carries the reader (`--vision dynamic`).
     case 'ninfer':
+    case 'basalt':
       return { reads: row.vision, offer: { switch: 'flag', can, reader: null } };
     case 'vllm':
     case 'freetoken':

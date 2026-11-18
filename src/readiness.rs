@@ -31,6 +31,8 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+mod refusal;
+
 pub(crate) type TransitionHandle = Arc<Mutex<TransitionSnapshot>>;
 
 /// Why a readiness probe, or the check after a cache restore, did not confirm a backend. The
@@ -809,6 +811,10 @@ pub(crate) struct StartupProgress {
     /// latched: nothing stops the child at the deadline, so a later ready
     /// observation still wins and this only remains visible in the snapshot.
     readiness_timeout: Option<String>,
+    /// What a line of the engine's output starts with when it is the engine's own refusal of the
+    /// start (`BackendKind::refusal_prefix`), and the reason the first such line stated.
+    refusal_prefix: Option<&'static str>,
+    refusal: Option<String>,
     /// Latest loss of serving readiness inside a still-running HTTP wrapper.
     runtime_unavailable: Option<String>,
     cancelled: bool,
@@ -849,6 +855,8 @@ impl StartupProgress {
                 ReadinessSpec::Http(_) => None,
             },
             readiness_timeout: None,
+            refusal_prefix: backend.refusal_prefix(),
+            refusal: None,
             runtime_unavailable: None,
             cancelled: false,
             transition: None,
@@ -1013,7 +1021,9 @@ impl StartupProgress {
             StartupState::Cancelled
         } else if self.runtime_unavailable.is_some() {
             StartupState::Unavailable
-        } else if self.ready_ms.is_none() && self.readiness_timeout.is_some() {
+        } else if self.ready_ms.is_none()
+            && (self.readiness_timeout.is_some() || self.refusal.is_some())
+        {
             StartupState::Failed
         } else if self.ready_ms.is_some() && self.cache_restore_pending {
             StartupState::RestoringCache
@@ -1036,6 +1046,7 @@ impl StartupProgress {
             last_error: self
                 .runtime_unavailable
                 .clone()
+                .or_else(|| self.refusal.clone().filter(|_| self.ready_ms.is_none()))
                 .or_else(|| self.readiness_timeout.clone()),
             deadline_exceeded: self.readiness_timeout.is_some() && !self.cancelled,
             prompt_cache: self.cache_restore.clone(),
@@ -1048,6 +1059,9 @@ mod limits_tests;
 
 #[cfg(test)]
 mod markers_tests;
+
+#[cfg(test)]
+mod refusal_tests;
 
 #[cfg(test)]
 mod tests {

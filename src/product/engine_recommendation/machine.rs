@@ -9,8 +9,8 @@
 //! is kept beside the maker because the pair recommendation looks the card's memory bandwidth up by
 //! it (`product::pairs::gpus`).
 
-use crate::backend_kind::{EngineProfile, GpuNeed, GpuVendor};
-use crate::product::HardwareInventory;
+use crate::backend_kind::{BackendKind, EngineProfile, GpuNeed, GpuVendor};
+use crate::product::{ComputeCap, HardwareInventory};
 
 const MIB: u64 = 1024 * 1024;
 
@@ -23,6 +23,9 @@ pub(crate) struct Card {
     pub(crate) name: String,
     /// Device memory in MiB, when the inventory states it.
     pub(crate) memory_mib: Option<u64>,
+    /// The compute capability the driver reports (`12.0`), when it does: an engine built for one
+    /// architecture is judged by it ([`Machine::runs`]).
+    pub(crate) compute_cap: Option<ComputeCap>,
 }
 
 /// The facts of one PC.
@@ -47,6 +50,7 @@ impl Machine {
                     vendor: vendor_of(&card.name),
                     name: card.name.clone(),
                     memory_mib: card.memory_mib,
+                    compute_cap: card.compute_cap,
                 })
                 .collect(),
             ram_mib: inventory.memory_bytes.map(|bytes| bytes / MIB),
@@ -81,6 +85,17 @@ impl Machine {
             .iter()
             .filter(|card| profile.vendors.is_empty() || profile.vendors.contains(&card.vendor))
             .collect()
+    }
+
+    /// Whether `kind`'s engine can run on a card of this PC: any card, for a kind that names no
+    /// architecture, else a card whose reported capability is that architecture's. **A card that
+    /// reports none is not taken for it**, as the install recipe refuses it: Basalt stops the start
+    /// on any card but Blackwell, so nothing is recommended on a card nobody can name.
+    pub(crate) fn runs(&self, kind: BackendKind) -> bool {
+        kind.card_architecture().is_none_or(|wanted| {
+            (self.cards.iter())
+                .any(|card| card.compute_cap.map(|cap| (cap.major, cap.minor)) == Some(wanted))
+        })
     }
 
     /// Whether `profile` has a card to run on, or does not need one.

@@ -165,6 +165,7 @@ nennt.
 | PolyStrata | Eine einzelne GGUF-Datei (geteilte Teile erlaubt) eines MoE-Modells; die App bereitet den Tokenizer-Ordner vor, den die Engine braucht. |
 | Strata | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells (Original, Swift 1.5, Coder, die Dateien von Unsloth; geteilte Teile erlaubt). Strata braucht dazu ein vorbereitetes Pack: Die App schreibt es beim Hinzufügen (Sekunden bei den GSQ-RCO-Dateien, Minuten bei anderen) und wählt die Einstellungen für diesen PC. Andere Modelle, auch Qwen3.6-35B-A3B, lehnt sie mit dem Grund ab; dafür llama.cpp wählen. |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
+| Basalt | Eine einzelne `.basalt`-Datei: Gewichte, Tokenizer, Chat-Vorlage, Entwurfsschichten und Bildleser stecken darin, und daraus wird nichts entpackt. Eine zweite Datei zum Auswählen gibt es nicht, und keine andere Engine liest die Datei. |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. |
 | vLLM | Einen Modellordner, wie Hugging Face ihn veröffentlicht: `config.json` und der Tokenizer neben den `.safetensors`-Dateien. |
 | FreeToken | Einen Modellordner in dem Format, das FreeToken liest. |

@@ -78,6 +78,7 @@ mod shutdown;
 mod sidecar_plan;
 mod slots;
 mod snapshot_refusal;
+mod start_refusal;
 mod start_refused;
 mod total_parameters;
 mod vision_rows;

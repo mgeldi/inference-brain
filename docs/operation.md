@@ -1990,6 +1990,19 @@ Lifecycle operations are serialized. Reads remain available while a command
 saves cache, stops a process group, waits for GPU release, or spawns a backend.
 `transition.phase` exposes this progress. `/switch` returns after spawn; callers
 must wait for `startup.state == "ready"`.
+An engine that states its refusal of a start in a line of its own has that text as the reason
+(`backend_kind::refusal`; Basalt's line starts with `[server] error:`, the other engines declare
+none). While the launch is not ready, the first such line becomes `startup.last_error` and
+`transition.error` (`startup.state` is `failed` until the process ends, then `cancelled`), the event
+log gets `model_start_refused` (error) with `the engine refused the start: <text>`, and the events of
+the exit that follows end in `reason=<text>`: `model_exited_unexpected`, and under `stay_stopped`
+`model_stayed_stopped_after_unexpected_exit`, which is also the `last_event` of `GET /status`,
+`model_stayed_stopped_after_unexpected_exit: <text>`. The engine ends right after the line, so the
+daemon may reap it before its log has been read: the words of the exit's events then lack the
+reason, and `startup.last_error` and the refusal event have it a moment later. Measured on Basalt 0.4.1 with
+the 27B pack on an RTX 5090 (32 GB, 1.5 GiB used by the desktop): `--max-context 262144` ended with
+`[server] error: qwen35: 2 session(s) of 131072 cells need 11182 MiB, 13679 MiB are free; lower
+--max-context or --parallel` and status 1, and that text is what the status then carries.
 The GPU release wait after a stop waits for the card's free memory to rise by
 what the stopped model held. Where the driver lists no memory per process
 (`nvidia-smi` under WDDM, on every Windows PC) there is no such figure: the wait
@@ -1998,7 +2011,7 @@ then watches the card's free memory until it has been still for 2 s, at most the
 be read at all holds the blind wait and warns `gpu_memory_release_unknown`.
 A start whose engine port another program answers on is refused before anything
 stops: the command says so, and the event log keeps it as `model_start_refused`
-(warn), so the window shows it too. Behind the gateway the engine's port is
+(warn), so the window shows it too (the same kind at error is an engine's own refusal, above). Behind the gateway the engine's port is
 settled at every launch, after the old model has stopped: the port derived from
 the public one (public + 10000, wrapping above 65535) when a bind with no reuse
 flag passes, else the next free port of the 31 after it. A port that is only
@@ -2234,7 +2247,9 @@ engine that loads it; the licence gate and the hub's gating say who may publish 
 is safe.
 
 **What a listing offers.** Only files a download accepts: a name of ASCII letters, digits, `.`,
-`_` and `-`, ending in `.gguf`, at the top of the repository and no Windows device name. A file is
+`_` and `-`, ending in `.gguf` or in `.basalt` (the one file a Basalt model is, weights, tokenizer,
+template, drafter and picture reader inside it), at the top of the repository and no Windows device
+name. A file is
 listed as a model, one shard of a split model (`-00001-of-00003`), a multimodal projector or an
 importance matrix, by its name. The quant fit chooses among the models only, says how many other
 files it set aside, and reads the quant from a name that separates it with `-` or with `.`

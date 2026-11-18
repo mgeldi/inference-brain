@@ -24,6 +24,9 @@
 //!    either of the other ways (a small card still has a processor and memory to run on). It carries
 //!    `gpu_layers = 0`, so that the row told to run it does not put layers on a card it does not fit.
 //!
+//! **A pack of an engine's own format** (a Basalt `.basalt` file) states no head shapes, so none of
+//! the above applies: it is placed by the floor it states alone, on the card (`own_pack`).
+//!
 //! Partial offload of a dense model is never offered: llama.cpp's own `--fit` would run it, but it is
 //! too slow to recommend, and a person who wants it chooses it.
 //!
@@ -43,6 +46,7 @@
 use super::candidate::CandidateFloor;
 use super::gpus;
 use super::offer::{Experts, Offer};
+use super::own_pack;
 use super::types::{JudgedOn, PairCaution, Placement, PlacementKind, Pool, ProcessorBecause};
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::launch::estimate::{EstimateInput, EstimateParts, FIXED_MIB};
@@ -265,6 +269,9 @@ pub(crate) fn place_with(
     pools: &Pools,
     projector: ProjectorBytes,
 ) -> Option<Placement> {
+    if offer.is_own_pack() {
+        return own_pack::place(offer, pools);
+    }
     let kv = offer.kv()?;
     offer.total_bytes()?;
     // A prepared model and a folder that states its floor (Edge0) run only with their experts split
@@ -498,6 +505,9 @@ pub(crate) struct Needs {
 }
 
 pub(crate) fn needs(offer: &Offer) -> Needs {
+    if let Some(needs) = pack_floor_needs(offer) {
+        return needs;
+    }
     let (Some(kv), Some(size)) = (offer.kv(), offer.total_bytes()) else {
         return Needs {
             card_mib: None,
@@ -526,6 +536,19 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
             RAM_RESERVE_DIVISOR,
         )),
     }
+}
+
+/// The hardware class a pack of an engine's own format (a Basalt `.basalt` file) gives: the floor
+/// it states, which is measured with the pack loaded, and the figure `own_pack::place` holds the PC
+/// against. The pack states no header the judge could size a launch from, so the floor is all
+/// `needs` answers for it; what a launch of the pack takes the memory check at the start and the
+/// engine decide. None when the pack states no floor.
+fn pack_floor_needs(offer: &Offer) -> Option<Needs> {
+    let floor = offer.floor?;
+    offer.is_own_pack().then(|| Needs {
+        card_mib: Some(floor.memory_mib.saturating_sub(floor.ram_mib)),
+        ram_mib: Some(floor.ram_mib),
+    })
 }
 
 /// Whether the engine of `offer` splits its experts over the card and system memory by itself: a

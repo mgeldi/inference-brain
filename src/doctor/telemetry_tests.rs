@@ -52,6 +52,7 @@ fn a_kind_with_an_engine_source_names_the_source() {
         (BackendKind::FreeToken, "freetoken-stats"),
         (BackendKind::Strata, "strata-metrics"),
         (BackendKind::PolyStrata, "strata-metrics"),
+        (BackendKind::Basalt, "basalt-metrics"),
     ] {
         let line = telemetry_line(&catalog(kind));
         assert!(

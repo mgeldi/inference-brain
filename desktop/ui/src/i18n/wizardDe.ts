@@ -83,6 +83,7 @@ export const wizardDe: Catalog['wizard'] = {
     strata: 'Sehr große Mixture-of-Experts-Modelle (MoE), mit den Experten ausgelagert im Arbeitsspeicher.',
     polystrata: 'Eine Strata-Variante für Mixture-of-Experts-Modelle (MoE) in einer einzigen Datei.',
     edge0: 'Führt die eigenen Mixture-of-Experts-Modelle (MoE) 145B und 120B von Edge0 aus ihrem veröffentlichten Ordner aus; braucht eine NVIDIA-Grafikkarte.',
+    basalt: 'Eigenes Modellformat in einer Datei, nur auf NVIDIA-Blackwell-Grafikkarten. Meldet kein Antworttempo.',
     ninfer: 'Eigenes Modellformat, schnell auf einer einzelnen Grafikkarte.',
     freetoken: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte. Meldet kein Antworttempo.',
     vllm: 'Schnell bei vielen gleichzeitigen Anfragen.',
@@ -164,6 +165,7 @@ export const wizardDe: Catalog['wizard'] = {
     choose: {
       bodyFolder: 'Ein Modellordner, wie Hugging Face ihn veröffentlicht: config.json und der Tokenizer neben den .safetensors-Dateien. Er bleibt, wo er ist, und wird nicht kopiert.',
       bodyNinfer: 'Eine .ninfer-Modelldatei (Formatversion 3). Sie bleibt, wo sie ist, und wird nicht kopiert.',
+      bodyBasalt: 'Eine .basalt-Modelldatei: Gewichte, Tokenizer, Chat-Vorlage und Entwurfsschichten in einer Datei. Sie bleibt, wo sie ist, und wird nicht kopiert.',
       buttonFolder: 'Ordner wählen',
       title: 'Eine Datei, die schon da ist',
       body: 'Jede GGUF-Datei. Sie bleibt, wo sie ist, und wird nicht kopiert.',

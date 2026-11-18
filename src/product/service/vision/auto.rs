@@ -111,6 +111,10 @@ impl ProductService {
             // A program of its own on the processor: nothing of it stands on the card, whatever
             // the card is, so only the disk could say no.
             VisionSwitch::ProjectorInTemplate(_) => true,
+            // The encoder runs inside the engine and costs "none at rest"
+            // (`docs/running.md`, the `dynamic` row of the `--vision` table): no file, and no term
+            // of the card, so a row's placement does not move.
+            VisionSwitch::FlagWithValue { .. } => true,
             VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => false,
         }
     }

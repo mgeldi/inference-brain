@@ -109,3 +109,22 @@ pub(super) const PYPI_DOWNLOAD: &str = "The install downloads the engine and the
 
 /// What a Python engine’s plan says about where the engine lives.
 pub(super) const OWN_ENVIRONMENT: &str = "The engine gets its own Python environment in Inference Brain’s data folder; your own Python stays as it is.";
+
+/// The one card Basalt runs on, said as a limit: the release archives hold one architecture.
+pub(super) const BASELINE_BLACKWELL_ONLY: &str = "Basalt runs on an NVIDIA Blackwell card (compute capability 12.0) only, and says so when it is started on anything else.";
+
+/// What Basalt needs of a Linux PC: the one card architecture its release archives are built for
+/// (`docs/platforms.md`: "Linux x64 and Windows x64, NVIDIA Blackwell (sm_120)") and the driver
+/// floor of the CUDA 13.0.2 build ("whose Linux minimum is 580.95.05"). The CUDA 13 runtime
+/// libraries the archive does not hold come with the install, out of NVIDIA's own wheels, as the
+/// DLLs do on Windows.
+pub(super) const BASELINE_LINUX: &str = "Linux on a 64-bit PC and an NVIDIA Blackwell card (compute capability 12.0) with driver 580.95.05 or newer. Inference Brain installs the CUDA 13.5 runtime libraries alongside Basalt.";
+
+/// What Basalt needs of a Windows PC: the same card, and a driver of the R580 branch ("NVIDIA
+/// publishes no Windows minimum since 13.0, so use a current driver there"). The DLLs come with the
+/// install, app-local, as they do for llama.cpp's CUDA build.
+pub(super) const BASELINE_WINDOWS: &str = "Windows on a 64-bit PC and an NVIDIA Blackwell card (compute capability 12.0) with an R580 or newer driver. Inference Brain installs the CUDA 13.5 runtime DLLs alongside Basalt.";
+
+/// What Basalt's plan brings, and what it leaves alone: the Python its server runs under comes from
+/// a pinned archive, and no model is touched.
+pub(super) const BASELINE_PYTHON: &str = "The install brings the Python that Basalt’s server runs under. No CUDA toolkit, compiler or administrator rights are needed, and no model is downloaded or started.";

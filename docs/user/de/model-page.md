@@ -40,14 +40,18 @@ Pack hängt nicht vom Gedächtnis ab: Ein anderer Wert braucht nur einen Neustar
 die Schätzung daneben; ein langes Gedächtnis nimmt den Experten auf der Grafikkarte Platz weg, das
 Modell läuft dann etwas langsamer.
 
-Jede Engine nimmt das Gedächtnis beim Start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata
-und Edge0), darum bewegt sich der Regler auf jeder Modellseite, und eine Änderung gilt ab dem nächsten
+Jede Engine nimmt das Gedächtnis beim Start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata,
+Edge0 und Basalt), darum bewegt sich der Regler auf jeder Modellseite, und eine Änderung gilt ab dem nächsten
 Start (ein laufendes Modell startet dafür neu). Der Regler endet bei der Länge, die der Kopf des
 Modells selbst nennt, oder weiter, wo ein erweitertes Gedächtnis angeboten wird (siehe unten): die
 GGUF-Datei eines Modells von llama.cpp, Strata oder PolyStrata, die `config.json` eines Ordners für
 vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens bei Edge0 145B, „256K“, ohne
 dass etwas Längeres angeboten wird). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
-**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Bietet eine Engine das
+**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Eine `.basalt`-Datei nennt
+hier keine Länge: Aus ihr liest die App nichts, darum hat der Regler keine Länge der Datei, bei der er
+endet. Die Leiter reicht bis 1.048.576 Tokens, und was die Zeile am Ende sagt, bekommt der Start
+(`--max-context`); eine Anfrage, die länger ist, lehnt die Engine mit einer 400 ab, die die Länge
+nennt. Bietet eine Engine das
 Gedächtnis nicht an, sagt die Seite „Diese Engine bietet hier keine Gedächtnis-Einstellung an. Sie
 läuft mit dem Gedächtnis, mit dem das Modell eingerichtet ist.“; heute tut das keine. Legt eine
 Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument gesetzt“ mit einem Verweis
@@ -149,7 +153,7 @@ darunter sagt, was dahinter steht:
 | „Aus. Eingeschaltet läuft der Bildleser auf dem Prozessor und braucht keinen GPU-Speicher.“ | Bilder sind aus, die Bildleser-Datei ist schon auf diesem PC, und Edge0 führt sie auf dem Prozessor aus. |
 | „Aus. Beim Einschalten wird der Bildleser geladen (…); er läuft auf dem Prozessor und braucht keinen GPU-Speicher.“ | Die Bildleser-Datei ist noch nicht da, und Edge0 führt sie auf dem Prozessor aus, sobald sie da ist. |
 | „Nimmt Bilder in Anfragen an. Der Bildleser braucht zusätzlichen GPU-Speicher.“ | Die Größe des Bildlesers ist nicht bekannt, ein oder aus. |
-| „Aus. Ob diese Modelldatei einen Bildleser enthält, ist hier nicht bekannt; ohne ihn startet das Modell mit Bildern womöglich nicht.“ | Bei einer Engine, deren Bildleser in der Modelldatei steckt (NInfer). |
+| „Aus. Ob diese Modelldatei einen Bildleser enthält, ist hier nicht bekannt; ohne ihn startet das Modell mit Bildern womöglich nicht.“ | Bei einer Engine, deren Bildleser in der Modelldatei steckt (NInfer und Basalt). |
 
 Der Unterschied liegt bei der Engine: llama.cpp hält den Bildleser auf der Grafikkarte, solange das
 Modell läuft; deshalb nennen seine Zeilen den GPU-Speicher, den er braucht. Edge0 liest Bilder mit
@@ -160,7 +164,11 @@ und nennen keinen Wert für GPU-Speicher. Strata startet den
 Bildleser mit dem ersten Bild und beendet ihn nach zwei Minuten ohne Bild, er belegt sonst keinen
 GPU-Speicher (bei voller Karte liest er auf dem Prozessor); nur ein Strata-Modell, das zwei oder mehr
 Anfragen gleichzeitig verarbeitet (`--batch` oder `--slots` ab 2), hält ihn auf der Karte, und dann
-nennen die Zeilen den Speicher wieder.
+nennen die Zeilen den Speicher wieder. Basalt trägt seinen Bildleser in der Modelldatei und liest ihn
+dort: Der Schalter nennt keine Bildleser-Datei, lädt nichts herunter und startet kein Hilfsprogramm.
+Mit Bildern schreibt er `--vision dynamic` der Engine; der Bildleser läuft dann in der Engine auf der
+Karte des Modells und belegt im Ruhezustand keinen GPU-Speicher. Eine Zeile kann dort auch eine
+Karte nennen (`--vision 1`) oder den Prozessor (`--vision cpu`).
 
 Der Schalter ist eine Änderung wie die anderen: Die Leiste führt „Bilder an“ oder „Bilder aus“ auf
 und, wo der Bildleser erst heruntergeladen werden muss, „Bilder an · lädt …“. Ein laufendes Modell
@@ -211,6 +219,7 @@ Wie eine Engine es nimmt, ist verschieden, und die Seite folgt der Engine:
 | llama.cpp, NInfer | Aus, Kurz, Gründlich | den Modus und das Budget des Nachdenkens |
 | Strata, PolyStrata | Aus, Kurz, Gründlich | die Stufe (`--reasoning-effort`, „Gründlich“ ist die höchste) |
 | Edge0 | Aus, Kurz, Gründlich | die Stufe als Wort der eigenen Kommandozeile der Engine (`--strata-arg --reasoning-effort <Stufe>`; „Gründlich“ ist das `high` der Engine) |
+| Basalt | Aus, Kurz, Gründlich | die Stufe (`--reasoning-effort`: `none`, `low`, `medium`, `high`, `xhigh` oder `max`; „Aus“ ist das `none` der Engine, „Gründlich“ ihr `xhigh`) |
 | vLLM | Aus, An | die Standard-Schlüsselwörter der Chat-Vorlage (`--default-chat-template-kwargs '{"enable_thinking": …}'`) |
 | FreeToken | keine | nichts: „FreeToken hat beim Start keine Einstellung für das Nachdenken. Apps können es in jeder Anfrage verlangen, oder das Modell entscheidet selbst.“ |
 

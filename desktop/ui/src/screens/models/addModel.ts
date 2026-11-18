@@ -103,14 +103,15 @@ const FOLDER_FORMATS: readonly string[] = ['hf_directory', 'ftw_directory'];
 
 /**
  * The format codes of the support matrix a file of this extension is: a GGUF is `gguf`, and a NInfer
- * artifact (`.ninfer`) is `ninfer_artifact`, a code that is not its extension: the engine was
- * not preselected for it), as FreeToken's `.ftw` is `ftw_directory`. A path with no extension is a
- * model folder, which a Hugging Face folder engine or FreeToken reads (`row_format` of
+ * artifact (`.ninfer`) is `ninfer_artifact` and a Basalt pack (`.basalt`) is `basalt_pack`, codes
+ * that are not their extension, as FreeToken's `.ftw` is `ftw_directory`. A path with no extension is
+ * a model folder, which a Hugging Face folder engine or FreeToken reads (`row_format` of
  * `set_engine.rs`). Any other extension stands for the code of its own name.
  */
 function formatsOf(extension: string | null): readonly string[] {
   if (extension === null) return ['hf_directory', 'ftw_directory'];
   if (extension === 'ninfer') return ['ninfer_artifact'];
+  if (extension === 'basalt') return ['basalt_pack'];
   return extension === 'ftw' ? ['ftw_directory'] : [extension];
 }
 

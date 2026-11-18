@@ -154,6 +154,11 @@ fn row_format(file: &str, kind: BackendKind) -> ModelFormat {
     if lower.ends_with(".ninfer") {
         return ModelFormat::NinferArtifact;
     }
+    // Basalt's pack: one file no other engine reads (`docs/model-file.md`: the weights, the
+    // tokenizer, the template, the drafter and the projector, read in place).
+    if lower.ends_with(crate::backend_kind::basalt::BASALT_PACK_SUFFIX) {
+        return ModelFormat::BasaltPack;
+    }
     if lower.ends_with(".gguf") {
         return match kind {
             BackendKind::Strata => ModelFormat::GgufPack,
@@ -166,6 +171,7 @@ fn row_format(file: &str, kind: BackendKind) -> ModelFormat {
     }
     match kind {
         BackendKind::FreeToken => ModelFormat::FtwDirectory,
+        BackendKind::Basalt => ModelFormat::BasaltPack,
         _ => ModelFormat::HfDirectory,
     }
 }

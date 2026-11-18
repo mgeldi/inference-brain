@@ -1,8 +1,9 @@
 //! How an engine turns images on, declared once per kind as `BackendCapabilities::vision`.
 //!
-//! An engine reads images through a second artifact (the projector, `mmproj`), through a flag, on
-//! its own, or through a reader program that its launch template names, and a call site that has to
-//! tell them apart asks [`VisionSwitch`] instead of branching on the kind. Start at
+//! An engine reads images through a second artifact (the projector, `mmproj`), through a flag,
+//! through a flag that takes a word of its own, on its own, or through a reader program that its
+//! launch template names, and a call site that has to tell them apart asks [`VisionSwitch`] instead
+//! of branching on the kind. Start at
 //! [`VisionSwitch`]; the table of each kind is in `capabilities` (and `edge0`), next to its other
 //! declarations.
 //!
@@ -33,6 +34,18 @@ pub(crate) enum VisionSwitch {
     Flag {
         /// The flag that turns the reader on.
         flag: &'static str,
+    },
+    /// One flag in the row's `args`, with a word of its own, and no projector file: the engine
+    /// reads the projector out of the model file, so the word is all a row needs (Basalt's
+    /// `--vision dynamic`). Turning the images on writes the pair; turning them off takes it away,
+    /// which is the engine's own default.
+    FlagWithValue {
+        /// The flag that states the images.
+        flag: &'static str,
+        /// The word that turns the reader on.
+        on: &'static str,
+        /// The word that turns it off. A row that states the flag with this word reads no images.
+        off: &'static str,
     },
     /// The row's `mmproj` key names the reader file, one engine word of the row's `args` (behind
     /// the launcher's wrapper option) states the images, and the reader program is the one the
@@ -103,5 +116,16 @@ impl VisionSwitch {
     /// without images: the reader named in Edge0's launch template (`"gpu": false`).
     pub(crate) fn reader_on_processor(self) -> bool {
         matches!(self, Self::ProjectorInTemplate(_))
+    }
+
+    /// Whether the reader adds nothing of the card to the launch, so that the model is placed the
+    /// same with and without images: Edge0's reader on the processor, and an engine that runs the
+    /// encoder inside itself — Basalt's `dynamic` mode, whose row of `docs/running.md` states "none
+    /// at rest (0.85 GiB pinned RAM)". Nothing of it is a file the product downloads either.
+    pub(crate) fn adds_nothing_to_the_card(self) -> bool {
+        matches!(
+            self,
+            Self::ProjectorInTemplate(_) | Self::FlagWithValue { .. }
+        )
     }
 }

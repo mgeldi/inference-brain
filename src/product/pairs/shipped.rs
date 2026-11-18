@@ -1,7 +1,8 @@
 //! What the build ships: the curated candidates (`pairs/candidates.toml`, embedded as text, parsed
 //! and validated once) and the measurements that go with them (`MEASURED`, the tuning recipes of
-//! `pairs/measured/`: five on llama.cpp b11960 CUDA 13.4, three on Strata 0.1.57 cuda13, one on 0.1.59
-//! and one Edge0 on Linux (Edge0 0.2.0), all on one 32 GB card).
+//! `pairs/measured/`: five on llama.cpp b11960 CUDA 13.4, three on Strata 0.1.57 cuda13, one on 0.1.59,
+//! one Edge0 on Linux (Edge0 0.2.0) and the two Basalt packs (Basalt 0.4.1, Linux), all on one 32 GB
+//! card).
 //!
 //! The shipped list is authoritative: a machine's own candidates (`library`) may add to it and never
 //! replace an entry. A list that failed to parse would be a defect of the build, not of the machine,
@@ -20,7 +21,7 @@ pub(crate) const CANDIDATES: &str = include_str!("../../../pairs/candidates.toml
 
 /// The measured tuning recipes of `pairs/measured/*.toml`, as text. `shipped_tests` fails when this
 /// list is not the files of the directory, in file-name order.
-pub(crate) const MEASURED: [&str; 10] = [
+pub(crate) const MEASURED: [&str; 12] = [
     include_str!("../../../pairs/measured/edge0-145b-q3k-rtx5090-edge0-0.2.0-cuda13.toml"),
     include_str!("../../../pairs/measured/gpt-oss-20b-rtx5090-llama-b11960-cuda13.4.toml"),
     include_str!("../../../pairs/measured/qwen3-14b-rtx5090-llama-b11960-cuda13.4.toml"),
@@ -29,6 +30,10 @@ pub(crate) const MEASURED: [&str; 10] = [
     ),
     include_str!("../../../pairs/measured/qwen3-4b-rtx5090-llama-b11960-cuda13.4.toml"),
     include_str!("../../../pairs/measured/qwen3-8b-rtx5090-llama-b11960-cuda13.4.toml"),
+    include_str!("../../../pairs/measured/qwen38-27b-basalt-rtx5090-basalt-0.4.1-cuda13.toml"),
+    include_str!(
+        "../../../pairs/measured/qwen38-flash-next-basalt-rtx5090-basalt-0.4.1-cuda13.toml"
+    ),
     include_str!(
         "../../../pairs/measured/strata-swift-1-5-iq3-s-rtx5090-strata-0.1.57-cuda13.toml"
     ),

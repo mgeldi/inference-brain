@@ -895,6 +895,7 @@ TELEMETRY = {
     "vllm": {"source": None, "gap": NOT_READ},
     "freetoken": {"source": "freetoken-stats", "gap": None},
     "edge0": {"source": "strata-metrics", "gap": None},
+    "basalt": {"source": "basalt-metrics", "gap": None},
 }
 
 
@@ -909,6 +910,7 @@ FORMATS = {
     "strata": "gguf_pack",
     "polystrata": "gguf_single",
     "edge0": "edge0_folder",
+    "basalt": "basalt_pack",
 }
 
 
@@ -930,6 +932,16 @@ LINUX_BUILT_HERE = ("Inference Brain downloads the engine\u2019s source and buil
 EDGE0_LINUX_RUNTIME_ONLY = ("Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. "
                             "The Edge0 model folder is a separate download of about 98 GB.")
 NINFER_LINUX_MODEL = "This build requires a version 3 .ninfer model artifact."
+
+# What Basalt needs of the PC and what its plan brings (`recipes/notes.rs`): one card architecture and
+# a driver of the R580 branch; the CUDA 13 runtime libraries the release archive does not hold come with
+# the install.
+BASELINE_BLACKWELL_ONLY = ("Basalt runs on an NVIDIA Blackwell card (compute capability 12.0) only, and says so when "
+                           "it is started on anything else.")
+BASELINE_LINUX = ("Linux on a 64-bit PC and an NVIDIA Blackwell card (compute capability 12.0) with driver 580.95.05 "
+                  "or newer. Inference Brain installs the CUDA 13.5 runtime libraries alongside Basalt.")
+BASELINE_PYTHON = ("The install brings the Python that Basalt\u2019s server runs under. No CUDA toolkit, compiler or "
+                   "administrator rights are needed, and no model is downloaded or started.")
 
 
 def support():
@@ -956,7 +968,10 @@ def support():
             entry("freetoken", requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."]),
             entry("edge0",
                   requirements=[LINUX_RTX_CUDA13, LINUX_BUILD_TOOLS],
-                  limitations=[EDGE0_LINUX_RUNTIME_ONLY, LINUX_BUILT_HERE])]
+                  limitations=[EDGE0_LINUX_RUNTIME_ONLY, LINUX_BUILT_HERE]),
+            entry("basalt",
+                  requirements=[BASELINE_LINUX],
+                  limitations=[BASELINE_BLACKWELL_ONLY, BASELINE_PYTHON])]
 
 
 def ranking():
@@ -972,10 +987,11 @@ def ranking():
         engine(1, "strata", "automatic", ["moe_offload"], ["prepared_models"]),
         engine(2, "polystrata", "automatic", ["moe_offload"], ["prepared_models"]),
         engine(3, "edge0", "automatic", ["moe_offload"], ["own_model_format"]),
-        engine(4, "ninfer", "automatic", ["single_card"], ["own_model_format"]),
-        engine(5, "llama-cpp", "automatic", ["reads_most_models"]),
-        engine(6, "vllm", "automatic", ["many_requests"], ["own_model_format"]),
-        engine(7, "freetoken", "automatic", ["frugal"], ["own_model_format"])]}
+        engine(4, "basalt", "automatic", ["moe_offload"], ["own_model_format"]),
+        engine(5, "ninfer", "automatic", ["single_card"], ["own_model_format"]),
+        engine(6, "llama-cpp", "automatic", ["reads_most_models"]),
+        engine(7, "vllm", "automatic", ["many_requests"], ["own_model_format"]),
+        engine(8, "freetoken", "automatic", ["frugal"], ["own_model_format"])]}
 
 
 def pairs():
