@@ -10,19 +10,19 @@ use crate::product::types::{
 use std::path::PathBuf;
 
 const CONTROL: Archive = Archive {
-    name: "strata-control-0.1.59-windows-x86_64.zip",
-    sha256: "c81f6800094942a5e750c7d93f348062bc16484f946ea83b0c0d2f8c91c44e87",
-    bytes: 73_567_347,
+    name: "strata-control-0.1.65-windows-x86_64.zip",
+    sha256: "e9848e0edf0d6ee6f0f3f98d520e7b2cc3a6267c82ab441d2b53f6de7f6ffce9",
+    bytes: 67_721_651,
 };
 const CUDA13: Archive = Archive {
-    name: "strata-engine-0.1.59-windows-x86_64-cuda-cuda13.tar.gz",
-    sha256: "3f071a7ccbbf3dcdefed8bff777896d8dd0b580417a078154a7d2c2402ec4158",
-    bytes: 630_783_433,
+    name: "strata-engine-0.1.65-windows-x86_64-cuda-cuda13.tar.gz",
+    sha256: "2d1891971799a3327d37a2ccbc01561baae18042d2bf6abd7c5715950e7bf0e9",
+    bytes: 490_092_153,
 };
 const CUDA12: Archive = Archive {
-    name: "strata-engine-0.1.59-windows-x86_64-cuda-cuda12.tar.gz",
-    sha256: "934ac7f321e89a8935c26037ff32fcc0acce526e492c544b98aaf5dec86dbe46",
-    bytes: 918_785_672,
+    name: "strata-engine-0.1.65-windows-x86_64-cuda-cuda12.tar.gz",
+    sha256: "610bb4178bbfe35171c536ae3e2a7ae05b361cc0b03c37875cc672e737139749",
+    bytes: 743_821_368,
 };
 const CUDA12_DRIVER: DriverVersion = DriverVersion::new(576, 2);
 const PYTHON: &str = "python/python.exe";
@@ -59,7 +59,6 @@ pub(in crate::product::recipes) fn plan(facts: &PcFacts<'_>) -> Result<InstallPl
         ENGINE,
         "engine/strata-vision.exe",
         "engine/BUILD.json",
-        "engine/strata_kq.dll",
         cublas,
         cublas_lt,
     ];

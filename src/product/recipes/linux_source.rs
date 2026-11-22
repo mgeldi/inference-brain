@@ -19,7 +19,7 @@
 //!   Control bundle as `.venv`, so the adapter needs no change. Measured by hand
 //!   with these steps on a 16-thread PC with an RTX 5090 (the list is `120` there, CUDA Toolkit 13.5,
 //!   GCC 16): configure 2 s, `strata` 163 s, `edge0-infer` 22 s (0.2.0: 4, 160 and 21 s). The picture reader is the one thing of the tree that is neither built nor
-//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.13`) does, as a CPU
+//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.19`) does, as a CPU
 //!   program of 7.6 MB that needs only the C++ library the build's own compiler brings. A fourth
 //!   part unpacks it (`edge0::READER_LINUX`) and the outputs publish it as
 //!   `edge0-strata/build/strata-vision`; building it from Edge0's `tools/vision` would compile
@@ -98,7 +98,7 @@ const NINFER_SOURCE: Zip = Zip {
 
 /// Where the Python of the Control bundle is unpacked in the build folder of both Strata engines.
 const PYTHON_DIR: &str = "strata-python";
-/// Where the CPU picture reader of Strata 0.1.59 is unpacked in the build folder of Edge0
+/// Where the CPU picture reader of Strata 0.1.65 is unpacked in the build folder of Edge0
 /// (`edge0::READER_LINUX`): nothing is compiled for it, and the output step moves it into place.
 const READER_DIR: &str = "strata-reader";
 

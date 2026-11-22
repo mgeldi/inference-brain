@@ -142,7 +142,7 @@ for (const lang of ['en', 'de'] as const) {
     await expect(dialog(page)).toContainText(words.contacts);
     for (const sentence of words.needs) await expect(dialog(page)).toContainText(sentence);
     // 38.5 + 37.5 + 100.1 MB: the sum of the three parts, not the size of the first.
-    await expect(dialog(page)).toContainText(/167\.9|167,9/);
+    await expect(dialog(page)).toContainText(/162\.6|162,6/);
     await settled(page);
     expect(await seriousViolations(page)).toEqual([]);
     await page.screenshot({ path: shotPath('linux-src', 'engines', `plan-${lang}`) });

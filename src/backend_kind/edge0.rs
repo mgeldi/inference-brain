@@ -192,7 +192,7 @@ pub(crate) const FIT_EDGE0: FolderRule = FolderRule {
 /// The picture reader of the engine, as `edge0-infer serve` leaves it to the engine's launch
 /// template: the words of the row (`mmproj`, and `--vision` behind `--strata-arg`), the template
 /// files of the two models that take a `vision` object, and Strata's reader program below the
-/// engine directory (`edge0-strata/build/strata-vision`, the CPU reader of Strata 0.1.59, which no
+/// engine directory (`edge0-strata/build/strata-vision`, the CPU reader of Strata 0.1.65, which no
 /// Edge0 package ships). The text model it starts with is the skeleton of the model folder, and
 /// `max_tokens` is the model card's own figure.
 pub(crate) const EDGE0_READER: TemplateReader = TemplateReader {
