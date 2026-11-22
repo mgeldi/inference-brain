@@ -123,9 +123,10 @@ The row's menu ("More actions for …") holds:
   both in one step when another build of the same engine is there.
 - **Copy program path**.
 
-Updating Strata keeps the models already set up for it: the new version prepares a model with the same
-tools, so nothing is prepared or downloaded again. The measured speeds the setup shows for Strata's
-models were taken with the version before (0.1.57), and the setup names that version beside them.
+Updating Strata installs the Qwen CUDA engine and Control 0.1.65 from release 0.2.19.
+Existing model files and prepared packs stay in place. Each historical speed measurement names
+the engine version used for that run. Upstream distributes separate executables for the
+Strata versions of Hy4-Flash and Inkling 2 Mini.
 
 PolyStrata's version 0.1.45-poly.9 is the one the app installs on Windows, and builds on Linux. Its makers built its
 Windows engine but did not run it on Windows (they checked the same source on Linux); its row says
@@ -140,12 +141,15 @@ makers of that port tested it on an RTX 3090 only, not on an RTX 50 series card;
 0.29.0 you already have keeps running until you press "Update", and "Roll back" returns to it. The
 steps for vLLM in WSL2 install vLLM's Linux build, which stays at 0.29.0 for now.
 
-Basalt's version 0.4.1 is the one the app installs, on Linux and on Windows, from the release
+Basalt's version 0.5.5 is the one the app installs, on Linux and on Windows, from the release
 archive of its makers; it is never built on this PC. The archive holds neither a Python
 environment nor CUDA libraries, so the install brings the Python the server runs under, its PDF reader,
 and the CUDA 13 runtime libraries: the DLLs beside the program on Windows, and on Linux the three
 libraries in a folder of the install that the engine is started with, so the PC needs no CUDA 13 of its
-own. Basalt is a relative of Strata for one card: the NVIDIA Blackwell card, and nothing else.
+own. Basalt requires an NVIDIA Blackwell GPU with compute capability 12.0 as its main card.
+Inkling 2 Mini and Tencent Hy4-Flash have their own Basalt packs. The Hy4 file,
+`Hy4-flash-NVFP4.basalt`, includes the Engram table, vision module and drafter. The SQ-64,
+SQ-96 and SQ-128 names refer to Strata’s Hy4 packs.
 
 ## Newer, untested versions
 

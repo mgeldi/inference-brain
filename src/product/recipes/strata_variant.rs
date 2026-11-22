@@ -5,7 +5,7 @@
 //! Strata ships its engine twice, and each package lists the code it holds (the release feed's
 //! `archs`): `cuda13` needs a driver of 580.65 or newer and holds machine code (`sm_XY`) for
 //! 7.5, 8.6, 8.9 and 12.0 plus PTX (`compute_120`); `cuda12` needs 575.51 or newer and holds
-//! machine code for 6.0, 6.1, 7.0, 7.5, 8.0, 8.6 and 8.9 plus PTX (`compute_89`). A package runs
+//! machine code for 6.0, 6.1, 7.0, 7.5, 8.0, 8.6, 8.9 and 12.0 plus PTX (`compute_89`). A package runs
 //! on a card by the two rules of CUDA that Strata's own `arch_covers` applies
 //! (`strata_control/engine_component.py:799-817`): machine code runs on a card of the same major
 //! version and an equal or newer minor version (`sm_86` runs on 8.7 and 8.9, not on 8.0), and PTX
@@ -18,8 +18,8 @@
 //! driver that cannot report a capability is told to update) or a card below 6.0. A figure that
 //! could not be read is a refusal as well; it is never guessed.
 //!
-//! The archs and floors are the pins of the engine release the recipe installs (v0.2.13, engine
-//! 0.1.59; unchanged since v0.2.11), so a new release changes the two lists below and the table of the tests, nothing
+//! The archs and floors are the pins of the engine release the recipe installs (v0.2.19, engine
+//! 0.1.65), so a new release changes the two lists below and the table of the tests, nothing
 //! else. `strata update` is the fallback for a card this function refuses.
 
 use crate::product::{ComputeCap, DriverVersion};
@@ -54,8 +54,8 @@ const CUDA13_ARCHS: [Arch; 5] = [
 ];
 
 /// The `archs` of the `cuda12` package: `sm_60, sm_61, sm_70, sm_75, sm_80, sm_86, sm_89,
-/// compute_89`.
-const CUDA12_ARCHS: [Arch; 8] = [
+/// sm_120, compute_89`.
+const CUDA12_ARCHS: [Arch; 9] = [
     Arch::Machine(ComputeCap::new(6, 0)),
     Arch::Machine(ComputeCap::new(6, 1)),
     Arch::Machine(ComputeCap::new(7, 0)),
@@ -63,6 +63,7 @@ const CUDA12_ARCHS: [Arch; 8] = [
     Arch::Machine(ComputeCap::new(8, 0)),
     Arch::Machine(ComputeCap::new(8, 6)),
     Arch::Machine(ComputeCap::new(8, 9)),
+    Arch::Machine(ComputeCap::new(12, 0)),
     Arch::Ptx(ComputeCap::new(8, 9)),
 ];
 

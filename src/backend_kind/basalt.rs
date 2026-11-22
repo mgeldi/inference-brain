@@ -1,7 +1,7 @@
 //! What the Basalt kind declares about its engine: `basalt serve`, the Python server of a fork of
 //! Strata, which starts the Basalt engine on a loopback port of its own and answers the OpenAI and
 //! the Anthropic APIs. Every value is read off the upstream documents of the pinned release
-//! v0.4.1 (`README.md`, `docs/platforms.md`, `docs/running.md`, `docs/model-file.md`,
+//! v0.5.5 (`README.md`, `docs/platforms.md`, `docs/running.md`, `docs/model-file.md`,
 //! `docs/configuration/index.md`, `docs/models/`):
 //!
 //! - **One file.** `docs/model-file.md` and the `model` row of `docs/configuration/index.md`

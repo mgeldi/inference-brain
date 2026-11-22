@@ -297,10 +297,12 @@ entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux
 ([Strata on Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is
 registered that way by the install itself: `runtime_dir` is its folder
-(`runtimes/strata/0.1.59-cuda13` below the data folder) and `program` is
+(`runtimes/strata/0.1.65-cuda13` below the data folder) and `program` is
 `python/bin/python3` below it, the interpreter of the runtime's own Python; the
-engine is the `engine/strata` of that folder. It holds no model: the pack and MTP
-folders of a row are still made and named by the person.
+engine is `engine/strata` from Strata v0.2.19. A Qwen row names its prepared pack and,
+when using MTP, the draft-layer folder. A shipped pair prepares these from its model files.
+Upstream's separate `strata-hy4` and `strata-inkling` engines each have their own model format
+and tokenizer setup. The managed Strata recipe installs the Qwen engine.
 
 Only the options below are accepted in `args`, in a preset, or in a launch
 request, and each value is judged by the rule shown. Any other option is
@@ -480,8 +482,9 @@ runtime) holds a `vision` object, so the launcher writes it right before the sta
 states images each template that exists gets `"vision": {"exe": <runtime>/edge0-strata/build/strata-vision,
 "mmproj": <the row's file>, "model": <model folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}`
 with absolute paths (`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
-The reader is Strata 0.1.59's CPU reader: it runs on the processor, holds about 1 GB of system memory
-for as long as the model runs and nothing of the card, so a launch is placed as without images. The
+The managed Edge0 install uses Strata 0.1.65's CPU reader. The reader runs on the processor,
+so enabling images adds no GPU memory to the placement estimate. The previous 0.1.59 reader
+held about 1 GB of system memory while the model ran. The
 command also carries `--max-body-bytes 268435456` (the engine's own limit; `serve` stops a body at
 16 MiB otherwise) unless a source states that option. The other keys of a template stay as they are,
 in their order, and a template that is as wanted is not written. The write happens only for
@@ -534,13 +537,17 @@ owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0
 
 ### Basalt models
 
-A Basalt row runs `basalt serve` (the runtime's `program` is `runtimes/basalt/bin/basalt`, or
-`bin\basalt.exe` on Windows), the Python server of the release. A `.basalt` file is the whole
-model: its weights, its tokenizer, its chat template, its drafter and its vision projector, and
-"Nothing is unpacked from the model file" (Basalt's own [model file](https://github.com/jesdga95/basalt)
-manual, `docs/model-file.md`). The row therefore names one file under `model_dir` and nothing beside
-it, and `file` ends in `.basalt`: that suffix is what makes a file a Basalt pack for the window, the
-setup and the pair finder, and no other engine reads it.
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.5.5
+and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
+the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
+chat template and weights, plus any drafter and vision projector the pack was built with.
+The server reads them from the file. Upstream provides an offline converter for v1 packs.
+[Basalt 0.5.5 file format](https://github.com/jesdga95/basalt/blob/v0.5.5/docs/model-file.md)
+
+The two offered Basalt pairs use the Qwen3.8 packs. The release also reads Hy4-flash and
+Inkling 2 Mini. These families use an FP16 cache by default and also support FP8. A Qwen
+row's `--kv int8` setting does not apply to those models.
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.5.5/docs/models/index.md)
 
 The model editor shows context per request. Basalt defaults to one slot. With an explicit
 `--parallel 2`, a row with `context = 262144` gives each request 131,072 tokens. The editor
@@ -569,9 +576,10 @@ folder answers first and the PC needs no CUDA 13 of its own. A row whose `LD_LIB
 variable is not carried into the engine's. Windows gets no such variable: the DLLs sit beside
 `bin/basalt.exe`, where Windows finds them first.
 
-Then the row's arguments, the preset's and the request's, as written. `--model`, `--host`, `--port`,
-`--alias`, `--max-context` and `--api-key` are refused in all three sources, because the adapter
-writes them; so is a llama.cpp spelling of what this line states otherwise (`-m`, `-c`,
+The row's arguments, preset arguments and request arguments follow in that order. The
+adapter owns `--model`, `--host`, `--port`, `--alias` and `--max-context`. It also reserves
+`--api-key` and `--api-key-file` because the local backend client sends no authentication
+key. All three sources reject those options and the llama.cpp spellings (`-m`, `-c`,
 `--ctx-size`, `-ngl`, `--n-gpu-layers`, `-np`, `--slot-save-path`, `--mmproj`,
 `--no-context-shift`), which `serve` would refuse with less to say. `--parallel` is not refused:
 `serve` takes that very word for its slots.
@@ -605,10 +613,11 @@ the RAM is short, so nothing is refused for the RAM a row asks for. The pack's o
 here: `.basalt` is no GGUF and Inference Brain reads nothing inside it, so a Basalt row's verdict
 reads `unknown` and the model screen says as much. What the file cannot be asked about is judged
 where the engine is installed instead: the recipe refuses a PC whose cards hold no NVIDIA card of
-compute capability 12.0 and no driver of the R580 branch, before it downloads anything
+compute capability 12.0 paired with an R580-or-newer driver. The managed Windows and Linux
+archives also require Blackwell for a peer GPU
 ([installing a backend](backend-installers.md)).
 
-How far one card goes is known for one machine and two packs, measured 2026-11-18 on an RTX 5090
+Earlier measurements on 2026-11-18 used two packs on one RTX 5090
 (32 GB, 1.5 GiB of it used by the desktop) with 91 GiB of RAM, Basalt 0.4.1. The 27B pack
 (`--kv int8`, `--vision dynamic`) did not start at its full length, and the engine's refusal names two
 figures that say it would fit, so no memory formula is stated here; what was measured is:
@@ -621,10 +630,12 @@ figures that say it would fit, so no memory formula is stated here; what was mea
 | 262144 | 2 | 2048, `--vision off` | refused, the same line |
 | 196608 | 2 | 2048 | ready in 5.3 s, 25.0 GiB of the card held |
 
-The example row of the 27B is therefore `context = 196608` with `--parallel 2` and
-`--vram-reserve-mib 2048`, which is the row that started; a longer context on a card that also draws a
-desktop is the engine's to refuse, and the refusal reaches the status as the reason of the start
-([operation](operation.md#lifecycle-and-readiness)). The Flash-Next default
+The current 27B example for this class of desktop uses one slot, `context = 262144`,
+`--kv int8 --kv-resident 98304` and `--vram-reserve-mib 2048`. This keeps the first
+98,304 KV positions on the GPU and allows later positions to use system RAM. See the
+[Basalt 0.5.5 long-context measurements](backend-installers.md#linux-qualification-of-strata-0219-and-basalt-055)
+for the effect on output speed. If the engine refuses a start, its reason appears in the
+[model status](operation.md#lifecycle-and-readiness). The Flash-Next default
 `Qwen3.8-FN-NVFP4-DQ6_K` (`--kv int8`) starts and serves at `--max-context 1048576` with the engine's own rope
 words `--rope-scaling yarn --rope-scale 4`, its cache then reaching 15.4 GiB of the card, and it
 starts at `--max-context 262144` with `--parallel 2 --slot-full-context`, the cache then reaching
@@ -1877,12 +1888,11 @@ the same kind the engine with the better place in the engine ranking stays.
   directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
   card with llama.cpp b11960 CUDA 13.4, three Strata candidates on the same card with Strata
   0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, Edge0 145B Q3_K on Linux with Edge0
-  0.2.0, the build the product pins, and the two Basalt packs on Linux with Basalt 0.4.1, the
-  build the product pins: the decode of an almost empty context, 232 tokens/s for the 27B pack and
-  247 for Flash-Next, each one cold run on an RTX 5090 with 91 GiB, read as every other figure is,
-  by the class rule above). Since the pins are `b12359` and Strata 0.1.59, the llama.cpp set and the
-  0.1.57 figures speak as figures of another build, until a PC has `b11960` (or Strata 0.1.57)
-  registered or a figure of the new build is added. **A pack of an engine's own format is never
+  0.2.0, and the two Basalt packs on Linux with Basalt 0.4.1). The Basalt measurements cover one cold
+  decode run per pack at almost empty context on an RTX 5090 with 91 GiB of RAM, at 232 tokens/s
+  for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12359`, Strata 0.1.65, Edge0
+  0.3.0 and Basalt 0.5.5. The ranking shows when a measurement was taken on another build.
+  **A pack of an engine's own format is never
   estimated**: it states neither the bytes a token reads nor a cache, so its speed is a measurement
   of a rig of this PC's class or nothing, and a pack placed on a PC no figure speaks for is listed
   with the pairs that fit nowhere (`left_out.too_big`), with its needs, as it was before it could be

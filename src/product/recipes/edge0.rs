@@ -15,7 +15,7 @@
 //! documentation states.
 //!
 //! The release ships no picture reader, and the engine reads a picture only when its launch
-//! template names one. A third part puts the CPU reader of Strata 0.1.59 beside the engine
+//! template names one. A third part puts the CPU reader of Strata 0.1.65 beside the engine
 //! (`edge0-strata\build\strata-vision.exe`, [`READER_WINDOWS`]); the launcher writes the template
 //! before a start that states images (`launcher::reader_template`). An install made before this
 //! part has no reader: a start that states images is refused with the words that name the
@@ -50,29 +50,29 @@ const CUBLAS: Zip = Zip {
     bytes: 391_875_500,
 };
 
-/// The picture reader, `strata-vision.exe`, of Strata 0.1.59: the CPU reader of the release the
-/// product already pins for Strata (`v0.2.13` of `Niko1221/Strata`, a tag folder), unpacked from the
+/// The picture reader, `strata-vision.exe`, of Strata 0.1.65: the CPU reader of the release the
+/// product already pins for Strata (`v0.2.19` of `Niko1221/Strata`, a tag folder), unpacked from the
 /// smallest engine archive of that release that carries it. The archive's name says AMD
-/// (`hip-rdna2`); the reader in it is the portable CPU build (commit `712fec6b4297`, imports
-/// `KERNEL32.dll` and `ADVAPI32.dll` only) and uses no GPU. It is the program Edge0's own
+/// (`hip-rdna2`); the reader in it is the portable CPU build (imports
+/// `KERNEL32.dll` only) and uses no GPU. It is the program Edge0's own
 /// `tools/vision` builds, which no Edge0 package ships (v0.2.0 and v0.3.0 alike). The size and the
 /// digest are the release API's and were recomputed on the downloaded file.
 pub(super) const READER_WINDOWS: Zip = Zip {
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.13/strata-engine-0.1.59-windows-x86_64-hip-rdna2.tar.gz",
-    sha256: "a0cf76ff186f71dbc750b000c9ca54344e0e4a8081d4eef84870e49b88cd0a2a",
-    bytes: 174_680_888,
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.19/strata-engine-0.1.65-windows-x86_64-hip-rdna2.tar.gz",
+    sha256: "fc1b78fe1f6f0d516cff28f958b0d0355e27ac55ed096f5673fc697b66c6ab43",
+    bytes: 166_003_861,
 };
 
-/// The same reader for Linux, `strata-vision` (7,612,760 bytes, SHA-256 of the unpacked program
-/// `490deeb5da4ec977691f9b36460301f37d3d6d3b91e531c89aa7795d98213b0b`, needs `libstdc++`, `libm`,
+/// The same reader for Linux, `strata-vision` (553,752 bytes, SHA-256 of the unpacked program
+/// `4fddb1a9bc24a1d0188a9a89b72f427bd6c2c3e81bb64cf0d2def5d6f18c4a0e`, needs `libstdc++`, `libm`,
 /// `libgcc_s` and `libc` only), from the smallest Linux engine archive that carries it
 /// (`hip-rx6000`). Edge0 is built from source on Linux, and the reader is not built with it: it
 /// is unpacked from this archive into the build folder and published beside the engine
 /// (`linux_source::edge0`).
 pub(super) const READER_LINUX: Zip = Zip {
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.13/strata-engine-0.1.59-linux-x86_64-hip-rx6000.tar.gz",
-    sha256: "9bfb3f8fb20bf4b5802a3bbc5d0494e759ab9f5a02a443d9e98f2cfb5b354dca",
-    bytes: 205_418_395,
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.19/strata-engine-0.1.65-linux-x86_64-hip-rx6000.tar.gz",
+    sha256: "5fb02c043aa47726cad022ccca150540ed3b1d50c92521ff66dd2cc4ab1a5005",
+    bytes: 190_489_895,
 };
 
 const PROGRAM: &str = "edge0-infer.exe";
@@ -197,7 +197,7 @@ mod tests {
         assert_eq!(parts[1].dest, PathBuf::from("edge0-strata/build"));
         assert_eq!(
             plan.known_download_bytes,
-            Some(279_838_161 + 391_875_500 + 174_680_888)
+            Some(279_838_161 + 391_875_500 + 166_003_861)
         );
         assert!(
             required_files

@@ -258,6 +258,7 @@ fn the_options_the_adapter_owns_are_refused_in_every_source() {
         "--model",
         "--max-context",
         "--api-key",
+        "--api-key-file",
     ] {
         let error =
             build_command(&config, &request(KEY, "balanced", None, &[option, "x"])).unwrap_err();

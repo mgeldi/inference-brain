@@ -6,6 +6,9 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
+- The Linux and Windows installers now use Basalt 0.5.5 and Strata 0.2.19
+  (Control and CUDA engine 0.1.65). Basalt reads existing v2 packs and adds support for
+  Inkling 2 Mini and Hy4-Flash. Strata's managed recipe installs its Qwen engine.
 - The Basalt model editor and the public model list now show the context available to one
   request when multiple slots share the total. Saving an inactive model leaves the active
   model running, including when another client switches models while the editor is open.

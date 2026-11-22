@@ -154,11 +154,10 @@ in the German window) run, are less tested and mostly need a model of your own; 
 and hides none.
 
 Seven of the eight were set up through the app and answered through the endpoint on one Windows 11
-PC with an NVIDIA RTX 5090. Basalt is the eighth and is not among them: its recipe, adapter and
-model format are pinned to release 0.4.1 and were run on Linux only (installed by the app in 44 s on
-one RTX 5090, then chat, streaming, the Anthropic route, an image, a switch between its two published
-packs and an unload, 2026-11-18); on Windows they are compiled and linted, never run, so its row says
-so where the others state what was measured. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
+PC with an NVIDIA RTX 5090. Basalt's current recipe installs 0.5.5. Its 0.4.1 Linux test on an
+RTX 5090 on 2026-11-18 covered chat, streaming, the Anthropic route, images, model switching and
+unloading. Native Windows inference remains unverified for Basalt. Strata's current release is
+0.2.19 with the Qwen engine and Control 0.1.65. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 
 On Linux all eight engines install from the app. llama.cpp, Strata, vLLM, FreeToken and Basalt come

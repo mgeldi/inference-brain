@@ -56,7 +56,7 @@ describe('what the shell writes for the engine ranking', () => {
     const strata = read('nvidia_linux_strata_measured_faster');
     expect(strata.basis).toBe('measured');
     expect(strata.engines[0]?.backend).toBe('strata');
-    expect(strata.engines[0]?.reasons[0]).toMatchObject({ code: 'measured_fastest', build: '0.1.59', tokensPerSecond: 100, buildDiffers: false });
+    expect(strata.engines[0]?.reasons[0]).toMatchObject({ code: 'measured_fastest', build: '0.1.65', tokensPerSecond: 100, buildDiffers: false });
     // The product installs a build that was not measured: the newest figure speaks, and says it is another build.
     const llama = read('nvidia_linux_llama_newer_build_faster');
     expect(llama.engines[0]?.backend).toBe('llama-cpp');

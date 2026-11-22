@@ -37,9 +37,8 @@
 //! cap to raise: the encoder reads the projector out of the model file
 //! (`docs/running.md`) and the server already reads a 256 MiB body (`max-payload-mib`).
 //!
-//! The options the adapter owns (`RESERVED_OPTIONS`) are refused in all three sources, as is
-//! `--api-key`, which the server answers only to a request that carries the key and the product's
-//! client never sends one.
+//! The adapter reserves its launch options in all three sources. It also reserves `--api-key`
+//! and `--api-key-file` because the product's local backend client sends no authentication key.
 //!
 //! Start at `build_command`.
 
@@ -76,13 +75,14 @@ const LAUNCH_RESERVE_MIB: u64 = STRATA_LAUNCH_RESERVE_MIB;
 /// for. `--python` and the engine's own flags are not reserved: a row may name the Python the
 /// server runs under (`bin/basalt serve MODEL.basalt [--python PY]`) and any flag of the engine
 /// beside it.
-const RESERVED_OPTIONS: [&str; 6] = [
+const RESERVED_OPTIONS: [&str; 7] = [
     "--model",
     "--host",
     "--port",
     "--alias",
     "--max-context",
     "--api-key",
+    "--api-key-file",
 ];
 /// llama.cpp's spellings of what this command line states otherwise, refused so that a row written
 /// for llama.cpp fails here instead of reaching `serve`, which would refuse it with less to say.

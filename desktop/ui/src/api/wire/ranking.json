@@ -157,7 +157,7 @@
         "reasons": [
           {
             "code": "measured_fastest",
-            "build": "0.1.59",
+            "build": "0.1.65",
             "tokens_per_second": 100.0
           },
           {
@@ -405,7 +405,7 @@
         "reasons": [
           {
             "code": "measured_slower",
-            "build": "0.1.59",
+            "build": "0.1.65",
             "tokens_per_second": 100.0,
             "fastest": "llama-cpp"
           },
@@ -470,7 +470,7 @@
         "reasons": [
           {
             "code": "measured_fastest",
-            "build": "0.1.59",
+            "build": "0.1.65",
             "tokens_per_second": 100.0
           },
           {

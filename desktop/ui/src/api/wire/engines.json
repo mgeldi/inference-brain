@@ -326,7 +326,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.59",
+        "pinned_version": "0.1.65",
         "runs_on": [],
         "guided": null
       },
@@ -344,7 +344,7 @@
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.4.1",
+        "pinned_version": "0.5.5",
         "runs_on": [],
         "guided": null
       }
@@ -497,7 +497,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.59",
+        "pinned_version": "0.1.65",
         "runs_on": [],
         "guided": null
       },
@@ -515,7 +515,7 @@
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.4.1",
+        "pinned_version": "0.5.5",
         "runs_on": [],
         "guided": null
       }
@@ -668,7 +668,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.59",
+        "pinned_version": "0.1.65",
         "runs_on": [],
         "guided": null
       },
@@ -686,7 +686,7 @@
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.4.1",
+        "pinned_version": "0.5.5",
         "runs_on": [],
         "guided": null
       }
@@ -869,7 +869,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.59",
+        "pinned_version": "0.1.65",
         "runs_on": [],
         "guided": null
       },
@@ -887,7 +887,7 @@
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.4.1",
+        "pinned_version": "0.5.5",
         "runs_on": [],
         "guided": null
       }
@@ -1055,7 +1055,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.59",
+        "pinned_version": "0.1.65",
         "runs_on": [],
         "guided": null
       },
@@ -1073,7 +1073,7 @@
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.4.1",
+        "pinned_version": "0.5.5",
         "runs_on": [],
         "guided": null
       }
@@ -1256,7 +1256,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.59",
+        "pinned_version": "0.1.65",
         "runs_on": [],
         "guided": null
       },
@@ -1274,7 +1274,7 @@
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.4.1",
+        "pinned_version": "0.5.5",
         "runs_on": [],
         "guided": null
       }

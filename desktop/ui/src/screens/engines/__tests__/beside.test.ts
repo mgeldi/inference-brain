@@ -109,10 +109,9 @@ describe('the_tested_build_beside_your_own', () => {
     expect(after.needRepair).toBe(builds.filter((row) => row.status === 'broken').length);
     expect(after.updates).toBe(builds.filter((row) => row.update !== null).length);
     expect(after.ready).toBeGreaterThan(0);
-    // The rows that are not builds are the offers, and every one of them is an offer beside a family
-    // that has builds: Strata (the owner's own, at 0.1.55) and FreeToken (whose build names no version).
+    // Strata 0.1.55 and Basalt 0.4.1 predate their pins. FreeToken has no recorded version.
     const offers = rows(after).filter((row): row is Missing => row.kind === 'missing' && row.beside);
-    expect(offers.map((row) => row.backend)).toEqual(['strata', 'freetoken']);
+    expect(offers.map((row) => row.backend)).toEqual(['strata', 'basalt', 'freetoken']);
     expect(familyKeys(after, 'strata')).toEqual(['strata', 'missing:strata']);
   });
 });

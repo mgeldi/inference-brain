@@ -21,6 +21,7 @@ fn supervisor(temp: &TempDir) -> Supervisor {
         .find(|model| model.key == KEY)
         .unwrap();
     model.context = 262_144;
+    model.args = vec!["--parallel".into(), "2".into()];
     model.alias = "alias-27b".into();
     let supervisor = Supervisor::with_terminal_output(config, None, false);
     supervisor.fake().on_oom_score_adj(|_, _| Ok(()));

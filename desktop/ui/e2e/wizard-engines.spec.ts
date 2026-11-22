@@ -224,7 +224,7 @@ test.describe('the recommendation follows the machine and the measurements', () 
     // A whole rate is written whole, a build the product does not install says so, and an engine has its name.
     await expect(page.locator('[data-why="llama-cpp"]')).toContainText('Fastest in a measurement: 130 tokens per second (version b12000)');
     await expect(page.locator('[data-note="llama-cpp"]')).toContainText('The measurement used another version of the engine than the one used here');
-    await expect(page.locator('[data-why="strata"]')).toContainText('In a measurement slower than llama.cpp: 100 tokens per second (version 0.1.59)');
+    await expect(page.locator('[data-why="strata"]')).toContainText('In a measurement slower than llama.cpp: 100 tokens per second (version 0.1.65)');
     await expect(page.getByText(/The order follows measurements where there are some/)).toBeVisible();
     await expect(primary(page)).toHaveText('Install and continue');
     await settled(page);

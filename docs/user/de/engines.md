@@ -131,10 +131,10 @@ Das Menü der Zeile („Weitere Aktionen für …“) enthält:
   beides in einem Schritt.
 - **Programmpfad kopieren**.
 
-Ein Update von Strata behält die Modelle, die schon dafür eingerichtet sind: Die neue Version bereitet
-ein Modell mit denselben Werkzeugen vor, deshalb wird nichts neu vorbereitet oder heruntergeladen. Die
-gemessenen Geschwindigkeiten, die die Einrichtung für Strata-Modelle zeigt, stammen von der Version
-davor (0.1.57), und die Einrichtung nennt diese Version daneben.
+Das Strata-Update installiert die Qwen-CUDA-Engine und Control 0.1.65 aus Release 0.2.19.
+Vorhandene Modelldateien und vorbereitete Packs bleiben auf dem PC. Bei früheren
+Geschwindigkeitsmessungen steht die dafür verwendete Engine-Version. Für seine Varianten
+von Hy4-Flash und Inkling 2 Mini liefert Strata eigene ausführbare Programme.
 
 PolyStrata installiert die App unter Windows in der Version 0.1.45-poly.9 und baut sie unter Linux. Ihre Entwickler haben die
 Windows-Engine dieser Version gebaut, aber nicht unter Windows laufen lassen (denselben Quelltext haben
@@ -151,13 +151,15 @@ bringt PyTorch 2.14 mit. Ein schon vorhandenes vLLM 0.29.0 läuft weiter, bis �
 wird, und „Zurück auf …“ kehrt zu ihm zurück. Die Schritte für vLLM in WSL2 installieren die
 Linux-Version von vLLM, die vorerst bei 0.29.0 bleibt.
 
-Basalt installiert die App in der Version 0.4.1, unter Linux wie unter Windows, aus dem Archiv der
+Basalt installiert die App in der Version 0.5.5, unter Linux wie unter Windows, aus dem Archiv der
 Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC. Das Archiv enthält weder eine
 Python-Umgebung noch CUDA-Bibliotheken, deshalb bringt die Installation das Python mit, unter dem
 der Server läuft, seinen PDF-Leser und die CUDA-13-Laufzeitbibliotheken: unter Windows die DLLs neben
 dem Programm, unter Linux die drei Bibliotheken in einem Ordner der Installation, mit dem die Engine
-gestartet wird; der PC braucht also kein eigenes CUDA 13. Basalt ist eine Verwandte von Strata für
-eine einzige Karte: die NVIDIA-Blackwell-Karte und sonst keine.
+gestartet wird. Basalt braucht als Hauptkarte eine NVIDIA-Blackwell-GPU mit Compute Capability
+12.0. Für Inkling 2 Mini und Tencent Hy4-Flash gibt es eigene Basalt-Packs. Das Hy4-Pack
+`Hy4-flash-NVFP4.basalt` enthält auch die Engram-Tabelle, das Bildmodul und den Drafter.
+Die Bezeichnungen SQ-64, SQ-96 und SQ-128 gehören zu Stratas Hy4-Packs.
 
 ## Neuere, ungetestete Versionen
 

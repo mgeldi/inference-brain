@@ -1,8 +1,8 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.4.1` of `jesdga95/basalt` attaches `basalt-v0.4.1-linux-x64.tar.gz` and
-//! `basalt-v0.4.1-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! Release `v0.5.5` of `jesdga95/basalt` attaches `basalt-v0.5.5-linux-x64.tar.gz` and
+//! `basalt-v0.5.5-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
 //! `basalt-bench`, `basalt-probe`, `basalt-vision`), `serve/`, `tools/`, `data/` and
 //! `requirements.txt`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
@@ -36,6 +36,7 @@
 //!   beyond what its bundle holds, so [`PYPDF_WHEEL`] — the pin of the makers' `requirements.txt` —
 //!   is unpacked into the staged interpreter's `site-packages`: the server imports `pypdf` lazily
 //!   (`serve/api/documents.py`) and, without it, answers "this server cannot read PDF documents".
+//!   The Control interpreter carries Pillow 13.0.0 in place of upstream's 12.3.0.
 //!
 //! Nothing here downloads a model, starts one or needs a compiler. `bin/basalt --help` is the
 //! engine's documented way to its flags (`docs/running.md`, "Diagnostic flags: `bin/basalt
@@ -55,20 +56,20 @@ use crate::product::types::{
 use std::path::PathBuf;
 
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.4.1";
+pub(super) const VERSION: &str = "0.5.5";
 
 /// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/` and `requirements.txt`.
 const RELEASE_LINUX: Zip = Zip {
-    url: "https://github.com/jesdga95/basalt/releases/download/v0.4.1/basalt-v0.4.1-linux-x64.tar.gz",
-    sha256: "faf89c2463e604cc8400df2573dcfd5a3074fa8893d67438f073e59c22d4199b",
-    bytes: 66_303_795,
+    url: "https://github.com/jesdga95/basalt/releases/download/v0.5.5/basalt-v0.5.5-linux-x64.tar.gz",
+    sha256: "89da792322248de80d9866dea87f2869fe595ed8311008572405fd3cea5b9c08",
+    bytes: 69_118_625,
 };
 
 /// The Windows release archive, the same tree.
 const RELEASE_WINDOWS: Zip = Zip {
-    url: "https://github.com/jesdga95/basalt/releases/download/v0.4.1/basalt-v0.4.1-windows-x64.zip",
-    sha256: "212c9dbb212b10e6ab02a3e3046eac3a2047abed262f8e73ffa4c6671f12aefa",
-    bytes: 64_982_457,
+    url: "https://github.com/jesdga95/basalt/releases/download/v0.5.5/basalt-v0.5.5-windows-x64.zip",
+    sha256: "6302711b30d934aaa6b9bdde6250a34ae1f4a4dcc8b247da7993d353193b71fe",
+    bytes: 67_547_512,
 };
 
 /// The CUDA 13.5 runtime DLLs, the same pinned file the llama.cpp CUDA 13 Windows build puts
@@ -167,6 +168,13 @@ fn cuda_library_parts() -> [ArchivePart; 2] {
 /// The tree of the release, without the archive's own top folder.
 const RELEASE_INCLUDE: [&str; 5] = ["bin", "serve", "tools", "data", "requirements.txt"];
 
+/// Routing profiles the shipped Basalt model offers load from the managed runtime.
+const EXPERT_PROFILES: [&str; 3] = [
+    "data/profiles/qwen4exp-48x512.prof",
+    "data/profiles/hy4flash-42x512.prof",
+    "data/profiles/inkling2-24x128.prof",
+];
+
 /// What the server's Python layer imports, of the archive's `requirements.txt`, that the staged
 /// interpreter holds: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf.
 const SERVER_IMPORTS: &str = "import numpy, jinja2, regex, yaml, psutil, PIL, pypdf";
@@ -183,7 +191,8 @@ pub(super) fn linux_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
         "bin/basalt".to_owned(),
         "bin/basalt-vision".to_owned(),
         "requirements.txt".to_owned(),
-        "data/profiles".to_owned(),
+        "serve/server.py".to_owned(),
+        "tools/model_file.py".to_owned(),
         "python/bin/python3".to_owned(),
     ];
     required.extend(cuda_required_files());
@@ -210,11 +219,13 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
     parts.push(pypdf_part(&ProductPlatform::Windows));
     let mut required = vec![
         "bin/basalt.exe".to_owned(),
+        "bin/basalt-vision.exe".to_owned(),
         "bin/cudart64_13.dll".to_owned(),
         "bin/cublas64_13.dll".to_owned(),
         "bin/cublasLt64_13.dll".to_owned(),
         "requirements.txt".to_owned(),
-        "data/profiles".to_owned(),
+        "serve/server.py".to_owned(),
+        "tools/model_file.py".to_owned(),
         "python/python.exe".to_owned(),
     ];
     required.push(pypdf_required_file(&ProductPlatform::Windows));
@@ -277,7 +288,11 @@ fn plan(desk: Platform<'_>) -> InstallPlan {
         source: InstallSource::Archives {
             parts,
             executable: PathBuf::from(executable),
-            required_files: required.iter().map(PathBuf::from).collect(),
+            required_files: required
+                .into_iter()
+                .map(PathBuf::from)
+                .chain(EXPERT_PROFILES.map(PathBuf::from))
+                .collect(),
             checks: vec![ValidationCheck {
                 label: "the packages the Basalt server imports".into(),
                 program: PathBuf::from(python),

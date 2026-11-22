@@ -122,8 +122,14 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     let urls = parts(&plan);
     assert_eq!(
         urls[0],
-        "https://github.com/jesdga95/basalt/releases/download/v0.4.1/basalt-v0.4.1-linux-x64.tar.gz",
+        "https://github.com/jesdga95/basalt/releases/download/v0.5.5/basalt-v0.5.5-linux-x64.tar.gz",
         "the release the brief pins"
+    );
+    let release = part(&plan, "basalt-v0.5.5-linux-x64.tar.gz");
+    assert_eq!(release.bytes, Some(69_118_625));
+    assert_eq!(
+        release.sha256,
+        "89da792322248de80d9866dea87f2869fe595ed8311008572405fd3cea5b9c08"
     );
     assert_eq!(
         urls.len(),
@@ -135,10 +141,10 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
         "the CUDA 13 runtime libraries come from NVIDIA's own packages: {}",
         urls[1]
     );
-    assert!(
-        urls[3].ends_with("/strata-control-0.1.59.1-linux-x86_64.tar.gz"),
-        "the interpreter comes from the Control archive of the Strata pin: {}",
-        urls[3]
+    assert_eq!(
+        urls[3],
+        super::strata::linux_python_part("").url,
+        "the interpreter comes from the Control archive of the current Strata pin"
     );
     assert_eq!(
         required(&plan),
@@ -146,12 +152,16 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
             "bin/basalt",
             "bin/basalt-vision",
             "requirements.txt",
-            "data/profiles",
+            "serve/server.py",
+            "tools/model_file.py",
             "python/bin/python3",
             "cuda/libcudart.so.13",
             "cuda/libcublas.so.13",
             "cuda/libcublasLt.so.13",
             "python/lib/python3.12/site-packages/pypdf/__init__.py",
+            "data/profiles/qwen4exp-48x512.prof",
+            "data/profiles/hy4flash-42x512.prof",
+            "data/profiles/inkling2-24x128.prof",
         ],
         "the tree of the archive, the CUDA 13 libraries of the install, its interpreter and its PDF reader"
     );
@@ -162,7 +172,7 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     );
     assert!(
         plan.known_download_bytes
-            .is_some_and(|bytes| bytes > 66_303_795 + 20_000_000),
+            .is_some_and(|bytes| bytes > 69_118_625 + 20_000_000),
         "{} bytes",
         plan.known_download_bytes.unwrap_or_default()
     );
@@ -302,18 +312,33 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
         required(&plan),
         [
             "bin/basalt.exe",
+            "bin/basalt-vision.exe",
             "bin/cudart64_13.dll",
             "bin/cublas64_13.dll",
             "bin/cublasLt64_13.dll",
             "requirements.txt",
-            "data/profiles",
+            "serve/server.py",
+            "tools/model_file.py",
             "python/python.exe",
             "python/Lib/site-packages/pypdf/__init__.py",
+            "data/profiles/qwen4exp-48x512.prof",
+            "data/profiles/hy4flash-42x512.prof",
+            "data/profiles/inkling2-24x128.prof",
         ]
     );
     let InstallSource::Archives { parts, .. } = &plan.source else {
         panic!("Basalt installs parts")
     };
+    let release = &parts[0];
+    assert_eq!(
+        release.url,
+        "https://github.com/jesdga95/basalt/releases/download/v0.5.5/basalt-v0.5.5-windows-x64.zip"
+    );
+    assert_eq!(release.bytes, Some(67_547_512));
+    assert_eq!(
+        release.sha256,
+        "6302711b30d934aaa6b9bdde6250a34ae1f4a4dcc8b247da7993d353193b71fe"
+    );
     let beside_the_program = parts
         .iter()
         .filter(|part| part.dest == std::path::Path::new("bin"))

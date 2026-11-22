@@ -111,11 +111,11 @@ fn the_download_of_each_plan_is_the_sum_of_its_pinned_files() {
     // archive that holds the picture reader
     assert_eq!(
         bytes("edge0"),
-        Some(38_455_402 + 37_513_049 + 100_087_576 + 205_418_395)
+        Some(38_455_402 + 37_513_049 + 94_518_092 + 190_489_895)
     );
     assert_eq!(
         bytes("polystrata"),
-        Some(28_612_239 + 37_513_049 + 100_087_576)
+        Some(28_612_239 + 37_513_049 + 94_518_092)
     );
     assert_eq!(bytes("ninfer"), Some(11_275_102));
 }
