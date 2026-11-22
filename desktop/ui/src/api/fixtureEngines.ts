@@ -141,7 +141,7 @@ const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
-  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
+  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.5.5' },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
@@ -247,7 +247,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   strata: '0.9.2',
   polystrata: '0.9.2',
   edge0: '0.3.0',
-  basalt: '0.4.1',
+  basalt: '0.5.5',
   ninfer: '0.7.0',
   vllm: '0.29.0',
   freetoken: '0.4.1',
