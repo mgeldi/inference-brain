@@ -60,6 +60,28 @@ fn body_of(server: JoinHandle<Vec<u8>>) -> (String, String) {
 }
 
 #[test]
+fn editor_restart_override_keeps_the_key_and_returns_a_successful_skip() {
+    let tmp = TempDir::new("product-restart-if-current");
+    let skip = json!({"ok": true, "restarted": false});
+    let (service, server) = supervisor_replying(&tmp, &reply("200 OK", &skip.to_string()));
+    let command = json!({"action":"restart_if_current","model":"edited","override":true});
+    let action = serde_json::from_value(json!({"action":"control","command":command})).unwrap();
+    service.dispatch(action).unwrap();
+    let job = ended_job(&service);
+    assert_eq!(job.status, JobStatus::Succeeded);
+    assert_eq!(job.result, Some(skip));
+    let (head, body) = body_of(server);
+    assert!(
+        head.starts_with("POST /restart-if-current HTTP/1.1\r\n"),
+        "{head}"
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&body).unwrap(),
+        json!({"model":"edited","override":true})
+    );
+}
+
+#[test]
 fn a_start_the_preflight_refuses_ends_as_a_failed_job_with_the_409_as_its_result() {
     let tmp = TempDir::new("product-preflight-blocked");
     let (service, server) = supervisor_replying(&tmp, &reply("409 Conflict", BLOCKED_GOLDEN));

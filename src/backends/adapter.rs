@@ -132,7 +132,7 @@ impl RenderInput<'_> {
     pub(crate) fn context(&self) -> u32 {
         let model = self.resolve.model;
         self.profile
-            .v1_context(model.backend_kind())
+            .v1_context(model.backend_kind(), self.raw)
             .unwrap_or(model.context)
     }
 }

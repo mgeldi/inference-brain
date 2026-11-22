@@ -43,9 +43,13 @@ model, the `config.json` of a vLLM or FreeToken folder, the skeleton of an Edge0
 tokens for Edge0 145B, "256K", with nothing longer on offer); where the file states none,
 the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
 accepts. A `.basalt` file states none here: the app reads nothing inside it, so the slider has no
-length of the file to stop at: it offers its ladder up to 1,048,576 tokens, and the number the row
-ends with is what the start is given (`--max-context`). A request longer than that is refused with a
-400 that names the length. A page of an engine that offers no memory setting would say "This engine does not offer
+length of the file to stop at. The slider shows tokens per request. For example, choosing 128K
+with two shared slots gives each request 131,072 tokens. Basalt starts with a total
+`--max-context` of 262,144, and reopening the editor still shows 128K. With one slot or
+`--slot-full-context`, each request gets the full launch context. The editor allows up to
+1,048,576 tokens per request. The pack, its RoPE settings and available memory determine which
+length can run. A request longer than its slot allows receives HTTP 400 with the limit.
+A page of an engine that offers no memory setting would say "This engine does not offer
 a memory setting here. It runs with the memory the model is set up with."; none does today. If an
 expert setting sets the memory, the page says "Set by raw argument" and points to Expert.
 
@@ -241,6 +245,11 @@ A change does not apply at once. The bar at the bottom lists it ("Memory 128K �
   about … s" says how long; "memory is saved first" means the conversation is kept.
 - **Save**: for a model that is not running; it applies at its next start.
 - **Discard**: forgets the change.
+
+If another client switches models while this page is open or while the save is in progress,
+the changes are kept for the edited model’s next start. The other model keeps running.
+If a restart fails and the daemon loads its fallback, the page names the model now running.
+The saved settings remain in the catalog.
 
 ## The other cards
 

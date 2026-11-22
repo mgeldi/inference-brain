@@ -968,6 +968,9 @@ How each backend states and divides them:
   row's `context` for any stated count and `slot_policy` is `replicated`; the memory grows with the
   count. `effective_slots` is the stated count. A launch that states no count publishes `null` for
   all four: the engine's own default is not declared.
+- **Basalt**: `--parallel` sets the number of requests and defaults to one. With two slots,
+  `--max-context 262144` gives each request 131,072 tokens. With `--slot-full-context`, each
+  slot receives the full launch context and the policy is `replicated`.
 - **vLLM, FreeToken**: no slot option is read, so both fields are always `null`.
 
 `slot_context` is `null` whenever `parallel_slots` is. `effective_slots` and `slot_policy` do not
@@ -1011,6 +1014,7 @@ cannot be written does not fail the request, it is recorded as a
 | `POST /unload` | Stop owned model resources without fallback. The last-model file stays for `ib start`; a mark beside it keeps an idle daemon from loading the model again at its next start (`load_last_model`) or parking it for the first request, until a model is started |
 | `POST /stop` / `POST /fallback` | Select configured fallback |
 | `POST /restart` | Restart current selection |
+| `POST /restart-if-current` | After saving a model, restart its current process with the saved settings, retaining its preset and port. Send its exact catalog key as `{"model":"example"}`. A stopped or sleeping model, a different active model, or a launch replaced during the check yields `200 {"ok":true,"restarted":false}`. A restart returns the normal switch outcome. Optional `"override":true` applies only to the memory preflight and still requires the same active model. |
 | `POST /shutdown` | Shut down supervisor and backends |
 | `POST /energy/tariff` | Set or clear the electricity price; answered without the lifecycle worker, see [Energy history and tariff](#energy-history-and-tariff) |
 | `POST /gateway/token` | No body. The public inference port takes up the bearer token the OS keyring holds now (the window's "Generate new" stores one first): from the next request on the new value is the only one accepted and the old one is refused. Answered without the lifecycle worker; the reply is `{"ok":true,"auth":"token"}` and never carries the value. 409 for a port in `gateway_auth = "off"` mode, 503 when no public port is bound or the keyring could not be read — then the port keeps the token it holds |
@@ -2200,8 +2204,8 @@ row's own served id.
 | `engine` | The engine kind that runs the model: the catalog's `backend_kind`, one of `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata` or `polystrata` (a PolyStrata row keeps its own word, while `GET /models` also states the family it belongs to as `engine_family`). |
 | `loaded` | Whether this is the model the daemon runs: its launch is up. At most one model is loaded, and none while nothing runs (stopped, asleep, or unloaded): the entries that are `loaded` all state that one model, under its served id and under its role names. A model whose process is up but still loading is loaded; its first request waits until it answers. The marker is as new as the publish the list is read from: a read in the instant of a switch can still show the model that ran a moment ago, and the next read shows the newer publish. |
 | `model_key` | The catalog key, so a client can name the model it means without the file. |
-| `context_window` | The context the catalog states for the model. |
-| `context_length` | The same number as `context_window`, under the name OpenAI-compatible clients read the context of a model by. It is the context the model's launch is **asked for**: the catalog's `context`, for every row, loaded or not. A `-c` or `--ctx-size` that a preset, a mode or a request adds to the launch is not reflected. |
+| `context_window` | For Basalt, the context available to one request. For other engines, the context stated in the catalog. |
+| `context_length` | The same number as `context_window`, under the name OpenAI-compatible clients read the context of a model by. For engines other than Basalt this is the context the launch is **asked for**: the catalog's `context`, for every row, loaded or not. A `-c` or `--ctx-size` that a preset, a mode or a request adds to the launch is not reflected. |
 | `meta` | An object with one key, `n_ctx`: the same number again, where llama.cpp-style clients read it. It states no vocabulary size, parameter count or file size: those would be facts of an artifact. |
 | `aliases` | Every alias, in the catalog's order: names this port routes a request by. |
 | `roles` | The role names that resolve to this model, and are routed by it: a request whose `model` is one of these names is answered by this row's model (R-7). The names are the keys of the catalog's `[roles]` table, the same words the control socket's `GET /models` states with each model and mode. A role's mode is no key of this row: it is a fact of the catalog's mode table, read by the routing and never published. |

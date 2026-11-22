@@ -286,6 +286,7 @@ pub struct SummaryFile {
 /// applies: the same type as `desktop::preview::KnobEdit`, so the window's edits are the action's
 /// edits without a conversion.
 pub use crate::profile_edit::KnobEdit as ProfileKnobEdit;
+pub use crate::protocol::requests::RestartIfCurrent;
 
 /// What `ProductAction::ApplyProfileEdits` asks: the knob edits of one model row, and the preview
 /// they were confirmed in.
@@ -881,6 +882,7 @@ pub enum ControlAction {
     },
     Unload,
     Restart,
+    RestartIfCurrent(RestartIfCurrent),
     Fallback,
     Shutdown,
     /// Stops the daemon and starts it again, for the daemon the shell owns (AD-4): the

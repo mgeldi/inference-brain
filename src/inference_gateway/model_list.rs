@@ -11,8 +11,8 @@
 //! `performance_history`, `model_ref`) have no field to be written into, so no answer of this port
 //! carries a path, a program, a file, a hint, a history or a remote reference (R-2).
 //! A row names every id a client can send — the key, its aliases, the id its server reports, the
-//! role names that resolve to it — the context its entry states (`context_window`, also as
-//! `context_length` and `meta.n_ctx`), the engine kind (`engine`), whether the daemon runs it
+//! role names that resolve to it — the context it offers (`context_window`, also as
+//! `context_length` and `meta.n_ctx`; for Basalt, the per-request limit), its engine kind (`engine`), whether the daemon runs it
 //! (`loaded`), the slot facts of its launch, and the second the catalog the view was built from
 //! was loaded (`created`, the same number in every row of one publish), with
 //! `worker_pool` derived from the catalog's pool token **and** those slot facts (R-10) and

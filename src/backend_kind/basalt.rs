@@ -58,13 +58,9 @@ pub(crate) const REFUSAL_PREFIX: &str = "[server] error:";
 /// The largest `uint32` a Basalt option takes.
 const U32_MAX: u64 = u32::MAX as u64;
 
-/// The largest `--max-context` any Basalt model takes: DeepSeek's "1,024 to 1,048,576"
-/// (`docs/models/deepseek41.md`), the same figure a Flash-Next pack was served at on one RTX 5090
-/// with 91 GiB of RAM on 2026-11-18, with the engine's own `--rope-scaling yarn --rope-scale 4`
-/// beside it (past a model's own length the rope pair is the row's to write: this adapter never
-/// states a rope word). A model refuses a figure past its own maximum ("A model refuses
-/// the other's values", `docs/configuration/index.md`, `kv`, and `docs/gpus.md` names a start that
-/// stops), so the row of one model is bounded by the model and the knob by the largest document.
+/// The editor's per-request limit. DeepSeek documents 1,048,576 positions and Flash-Next was
+/// served at that length with YaRN on 2026-11-18. Basalt's server divides the aggregate before
+/// the engine checks its model-specific bounds (`serve/config.py::parse_settings`).
 const MAX_CONTEXT_MAX: u64 = 1_048_576;
 
 /// The most requests Basalt serves at once: the `parallel` row of `docs/configuration/index.md`
@@ -185,6 +181,9 @@ const BASALT_SLOTS: ParallelSlotsCapability = ParallelSlotsCapability {
     disables: &[],
 };
 
+/// With this server option each slot holds a full independent copy of the context.
+pub(crate) const FULL_CONTEXT: &str = "--slot-full-context";
+
 const BASALT_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     // `docs/configuration/sampling.md` reads `reasoning_effort` among the request's fields.
     sample_thinking: super::SampleThinking::Effort,
@@ -201,13 +200,11 @@ const BASALT_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     prompt_cache: false,
     conversation_cache: false,
     parallel_slots: Some(BASALT_SLOTS),
-    // "`max-context` … tokens | 8192 | Longest context. Shared by `parallel` slots." and
-    // "`slot-full-context` … switch | off | Give every slot the whole `max-context`, at N times
-    // the KV." A slot may then use the whole context, so the KV is pooled.
-    slot_context: SlotContext::SplitEvenly {
-        unified_kv: &["--slot-full-context"],
-        separate_kv: &[],
-        block_tokens: 1,
+    // Basalt serve 0.4.1, serve/config.py::parse_settings and slot_share.
+    slot_context: SlotContext::SplitOrReplicated {
+        count_flag: "--parallel",
+        full_context_flag: FULL_CONTEXT,
+        min_per_slot: 256,
     },
     single_slot_flags: &[],
     runtime_written_options: &[],

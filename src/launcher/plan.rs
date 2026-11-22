@@ -119,6 +119,16 @@ fn build_of(
 /// environment names. A row that is not in the catalog has no context to divide, so no slot
 /// window.
 fn facts_of(spec: &EngineSpec, context: Option<u32>, built: &LaunchCommand) -> PlanFacts {
+    // A typed per-request budget follows Basalt's effective parallel setting, including options
+    // from the preset or request; the emitted total can differ from the catalog row.
+    let context = match spec.caps.slot_context {
+        crate::backend_kind::capabilities::SlotContext::SplitOrReplicated { .. } => context
+            .and_then(|_| {
+                crate::launch::argv::last_stated_value(&built.args, "--max-context")
+                    .and_then(|value| value.parse().ok())
+            }),
+        _ => context,
+    };
     let slots = crate::model_slots::derive(built.backend, context.unwrap_or(0), &built.args);
     let knob_values = knobs::values_of(spec, &built.args);
     let shape = crate::model_slots::shape(built.backend, &built.args, slots, &knob_values);

@@ -4,6 +4,7 @@
 // is saved all the same, so it takes effect as it would have, restart included, and the page says that
 // the switch is the one thing not applied, with why; the switch stays staged, to be tried again.
 import type { JsonValue } from '../../api';
+import type { SettledStart, StartResult } from '../preflight/startFlow';
 import { saveChanges, type Run, type VisionStep } from './saveChanges';
 import type { Held } from './useApply';
 
@@ -26,8 +27,8 @@ export interface Steps {
   readonly say: (held: Held) => void;
   /** What was staged is in the catalog now: the page reads it back. `keepImages` leaves the images switch staged. */
   readonly saved: (keepImages: boolean) => void;
-  /** Restarts the model; `onStarted` is what to do when the memory check's own way out ends in a start. */
-  readonly restart: (onStarted: () => void) => Promise<{ readonly started: true } | { readonly started: false; readonly words: string }>;
+  /** A retry from the memory-check dialog reports whether the edited model was still running. */
+  readonly restart: (settled: (result: SettledStart) => void) => Promise<StartResult>;
   /** The toast of an apply that took effect. */
   readonly toast: (kind: 'named' | 'saved' | 'restarted') => void;
 }
@@ -51,15 +52,19 @@ export async function applyChanges({ run, say, saved, restart, toast }: Steps, {
   say({ kind: 'restarting' });
   // The memory check can refuse the restart with its figures: the settings are saved, and the modal
   // decides how to start (its way out ends here too); until it does, the page says what happened.
-  const started = await restart(() => {
+  const settled = (result: SettledStart): void => {
+    if (result.kind === 'fallback') {
+      say({ kind: 'restart-failed', words: result.words });
+      return;
+    }
     end();
-    toast('restarted');
-  });
-  if (!started.started) {
-    say({ kind: 'restart-failed', words: started.words });
+    toast(result.kind === 'started' ? 'restarted' : 'saved');
+  };
+  const result = await restart(settled);
+  if (result.kind === 'refused' || result.kind === 'blocked') {
+    say({ kind: 'restart-failed', words: result.words });
     return false;
   }
-  end();
-  toast('restarted');
-  return failure === null;
+  settled(result);
+  return result.kind !== 'fallback' && failure === null;
 }

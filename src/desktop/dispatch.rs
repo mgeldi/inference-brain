@@ -232,6 +232,7 @@ fn control(command: &ControlAction) -> Result<(), DesktopError> {
         ControlAction::StartModel { .. }
         | ControlAction::Unload
         | ControlAction::Restart
+        | ControlAction::RestartIfCurrent(_)
         | ControlAction::Fallback
         | ControlAction::Shutdown
         // The shell restarts the daemon it owns: `DesktopCore::dispatch` carries it out.

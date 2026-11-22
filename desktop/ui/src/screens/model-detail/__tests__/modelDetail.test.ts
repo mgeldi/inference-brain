@@ -147,6 +147,9 @@ describe('the memory slider', () => {
       runtime: dashboard.runtime === null ? null : { ...dashboard.runtime, slots: [], primary: { ...dashboard.runtime.primary, launch_params: { context: '131072', parallel: '2' } } },
     };
     expect(runningContext(noSlots, 'strata-swift-1-5-iq3-s')).toBe(65_536);
+    if (noSlots.runtime === null) throw new Error('the runtime fixture must report its primary process');
+    const full = { ...noSlots.runtime, primary: { ...noSlots.runtime.primary, args: ['--parallel', '2', '--slot-full-context'] } };
+    expect(runningContext({ ...noSlots, runtime: full }, 'strata-swift-1-5-iq3-s')).toBe(131_072);
   });
 });
 
@@ -483,6 +486,14 @@ describe('restart_estimate_text_comes_from_the_daemon_not_a_constant', () => {
     return { ...dashboard, status: { ...dashboard.status, startup: startup === null ? null : { ...startup, ready_ms: readyMs } } };
   }
 
+  it('saves for next start when another client is already switching away from the edited model', () => {
+    const switching = {
+      ...dashboard.status,
+      transition: { generation: 77, state: 'running' as const, phase: 'stopping' as const, requested_model: 'borealis-27b', active_model: dashboard.status.model, error: null, action: 'switch' },
+    };
+    expect(restartOf({ status: switching }, 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'next-start' });
+  });
+
   it('is how long the last start of the launch took to be ready', () => {
     expect(restartOf(withReady(8000), 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'known', ms: 8000 });
     expect(restartOf(withReady(35_000), 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'known', ms: 35_000 });
@@ -528,6 +539,12 @@ describe('what apply writes', () => {
       lift: null,
     });
     expect(fields).toEqual({ profile: { context_per_slot: 131_072, slots: 1, kv: { k: 'f16', v: 'q8_0' }, speculative: { depth: 5 } } });
+  });
+
+  it('saves the previewed total for a legacy row when its slot count changes with the memory', () => {
+    const edits = [{ field: KNOB.context, value: '131072' }, { field: 'slots', value: '2' }];
+    const fields = fieldsFor({ row: rowOf, catalog, edits, lift: null, catalogContext: 262_144 });
+    expect(fields).toEqual({ context: 262_144, profile: { slots: 2 } });
   });
 
   it('writes counts as numbers and words as words', () => {

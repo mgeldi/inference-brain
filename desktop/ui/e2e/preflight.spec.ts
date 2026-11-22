@@ -1,3 +1,4 @@
+import type { IbEvent, Dashboard } from '../src/api/types.ts';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { LANGS, THEMES } from '../src/api/fixtureOptions.ts';
@@ -271,6 +272,28 @@ test.describe('every way to start a model asks the same modal', () => {
     await page.getByRole('button', { name: /^Load/ }).first().click();
     await decided(page);
     await expect(dialog(page)).toContainText('Aster 35B-A3B');
+  });
+
+  test('Model detail: an external switch while the preflight dialog is open keeps the edit for next start', async ({ page }) => {
+    await open(page, 'scenario=resident&preflight=block&lang=en', 'dark', 'models/aster-35b-a3b');
+    await page.getByRole('slider').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('[aria-labelledby="md-rail-title"]')).toHaveAttribute('aria-busy', 'false');
+    await page.locator('#md-bar').getByRole('button').last().click();
+    await decided(page);
+    await page.evaluate(async () => {
+      const api = Reflect.get(window, 'ibFixture') as { dashboard(): Promise<Dashboard>; push(event: IbEvent): void };
+      const dashboard = await api.dashboard();
+      api.push({ kind: 'dashboard', dashboard: { ...dashboard, status: { ...dashboard.status, model: 'borealis-27b', transition: null } } });
+    });
+    await dialog(page).getByRole('button', { name: 'Start with 128K' }).click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(toasts(page).filter({ hasText: 'Settings saved' })).toBeVisible();
+    await expect(page.locator('#md-bar')).not.toContainText('restart did not happen');
+    expect(await page.evaluate(async () => {
+      const api = Reflect.get(window, 'ibFixture') as { dashboard(): Promise<Dashboard> };
+      return (await api.dashboard()).status.model;
+    })).toBe('borealis-27b');
   });
 
   test('Model detail: a restart that applying causes, Simple and Expert', async ({ page }) => {

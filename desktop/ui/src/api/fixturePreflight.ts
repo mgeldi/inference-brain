@@ -106,7 +106,7 @@ function sentence(kind: 'blocked' | 'warned', model: string, estimate: number, a
 export function judgeStart(
   mode: PreflightMode,
   preview: ProfilePreview,
-  command: Extract<ControlAction, { action: 'start_model' | 'restart' }>,
+  command: Extract<ControlAction, { action: 'start_model' | 'restart' | 'restart_if_current' }>,
 ): FixtureFinding | null {
   if (mode === 'off') return null;
   const figures = factsOf(preview);
@@ -125,7 +125,7 @@ export function judgeStart(
   });
   if (mode === 'warn') return reply(sentence('warned', model, figures.estimate, figures.available));
   const refused = sentence('blocked', model, figures.estimate, figures.available);
-  if (command.action === 'start_model' && command.override === true) return reply(`${refused}${OVERRODE_TAIL}`);
+  if (command.action !== 'restart' && command.override === true) return reply(`${refused}${OVERRODE_TAIL}`);
   return {
     kind: 'refused',
     body: { ok: false, error: `${refused}${OVERRIDE_HINT}`, error_code: PREFLIGHT_BLOCKED, preflight_facts: figures.facts },

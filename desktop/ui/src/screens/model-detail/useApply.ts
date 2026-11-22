@@ -7,10 +7,11 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import type { JobId } from '../../api';
-import { useAppState, useStore } from '../../app/AppContext';
+import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { useRunAction } from '../models/jobs';
 import { useStartModel } from '../preflight/PreflightProvider';
 import { DEFAULT_PRESET } from '../preflight/startFlow';
+import { isRunning } from './restart';
 import { applyChanges, type ApplyInput } from './applyChanges';
 import type { VisionFailure } from './saveChanges';
 
@@ -47,10 +48,10 @@ const IDLE: Held = { kind: 'idle' };
 
 /** `onSaved` is told what was staged is in the catalog now; `keepImages` leaves the images switch staged. */
 export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
+  const api = useApi();
   const run = useRunAction();
   const start = useStartModel();
   const store = useStore();
-  const preset = useAppState((state) => state.dashboard?.status.preset ?? DEFAULT_PRESET);
   const jobs = useAppState((state) => state.product?.jobs);
   const [held, setPhase] = useState<Held>(IDLE);
 
@@ -69,9 +70,17 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
           run,
           say: setPhase,
           saved: onSaved,
-          restart: async (onStarted) => {
-            const restarted = await start({ kind: 'restart', model: input.key, preset, port: null, onStarted });
-            return restarted.kind === 'started' ? { started: true } : { started: false, words: restarted.words };
+          restart: async (settled) => {
+            const latest = await api.dashboard().catch(() => null);
+            const current = store.getState();
+            if (current.connection !== 'connected' || !isRunning(latest, input.key) || !isRunning(current.dashboard, input.key)) return { kind: 'unchanged' };
+            return start({
+              kind: 'restart_if_current',
+              model: input.key,
+              preset: latest?.status.preset ?? DEFAULT_PRESET,
+              port: null,
+              onRetrySettled: settled,
+            });
           },
           toast: (kind) => {
             const name = input.name;
@@ -91,7 +100,7 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
         },
         input,
       ),
-    [run, start, store, onSaved, preset],
+    [api, run, start, store, onSaved],
   );
 
   // Every staged change clears the phase: one that is clear already stays the object it is, so nothing that reads it is drawn for it.

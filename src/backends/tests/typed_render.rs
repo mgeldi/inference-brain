@@ -324,7 +324,7 @@ fn ninfer_editing_slots_does_not_multiply_the_pool() {
         &keys,
     )
     .unwrap();
-    assert_eq!(profile.v1_context(BackendKind::NInfer), Some(65_536));
+    assert_eq!(profile.v1_context(BackendKind::NInfer, &[]), Some(65_536));
     let edited = with_lift(&config, NINFER, &profile, &lifted);
     let command = launch(&edited, NINFER, "balanced", &[]).unwrap();
     assert_eq!(last(&command, "--max-context").as_deref(), Some("65536"));

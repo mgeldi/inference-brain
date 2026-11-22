@@ -49,9 +49,13 @@ vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens bei Edge0 1
 dass etwas Längeres angeboten wird). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
 **Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Eine `.basalt`-Datei nennt
 hier keine Länge: Aus ihr liest die App nichts, darum hat der Regler keine Länge der Datei, bei der er
-endet. Die Leiter reicht bis 1.048.576 Tokens, und was die Zeile am Ende sagt, bekommt der Start
-(`--max-context`); eine Anfrage, die länger ist, lehnt die Engine mit einer 400 ab, die die Länge
-nennt. Bietet eine Engine das
+endet. Der Regler zeigt Tokens pro Anfrage. Wählst du bei zwei geteilten Slots 128K, bekommt jede
+Anfrage 131.072 Tokens. Basalt startet mit insgesamt 262.144 Tokens (`--max-context`), und beim
+erneuten Öffnen zeigt der Regler weiterhin 128K. Mit einem Slot oder mit `--slot-full-context`
+steht jeder Anfrage der volle Startwert zur Verfügung. Im Editor sind bis zu 1.048.576 Tokens
+pro Anfrage einstellbar. Welche Länge tatsächlich läuft, hängt vom Pack, seinen RoPE-Einstellungen
+und dem verfügbaren Speicher ab. Überschreitet eine Anfrage ihr Slotlimit, antwortet die Engine mit HTTP 400 und nennt
+das Limit. Bietet eine Engine das
 Gedächtnis nicht an, sagt die Seite „Diese Engine bietet hier keine Gedächtnis-Einstellung an. Sie
 läuft mit dem Gedächtnis, mit dem das Modell eingerichtet ist.“; heute tut das keine. Legt eine
 Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument gesetzt“ mit einem Verweis
@@ -263,6 +267,12 @@ Eine Änderung wirkt nicht sofort. Die Leiste unten nennt sie („Gedächtnis 12
   das Gespräch bleibt erhalten.
 - **Speichern**: für ein Modell, das nicht läuft; gilt beim nächsten Start.
 - **Verwerfen**: vergisst die Änderung.
+
+Wechselt ein anderer Client das Modell, während die Seite offen ist oder die App gerade
+speichert, gelten die Änderungen beim nächsten Start des bearbeiteten Modells. Das andere
+Modell läuft weiter.
+Scheitert ein Neustart und lädt der Daemon sein Ersatzmodell, zeigt die Seite, welches Modell
+jetzt läuft. Die gespeicherten Einstellungen bleiben im Katalog.
 
 ## Die übrigen Karten
 

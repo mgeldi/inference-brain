@@ -329,6 +329,8 @@ mod preview_args_tests;
 #[cfg(test)]
 mod preview_auto_fit_tests;
 #[cfg(test)]
+mod preview_basalt_context_tests;
+#[cfg(test)]
 mod preview_cache_tests;
 #[cfg(all(test, unix))]
 mod preview_core_tests;

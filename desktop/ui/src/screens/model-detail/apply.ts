@@ -86,6 +86,8 @@ export interface FieldsInput {
   readonly row: Pick<ModelRow, 'slot_policy' | 'effective_slots'>;
   readonly catalog: { readonly fields: Record_; readonly context: number };
   readonly edits: readonly KnobEdit[];
+  /** The actual total on the staged command when the engine supplies it. */
+  readonly catalogContext?: number | null;
   readonly lift: ArgvDiff | null;
   /** The raw arguments the person typed, when they differ from the saved ones; `null` leaves `args` as it is. */
   readonly args?: readonly string[] | null;
@@ -96,7 +98,7 @@ export interface FieldsInput {
 }
 
 /** The `fields` of the `edit_model` action. */
-export function fieldsFor({ row, catalog, edits, lift, args = null, unset = [], names }: FieldsInput): JsonValue {
+export function fieldsFor({ row, catalog, edits, lift, args = null, unset = [], names, catalogContext }: FieldsInput): JsonValue {
   const existing = isRecord(catalog.fields.profile) ? catalog.fields.profile : {};
   const profile: Record<string, unknown> = { ...existing };
   const fields: Record<string, JsonValue> = {};
@@ -106,7 +108,7 @@ export function fieldsFor({ row, catalog, edits, lift, args = null, unset = [], 
   for (const field of unset) touched = unsetField(profile, field) || touched;
   for (const edit of edits) {
     if (edit.field === KNOB.context && keepsContext) {
-      fields.context = Number(edit.value) * slotFactor(row);
+      fields.context = catalogContext ?? Number(edit.value) * slotFactor(row);
     } else {
       setField(profile, edit.field, wire(edit.field, edit.value));
       touched = true;

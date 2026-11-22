@@ -44,6 +44,12 @@ impl ProductService {
             ControlAction::Restart => {
                 self.lifecycle_request("POST", "/restart", &Value::Null, "Model restart requested")
             }
+            ControlAction::RestartIfCurrent(request) => self.lifecycle_request(
+                "POST",
+                "/restart-if-current",
+                &to_value(&request),
+                "Saved model restart checked",
+            ),
             ControlAction::Fallback => {
                 self.lifecycle_request("POST", "/fallback", &Value::Null, "Fallback model selected")
             }

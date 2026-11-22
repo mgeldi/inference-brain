@@ -113,8 +113,8 @@ test.describe('the switch', () => {
     await shoot(page, 'restart-en');
     await dialog(page).getByRole('button', { name: 'Apply and restart' }).click();
     await expect(toasts(page).filter({ hasText: 'Settings applied' })).toBeVisible({ timeout: 10_000 });
-    const restarts = (await sent(page)).filter((action) => action.command?.action === 'restart');
-    expect(restarts.length).toBeGreaterThan(0);
+    const controls = (await sent(page)).filter((action) => action.action === 'control');
+    expect(controls).toEqual([{ action: 'control', command: { action: 'restart_if_current', model: MODEL } }]);
     // The row moved: the select names the fork, and the page's preview followed the new engine.
     await expect(select(page)).toContainText(FORK);
   });
@@ -140,7 +140,7 @@ test.describe('the switch', () => {
     await page.getByRole('option', { name: FORK_RE }).click();
     await dialog(page).getByRole('button', { name: 'Switch engine' }).click();
     await expect(toasts(page).filter({ hasText: 'Engine saved' })).toBeVisible();
-    expect((await sent(page)).filter((action) => action.command?.action === 'restart')).toEqual([]);
+    expect((await sent(page)).filter((action) => action.action === 'control')).toEqual([]);
     await expect(select(page)).toContainText(FORK);
   });
 

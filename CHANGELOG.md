@@ -6,6 +6,9 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
+- The Basalt model editor and the public model list now show the context available to one
+  request when multiple slots share the total. Saving an inactive model leaves the active
+  model running, including when another client switches models while the editor is open.
 - Engine setup shows download progress and the measured transfer rate, then identifies each local
   installation step. Before a download starts, the setup shows the size of the files.
 - The Engines screen marks Basalt as incompatible when the detected GPUs lack the required

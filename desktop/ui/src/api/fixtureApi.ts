@@ -711,7 +711,13 @@ class Fixture implements FixtureApi, FixtureHandle {
     const command = action.command;
     const refusal = this.rejectIfScripted();
     if (refusal !== null) return this.newJob(command.action, 'failed', { error: refusal.words, result: refusal.result }).id;
-    if (command.action === 'start_model' || command.action === 'restart') {
+    if (command.action === 'restart_if_current') {
+      const { state, model, transition } = this.dashboardNow.status;
+      if (state !== 'running' || model !== command.model || (transition?.state === 'running' && transition.requested_model !== model)) {
+        return this.newJob(command.action, 'succeeded', { result: { ok: true, restarted: false } }).id;
+      }
+    }
+    if (command.action === 'start_model' || command.action === 'restart' || command.action === 'restart_if_current') {
       const checked = await this.checkMemory(command);
       if (checked.refused !== null) return checked.refused;
       if (command.action === 'start_model') return this.switchTo(command.model, undefined, checked.reply);
@@ -759,7 +765,7 @@ class Fixture implements FixtureApi, FixtureHandle {
    * The memory check of a start (`?preflight=`): a refusal as the failed job the daemon's `409` makes
    * (the sentence and the figures), or the reply of a start that goes ahead with its warning.
    */
-  private async checkMemory(command: Extract<ControlAction, { action: 'start_model' | 'restart' }>): Promise<{ refused: JobId | null; reply: FixtureSwitchReply | null }> {
+  private async checkMemory(command: Extract<ControlAction, { action: 'start_model' | 'restart' | 'restart_if_current' }>): Promise<{ refused: JobId | null; reply: FixtureSwitchReply | null }> {
     const model = command.action === 'start_model' ? command.model : (this.dashboardNow?.status.model ?? '');
     const preview = this.preflight === 'off' ? null : await this.preview(model, []).catch(() => null);
     const finding = preview === null ? null : judgeStart(this.preflight, preview, command);

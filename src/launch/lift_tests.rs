@@ -107,7 +107,7 @@ fn lifting_slots_lifts_context_per_slot_slots_and_policy() {
     // The context is the adapter's own and the policy needs no flag beside an explicit count.
     assert_eq!(rendered(&profile), args(&["-np", "8"]));
     assert_eq!(
-        profile.v1_context(BackendKind::LlamaCpp),
+        profile.v1_context(BackendKind::LlamaCpp, &[]),
         Some(614_400),
         "the typed fields work out to the number the row had"
     );
@@ -192,7 +192,10 @@ fn editing_slots_alone_keeps_per_slot_context_and_changes_c() {
 
     assert_eq!(profile.context_per_slot, Some(76_800));
     assert_eq!(profile.slots, Some(6));
-    assert_eq!(profile.v1_context(BackendKind::LlamaCpp), Some(460_800));
+    assert_eq!(
+        profile.v1_context(BackendKind::LlamaCpp, &[]),
+        Some(460_800)
+    );
     assert_eq!(rendered(&profile), args(&["-np", "6"]));
 }
 

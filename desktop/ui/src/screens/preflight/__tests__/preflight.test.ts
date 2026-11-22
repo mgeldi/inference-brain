@@ -362,6 +362,12 @@ describe('a start, followed to its end', () => {
     expect(JSON.stringify(actionOf({ ...request, kind: 'restart', override: true }))).toContain('"override":true');
   });
 
+  it('keeps a settings restart bound to the same model even on a memory override', () => {
+    const scoped = { ...request, kind: 'restart_if_current' as const };
+    expect(actionOf(scoped)).toEqual({ action: 'control', command: { action: 'restart_if_current', model: request.model } });
+    expect(actionOf({ ...scoped, override: true })).toEqual({ action: 'control', command: { action: 'restart_if_current', model: request.model, override: true } });
+  });
+
   it('ends blocked, with the figures, when the memory check refuses; started, with the daemon’s line, when it is overridden', async () => {
     const store = await started('?preflight=block');
 

@@ -921,6 +921,7 @@ fn model_config(
         model.context,
         model.profile.as_ref(),
         backend_kind,
+        &model.args,
     )?;
     archive::row_shape(&model.key, model.source.as_ref(), model.archive.as_ref())?;
     Ok(ModelConfig {

@@ -163,6 +163,7 @@ pub(super) fn row_context(
     context: Option<u32>,
     profile: Option<&Profile>,
     kind: BackendKind,
+    args: &[String],
 ) -> Result<u32, ConfigError> {
     let owned_key = || key.to_owned();
     if let Some(profile) = profile {
@@ -173,7 +174,7 @@ pub(super) fn row_context(
         (Some(_), Some(_)) => Err(ConfigError::ContextAndProfileContext { key: owned_key() }),
         (Some(context), None) => Ok(context),
         (None, Some(profile)) => profile
-            .v1_context(kind)
+            .v1_context(kind, args)
             .ok_or_else(|| ConfigError::ProfileContextOverflow { key: owned_key() }),
         (None, None) => Err(ConfigError::MissingContext { key: owned_key() }),
     }
@@ -376,13 +377,19 @@ impl Profile {
     /// The `context` a v1 row would carry for these fields: the per-slot context times the
     /// slots where the budget is split, the per-slot context everywhere else. `None` when the
     /// profile states no per-slot context or the product does not fit.
-    pub(crate) fn v1_context(&self, kind: BackendKind) -> Option<u32> {
+    pub(crate) fn v1_context(&self, kind: BackendKind, args: &[String]) -> Option<u32> {
         let per_slot = self.context_per_slot?;
         let policy = self
             .slot_policy
             .or_else(|| SlotPolicy::default_for(kind.capabilities().slot_context));
         match policy {
-            Some(SlotPolicy::SplitEvenly) => per_slot.checked_mul(self.slots.unwrap_or(1)),
+            Some(SlotPolicy::SplitEvenly) => {
+                let slots = kind
+                    .capabilities()
+                    .slot_context
+                    .split_factor(self.slots.unwrap_or(1), args);
+                per_slot.checked_mul(slots)
+            }
             _ => Some(per_slot),
         }
     }

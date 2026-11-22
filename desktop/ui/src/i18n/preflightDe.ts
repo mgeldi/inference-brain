@@ -85,6 +85,7 @@ export const preflightDe: Catalog['preflight'] = {
     starting: 'Wird gestartet',
   },
   error: {
+    fallbackRunning: 'Das Ersatzmodell {model} läuft.',
     save: 'Die Einstellung ließ sich nicht speichern: {words}',
     saveNone: 'Die Einstellung ließ sich nicht speichern.',
     start: 'Der Start ist fehlgeschlagen: {words}',

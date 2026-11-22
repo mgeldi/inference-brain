@@ -32,6 +32,25 @@ pub(crate) fn take_option(args: &mut Vec<String>, name: &str) -> Result<Option<S
     }
 }
 
+/// The value the last `option` states, read in order the way a server reads its arguments:
+/// `option value` takes the next argument whatever it is, `option=value` is one argument, and an
+/// `option` with nothing after it states an empty value. `None` when `option` never appears.
+pub(crate) fn last_stated_value<'a>(args: &'a [String], option: &str) -> Option<&'a str> {
+    let mut stated = None;
+    let mut args = args.iter();
+    while let Some(argument) = args.next() {
+        if argument == option {
+            stated = Some(args.next().map_or("", String::as_str));
+        } else if let Some(value) = argument
+            .strip_prefix(option)
+            .and_then(|rest| rest.strip_prefix('='))
+        {
+            stated = Some(value);
+        }
+    }
+    stated
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -294,7 +294,7 @@ pub(crate) struct RoutingModel {
     /// same number the hibernation gate remembers of its launch, and the mode a wake of a model
     /// that slept in one comes back in.
     pub(crate) mode: Option<String>,
-    /// The context the catalog states for the model, the `context_window` of the public row.
+    /// The context advertised to clients. Basalt publishes the per-request ceiling of its launch.
     pub(crate) context_window: u32,
     /// The engine kind the model's launch runs on: the catalog's `backend_kind`, and the `engine`
     /// of the public row (`BackendKind::as_str`, `llama-cpp`, `strata`, `ninfer`, ...). A
@@ -465,11 +465,10 @@ pub(crate) struct PublicModelRow {
     pub owned_by: String,
     /// The catalog key, so a client can name the model it means without the artifact.
     pub model_key: String,
-    /// The context the catalog states for the model.
+    /// The context advertised to clients. Basalt publishes its per-request ceiling.
     pub context_window: u32,
     /// The same number as `context_window`, under the name OpenAI-compatible clients read the
-    /// context of a model by. It is the context the model's launch is asked for: the catalog's
-    /// `context` (a preset's or a request's own `-c` is not reflected, see `docs/control-api.md`).
+    /// context of a model by. See `docs/control-api.md` for slot sharing and launch overrides.
     pub context_length: u32,
     /// The same number again, the way llama.cpp-style clients read it (`meta.n_ctx`).
     pub meta: PublicModelMeta,

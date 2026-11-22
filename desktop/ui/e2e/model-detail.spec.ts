@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import type { ControlAction, Dashboard, IbEvent, ProductAction, ProductSnapshot } from '../src/api/types.ts';
 import { LANGS, THEMES } from '../src/api/fixtureOptions.ts';
 import { calls, overflow, ready, refuseNext, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
@@ -312,6 +313,57 @@ test.describe('apply', () => {
     await rested(page);
   });
 
+  for (const when of ['before-save', 'after-edit', 'at-restart'] as const) {
+    test(`an external model switch ${when} keeps the other model running and saves the edited row`, async ({ page }) => {
+      await open(page, 'scenario=resident&lang=en');
+      await memory(page, 'ArrowLeft');
+      await expect(applyButton(page)).toHaveText('Apply and restart');
+      await page.evaluate(async ({ when }) => {
+        const api = Reflect.get(window, 'ibFixture') as {
+          dashboard(): Promise<Dashboard>;
+          dispatch(action: ProductAction): Promise<string>;
+          push(event: IbEvent): void;
+        };
+        const controls: ControlAction[] = [];
+        Reflect.set(window, 'editorControls', controls);
+        const switchAway = async (): Promise<void> => {
+          const dashboard = await api.dashboard();
+          api.push({ kind: 'dashboard', dashboard: { ...dashboard, status: { ...dashboard.status, model: 'borealis-27b', transition: null } } });
+        };
+        if (when === 'before-save') await switchAway();
+        const dispatch = api.dispatch.bind(api);
+        api.dispatch = async (action) => {
+          if (action.action === 'control') {
+            controls.push(action.command);
+            if (when === 'at-restart') await switchAway();
+          }
+          const id = await dispatch(action);
+          if (when === 'after-edit' && action.action === 'edit_model') await switchAway();
+          return id;
+        };
+      }, { when });
+      if (when === 'before-save') {
+        await expect(bar(page)).toContainText('used at the next start of this model');
+        await expect(applyButton(page)).toHaveText('Save');
+      }
+      await applyButton(page).click();
+      await expect(toasts(page).filter({ hasText: 'Settings saved' })).toBeVisible();
+      const outcome = await page.evaluate(async (key) => {
+        const api = Reflect.get(window, 'ibFixture') as { dashboard(): Promise<Dashboard>; productSnapshot(): Promise<ProductSnapshot> };
+        const product = await api.productSnapshot();
+        return {
+          model: (await api.dashboard()).status.model,
+          context: product.catalog.models.find((row) => row.key === key)?.fields.context,
+          controls: Reflect.get(window, 'editorControls') as ControlAction[],
+        };
+      }, MODEL);
+      expect(outcome).toEqual({
+        model: 'borealis-27b', context: 204800,
+        controls: when === 'at-restart' ? [{ action: 'restart_if_current', model: MODEL }] : [],
+      });
+    });
+  }
+
   test('a model that does not run is saved and not restarted, and the bar says when it is used', async ({ page }) => {
     await open(page, 'scenario=resident&lang=en', 'dark', 'borealis-27b');
     await expect(page.getByText('Not loaded')).toBeVisible();
@@ -334,6 +386,42 @@ test.describe('apply', () => {
     await expect(slider(page)).toHaveAttribute('aria-valuetext', '200K tokens');
     await expect(applyButton(page)).toBeEnabled();
     expect(await calls(page)).not.toContain('dispatch control');
+  });
+
+  test('a restart that loads the fallback reports which model runs and keeps the saved edit', async ({ page }) => {
+    await open(page, 'scenario=resident&lang=en');
+    await memory(page, 'ArrowLeft');
+    await page.evaluate(() => {
+      const api = Reflect.get(window, 'ibFixture') as {
+        dashboard(): Promise<Dashboard>;
+        productSnapshot(): Promise<ProductSnapshot>;
+        dispatch(action: ProductAction): Promise<string>;
+        push(event: IbEvent): void;
+      };
+      const dispatch = api.dispatch.bind(api);
+      api.dispatch = async (action) => {
+        if (action.action !== 'control' || action.command.action !== 'restart_if_current') return dispatch(action);
+        const dashboard = await api.dashboard();
+        api.push({ kind: 'dashboard', dashboard: { ...dashboard, status: { ...dashboard.status, model: 'borealis-27b', transition: null } } });
+        const product = await api.productSnapshot();
+        const id = 'restart-using-fallback';
+        const previous = product.jobs.find((job) => job.status === 'succeeded');
+        if (!previous) throw new Error('the edit job is missing');
+        api.push({ kind: 'product', snapshot: { ...product, jobs: [...product.jobs, {
+          ...previous, id, result: { ok: true, requested_model: action.command.model, active_model: 'borealis-27b', fallback_cause: 'backend failed to load' },
+        }] } });
+        return id;
+      };
+    });
+    await applyButton(page).click();
+    await expect(bar(page)).toContainText('Saved, but the restart did not happen');
+    await expect(bar(page)).toContainText('The fallback model borealis-27b is running. backend failed to load');
+    await expect(toasts(page).filter({ hasText: 'Settings applied' })).toHaveCount(0);
+    const saved = await page.evaluate(async (key) => {
+      const api = Reflect.get(window, 'ibFixture') as { productSnapshot(): Promise<ProductSnapshot> };
+      return (await api.productSnapshot()).catalog.models.find((row) => row.key === key)?.fields.context;
+    }, MODEL);
+    expect(saved).toBe(204800);
   });
 
   test('a refused restart says the settings are saved', async ({ page }) => {

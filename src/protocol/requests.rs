@@ -3,7 +3,7 @@
 //! The daemon turns a request body into one of these types and the clients build the same
 //! types to send, so both ends agree on the keys. The error texts are the ones the daemon has
 //! always answered with (`400`, `{"ok":false,"error":"<text>"}`).
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::fmt;
 
@@ -26,6 +26,10 @@ pub(crate) enum RequestError {
     InvalidSwitchBody(#[source] serde_json::Error),
     #[error("switch body needs model")]
     MissingModel,
+    #[error("invalid conditional restart body: {0}")]
+    InvalidRestartBody(#[source] serde_json::Error),
+    #[error("conditional restart requires a non-empty model key")]
+    EmptyRestartModel,
     #[error("switch preset must be a string")]
     PresetNotAString,
     /// The offending value, as it was written.
@@ -59,6 +63,29 @@ pub(crate) enum RequestError {
     ProbeNeedsModel,
     #[error("context probe profile must be quick or deep")]
     InvalidProbeProfile,
+}
+
+/// Restarts a live catalog key after editing it. The running launch supplies its preset and port.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RestartIfCurrent {
+    pub model: String,
+    #[serde(
+        default,
+        rename = "override",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    pub override_preflight: bool,
+}
+
+impl RestartIfCurrent {
+    pub(crate) fn parse(body: &str) -> Result<Self, RequestError> {
+        let request: Self = serde_json::from_str(body).map_err(RequestError::InvalidRestartBody)?;
+        if request.model.trim().is_empty() {
+            return Err(RequestError::EmptyRestartModel);
+        }
+        Ok(request)
+    }
 }
 
 /// `POST /switch`: `{"model": str, "preset": str?, "port": u16?, "override": bool?}`.
@@ -336,6 +363,29 @@ impl ProbeRequest {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn conditional_restart_requires_a_key_and_only_accepts_a_boolean_override() {
+        for invalid in [
+            "",
+            "{}",
+            r#"{"model":"  "}"#,
+            r#"{"model":"m","override":"true"}"#,
+        ] {
+            assert!(RestartIfCurrent::parse(invalid).is_err(), "{invalid}");
+        }
+        let plain = RestartIfCurrent::parse(r#"{"model":"m"}"#).unwrap();
+        assert!(!plain.override_preflight);
+        assert_eq!(
+            serde_json::to_value(plain).unwrap(),
+            serde_json::json!({"model":"m"})
+        );
+        assert!(
+            RestartIfCurrent::parse(r#"{"model":"m","override":true}"#)
+                .unwrap()
+                .override_preflight
+        );
+    }
 
     #[test]
     fn parses_switch_body_with_model_preset_and_port() {

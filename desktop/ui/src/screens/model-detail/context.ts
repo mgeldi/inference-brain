@@ -140,6 +140,7 @@ export function runningContext(dashboard: Pick<Dashboard, 'status' | 'runtime'> 
   const params = dashboard.runtime?.primary.launch_params ?? {};
   const total = wholeOf(params.context);
   if (total === null) return null;
+  if (dashboard.runtime?.primary.args.includes('--slot-full-context') === true) return total;
   const slots = wholeOf(params.parallel) ?? 1;
   return Math.floor(total / slots);
 }

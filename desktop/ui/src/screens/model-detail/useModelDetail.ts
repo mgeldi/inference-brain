@@ -173,8 +173,9 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const catalogRow = useMemo(() => catalogRowOf(product, key), [product, key]);
   // What the images switch stands on: how the engine turns images on, whether the model can read them and the reader "on" loads.
   const offer = useMemo(() => product?.catalog.models.find((model) => model.key === key)?.vision ?? null, [product, key]);
-  const running = isRunning(dashboard, key);
-  const launchMemory = runningContext(dashboard, key);
+  const connected = useAppState((state) => state.connection === 'connected');
+  const running = connected && isRunning(dashboard, key);
+  const launchMemory = running ? runningContext(dashboard, key) : null;
   // What the preview reads: the catalog row, and whether the model runs (its memory is the card's to give back).
   const phase = dashboard?.status.transition?.phase ?? null;
   // The engine words (UI8): moving the row onto another runtime is a change the preview and the
@@ -329,7 +330,7 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     if (catalogRow === null || held || (launchDirty && shown === null)) return false;
     const lift = launchDirty ? (shown?.lift_required ?? null) : null;
     const leaving = [...(staged.clearPreset ? PRESET_FIELDS : []), ...unset];
-    const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset: leaving, names: identity });
+    const fields = fieldsFor({ row, catalog: catalogRow, catalogContext: shown?.catalog_context ?? null, edits, lift, args: staged.args, unset: leaving, names: identity });
     const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch, looks: vision.looks };
     return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts, vision: images });
   });
@@ -346,7 +347,7 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     memoryFix,
   });
   const followers = useMemo(() => followersOf(shown), [shown]);
-  const restart = useKept(restartOf(dashboard, key));
+  const restart = useKept(restartOf(connected ? dashboard : null, key));
   const upgrade = useKept(row.availability === 'archived' ? null : upgradeOf(product?.pairs.lists ?? [], row));
 
   return {

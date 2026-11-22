@@ -17,7 +17,7 @@ Everything here is a summary with links. The binding rules are in
 | List models | `GET /v1/models`: never wakes, loads or waits for a model. |
 | Chat | `POST /v1/chat/completions`, `"stream": true` for SSE. |
 | Which model is loaded | `GET /v1/models`: the first entry, and `"loaded": true`. |
-| Context limit of a model | `context_length` (also `context_window`, `meta.n_ctx`) of its entry. |
+| Context available to one request | Use `slot_context` when present. Basalt also reports its per-request limit in `context_length`, `context_window` and `meta.n_ctx`. |
 | Whether a model reads images | `vision` of its entry: `true`, `false`, or `null` when the engine decides. |
 | Errors you act on | `error.code` and the `Retry-After` header. Never the sentence. |
 | Lifecycle (start, stop, switch on purpose) | The control socket or the `ib` CLI, not the port. |
@@ -73,6 +73,9 @@ another origin will not work.
   and reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.
+- For a Basalt model, use `slot_context` as the per-request token limit when it is present.
+  Two shared slots with a total context of 262,144 each serve 131,072 tokens. When Basalt
+  runs with `--slot-full-context`, each slot serves the full launch context.
 
 Full semantics: [the gateway's own model list](../control-api.md#the-gateways-own-model-list).
 
@@ -166,12 +169,11 @@ OpenAI-style servers such as llama.cpp put it in `message.reasoning_content` (in
 
 ## Context limits
 
-Each model entry states the context its launch is asked for: `context_length` (same number in
-`context_window` and `meta.n_ctx`), in tokens. Plan prompt plus `max_tokens` below it. A `-c` that a
-preset or a runtime mode adds is not reflected there. On a launch with several parallel slots,
-`slot_context` is what one slot can count on. A request over the limit is refused by the engine, in
-the engine's words, not the gateway's. The person changes the context on the model's page
-("Memory"); that restarts the model.
+Plan the prompt plus `max_tokens` within one request’s context window. For Basalt,
+`context_length`, `context_window` and `meta.n_ctx` report the per-request limit in tokens.
+Other engines report the catalog context in those fields. Use `slot_context` when present to
+account for a launch that shares the total between slots. The engine refuses requests over
+its limit. Changes saved on an inactive model’s “Memory” control apply at its next start.
 
 ## Switches, wakes and what they cost
 

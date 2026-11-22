@@ -52,6 +52,11 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
 
   const settle = useCallback(
     (request: StartRequest, end: StartEnd, opener: HTMLElement | null): StartResult => {
+      if (end.kind === 'unchanged') return end;
+      if (end.kind === 'fallback') {
+        const lead = i18n.t('preflight.error.fallbackRunning', { model: end.model });
+        return { kind: 'fallback', words: end.cause === '' ? lead : `${lead} ${end.cause}` };
+      }
       if (end.kind === 'started') {
         if (end.warning !== null) {
           const row = store.getState().dashboard?.models.models.find((candidate) => candidate.key === request.model);
@@ -91,9 +96,9 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
   const attempt = useCallback<Start>(
     async (request) => {
       const result = settle(request, await runStart(api, store, request), latest.current?.session.opener ?? null);
-      if (result.kind === 'started') {
+      if (result.kind !== 'blocked' && result.kind !== 'refused') {
         setHeld((before) => (before === null ? null : { ...before, open: false }));
-        request.onStarted?.();
+        request.onRetrySettled?.(result);
       }
       return result;
     },

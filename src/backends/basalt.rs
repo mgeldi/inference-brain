@@ -272,6 +272,33 @@ fn reserve_args(sources: [&[String]; 3]) -> Vec<String> {
     ]
 }
 
+/// The raw sources follow typed options, in increasing precedence. Older Basalt profiles used
+/// the spelling `shared_pool` for granting every slot the full context.
+fn engine_options(model: &ModelConfig, typed: &TypedRow, sources: [&[String]; 3]) -> Vec<String> {
+    use crate::backend_kind::basalt::FULL_CONTEXT;
+    use crate::config::schema_v2::SlotPolicy;
+    let mut options = typed.args.clone();
+    let policy = model
+        .profile
+        .as_ref()
+        .and_then(|profile| profile.slot_policy);
+    let full = matches!(
+        policy,
+        Some(SlotPolicy::Replicated | SlotPolicy::SharedPool)
+    );
+    if full
+        && !sources
+            .iter()
+            .any(|source| source.iter().any(|arg| arg == FULL_CONTEXT))
+    {
+        options.push(FULL_CONTEXT.to_owned());
+    }
+    for source in sources {
+        options.extend_from_slice(source);
+    }
+    options
+}
+
 fn build_command(
     config: &Config,
     request: &LaunchRequest,
@@ -284,6 +311,16 @@ fn build_command(
     let port = listen_port(FAMILY, config, request)?;
     let pack = config.settings.model_dir.join(&model.file);
 
+    let sources = [&model.args[..], preset_args, &request.extra_args[..]];
+    let engine_args = engine_options(model, typed, sources);
+    let context = match &model.profile {
+        Some(profile) if profile.context_per_slot.is_some() => profile
+            .v1_context(BackendKind::Basalt, &engine_args)
+            .ok_or_else(|| crate::config::ConfigError::ProfileContextOverflow {
+                key: model.key.clone(),
+            })?,
+        _ => model.context,
+    };
     let mut args = vec![
         "serve".to_owned(),
         pack.display().to_string(),
@@ -294,16 +331,12 @@ fn build_command(
         "--port".to_owned(),
         port.to_string(),
         "--max-context".to_owned(),
-        model.context.to_string(),
+        context.to_string(),
     ];
-    let sources = [&model.args[..], preset_args, &request.extra_args[..]];
     args.extend(python_args(config, model));
     args.extend(host_gpu_args(config, sources));
     args.extend(reserve_args(sources));
-    args.extend(typed.args.iter().cloned());
-    args.extend(model.args.iter().cloned());
-    args.extend(preset_args.iter().cloned());
-    args.extend(request.extra_args.iter().cloned());
+    args.extend(engine_args);
 
     assemble_command(
         config,

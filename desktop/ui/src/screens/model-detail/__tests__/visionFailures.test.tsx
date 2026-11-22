@@ -106,7 +106,7 @@ interface Played {
 }
 
 /** An apply of `fields` and `vision` on a model that does (`running`) or does not run, the switch answered by `answer`. */
-async function apply(running: boolean, vision: VisionStep | null, answer: Outcome, fields: JsonValue = FIELDS, restartWith: 'started' | 'refused' = 'started'): Promise<Played> {
+async function apply(running: boolean, vision: VisionStep | null, answer: Outcome, fields: JsonValue = FIELDS, restartWith: 'started' | 'unchanged' | 'refused' = 'started'): Promise<Played> {
   const events: string[] = [];
   const steps: Steps = {
     run: runOf({ set_vision: answer }, events),
@@ -114,7 +114,7 @@ async function apply(running: boolean, vision: VisionStep | null, answer: Outcom
     saved: (keepImages) => events.push(`saved keepImages=${String(keepImages)}`),
     restart: () => {
       events.push('restart');
-      return Promise.resolve(restartWith === 'started' ? { started: true } : { started: false, words: 'no memory' });
+      return Promise.resolve(restartWith === 'refused' ? { kind: 'refused', words: 'no memory' } : { kind: restartWith });
     },
     toast: (kind) => events.push(`toast ${kind}`),
   };
@@ -142,6 +142,12 @@ describe('an images switch that fails after the edit was saved', () => {
   it('saves for the next start a model that does not run, and still says the switch is the one thing not done', async () => {
     const out = await apply(false, ON, failedAt('verifying'));
     expect(out.events).toEqual(['say saving', 'edit_model', 'set_vision', 'saved keepImages=true', 'say vision-failed download applied=true', 'toast saved']);
+    expect(out.result).toBe(false);
+  });
+
+  it('retains a partial-save error if the previously running model switched away before restart', async () => {
+    const out = await apply(true, ON, failedAt('verifying'), FIELDS, 'unchanged');
+    expect(out.events.slice(-2)).toEqual(['say vision-failed download applied=true', 'toast saved']);
     expect(out.result).toBe(false);
   });
 

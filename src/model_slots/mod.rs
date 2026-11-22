@@ -53,6 +53,15 @@ pub(crate) fn derive(kind: BackendKind, context: u32, args: &[String]) -> ModelS
         SlotContext::Undivided => None,
         // Every slot has the whole context, whatever the count.
         SlotContext::Replicated => Some(context),
+        SlotContext::SplitOrReplicated {
+            full_context_flag,
+            min_per_slot,
+            ..
+        } => Some(if args.iter().any(|arg| arg == full_context_flag) {
+            context
+        } else {
+            (context / slots).max(min_per_slot)
+        }),
         SlotContext::SplitEvenly {
             unified_kv,
             separate_kv,
@@ -99,6 +108,13 @@ pub(crate) fn shape(
         // states none has no count to multiply and says nothing.
         SlotContext::Replicated => stated.parallel_slots.map(|_| SlotPolicy::Replicated),
         SlotContext::SharedPool { .. } => Some(SlotPolicy::SharedPool),
+        SlotContext::SplitOrReplicated {
+            full_context_flag, ..
+        } => Some(if args.iter().any(|arg| arg == full_context_flag) {
+            SlotPolicy::Replicated
+        } else {
+            SlotPolicy::SplitEvenly
+        }),
         SlotContext::SplitEvenly {
             unified_kv,
             separate_kv,
@@ -149,6 +165,10 @@ pub(crate) fn window(
         }
         SlotContext::SplitEvenly { .. } => SlotWindow {
             request_ceiling: stated.slot_context,
+            pool: Pool::None,
+        },
+        SlotContext::SplitOrReplicated { .. } => SlotWindow {
+            request_ceiling: whole.and(stated.slot_context.or(whole)),
             pool: Pool::None,
         },
         SlotContext::Replicated | SlotContext::Undivided => SlotWindow {

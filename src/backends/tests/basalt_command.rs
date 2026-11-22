@@ -184,6 +184,67 @@ fn plan_of(config: &Config, extra: &[&str]) -> LaunchPlan {
     .unwrap()
 }
 
+#[test]
+fn basalt_per_request_context_follows_effective_parallel_and_full_context() {
+    use crate::launch::slots::SlotPolicy;
+    let dir = TempDir::new("basalt-slot-sources");
+    let mut config = row_with(&dir, &["--parallel", "2"]);
+    let model = config.models.iter_mut().find(|row| row.key == KEY).unwrap();
+    model.profile = Some(crate::config::Profile {
+        slots: Some(1),
+        context_per_slot: Some(131_072),
+        ..Default::default()
+    });
+    config
+        .presets
+        .insert("balanced".into(), strings(&["--parallel=3"]));
+    for (extra, slots, total, policy) in [
+        (&[][..], 3, "393216", SlotPolicy::SplitEvenly),
+        (&["--parallel=2"][..], 2, "262144", SlotPolicy::SplitEvenly),
+        (
+            &["--parallel=2", "--slot-full-context"][..],
+            2,
+            "131072",
+            SlotPolicy::Replicated,
+        ),
+    ] {
+        let plan = plan_of(&config, extra);
+        assert_eq!(
+            last_stated_value(&plan.built().args, "--max-context"),
+            Some(total)
+        );
+        let facts = plan.facts();
+        assert_eq!(facts.shape.effective_slots, Some(slots));
+        assert_eq!(facts.shape.policy, Some(policy));
+        assert_eq!(facts.slots.slot_context, Some(131_072));
+        assert_eq!(facts.window.request_ceiling, Some(131_072));
+    }
+}
+
+#[test]
+fn basalt_split_context_reports_the_servers_minimum_and_scales_one_million_per_slot() {
+    let dir = TempDir::new("basalt-slot-bounds");
+    let mut config = row_with(&dir, &["--parallel", "2"]);
+    let model = config.models.iter_mut().find(|row| row.key == KEY).unwrap();
+    model.context = 2;
+    assert_eq!(
+        plan_of(&config, &[]).facts().window.request_ceiling,
+        Some(256)
+    );
+
+    let model = config.models.iter_mut().find(|row| row.key == KEY).unwrap();
+    model.profile = Some(crate::config::Profile {
+        context_per_slot: Some(1_048_576),
+        ..Default::default()
+    });
+    let plan = plan_of(&config, &[]);
+    assert_eq!(
+        last_stated_value(&plan.built().args, "--max-context"),
+        Some("2097152")
+    );
+    assert_eq!(plan.facts().window.request_ceiling, Some(1_048_576));
+}
+
 /// The options the adapter writes itself are refused in the row, the preset and the request, and so
 /// is a llama.cpp spelling this command line states otherwise.
 #[test]

@@ -683,6 +683,12 @@ Thick arrows are ownership, dotted arrows are requests.
 replacement is spawned, not once it serves; a client that needs a serving model
 polls `GET /status` until `startup.state` is `ready`.
 
+Saving an edited model uses `control_protocol::conditional_restart`. It checks the live catalog
+key and captures the launch identity under the supervisor lock. Credentials and memory
+preflight are read outside that lock. Immediately before relaunch, the handler takes the lock
+again and checks the key, process and generation. An external switch during those reads
+therefore leaves the new launch serving.
+
 ```mermaid
 sequenceDiagram
     participant C as Client

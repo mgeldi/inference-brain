@@ -14,7 +14,9 @@ export type Restart =
 
 /** Whether `key` is the model the daemon runs (loading or ready; it is not a stopped or crashed one). */
 export function isRunning(dashboard: Pick<Dashboard, 'status'> | null, key: string): boolean {
-  return dashboard !== null && dashboard.status.model === key && dashboard.status.state === 'running';
+  if (dashboard?.status.model !== key || dashboard.status.state !== 'running') return false;
+  const transition = dashboard.status.transition;
+  return transition?.state !== 'running' || transition.requested_model === key;
 }
 
 export function restartOf(dashboard: Pick<Dashboard, 'status'> | null, key: string): Restart {

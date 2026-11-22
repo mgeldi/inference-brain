@@ -30,6 +30,7 @@ use std::sync::{Arc, Mutex};
 pub(crate) mod archived;
 #[cfg(all(test, unix))]
 mod archived_tests;
+mod conditional_restart;
 mod conditional_unload;
 pub(crate) mod context;
 mod gateway_token;
@@ -60,6 +61,7 @@ fn needs_installed_config(path: &str) -> bool {
             | "/stop"
             | "/fallback"
             | "/restart"
+            | "/restart-if-current"
             | "/mode"
             | "/unload"
             | "/unload-if-current"
@@ -179,6 +181,7 @@ fn mutation(context: &ConnectionContext, path: &str, body: &str) -> Response {
         "/start" => start(context),
         "/fallback" => fallback(supervisor),
         "/restart" => restart(supervisor),
+        "/restart-if-current" => conditional_restart::restart(supervisor, body),
         "/mode" => set_mode(supervisor, body),
         "/context-probe/estimate" => estimate_context_probe(context, body),
         "/context-probe/start" => start_context_probe(context, body),

@@ -277,9 +277,15 @@ fn a_typed_context_ends_as_the_one_value_of_the_launch_whatever_the_row_stated_b
             };
             *model_mut(&mut config, key) = lifted.row;
             let args = launch_args(&config, key);
+            // The Basalt fixture has four split slots: the engine's flag names their sum.
+            let carried = if kind == BackendKind::Basalt {
+                "524288"
+            } else {
+                TYPED
+            };
             assert_eq!(
                 stated_values(kind, decl, &args),
-                [TYPED],
+                [carried],
                 "{label}: {args:?}"
             );
             for (flag, count) in flag_counts(decl, &args) {

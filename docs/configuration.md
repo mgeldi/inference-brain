@@ -542,6 +542,11 @@ manual, `docs/model-file.md`). The row therefore names one file under `model_dir
 it, and `file` ends in `.basalt`: that suffix is what makes a file a Basalt pack for the window, the
 setup and the pair finder, and no other engine reads it.
 
+The model editor shows context per request. Basalt defaults to one slot. With an explicit
+`--parallel 2`, a row with `context = 262144` gives each request 131,072 tokens. The editor
+displays 128K and converts a new per-request choice back to the launch value when saving.
+`--slot-full-context` gives every slot the complete launch context.
+
 The adapter writes, in this order: `serve`, the pack file as the argument after it, `--alias` with
 the row's served id, `--host 127.0.0.1`, `--port` with the port the launcher assigned, and
 `--max-context` with the row's `context`. Then three defaults, each written only when none of the
@@ -623,8 +628,8 @@ desktop is the engine's to refuse, and the refusal reaches the status as the rea
 `Qwen3.8-FN-NVFP4-DQ6_K` (`--kv int8`) starts and serves at `--max-context 1048576` with the engine's own rope
 words `--rope-scaling yarn --rope-scale 4`, its cache then reaching 15.4 GiB of the card, and it
 starts at `--max-context 262144` with `--parallel 2 --slot-full-context`, the cache then reaching
-7.8 GiB. Both of those flag pairs are a row's to write: the app never states a rope word, and
-`--max-context` stops at 1,048,576, the longest context a Basalt document or a run here states.
+7.8 GiB. A row can supply its own RoPE arguments. The editor's upper limit of 1,048,576 tokens is
+per request. For split slots the aggregate passed to `basalt serve --max-context` can be larger.
 
 Readiness is `/health`, which answers while the pack is still being read: a load reports
 `{"status":"ok","loaded":false,"loading":true,"percent":8}`, so the wait is on `loaded` turning true

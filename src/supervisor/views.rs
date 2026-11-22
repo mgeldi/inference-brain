@@ -18,7 +18,7 @@ use crate::clock::saturating_ms;
 use crate::config::{ModelConfig, ModelSource};
 use crate::launch::argv::has_option;
 use crate::launch::params::launch_params_json;
-use crate::launch::plan::{AdmissionFacts, LaunchPlan, LaunchRole};
+use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launch::projector::ProjectorBytes;
 use crate::launch::slots::{ModelSlots, SlotShape};
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
@@ -264,7 +264,7 @@ struct RowFacts {
 struct RoutingLaunch<'a> {
     serving: Option<&'a str>,
     default: Option<&'a str>,
-    facts: Option<AdmissionFacts>,
+    plan: Option<&'a LaunchPlan>,
 }
 
 /// The aliases of a catalog row, in its spelling and order: the same split `config` resolves a
@@ -296,6 +296,35 @@ fn routing_engine(model: Option<&ModelConfig>, row: &ModelRowDto) -> BackendKind
         .map(ModelConfig::backend_kind)
         .or_else(|| row.backend_kind.parse().ok())
         .unwrap_or(BackendKind::LlamaCpp)
+}
+
+/// The context reported to clients of the public port. Basalt's total spans its split slots;
+/// its launch plan already knows what fits one request, including the full-context option.
+fn public_context(
+    row: &ModelRowDto,
+    engine: BackendKind,
+    plan: Option<&LaunchPlan>,
+) -> (u32, ModelSlots) {
+    let slots = ModelSlots {
+        parallel_slots: row.parallel_slots,
+        slot_context: row.slot_context,
+    };
+    let kind = plan.map_or(engine, |plan| plan.built().backend);
+    if matches!(
+        kind.capabilities().slot_context,
+        crate::backend_kind::capabilities::SlotContext::SplitOrReplicated { .. }
+    ) {
+        return plan.map_or_else(
+            || (slots.slot_context.unwrap_or(row.context), slots),
+            |plan| {
+                (
+                    plan.facts().window.request_ceiling.unwrap_or(0),
+                    plan.facts().slots,
+                )
+            },
+        );
+    }
+    (row.context, slots)
 }
 
 /// Whether the engine of `kind` lets a request name one chosen slot: the declaration a plan's
@@ -834,7 +863,11 @@ impl Supervisor {
                 .default_model()
                 .ok()
                 .map(|model| model.key.as_str()),
-            facts: self.running_admission(serving),
+            plan: self
+                .primary
+                .plan
+                .as_ref()
+                .filter(|plan| Some(plan.built().model_key.as_str()) == serving),
         };
         let key = self.listing_key();
         Arc::new(RoutingView {
@@ -861,16 +894,6 @@ impl Supervisor {
                 .map(|row| self.routing_row(row, &launch))
                 .collect(),
         })
-    }
-
-    /// The slot facts of the launch that runs, kept for the row of the model it runs: `None` for
-    /// every other model, and for a daemon that has not installed a plan.
-    fn running_admission(&self, serving: Option<&str>) -> Option<AdmissionFacts> {
-        self.primary
-            .plan
-            .as_ref()
-            .filter(|plan| serving.is_some_and(|model| plan.built().model_key == model))
-            .map(|plan| plan.admission())
     }
 
     /// The roles that resolve to the model `key`: every `[roles]` entry whose model is this one,
@@ -907,9 +930,13 @@ impl Supervisor {
     /// The token's own word is never a key, a value or a word of a public row.
     fn routing_row(&self, row: &ModelRowDto, launch: &RoutingLaunch<'_>) -> RoutingModel {
         let serving = launch.serving == Some(row.key.as_str());
-        let facts = serving.then_some(launch.facts.as_ref()).flatten();
+        let plan = launch.plan.filter(|_| serving);
+        let facts = plan.map(LaunchPlan::admission);
+        let facts = facts.as_ref();
         let model = self.config.model(&row.key);
         let aliases = routing_aliases(&row.alias);
+        let engine = routing_engine(model, row);
+        let (context_window, slots) = public_context(row, engine, plan);
         RoutingModel {
             key: row.key.clone(),
             aliases: aliases.clone(),
@@ -919,10 +946,10 @@ impl Supervisor {
                 .map(crate::runtime_modes::applicable_mode_names)
                 .unwrap_or_default(),
             mode: self.running_mode(serving),
-            context_window: row.context,
-            engine: routing_engine(model, row),
-            parallel_slots: row.parallel_slots,
-            slot_context: row.slot_context,
+            context_window,
+            engine,
+            parallel_slots: slots.parallel_slots,
+            slot_context: slots.slot_context,
             effective_slots: facts.map_or(row.effective_slots, |facts| facts.effective_slots),
             slot_policy: facts.map_or(row.slot_policy.clone(), |facts| {
                 facts.policy.map(|policy| policy.as_str().to_owned())

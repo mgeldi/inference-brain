@@ -91,6 +91,7 @@ export const preflight = {
     starting: 'Starting',
   },
   error: {
+    fallbackRunning: 'The fallback model {model} is running.',
     save: 'The setting could not be saved: {words}',
     saveNone: 'The setting could not be saved.',
     start: 'The start failed: {words}',

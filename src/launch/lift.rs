@@ -73,7 +73,7 @@ impl LiftResult {
     /// edit would give, before anything is written.
     pub(crate) fn edited_row(&self, model: &ModelConfig, profile: &Profile) -> ModelConfig {
         let context = profile
-            .v1_context(model.backend_kind())
+            .v1_context(model.backend_kind(), &self.args)
             .unwrap_or(model.context);
         ModelConfig {
             args: self.args.clone(),

@@ -291,6 +291,88 @@ fn restart_and_mode_read_once_and_start_the_model_with_its_secret() {
     );
 }
 
+#[test]
+fn editor_restart_only_relaunches_the_model_whose_settings_were_saved() {
+    let daemon = Daemon::new(&[], &[], SERVING, |_| {});
+    let original = daemon.pid();
+    let route = "/restart-if-current";
+    let saved = format!(r#"{{"model":"{CREDENTIALED}","override":true}}"#);
+    let skipped = serde_json::json!({"ok": true, "restarted": false});
+    let (status, body) = daemon.post(route, &saved);
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&body).unwrap(),
+        skipped
+    );
+    assert_eq!(daemon.pid(), original);
+    assert_eq!(daemon.launch_lines().len(), 1);
+    let (status, body) = daemon.post(route, &format!(r#"{{"model":"{SERVING}"}}"#));
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&body).unwrap()["active_model"],
+        SERVING
+    );
+    daemon.wait_for_launches(2);
+    assert_ne!(original, daemon.pid());
+    assert_eq!(daemon.post("/unload", "").0, 200);
+    let (status, body) = daemon.post(route, &saved);
+    assert_eq!(status, 200);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&body).unwrap(),
+        skipped
+    );
+    assert!(daemon.supervisor.lock_recover().current_pids().0.is_none());
+}
+
+#[test]
+fn editor_restart_keeps_a_replacement_that_started_during_the_credential_read() {
+    use std::sync::atomic::Ordering;
+    let armed = Arc::new(AtomicBool::new(false));
+    let swap = Arc::clone(&armed);
+    let daemon = Daemon::new(
+        &[CREDENTIALED],
+        &[("hf-token", SECRET)],
+        CREDENTIALED,
+        move |weak| {
+            if swap.swap(false, Ordering::AcqRel) {
+                weak.upgrade()
+                    .unwrap()
+                    .lock_recover()
+                    .switch_selected_model_outcome(
+                        LaunchRequest {
+                            model: SERVING.into(),
+                            preset: "balanced".into(),
+                            port: Some(Port::from(0)),
+                            extra_args: vec![],
+                        },
+                        EventKind::Switched,
+                    )
+                    .unwrap();
+            }
+        },
+    );
+    armed.store(true, Ordering::Release);
+    let (status, body) = daemon.post(
+        "/restart-if-current",
+        &format!(r#"{{"model":"{CREDENTIALED}"}}"#),
+    );
+    assert_eq!(status, 200);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&body).unwrap(),
+        serde_json::json!({"ok":true,"restarted":false})
+    );
+    daemon.wait_for_launches(2);
+    assert_eq!(
+        daemon
+            .supervisor
+            .lock_recover()
+            .current_model_key()
+            .as_deref(),
+        Some(SERVING)
+    );
+    assert_eq!(daemon.launch_lines().len(), 2);
+}
+
 /// A context probe holds the primary lifecycle: the locked section of every route that replaces
 /// the model answers 409 for it.
 fn reserve(daemon: &Daemon) -> crate::supervisor::ContextProbeLease {

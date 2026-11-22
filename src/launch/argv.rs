@@ -2,6 +2,7 @@
 //! `--flag value` and `--flag=value` forms, and writing the options of a request's JSON
 //! parameters.
 
+pub(crate) use crate::args::last_stated_value;
 use crate::config::HostSettings;
 use crate::platform::machine;
 use serde_json::{Map, Value};
@@ -238,28 +239,6 @@ pub(crate) fn option_value(args: &[String], options: &[&str]) -> Option<String> 
 pub(crate) fn last_option_value(args: &[String], options: &[&str]) -> Option<String> {
     let (_, value) = *option_occurrences(args, options).last()?;
     value.map(str::to_owned)
-}
-
-/// The value the last `option` states, read in order the way a server reads its arguments:
-/// `option value` takes the next argument whatever it is, `option=value` is one argument, and an
-/// `option` with nothing after it states an empty value. `None` when `option` never appears.
-/// This is the reading of a server that parses in order, which the prompt cache's slot directory
-/// needs; [`last_option_value`] and `model_slots`' reader answer the same question about options
-/// that take no such care, and differ at the edges (a missing value, a value that is an option).
-pub(crate) fn last_stated_value<'a>(args: &'a [String], option: &str) -> Option<&'a str> {
-    let mut stated = None;
-    let mut args = args.iter();
-    while let Some(argument) = args.next() {
-        if argument == option {
-            stated = Some(args.next().map_or("", String::as_str));
-        } else if let Some(value) = argument
-            .strip_prefix(option)
-            .and_then(|rest| rest.strip_prefix('='))
-        {
-            stated = Some(value);
-        }
-    }
-    stated
 }
 
 pub(crate) fn has_option(args: &[String], option: &str) -> bool {

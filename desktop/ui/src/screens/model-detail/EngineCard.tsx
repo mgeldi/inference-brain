@@ -15,8 +15,9 @@ import { Dialog, DialogBody, DialogContent, DialogFooter } from '../../component
 import { Select } from '../../components/ui/Select';
 import { useI18n } from '../../i18n/react';
 import { useStartModel } from '../preflight/PreflightProvider';
-import { DEFAULT_PRESET } from '../preflight/startFlow';
+import { DEFAULT_PRESET, type SettledStart } from '../preflight/startFlow';
 import { useRunAction } from '../models/jobs';
+import { isRunning } from './restart';
 import { restartText } from './words';
 import { settled, type Settled } from './settled';
 
@@ -64,6 +65,7 @@ export const EngineCard = settled(function EngineCard({ detail }: { readonly det
   const [restarting, setRestarting] = useState<EngineOption | null>(null);
   const [pending, setPending] = useState(false);
   const held = busy || pending;
+  if (restarting !== null && !detail.running) setRestarting(null);
 
   /** `passes`: the daemon refused and nothing changed, so the toast leaves after the hold. */
   const refuse = (words: string, passes = false): void => {
@@ -91,7 +93,8 @@ export const EngineCard = settled(function EngineCard({ detail }: { readonly det
     // The engine is in the catalog now. A model that runs moves only on a restart the person
     // confirms: the dialog of that asks, in the bar's restart words, and says the save itself — a
     // toast under the modal dialog would be read by nobody. A model that does not run gets the toast.
-    if (detail.running) {
+    const current = store.getState();
+    if (current.connection === 'connected' && isRunning(current.dashboard, row.key)) {
       setRestarting(option);
       return;
     }
@@ -106,20 +109,24 @@ export const EngineCard = settled(function EngineCard({ detail }: { readonly det
     });
   };
 
+  const finishRestart = (result: SettledStart): void => {
+    const model = detail.name;
+    if (result.kind === 'fallback') {
+      store.dispatch({ kind: 'toast', toast: { kind: 'warn', title: 'modelDetail.applied.saved', description: 'models.refused.reason', values: { model, reason: result.words } } });
+    } else if (result.kind === 'unchanged') {
+      store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'modelDetail.applied.saved', description: 'modelDetail.applied.savedBody', values: { model } } });
+    } else {
+      store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'modelDetail.applied.title', description: 'modelDetail.applied.body', values: { model } } });
+    }
+  };
+
   const restart = async (): Promise<void> => {
     setPending(true);
-    const started = await start({ kind: 'restart', model: row.key, preset, port: null });
+    const result = await start({ kind: 'restart_if_current', model: row.key, preset, port: null, onRetrySettled: finishRestart });
     setPending(false);
     setRestarting(null);
-    if (started.kind !== 'started') {
-      if (started.kind === 'refused') refuse(started.words, true);
-      else refuse('');
-      return;
-    }
-    store.dispatch({
-      kind: 'toast',
-      toast: { kind: 'good', title: 'modelDetail.applied.title', description: 'modelDetail.applied.body', values: { model: detail.name } },
-    });
+    if (result.kind === 'refused') refuse(result.words, true);
+    else if (result.kind !== 'blocked') finishRestart(result);
   };
 
   return (

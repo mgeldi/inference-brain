@@ -34,6 +34,7 @@ use std::time::Instant;
 mod archived;
 mod artifact_figures;
 mod backend_scope;
+mod basalt_public_context;
 mod cache;
 mod cache_events;
 mod characterization;

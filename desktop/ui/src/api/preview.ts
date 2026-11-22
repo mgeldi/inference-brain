@@ -208,6 +208,8 @@ export const ProfilePreviewSchema = z.object({
    */
   catalog_revision: z.string().optional(),
   engine: text,
+  /** The total the launch preview will write for a row with a legacy context key. */
+  catalog_context: z.number().int().positive().optional(),
   estimate: EstimateSchema.nullish().transform((value) => value ?? {
     weights_mib: null,
     kv_mib: null,

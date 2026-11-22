@@ -90,6 +90,7 @@ export type ControlAction =
     }
   | { readonly action: 'unload' }
   | { readonly action: 'restart' }
+  | { readonly action: 'restart_if_current'; readonly model: string; readonly override?: boolean }
   | { readonly action: 'fallback' }
   | { readonly action: 'shutdown' }
   /**

@@ -73,7 +73,7 @@ fn context_edit(
             path: path.to_path_buf(),
         });
     }
-    let per_slot = per_slot_context(profile, row_kind(row), model, context)?;
+    let per_slot = per_slot_context(row, profile, model, context)?;
     Ok((
         whole_number_span(profile, model, "context_per_slot")?,
         per_slot,
@@ -108,11 +108,12 @@ fn row_kind(row: &dyn TableLike) -> BackendKind {
 /// The `context_per_slot` that makes the row's total `context`: the total divided by the slots
 /// where the policy splits the context, the total where it does not.
 fn per_slot_context(
+    row: &dyn TableLike,
     profile: &dyn TableLike,
-    kind: BackendKind,
     model: &str,
     context: u64,
 ) -> Result<u64, ConfigEditError> {
+    let kind = row_kind(row);
     let policy = match profile.get("slot_policy") {
         Some(item) => item.as_str().and_then(SlotPolicy::from_word),
         None => SlotPolicy::default_for(kind.capabilities().slot_context),
@@ -123,7 +124,7 @@ fn per_slot_context(
     let slots = match profile.get("slots") {
         Some(item) => item
             .as_integer()
-            .and_then(|slots| u64::try_from(slots).ok())
+            .and_then(|slots| u32::try_from(slots).ok())
             .ok_or_else(|| ConfigEditError::NotAWholeNumber {
                 model: model.to_owned(),
                 key: "slots",
@@ -135,12 +136,21 @@ fn per_slot_context(
             model: model.to_owned(),
         });
     }
+    let args = row
+        .get("args")
+        .and_then(Item::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    let count = kind.capabilities().slot_context.split_factor(slots, &args);
     // Rounded down, so the context the row loads (per slot times slots) never exceeds the total.
-    match context / slots {
+    match context / u64::from(count) {
         0 => Err(ConfigEditError::ContextBelowSlots {
             model: model.to_owned(),
             context,
-            slots,
+            slots: u64::from(count),
         }),
         per_slot => Ok(per_slot),
     }

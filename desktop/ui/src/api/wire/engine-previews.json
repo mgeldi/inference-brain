@@ -1335,6 +1335,7 @@
       "model": "row",
       "catalog_revision": "fixture",
       "engine": "basalt",
+      "catalog_context": 8192,
       "estimate": {
         "weights_mib": null,
         "kv_mib": null,
@@ -1364,7 +1365,7 @@
           "fields": [
             "ceiling"
           ],
-          "value": "8192",
+          "value": "4096",
           "source": "raw",
           "takes": "a whole number from 1 to 1048576",
           "gate": {

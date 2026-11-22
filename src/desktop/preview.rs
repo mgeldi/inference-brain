@@ -563,6 +563,10 @@ pub struct ProfilePreview {
     pub catalog_revision: String,
     /// The engine it runs on, as the catalog names the backend.
     pub engine: String,
+    /// For a backend whose raw options can split or replicate the context, the launch's total
+    /// for the legacy catalog key. The editable knob itself always shows tokens per request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub catalog_context: Option<u32>,
     /// The estimate of a launch that has never run.
     pub estimate: Estimate,
     /// The most context the row's model can serve, from its own file: where a window's ladder of
@@ -1085,6 +1089,13 @@ fn assemble(parts: &Built<'_>) -> ProfilePreview {
     let knobs = knob_states(parts);
     let file = parts.facts.as_ref().or(parts.header.as_ref());
     ProfilePreview {
+        catalog_context: match parts.plan.spec().caps.slot_context {
+            crate::backend_kind::capabilities::SlotContext::SplitOrReplicated { .. } => parts
+                .plan
+                .command_states(Knob::Slots, "ceiling")
+                .and_then(|value| value.parse().ok()),
+            _ => None,
+        },
         model: parts.row.key.clone(),
         catalog_revision: profile_edit::catalog_revision(&parts.catalog.original),
         engine: parts.row.backend_kind().as_str().to_owned(),
@@ -1380,6 +1391,21 @@ fn declared(parts: &Built<'_>, decl: &'static KnobDecl) -> Declared {
     let (value, source) = match stated(parts, decl) {
         Some((value, source)) => (Some(value), Some(source)),
         None => (None, None),
+    };
+    let value = if decl.row_key == Some(crate::backend_kind::knobs::RowKey::Context)
+        && matches!(
+            parts.plan.spec().caps.slot_context,
+            crate::backend_kind::capabilities::SlotContext::SplitOrReplicated { .. }
+        ) {
+        parts
+            .plan
+            .facts()
+            .window
+            .request_ceiling
+            .map(|tokens| tokens.to_string())
+            .or(value)
+    } else {
+        value
     };
     Declared {
         decl,

@@ -187,6 +187,12 @@ pub enum SlotContext {
         /// share that is not one is not a figure a row can state per slot.
         block_tokens: u32,
     },
+    /// Basalt divides the context among requests, or assigns an independent full window to each.
+    SplitOrReplicated {
+        count_flag: &'static str,
+        full_context_flag: &'static str,
+        min_per_slot: u32,
+    },
     /// One KV pool, sized in tokens, serves every slot and is not split in advance (NInfer's
     /// `--kv-capacity`). A request may use the whole pool while the others are idle; if
     /// concurrent growth exhausts it the scheduler pauses a request and restores it later, so
@@ -208,6 +214,26 @@ const POLICY_SHARED_POOL: &str = "shared_pool";
 const POLICY_REPLICATED: &str = "replicated";
 
 impl SlotContext {
+    /// Split budget in a typed catalog row. Where the engine also takes a full-context switch,
+    /// its raw row arguments follow the typed slot count on the command line.
+    pub(crate) fn split_factor(self, typed: u32, args: &[String]) -> u32 {
+        let Self::SplitOrReplicated {
+            count_flag,
+            full_context_flag,
+            ..
+        } = self
+        else {
+            return typed;
+        };
+        if args.iter().any(|arg| arg == full_context_flag) {
+            return 1;
+        }
+        crate::args::last_stated_value(args, count_flag)
+            .and_then(|count| count.parse::<u32>().ok())
+            .filter(|count| *count > 0)
+            .unwrap_or(typed)
+    }
+
     /// Whether an engine that shares its context this way can run `policy` (a `slot_policy` word).
     /// llama.cpp divides it, or pools it when it has a unified-KV flag; a pooled engine only
     /// pools; a replicating one only replicates; an engine that does not divide it never splits,
@@ -219,6 +245,10 @@ impl SlotContext {
                 policy == POLICY_SPLIT_EVENLY
                     || (policy == POLICY_SHARED_POOL && !unified_kv.is_empty())
             }
+            Self::SplitOrReplicated { .. } => matches!(
+                policy,
+                POLICY_SPLIT_EVENLY | POLICY_REPLICATED | POLICY_SHARED_POOL
+            ),
             Self::SharedPool { .. } => policy == POLICY_SHARED_POOL,
             Self::Replicated => policy == POLICY_REPLICATED,
             Self::Undivided => matches!(policy, POLICY_SHARED_POOL | POLICY_REPLICATED),
@@ -230,7 +260,7 @@ impl SlotContext {
     /// have.
     pub fn default_policy(self) -> Option<&'static str> {
         match self {
-            Self::SplitEvenly { .. } => Some(POLICY_SPLIT_EVENLY),
+            Self::SplitEvenly { .. } | Self::SplitOrReplicated { .. } => Some(POLICY_SPLIT_EVENLY),
             Self::SharedPool { .. } => Some(POLICY_SHARED_POOL),
             Self::Replicated => Some(POLICY_REPLICATED),
             Self::Undivided => None,
