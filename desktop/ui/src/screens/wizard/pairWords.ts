@@ -8,7 +8,6 @@
 import type { Pair, PairMachine, PurposeList } from '../../api';
 import type { NothingFits, PairSpeed, PickBasisId, Placement } from '../../api/pairs';
 import { NBSP, type I18n } from '../../i18n';
-import { downloadTime } from '../../lib/download';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { hardwareWords } from '../recipes/words';
 import { kText } from '../model-detail/words';
@@ -128,10 +127,10 @@ export function runsOnWords(i18n: I18n, placement: Placement | null, machine: Pa
   }
 }
 
-/** What is to download and how long it takes at the reference line rate; nothing when the file is already here. */
+/** What the setup will download, including files already present and optional draft layers. */
 export function downloadWords(
   i18n: I18n,
-  pair: Pick<Pair, 'already_here' | 'size_bytes' | 'download_bytes' | 'download_seconds' | 'reference_mbit'> & {
+  pair: Pick<Pair, 'already_here' | 'size_bytes' | 'download_bytes'> & {
     readonly upgrade?: Pair['upgrade'];
     readonly prepare_bytes?: number;
     readonly found_bytes?: number;
@@ -143,8 +142,6 @@ export function downloadWords(
   if (pair.upgrade != null) {
     return i18n.t('wizard.recommend.download.upgrade', {
       size: bytesText(pair.download_bytes, i18n),
-      time: downloadTime(i18n, pair.download_seconds),
-      mbit: pair.reference_mbit,
     });
   }
   // A model that is here has nothing to download, unless its picture reader is on the way (it is in `download_bytes`).
@@ -159,25 +156,17 @@ export function downloadWords(
     return i18n.t('wizard.recommend.download.partlyFound', {
       size: bytesText(pair.download_bytes, i18n),
       found: bytesText(found, i18n),
-      time: downloadTime(i18n, pair.download_seconds),
-      mbit: pair.reference_mbit,
     });
   }
   const extra = pair.prepare_bytes ?? 0;
   if (extra > 0) {
-    // The draft layers the setup fetches beside the model are in the size and the time, and named.
+    // The draft layers the setup fetches beside the model are included in the download size.
     return i18n.t('wizard.recommend.download.withDraft', {
       size: bytesText(pair.download_bytes, i18n),
       draft: bytesText(extra, i18n),
-      time: downloadTime(i18n, pair.download_seconds),
-      mbit: pair.reference_mbit,
     });
   }
-  return i18n.t('wizard.recommend.download.size', {
-    size: bytesText(pair.download_bytes, i18n),
-    time: downloadTime(i18n, pair.download_seconds),
-    mbit: pair.reference_mbit,
-  });
+  return bytesText(pair.download_bytes, i18n);
 }
 
 /**

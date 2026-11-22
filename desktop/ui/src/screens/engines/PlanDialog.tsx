@@ -16,7 +16,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
-import { downloadLine, isLongDownload } from '../../lib/download';
+import { isLargeDownload } from '../../lib/download';
 import type { PlanResult } from './control';
 import type { Fault } from './faults';
 import { sourceOf } from './plan';
@@ -97,7 +97,7 @@ function Ready({ plan, request, i18n }: { readonly plan: InstallPlan; readonly r
           {plan.known_download_bytes === null ? (
             <span className="text-fg-2">{t('engines.plan.downloadUnknown')}</span>
           ) : (
-            <span className="tabular-nums">{downloadLine(i18n, plan.known_download_bytes, format.bytes(plan.known_download_bytes))}</span>
+            <span className="tabular-nums">{format.bytes(plan.known_download_bytes)}</span>
           )}
         </Fact>
         {source === '' ? null : <Fact label={t('engines.plan.from')}>{source}</Fact>}
@@ -111,7 +111,7 @@ function Ready({ plan, request, i18n }: { readonly plan: InstallPlan; readonly r
           </Fact>
         )}
       </dl>
-      {plan.known_download_bytes !== null && isLongDownload(plan.known_download_bytes) ? <p className="m-0 text-xs text-fg-3">{t('engines.plan.startsOver')}</p> : null}
+      {plan.known_download_bytes !== null && isLargeDownload(plan.known_download_bytes) ? <p className="m-0 text-xs text-fg-3">{t('engines.plan.startsOver')}</p> : null}
       {tested ? (
         request.intent === 'update' ? (
           <p className="m-0 text-xs text-fg-3">{t('engines.plan.keepsPrevious')}</p>

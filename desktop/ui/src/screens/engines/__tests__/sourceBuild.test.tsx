@@ -158,14 +158,40 @@ describe('the engines screen on Linux', () => {
     expect(german).not.toContain('Wird installiert');
   });
 
-  it('keeps the stage, the percent and the bar for every other stage', async () => {
+  it('shows the measured download in the status cell', async () => {
     const { row } = await missing('edge0');
     const html = status(row, job({ stage: 'downloading', progress: 0.5, downloaded_bytes: 10, total_bytes: 20 }), 'en');
-    expect(html).toContain('Installing');
+    expect(html).toContain('Downloading');
     expect(html).toContain('50%');
     expect(html).toContain('role="progressbar"');
     expect(html).not.toContain('Building on this PC');
-    expect(status(row, job({ stage: 'validating' }), 'en')).toContain('Preparing');
+    const completeDownload = status(row, job({ stage: 'downloading', progress: 0.99, downloaded_bytes: 20, total_bytes: 20 }), 'en');
+    expect(completeDownload).toContain('aria-valuenow="100"');
+    const unknownSize = status(row, job({ stage: 'downloading', progress: null, downloaded_bytes: 20, total_bytes: null }), 'en');
+    expect(unknownSize).not.toContain('role="progressbar"');
+    expect(unknownSize).not.toContain('%');
+  });
+
+  it.each([
+    ['verifying', 'Verifying checksum', 'Prüfsumme wird geprüft'],
+    ['extracting', 'Unpacking', 'Wird entpackt'],
+    ['validating', 'Checking', 'Wird getestet'],
+    ['publishing', 'Finishing', 'Wird abgeschlossen'],
+  ] as const)('shows the %s stage without the previous transfer in the row and install card', async (stage, enLabel, deLabel) => {
+    const { row } = await missing('edge0');
+    const running = job({ stage, progress: 1, downloaded_bytes: 4096, total_bytes: 4096 });
+    for (const [language, text, cancel] of [['en', enLabel, 'Cancel'], ['de', deLabel, 'Abbrechen']] as const) {
+      const panel = renderToStaticMarkup(
+        <I18nProvider language={language}><InstallProgress job={running} onCancel={() => undefined} /></I18nProvider>,
+      );
+      for (const surface of [panel, status(row, running, language)]) {
+        expect(surface).toContain(text);
+        expect(surface).not.toContain('role="progressbar"');
+        expect(surface).not.toContain('%');
+        expect(surface).not.toMatch(/(?:KB|KiB|MB|MiB)\b/);
+      }
+      expect(panel).toContain(cancel);
+    }
   });
 
   it('says it in the side panel as well, and keeps the way out', async () => {
@@ -215,7 +241,7 @@ describe('the engines screen on Linux', () => {
     expect(draw(job(), 'en')).toContain('Building on this PC');
     expect(draw(job(), 'en')).not.toContain('role="progressbar"');
     const downloading = draw(job({ stage: 'downloading', progress: 0.25, downloaded_bytes: 5, total_bytes: 20 }), 'de');
-    expect(downloading).toContain('Wird installiert');
+    expect(downloading).toContain('Lädt herunter');
     expect(downloading).toContain('role="progressbar"');
     expect(downloading).not.toContain('Wird auf diesem PC gebaut');
   });

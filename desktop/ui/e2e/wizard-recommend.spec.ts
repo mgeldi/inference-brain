@@ -169,7 +169,7 @@ for (const lang of ['en', 'de'] as const) {
         speed: '118.7 tokens/s · measured on one 31.8 GB graphics card and 93.6 GB of system memory, build 0.1.57 · cuda13',
         memory: '32K tokens',
         runsOn: '29.9 GB graphics card · 49.2 GB system memory',
-        download: '78.8 GB · about 1 h 53 min at 100 Mbit/s',
+        download: '78.8 GB',
         images: 'Reads images (Vision) · picture reader 865.5 MB, in the download',
         engine: 'Strata · installs by itself',
         licence: 'The provider’s own licence',
@@ -185,7 +185,7 @@ for (const lang of ['en', 'de'] as const) {
         speed: '118,7 Tokens/s · Messung: eine Grafikkarte mit 31,8 GB und 93,6 GB Arbeitsspeicher, Build 0.1.57 · cuda13',
         memory: '32K Tokens',
         runsOn: '29,9 GB Grafikkarte · 49,2 GB Arbeitsspeicher',
-        download: '78,8 GB · etwa 1 Std. 53 Min. bei 100 Mbit/s',
+        download: '78,8 GB',
         images: 'Liest Bilder (Vision) · Bildleser 865,5 MB, im Download',
         engine: 'Strata · installiert sich selbst',
         licence: 'Eigene Lizenz des Anbieters',
@@ -209,6 +209,7 @@ for (const lang of ['en', 'de'] as const) {
       await expect(top).toContainText('Swift 1.5 IQ3_S');
       await expect(top).toContainText('ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF · IQ3_S');
       for (const [key, value] of Object.entries(expected.facts)) await expect(fact(top, key), key).toContainText(value);
+      await expect(fact(top, 'download')).not.toContainText('Mbit/s');
       // The bar places the model in the card, in words.
       await expect.poll(async () => ((await top.getByRole('img').getAttribute('aria-label')) ?? '').replaceAll('\u00a0', ' ')).toBe(expected.facts.runsOn);
       // Only the chosen card shows its facts; the others show one line.

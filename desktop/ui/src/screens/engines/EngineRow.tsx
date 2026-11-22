@@ -13,7 +13,7 @@ import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { cn } from '../../lib/cn';
 import type { Build, Row, System } from './model';
-import { percentOf } from './model';
+import { downloadPercent, installStage } from './installStage';
 import { RUNS_ON_HIDING } from './layout';
 import { primaryOf, type PrimaryKind } from './rowActions';
 import { ReasonButton } from './ReasonButton';
@@ -47,7 +47,7 @@ interface EngineRowProps extends RowHandlers {
  * is the "In use" tag beside the name.
  */
 export function glyphOf(row: Row, job: JobSnapshot | null): GlyphName {
-  if (job !== null) return 'dl';
+  if (job !== null) return downloadPercent(job) === null ? 'loading' : 'dl';
   if (row.incompatibleGpu) return 'stopped';
   if (row.kind === 'missing') return 'none';
   if (row.status === 'broken') return 'failed';
@@ -56,7 +56,7 @@ export function glyphOf(row: Row, job: JobSnapshot | null): GlyphName {
 
 function stateWord(row: Row, job: JobSnapshot | null, i18n: I18n): string {
   const { t } = i18n;
-  if (job !== null) return t('engines.status.installing');
+  if (job !== null) return installStage(job, i18n);
   if (row.incompatibleGpu) return t('engines.status.incompatible');
   if (row.kind === 'missing') return t('engines.build.stateMissing');
   return row.status === 'running' ? t('engines.build.stateRunning') : row.status === 'broken' ? t('engines.build.stateBroken') : t('engines.build.stateIdle');
@@ -136,7 +136,7 @@ export function EngineRow({ row, family, system, selected, job, showRunsOn, onSe
       : buildName(row.runtime, family, i18n);
   const line = secondaryOf(row, i18n);
   const primary = primaryOf(row, system, job !== null);
-  const percent = job === null ? undefined : (percentOf(job) ?? undefined);
+  const percent = job === null ? undefined : (downloadPercent(job) ?? undefined);
   const runsOn = row.runsOn.join(COMMA);
   const models = row.kind === 'missing' ? row.waiting : row.models;
   const spoken = row.kind === 'missing' && job === null ? null : `, ${stateWord(row, job, i18n)}`;

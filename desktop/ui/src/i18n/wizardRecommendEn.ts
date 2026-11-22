@@ -76,12 +76,11 @@ export const recommend = {
     lowered: '{tokens} tokens · lowered from {from} to fit',
   },
   download: {
-    size: '{size} · about {time} at {mbit} Mbit/s',
-    withDraft: '{size}, of which {draft} draft layers (MTP) for more speed · about {time} at {mbit} Mbit/s',
+    withDraft: '{size}, of which {draft} draft layers (MTP) for more speed',
     here: 'None · the model is on this PC',
     found: 'None · files already in the models folder',
-    partlyFound: '{size} left · {found} already downloaded · about {time} at {mbit} Mbit/s',
-    upgrade: 'Only the draft layers (MTP) · {size} · about {time} at {mbit} Mbit/s · the model is on this PC',
+    partlyFound: '{size} left · {found} already downloaded',
+    upgrade: 'Only the draft layers (MTP) · {size} · the model is on this PC',
   },
   images: {
     on: 'Reads images (Vision) · picture reader {size}, in the download',

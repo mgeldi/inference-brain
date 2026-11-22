@@ -34,9 +34,11 @@ A click on a row shows its details on the right: version, origin ("Installed by 
 1. Click the engine in the list. The panel on the right says "… is not installed".
 2. Press **"Install the tested version"**. A dialog shows the version, the download size, where it
    comes from and what it needs.
-3. Press **"Install"**. Progress shows as "Downloading", "Verifying", "Unpacking", "Checking" and
-   "Done". An engine that is built on this PC (below) shows **"Building on this PC"** while it is
-   compiled.
+3. Press **"Install"**. “Downloading” shows the amount received. When the size is known, the bar
+   shows the percentage downloaded and the app estimates the remaining download time from the
+   measured speed. Each archive goes through “Verifying checksum” and “Unpacking”. After the last
+   archive, “Checking” and “Finishing” show the final steps. An engine that compiles locally
+   shows **"Building on this PC"** during compilation.
 
 No model is loaded by an install. If you cancel, what was downloaded is kept, and a new try
 continues where it stopped (an engine built on this PC, below, keeps nothing). Some installs are

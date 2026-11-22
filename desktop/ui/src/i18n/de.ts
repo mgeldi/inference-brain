@@ -929,7 +929,7 @@ export const de: Catalog = {
       queued: 'Wartet',
       preflight: 'Wird vorbereitet',
       downloading: 'Lädt herunter',
-      verifying: 'Wird geprüft',
+      verifying: 'Prüfsumme wird geprüft',
       extracting: 'Wird entpackt',
       installing: 'Wird installiert',
       building: 'Wird gebaut',

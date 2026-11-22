@@ -37,9 +37,11 @@ installiert“, „Übernommen“), das Programm, die Modelldateien, die sie lie
 1. Die Engine in der Liste anklicken. Rechts steht „… ist nicht installiert“.
 2. **„Getestete Version installieren“** drücken. Ein Dialog zeigt Version, Downloadgröße, Herkunft
    und Voraussetzungen.
-3. **„Installieren“** drücken. Der Fortschritt läuft durch „Lädt herunter“, „Wird geprüft“, „Wird
-   entpackt“, „Wird getestet“ und „Fertig“. Eine Engine, die auf diesem PC gebaut wird (unten), zeigt
-   während des Übersetzens **„Wird auf diesem PC gebaut“**.
+3. **„Installieren“** drücken. „Lädt herunter“ zeigt die übertragene Datenmenge. Ist die Größe
+   bekannt, zeigt der Balken den Downloadfortschritt. Die Restzeit für den Download ergibt sich
+   aus der gemessenen Geschwindigkeit. Bei einem Archiv folgen „Prüfsumme wird geprüft“ und
+   „Wird entpackt“, nach dem letzten Archiv „Wird getestet“ und „Wird abgeschlossen“. Eine Engine,
+   die lokal kompiliert wird, zeigt währenddessen **„Wird auf diesem PC gebaut“**.
 
 Eine Installation lädt kein Modell. Bei einem Abbruch bleibt das Heruntergeladene erhalten, ein neuer
 Versuch macht dort weiter (eine Engine, die auf diesem PC gebaut wird, unten, behält nichts). Manche Installationen sind groß: vLLM und FreeToken bringen unter Windows

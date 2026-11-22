@@ -290,8 +290,7 @@ runtime of several hundred megabytes does not depend on one unbroken connection:
   install has touched for 7 days are removed when the next install starts. The name of an entry is
   the digest the plan pins, so two plans of one file share one entry, a plan of a different file
   never continues from it, and the cache never holds more than one partial of a file.
-  The window says so: the plan dialog of a download that takes half a minute or more at the
-  reference line (100 Mbit/s, the one the recommended pairs use) states that a cancelled or
+  The plan dialog for large downloads states that a cancelled or
   interrupted download continues where it stopped on the next try, and so does the toast of a
   cancelled install. The toast of a cancelled [build from source](#engines-built-from-source-on-linux)
   says instead that nothing was kept and that a new try downloads the source again and builds from the
@@ -627,11 +626,11 @@ another archive and is not a pin.
   launch with images starts) and `engine/BUILD.json` must exist.
 - **In the window.** The Engines page and the setup's engine step offer "Install" for Strata like for
   llama.cpp. The plan dialog shows the sum of the two archives (823,586,278 bytes for `cuda13`,
-  1,049,884,893 for `cuda12`) with the time at 100 Mbit/s, the host they come from and the plan's requirement sentences; the install
-  shows one bar over both archives (the daemon reports each download on its own, so the window adds
-  up the sizes the plan states) with Cancel, and a cancel leaves nothing registered. A refusal is worded
+  1,049,884,893 for `cuda12` on Linux), their host and the requirements. During a transfer the
+  bar reports bytes downloaded across the archives. The window displays the checksum, unpacking,
+  validation and publication stages by name. Cancel leaves nothing registered. A refusal is worded
   from its code in both languages: the driver found and the one needed for `strata_driver_old`, the
-  card's capability for `strata_card_old`. A cancelled install starts over from the first byte
+  card's capability for `strata_card_old`. A cancelled transfer can resume from its saved partial
   ([Downloads](#downloads)).
 - **Where it ends up.** `runtimes/strata/0.1.59-cuda13` (or `-cuda12`), registered `Managed` as runtime
   `strata` with `version` 0.1.59 (the version `engine/BUILD.json` states, which is also what an adopted

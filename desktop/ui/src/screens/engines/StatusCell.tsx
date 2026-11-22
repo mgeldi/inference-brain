@@ -5,15 +5,12 @@ import { Cpu, Info, Pin, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { JobSnapshot } from '../../api';
-import { StateGlyph } from '../../components/state/StateGlyph';
 import { Icon } from '../../components/ui/Icon';
-import { Progress } from '../../components/ui/Progress';
 import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
-import { MIDDLE_DOT } from '../../lib/symbols';
 import { cn } from '../../lib/cn';
 import type { Build, Missing, Row, System } from './model';
-import { percentOf } from './model';
+import { InstallProgress } from './InstallProgress';
 import { isGuided } from './rowActions';
 import { computeWhy, gapLine, gapReason } from './words';
 
@@ -163,35 +160,6 @@ function MissingLines({ row, system, i18n }: { readonly row: Missing; readonly s
   );
 }
 
-function Installing({ job, i18n }: { readonly job: JobSnapshot; readonly i18n: I18n }) {
-  const { t, format } = i18n;
-  // A tool compiles the engine: no bytes, no rate, no time left, so no percent and no bar, only that it works.
-  if (job.stage === 'building') {
-    return (
-      <Line icon={<StateGlyph name="loading" size={12} color="quiet" />}>
-        <span className="font-medium text-fg">{t('engines.status.building')}</span>
-      </Line>
-    );
-  }
-  const percent = percentOf(job);
-  const stage = t('engines.status.installing');
-  const detail =
-    job.total_bytes === null || job.total_bytes === 0
-      ? null
-      : t('engines.status.progressSize', { done: format.bytes(job.downloaded_bytes), total: format.bytes(job.total_bytes) });
-  return (
-    <>
-      <Line>
-        <span className="font-medium text-fg">{stage}</span>
-        <span aria-hidden="true"> {MIDDLE_DOT} </span>
-        <span className="tabular-nums">{percent === null ? t('engines.status.preparing') : format.percent(percent / 100)}</span>
-      </Line>
-      <Progress className="my-0.5 w-full max-w-[200px]" value={percent ?? 0} label={stage} />
-      {detail === null ? null : <Line sub>{detail}</Line>}
-    </>
-  );
-}
-
 interface StatusCellProps {
   readonly row: Row;
   readonly system: System;
@@ -203,7 +171,7 @@ export function StatusCell({ row, system, job }: StatusCellProps) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       {job !== null ? (
-        <Installing job={job} i18n={i18n} />
+        <InstallProgress job={job} />
       ) : row.incompatibleGpu ? (
         <Line>{i18n.t('engines.status.incompatible')}</Line>
       ) : row.kind === 'build' ? (

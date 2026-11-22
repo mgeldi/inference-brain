@@ -188,7 +188,7 @@ test.describe('pinned_version_is_the_default_and_newer_is_opt_in', () => {
     const upstream = row(page, 'llama-cpp-b12359');
     await upstream.getByRole('button', { name: 'Update', exact: true }).click();
     await dialog(page).getByRole('button', { name: 'Update', exact: true }).click();
-    await expect(upstream).toContainText('Installing');
+    await expect(upstream).toContainText('Downloading');
     await expect(upstream.getByRole('progressbar')).toBeVisible();
     await expect(toasts(page)).toContainText('llama.cpp b6912 is installed', { timeout: 10_000 });
     await expect(upstream).toContainText('b6912');
@@ -247,7 +247,7 @@ test.describe('install_job_shows_progress_and_can_be_cancelled', () => {
     await dialog(page).getByRole('button', { name: 'Install', exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
 
-    await expect(vllm).toContainText('Installing');
+    await expect(vllm).toContainText('Downloading');
     await expect(vllm.getByRole('progressbar')).toBeVisible();
     await expect(vllm).toContainText('%');
     expect(await calls(page)).toContain('dispatch install_runtime');

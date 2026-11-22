@@ -67,7 +67,7 @@ Engine, mit einer Warnung (siehe unten).
 | Grundlage | Worauf das Tempo beruht: „Gemessen auf gleicher Hardware“, „Empfehlung des Maintainers“ oder „Geschätzt“. Für eine Grafikkarte mit 24 GB und etwa 48 GB Arbeitsspeicher ist noch nichts gemessen; die Reihenfolge dort (Swift IQ2_XS vorn, IQ3_XXS als „Bessere Antworten“) steht als „Geschätzt“. |
 | Gedächtnis (Kontext) | Wie viel Text das Modell im Blick behält, in Tokens. „von … gesenkt, damit es passt“ heißt: Die Einrichtung hat weniger gewählt, damit es auf die Karte passt. |
 | Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „X GB Grafikkarte · Y GB Arbeitsspeicher“, wenn ein Teil im Arbeitsspeicher liegt (die Experten eines großen Modells oder der Anteil, den ein Basalt-Pack ab 4 GB dort festhält); „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. „Sparmodus für den Arbeitsspeicher“ heißt: Ein Teil des Modells wird beim Antworten von der SSD gelesen, was es bremsen kann. |
-| Download | Wie viel heruntergeladen wird und wie lange das etwa dauert. „Keiner · das Modell ist schon auf diesem PC“, wenn es schon da ist. |
+| Download | Die Größe der Dateien, die noch heruntergeladen werden müssen. „Keiner · das Modell ist schon auf diesem PC“, wenn es schon da ist. |
 | Bilder | Nur bei einem Modell, das Bilder lesen kann. „Liest Bilder (Vision) · Bildleser …, im Download“ heißt: Die Einrichtung schaltet Bilder ein und lädt den Bildleser mit dem Modell; „… Bildleser schon auf diesem PC“ heißt: Er ist schon da. „Zunächst aus · …“ sagt, warum nicht: Mit dem Bildleser sänke das Gedächtnis von … auf …, er passt auf diesem PC nicht neben das Modell, oder auf dem Datenträger fehlt der Platz dafür. Bilder lassen sich dann auf der Modellseite einschalten. Ein Vorschlag mit eingeschalteten Bildern trägt das Etikett „Bilder“. Der Bildleser von Edge0 läuft auf dem Prozessor und braucht nichts von der Karte und nichts vom Speicher, den das Modell braucht; darum schaltet die Einrichtung bei einem Edge0-Vorschlag auf jedem PC die Bilder ein, und nur ein Datenträger ohne Platz für den Bildleser lässt sie aus. |
 | Engine | Die Engine und ob sie sich selbst installiert oder schon installiert ist. |
 | Lizenz | Die Lizenz, die der Autor des Modells angibt. Vor der Nutzung lesen. |
@@ -126,6 +126,12 @@ bestimmte Engine, eine schon vorhandene Modelldatei oder ein Modell von Hugging 
 und „Hinweis“. Engines, die hier nicht laufen, stehen unter „Auf diesem PC nicht verfügbar“ mit dem
 Grund. Eine wählen und **„Installieren und weiter“** drücken, oder „Weiter“, wenn sie schon
 installiert ist.
+
+Bei „Lädt herunter“ siehst du die bereits übertragenen Daten. Ist die Gesamtgröße bekannt,
+zeigt der Balken den Anteil des Downloads. Sobald die App das Übertragungstempo messen kann,
+zeigt sie die Geschwindigkeit und bei bekannter Größe die voraussichtliche Restzeit für den
+Download. „Prüfsumme wird geprüft“, „Wird entpackt“ und „Wird getestet“ zeigen die Arbeit auf
+dem PC. Bei Engines mit mehreren Archiven kann danach der nächste Download beginnen.
 
 Auf einem PC mit einer RTX 4090 als einziger Grafikkarte lässt sich Basalt auch dann nicht
 auswählen, wenn bereits ein Engine-Ordner vorhanden ist. Der Assistent bietet dafür keine

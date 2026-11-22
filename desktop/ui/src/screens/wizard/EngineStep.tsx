@@ -21,7 +21,6 @@ import { Note } from '../../components/ui/Note';
 import { Tag } from '../../components/ui/Tag';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
-import { downloadLine } from '../../lib/download';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { AdoptDialog } from '../engines/AdoptDialog';
 import type { BuildCompute } from '../../api/engines';
@@ -69,7 +68,7 @@ function Tags({ plan }: { readonly plan: PlanState | undefined }) {
       </Tag>
       {source.kind === 'python' ? <Tag>{t('wizard.engine.python')}</Tag> : null}
       {build === null ? null : <Tag data-build={build.kind}>{planBuildName(i18n, build)}</Tag>}
-      {plan.plan.known_download_bytes === null ? null : <Tag>{downloadLine(i18n, plan.plan.known_download_bytes, bytesText(plan.plan.known_download_bytes, i18n))}</Tag>}
+      {plan.plan.known_download_bytes === null ? null : <Tag>{bytesText(plan.plan.known_download_bytes, i18n)}</Tag>}
     </>
   );
 }

@@ -46,7 +46,7 @@ describe('the upgrade of a model that is here', () => {
   it('says in the setup what it fetches, not the size of the model', () => {
     const { pair } = withUpgrade('swift', 4.86 * GIB);
     const de = downloadWords(createI18n('de'), pair) ?? '';
-    expect(de).toContain('Entwurfsschichten (MTP)');
+    expect(de).toMatch(/^Nur die Entwurfsschichten \(MTP\) · 4,9\sGB · das Modell ist schon auf diesem PC$/);
     expect(de).not.toContain('Keiner');
     expect(downloadWords(createI18n('de'), { ...pair, upgrade: null })).toBe('Keiner · das Modell ist schon auf diesem PC');
   });
@@ -58,7 +58,7 @@ describe('the download of a pair whose setup also fetches draft layers', () => {
     if (first === undefined || first === null) throw new Error('the wire has a top pair');
     const pair: Pair = { ...first, already_here: null, upgrade: null, size_bytes: 78 * GIB, download_bytes: 82.9 * GIB, prepare_bytes: 4.9 * GIB, download_seconds: 7120 };
     const de = downloadWords(createI18n('de'), pair) ?? '';
-    expect(de).toMatch(/^82,9\sGB, davon 4,9\sGB Entwurfsschichten \(MTP\)/);
+    expect(de).toMatch(/^82,9\sGB, davon 4,9\sGB Entwurfsschichten \(MTP\) für mehr Tempo$/);
     expect(downloadWords(createI18n('en'), pair)).toContain('draft layers (MTP)');
   });
 });

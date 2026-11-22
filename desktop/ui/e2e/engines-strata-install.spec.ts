@@ -1,11 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import type { IbEvent, JobSnapshot, ProductSnapshot } from '../src/api/types.ts';
+import { RATE_MIN_SPAN_MS, RATE_WINDOW_MS } from '../src/screens/wizard/transfer.ts';
 import { THEMES } from '../src/api/fixtureOptions.ts';
 import { calls, chooseManually, overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
 // Z1-6: Strata installs from the window like llama.cpp does. The plan shows what both archives weigh,
-// the time at the line rate the window uses for models, where they come from, and that a cancelled
-// download starts over (the downloader keeps nothing between two installs); a PC the recipe refuses
+// where they come from, and how to continue after a cancelled download. A PC the recipe refuses
 // says why in words, naming the driver; the progress is one bar over both archives, and a cancel at about
 // half leaves nothing registered. The fixture's Strata is two archives of 95.5 MB and 690.0 MB, 785.4 MB
 // together (`?strata=cuda12`: an engine of 905.8 MB, 1,001.2 MB together; `driver_old`, `card_old`, `no_card`
@@ -80,14 +81,15 @@ const STEP_MS = 450;
 
 for (const lang of ['en', 'de'] as const) {
   test.describe(`the plan of Strata in ${lang}`, () => {
-    test('shows what both archives weigh, how long that takes, where from, and that a cancel starts over', async ({ page, baseURL }) => {
+    test('shows the total download size and source, and explains how to resume after cancelling', async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await open(page, `scenario=empty&lang=${lang}`);
       await openPlan(page, lang);
       await expect(dialog(page)).toContainText(WORDS[lang].title);
-      // 95.5 MB and 690.0 MB: the sum, and two minutes at 100 Mbit/s.
+      // The plan knows the sum of the two archives before it can measure a transfer rate.
       const words = await plainText(dialog(page));
-      expect(words).toMatch(lang === 'en' ? /785\.4 MB · about 2 min at 100 Mbit\/s/ : /785,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
+      expect(words).toContain(lang === 'en' ? '785.4 MB' : '785,4 MB');
+      expect(words).not.toMatch(/Mbit\/s/);
       expect(words).toContain('github.com');
       expect(words).toContain(lang === 'en' ? 'Contacts github.com' : 'Verbindet sich mit github.com');
       expect(words).toContain(WORDS[lang].startsOver);
@@ -97,11 +99,12 @@ for (const lang of ['en', 'de'] as const) {
       expect(seen.foreign).toEqual([]);
     });
 
-    test('names the larger engine, and its size and time, for a card that needs it', async ({ page }) => {
+    test('names the larger engine and its download size for a card that needs it', async ({ page }) => {
       await open(page, `scenario=empty&lang=${lang}&strata=cuda12`);
       await openPlan(page, lang);
       const words = await plainText(dialog(page));
-      expect(words).toMatch(lang === 'en' ? /1,001\.2 MB · about 2 min at 100 Mbit\/s/ : /1\.001,2 MB · etwa 2 Min\. bei 100 Mbit\/s/);
+      expect(words).toContain(lang === 'en' ? '1,001.2 MB' : '1.001,2 MB');
+      expect(words).not.toMatch(/Mbit\/s/);
       expect(words).toContain('575.51');
     });
   });
@@ -141,8 +144,6 @@ for (const lang of ['en', 'de'] as const) {
       await openPlan(page, lang);
       await dialog(page).getByRole('button', { name: WORDS[lang].install, exact: true }).click();
       await expect(dialog(page)).toHaveCount(0);
-      await expect(bar(page)).toBeVisible();
-
       // Nine steps: the first archive whole (95.5 MB, 12 %) and three sevenths of the second.
       await page.clock.runFor(9 * STEP_MS + 50);
       await expect.poll(() => percent(page)).toBeGreaterThanOrEqual(45);
@@ -160,8 +161,8 @@ for (const lang of ['en', 'de'] as const) {
       // Again: the bar starts at the beginning, not where the cancelled one stopped.
       await openPlan(page, lang);
       await dialog(page).getByRole('button', { name: WORDS[lang].install, exact: true }).click();
-      await expect(bar(page)).toBeVisible();
       await page.clock.runFor(3 * STEP_MS + 50);
+      await expect(bar(page)).toBeVisible();
       await expect.poll(() => percent(page)).toBeLessThanOrEqual(14);
       // The rest of the job: the toast of its end lives on the page's clock too, so no more time than that is run.
       await page.clock.runFor(15 * STEP_MS);
@@ -178,6 +179,45 @@ for (const lang of ['en', 'de'] as const) {
   });
 }
 
+test('a measured Strata download rate expires after a stall and resets between archives', async ({ page }) => {
+  await page.clock.install();
+  await open(page, 'scenario=empty&lang=en&platform=windows');
+  await page.clock.pauseAt(new Date(Date.now() + 2_000));
+  // Supply only the same snapshots a real transfer emits; paused fixture timers never finish this job.
+  async function snapshot(stage: JobSnapshot['stage'], mib: number): Promise<void> {
+    await page.evaluate(async ({ stage, mib }) => {
+      const api = Reflect.get(window, 'ibFixture') as { push(event: IbEvent): void; productSnapshot(): Promise<ProductSnapshot> };
+      const product = await api.productSnapshot();
+      const job: JobSnapshot = {
+        id: 'rate-test', label: 'Install Strata 0.9.2', status: 'running', stage, downloaded_bytes: mib * 1024 * 1024,
+        total_bytes: 100 * 1024 * 1024, progress: mib / 100, log_path: '', error: null, result: null, setup: null, message: '',
+      };
+      api.push({ kind: 'product', snapshot: { ...product, jobs: [job] } });
+    }, { stage, mib });
+  }
+  const transfer = row(page).getByText(/MB\/s.*left/);
+  await snapshot('downloading', 4);
+  await expect(bar(page)).toHaveAttribute('aria-valuenow', '4');
+  await expect(transfer).toHaveCount(0);
+  await page.clock.runFor(RATE_MIN_SPAN_MS + 100);
+  await snapshot('downloading', 12);
+  await expect(transfer).toBeVisible();
+  await page.clock.runFor(RATE_WINDOW_MS + 100);
+  await expect(transfer).toHaveCount(0);
+  await expect(bar(page)).toHaveAttribute('aria-valuenow', '12');
+  await snapshot('downloading', 13);
+  await expect(bar(page)).toHaveAttribute('aria-valuenow', '13');
+  await page.clock.runFor(RATE_MIN_SPAN_MS + 100);
+  await snapshot('downloading', 21);
+  await expect(transfer).toBeVisible();
+  await snapshot('extracting', 21);
+  await expect(row(page)).toContainText('Unpacking');
+  await expect(transfer).toHaveCount(0);
+  await snapshot('downloading', 22);
+  await expect(bar(page)).toHaveAttribute('aria-valuenow', '22');
+  await expect(transfer).toHaveCount(0);
+});
+
 test.describe('the wizard installs Strata the same way', () => {
   const primary = (page: Page): Locator => page.locator('footer').getByRole('button').last();
   const strata = (page: Page): Locator => page.locator('[role="radio"][value="strata"]');
@@ -191,13 +231,39 @@ test.describe('the wizard installs Strata the same way', () => {
   }
 
   for (const lang of ['en', 'de'] as const) {
-    test(`the card says the size and the time, in ${lang}`, async ({ page }) => {
+    test(`the card says the download size, in ${lang}`, async ({ page }) => {
       await engineStep(page, `scenario=empty&lang=${lang}`);
       // Choosing by hand starts on the engine of the recommended pair (llama.cpp), so Strata is chosen on purpose.
       await strata(page).click();
       await expect(strata(page)).toBeChecked();
       const words = (await strata(page).innerText()).replaceAll(' ', ' ');
-      expect(words).toMatch(lang === 'en' ? /785\.4 MB · about 2 min at 100 Mbit\/s/ : /785,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
+      expect(words).toContain(lang === 'en' ? '785.4 MB' : '785,4 MB');
+      expect(words).not.toMatch(/Mbit\/s/);
+    });
+
+    test(`the Windows engine step shows download, checksum and unpacking and can cancel while unpacking, in ${lang}`, async ({ page }) => {
+      await page.clock.install();
+      await engineStep(page, `scenario=empty&platform=windows&lang=${lang}`);
+      await strata(page).click();
+      await expect(primary(page)).toBeEnabled();
+      await page.clock.pauseAt(new Date(Date.now() + 2_000));
+      await primary(page).click();
+      const cancel = page.getByRole('button', { name: WORDS[lang].cancel, exact: true });
+      const progress = page.getByRole('progressbar');
+      await page.clock.runFor(2 * STEP_MS + 50);
+      await expect(progress).toBeVisible();
+      await expect(page.getByText(lang === 'de' ? 'Lädt herunter' : 'Downloading', { exact: true })).toBeVisible();
+      await page.clock.runFor(2 * STEP_MS);
+      await expect(page.getByText(lang === 'de' ? 'Prüfsumme wird geprüft' : 'Verifying checksum', { exact: true })).toBeVisible();
+      await expect(progress).toHaveCount(0);
+      await page.clock.runFor(STEP_MS);
+      await expect(page.getByText(lang === 'de' ? 'Wird entpackt' : 'Unpacking', { exact: true })).toBeVisible();
+      await expect(progress).toHaveCount(0);
+      await cancel.click();
+      await expect(toasts(page)).toContainText(WORDS[lang].cancelled);
+      await expect(strata(page)).toBeChecked();
+      await expect(primary(page)).toBeEnabled();
+      expect(await calls(page)).toContain('cancelJob');
     });
 
     test(`a PC that is refused says why in words, in ${lang}, and the step does not offer the install`, async ({ page }) => {
@@ -220,8 +286,8 @@ test.describe('the wizard installs Strata the same way', () => {
     await page.clock.pauseAt(new Date(Date.now() + 2_000));
     await primary(page).click();
     const bar = page.getByRole('progressbar');
-    await expect(bar).toBeVisible();
     await page.clock.runFor(9 * STEP_MS + 50);
+    await expect(bar).toBeVisible();
     await expect.poll(async () => Number(await bar.getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(45);
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(toasts(page)).toContainText('Install of Strata cancelled');

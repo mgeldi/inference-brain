@@ -153,30 +153,23 @@ describe('the memory, the place and the download', () => {
     expect(runsOnWords(en, { kind: 'card', context: 8192, lowered_from: null, card_mib: null, ram_mib: null, gpu_layers: null }, card32.machine)).toBeNull();
   });
 
-  it('words the download in whole minutes, so that an estimate never reads "24 min 45 s"', () => {
-    // The model's 17,730,509,792 bytes and its picture reader's 899,283,680 bytes at 100 Mbit/s are 1491 s, which is 24 min 51 s.
-    expect(downloadWords(en, top())).toBe(`17.4${NBSP}GB · about 25${NBSP}min at 100 Mbit/s`);
-    expect(downloadWords(de, top())).toBe(`17,4${NBSP}GB · etwa ${de.format.duration(25 * 60_000)} bei 100 Mbit/s`);
-    expect(de.format.duration(25 * 60_000)).toMatch(/^25\u00a0/);
-    // Below one minute the seconds stay; past an hour the hours come in.
-    expect(downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40 })).toContain(`about 40${NBSP}s at`);
-    expect(downloadWords(en, { ...top(), download_seconds: 5071 })).toContain(`about 1${NBSP}h 25${NBSP}min at`);
+  it('shows the download size in both languages', () => {
+    expect(downloadWords(en, top())).toBe(`17.4${NBSP}GB`);
+    expect(downloadWords(de, top())).toBe(`17,4${NBSP}GB`);
   });
 
   it('says there is nothing to download for a model that is on this PC, and nothing for a size that is not stated', () => {
-    expect(downloadWords(en, { ...top(), already_here: 'qwen3-14b', download_bytes: 0, download_seconds: 0 })).toBe('None · the model is on this PC');
-    expect(downloadWords(de, { ...top(), already_here: 'qwen3-14b', download_bytes: 0, download_seconds: 0 })).toBe('Keiner · das Modell ist schon auf diesem PC');
+    expect(downloadWords(en, { ...top(), already_here: 'qwen3-14b', download_bytes: 0 })).toBe('None · the model is on this PC');
+    expect(downloadWords(de, { ...top(), already_here: 'qwen3-14b', download_bytes: 0 })).toBe('Keiner · das Modell ist schon auf diesem PC');
     expect(downloadWords(en, { ...top(), size_bytes: null })).toBeNull();
   });
 
   it('says the files are in the models folder already, whole or in part', () => {
-    expect(downloadWords(de, { ...top(), download_bytes: 0, download_seconds: 0, found_bytes: 105_367_159_157 })).toBe(
+    expect(downloadWords(de, { ...top(), download_bytes: 0, found_bytes: 105_367_159_157 })).toBe(
       'Keiner · Dateien schon im Modellordner',
     );
-    const part = downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40, found_bytes: 17_000_000_000 }) ?? '';
-    expect(part).toContain('left · ');
-    expect(part).toContain('already downloaded');
-    expect(part).toContain(`about 40${NBSP}s at`);
+    const part = downloadWords(en, { ...top(), download_bytes: 5_000_000, found_bytes: 17_000_000_000 }) ?? '';
+    expect(part).toBe(`4.8${NBSP}MB left · 15.8${NBSP}GB already downloaded`);
   });
 });
 

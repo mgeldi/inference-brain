@@ -935,7 +935,7 @@ export const en = {
       queued: 'Waiting',
       preflight: 'Preparing',
       downloading: 'Downloading',
-      verifying: 'Verifying',
+      verifying: 'Verifying checksum',
       extracting: 'Unpacking',
       installing: 'Installing',
       building: 'Building',

@@ -6,6 +6,8 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
+- Engine setup shows download progress and the measured transfer rate, then identifies each local
+  installation step. Before a download starts, the setup shows the size of the files.
 - The Engines screen marks Basalt as incompatible when the detected GPUs lack the required
   compute capability. The install and folder-selection actions are hidden for those PCs.
 

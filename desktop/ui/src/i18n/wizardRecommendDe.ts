@@ -75,12 +75,11 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     lowered: '{tokens} Tokens · von {from} gesenkt, damit es passt',
   },
   download: {
-    size: '{size} · etwa {time} bei {mbit} Mbit/s',
-    withDraft: '{size}, davon {draft} Entwurfsschichten (MTP) für mehr Tempo · etwa {time} bei {mbit} Mbit/s',
+    withDraft: '{size}, davon {draft} Entwurfsschichten (MTP) für mehr Tempo',
     here: 'Keiner · das Modell ist schon auf diesem PC',
     found: 'Keiner · Dateien schon im Modellordner',
-    partlyFound: 'noch {size} · {found} schon geladen · etwa {time} bei {mbit} Mbit/s',
-    upgrade: 'Nur die Entwurfsschichten (MTP) · {size} · etwa {time} bei {mbit} Mbit/s · das Modell ist schon auf diesem PC',
+    partlyFound: 'noch {size} · {found} schon geladen',
+    upgrade: 'Nur die Entwurfsschichten (MTP) · {size} · das Modell ist schon auf diesem PC',
   },
   images: {
     on: 'Liest Bilder (Vision) · Bildleser {size}, im Download',

@@ -66,7 +66,7 @@ with a warning (see below).
 | Basis | What the speed rests on: "Measured on the same hardware", "Maintainer's recommendation" or "Estimated". Nothing is measured yet for a 24 GB card with about 48 GB of system memory; the order there (Swift IQ2_XS on top, IQ3_XXS as "Better answers") reads "Estimated". |
 | Memory (context) | How much text the model keeps in view, in tokens. "lowered from … to fit" means the setup chose less so that it fits your card. |
 | Runs on | "Graphics card · X of Y" when it fits the card, "X GB graphics card · Y GB system memory" when part of it stands in system memory (the experts of a large model, or the share a Basalt pack pins there from 4 GB), "Processor · X of Y system memory" when it runs on the processor. "Low-memory mode" means part of the model is read from the SSD while it answers, which can slow it down. |
-| Download | How much is downloaded and about how long it takes. "None · the model is on this PC" when it is already here. |
+| Download | The size of the files still to download. "None · the model is on this PC" when it is already here. |
 | Images | Only for a model that can read images. "Reads images (Vision) · picture reader …, in the download" means the setup turns images on and fetches the picture reader with the model; "… picture reader already on this PC" means it is here. "Off at first · …" says why not: with the picture reader the memory would drop from … to …, it does not fit beside the model on this PC, or there is no room on the disk for it. Images can then be switched on on the model's page. A suggestion with images on carries the tag "Images". Edge0's picture reader runs on the processor and takes nothing of the card or of the memory the model needs, so the setup turns images on for an Edge0 suggestion on every PC; only a disk without room for the picture reader leaves them off. |
 | Engine | The engine and whether it "installs by itself" or is already installed. |
 | Licence | The licence the model's author states. Read it before you use the model. |
@@ -122,6 +122,11 @@ particular engine, a model file you already have, or a model from Hugging Face.
 "Choose an engine" lists every engine, the best fit for this PC first, each with a "Why" and a
 "Note" line. Engines that cannot run here are listed under "Not available on this PC" with the
 reason. Choose one and press **"Install and continue"**, or "Continue" if it is already installed.
+
+During “Downloading” you can see how much has arrived. When the total size is known, the bar
+shows the percentage downloaded. Once the app can measure the transfer rate, it shows the speed
+and, for a known size, the estimated download time remaining. “Verifying checksum”, “Unpacking”
+and “Checking” describe work on this PC. For engines with several archives, another download may follow.
 
 On a PC with a single RTX 4090, Basalt is unavailable even if an engine folder already exists.
 The wizard omits the folder picker for Basalt.
