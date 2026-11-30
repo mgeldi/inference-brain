@@ -256,6 +256,7 @@ export function modelFormatCode(file: string, kind: string): string {
     return 'gguf';
   }
   if (lower.endsWith('.ftw')) return 'ftw_directory';
+  if (lower.endsWith('.strata')) return 'strata_pack';
   if (lower.endsWith('.basalt')) return 'basalt_pack';
   if (kind === 'edge0') return 'edge0_folder';
   return kind === 'freetoken' ? 'ftw_directory' : 'hf_directory';

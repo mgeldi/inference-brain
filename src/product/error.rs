@@ -283,7 +283,7 @@ pub enum ProductError {
     #[error(
         "Strata cannot run this model ({}): {}; add the file to llama.cpp, which reads GGUF files as they are",
         if architecture.is_empty() { "its architecture is not stated" } else { architecture.as_str() },
-        if *reason == "own_path" { "Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet" } else { "Strata runs Qwen3.8 Flash Next models (Swift 1.5, the Coder, Unsloth's files) only" }
+        if *reason == "own_path" { "Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet" } else { "this Strata integration supports Inkling 2 Mini and Qwen3.8 Flash Next models" }
     )]
     StrataCannotRun {
         reason: &'static str,
@@ -296,6 +296,9 @@ pub enum ProductError {
         "Strata's pack tool (`tools/iq_pack.py`) cannot prepare this file: {words}; this quantisation does not run on Strata, add the file to llama.cpp or choose another quantisation"
     )]
     StrataCannotPack { words: String },
+    /// The pinned FreeToken GGUF reader has no loader for this architecture.
+    #[error("FreeToken cannot read GGUF architecture `{architecture}`")]
+    FreeTokenGgufArchitecture { architecture: String },
     /// The file is named like a GGUF model and is none, or not a whole one: refused when
     /// it is added, and before a start would stop the model that runs.
     #[error("{} is not a usable model file: {reason}", path.display())]
@@ -682,6 +685,10 @@ impl ProductError {
     /// alone.
     pub(crate) fn job_result(&self) -> Option<serde_json::Value> {
         match self {
+            Self::FreeTokenGgufArchitecture { architecture } => Some(serde_json::json!({
+                "error_code": "freetoken_gguf_architecture",
+                "architecture": architecture,
+            })),
             Self::MemoryPreflightBlocked(refusal) => Some(refusal.result()),
             // The sample prompt's refusals carry their code, so the window words them itself.
             Self::GatewayRefused { code, .. } => Some(serde_json::json!({"error_code": code})),

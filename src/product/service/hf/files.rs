@@ -165,13 +165,7 @@ pub(super) struct QuantFit {
 impl RepoFiles {
     /// Ask the hub about `repo`: its licence, whether it is gated, and its files.
     pub(super) fn list(hub: &Hub, repo: &str) -> Result<Self, HfError> {
-        let query = [
-            ("blobs", "true".to_owned()),
-            ("file_sizes", "true".to_owned()),
-        ];
-        let info = hub
-            .json::<RepoInfo>(&Endpoint::info_path(repo), &query)
-            .map_err(|error| not_the_repo(error, repo))?;
+        let info = RepoInfo::read(hub, repo)?;
         Ok(Self::from_info(repo, &info))
     }
 
@@ -184,7 +178,7 @@ impl RepoFiles {
             licence: licence.word(),
             licence_link_only: licence.is_link_only(),
             revision: info.revision(),
-            files: super::splits::grouped(info.gguf_files()),
+            files: super::splits::grouped(info.model_files()),
             folder: info.folder_files(),
             model_folder: info.model_folder(),
             architecture: info
@@ -420,6 +414,13 @@ enum LicenceField {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct RepoInfo {
+    /// Popularity and task shown for a repository opened directly.
+    #[serde(default)]
+    pub(super) downloads: u64,
+    #[serde(default)]
+    pub(super) likes: u64,
+    #[serde(default, rename = "pipeline_tag")]
+    pub(super) pipeline_tag: Option<String>,
     /// The commit the answer describes.
     #[serde(default)]
     sha: Option<String>,
@@ -477,6 +478,16 @@ struct PublishedLfs {
 }
 
 impl RepoInfo {
+    /// Fetch the published file list, revision and card metadata for a validated repository ID.
+    pub(super) fn read(hub: &Hub, repo: &str) -> Result<Self, HfError> {
+        let query = [
+            ("blobs", "true".to_owned()),
+            ("file_sizes", "true".to_owned()),
+        ];
+        hub.json(&Endpoint::info_path(repo), &query)
+            .map_err(|error| not_the_repo(error, repo))
+    }
+
     /// The licence the author recorded: the card's `license` first, then a `license:<word>` tag. A
     /// tag that states a word answers for a card whose `other` states only a link: both are the
     /// author's own statement on the same card.
@@ -508,8 +519,8 @@ impl RepoInfo {
             .map(str::to_ascii_lowercase)
     }
 
-    /// The GGUF files a download accepts, in the shape this client publishes: smallest first.
-    fn gguf_files(&self) -> Vec<HubFile> {
+    /// The single-file models a download accepts, in the shape this client publishes: smallest first.
+    fn model_files(&self) -> Vec<HubFile> {
         let mut files = self
             .siblings
             .iter()
@@ -724,7 +735,10 @@ fn role_of(name: &str) -> FileRole {
 /// of its name, cut at every mark that is no letter or digit, is a draft word ([`is_draft_word`]) or
 /// `tokenizer`.
 fn is_helper(lower: &str) -> bool {
-    file_words(lower).any(|word| is_draft_word(word) || word == "tokenizer")
+    let file = lower.rsplit('/').next().unwrap_or(lower);
+    file.starts_with("dspark-")
+        || file.starts_with("dflash2-")
+        || file_words(lower).any(|word| is_draft_word(word) || word == "tokenizer")
 }
 
 /// Whether the file of `path` names itself a draft model (`mtp` or `draft`, as [`is_helper`] reads

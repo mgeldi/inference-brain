@@ -7,7 +7,7 @@ use crate::backend_kind::BackendKind;
 use crate::product::types::ModelFormat;
 
 #[test]
-fn every_engine_reads_one_kind_of_model_by_a_code_and_the_codes_are_words_on_the_wire() {
+fn engine_format_codes_are_words_on_the_wire() {
     let expected = [
         (BackendKind::LlamaCpp, ModelFormat::Gguf, "gguf"),
         (BackendKind::Vllm, ModelFormat::HfDirectory, "hf_directory"),
@@ -17,18 +17,25 @@ fn every_engine_reads_one_kind_of_model_by_a_code_and_the_codes_are_words_on_the
             "ninfer_artifact",
         ),
         (
-            BackendKind::FreeToken,
-            ModelFormat::FtwDirectory,
-            "ftw_directory",
-        ),
-        (BackendKind::Strata, ModelFormat::GgufPack, "gguf_pack"),
-        (
             BackendKind::PolyStrata,
             ModelFormat::GgufSingle,
             "gguf_single",
         ),
     ];
     let matrix = support_matrix();
+    let strata = matrix.iter().find(|row| row.backend == "strata").unwrap();
+    assert_eq!(
+        serde_json::json!(strata.model_formats),
+        serde_json::json!(["gguf_pack", "strata_pack"])
+    );
+    let freetoken = matrix
+        .iter()
+        .find(|row| row.backend == "freetoken")
+        .unwrap();
+    assert_eq!(
+        serde_json::json!(freetoken.model_formats),
+        serde_json::json!(["ftw_directory", "hf_directory", "gguf"])
+    );
     for (kind, format, word) in expected {
         let row = matrix
             .iter()

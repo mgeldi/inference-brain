@@ -64,8 +64,8 @@ const U32_MAX: u64 = u32::MAX as u64;
 const MAX_CONTEXT_MAX: u64 = 1_048_576;
 
 /// The most requests Basalt serves at once: the `parallel` row of `docs/configuration/index.md`
-/// ("`parallel` | entry | 1..8 | 1 | Serve N requests at once. Sets the engine's `batch`").
-const MAX_SLOTS: u64 = 8;
+/// (0.6.0 accepts up to 64 on Inkling; each pack has its own limit).
+const MAX_SLOTS: u64 = 64;
 
 /// The least `--vram-reserve-mib` takes: "MiB, at least 256 (128 on Linux)"
 /// (`docs/configuration/index.md`), and `docs/running.md` ("`--vram-reserve-mib` below 256 is
@@ -170,8 +170,8 @@ const BASELINE_PROFILE: EngineProfile = EngineProfile {
 const BASALT_SLOTS: ParallelSlotsCapability = ParallelSlotsCapability {
     flags: &["--parallel"],
     single_slot_value: 1,
-    // The same 1..8 as `MAX_SLOTS` above, in the type the slots table keeps its count in.
-    max_slots: Some(8),
+    // The same 1..64 as `MAX_SLOTS` above, in the type the slots table keeps its count in.
+    max_slots: Some(64),
     default_when_absent: Some(DefaultSlots {
         count: 1,
         forces_unified_kv: false,
@@ -183,6 +183,9 @@ const BASALT_SLOTS: ParallelSlotsCapability = ParallelSlotsCapability {
 
 /// With this server option each slot holds a full independent copy of the context.
 pub(crate) const FULL_CONTEXT: &str = "--slot-full-context";
+/// Release 0.6 enables model-specific pooling or fixes one full context per slot.
+pub(crate) const KV_POOL: &str = "--kv-pool";
+pub(crate) const NO_KV_POOL: &str = "--no-kv-pool";
 
 const BASALT_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     // `docs/configuration/sampling.md` reads `reasoning_effort` among the request's fields.
@@ -541,18 +544,18 @@ mod tests {
         }
     }
 
-    /// `--parallel` takes 1..8 and one slot is the default; the engine's word is the same word
+    /// `--parallel` takes 1..64 and one slot is the default; the engine's word is the same word
     /// llama.cpp spells `-np`, which this command line refuses.
     #[test]
-    fn eight_requests_at_the_most_and_one_of_them_by_default() {
+    fn the_server_accepts_up_to_64_slots_and_the_model_sets_its_own_limit() {
         let slots = BASALT_SLOTS;
         assert_eq!(slots.flags, &["--parallel"]);
         assert_eq!(slots.single_slot_value, 1);
-        assert_eq!(slots.max_slots, Some(8));
+        assert_eq!(slots.max_slots, Some(64));
         assert_eq!(slots.default_when_absent.map(|d| d.count), Some(1));
         let count = knob("count");
-        assert!(count.value.accepts("8", 0));
-        assert!(!count.value.accepts("9", 0));
+        assert!(count.value.accepts("64", 0));
+        assert!(!count.value.accepts("65", 0));
         assert!(!count.value.accepts("0", 0));
     }
 

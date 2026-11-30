@@ -568,7 +568,7 @@ fn push_model_inventory(
             crate::platform::exec::is_executable_file(&backend_program),
             model.model_ref.as_deref().unwrap_or(&model.file),
             model.local_artifact(&config.settings.model_dir).is_some(),
-            capabilities.artifact_policy.as_str(),
+            capabilities.artifact_policy.kind_for(&artifact_path),
             capabilities.artifact_available(model.model_ref.as_deref(), &artifact_path),
             artifact_path.is_file(),
             artifact_path.is_dir()

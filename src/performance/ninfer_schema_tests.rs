@@ -164,7 +164,7 @@ fn ninfer_modern_unknown_and_unpublished_schemas_are_rejected() {
         );
         let error = format!("{:?}", snapshot.error);
         assert!(
-            error.contains("schema_version is not one of 20, 21, 23, 24, 25, 27 or 29"),
+            error.contains("schema_version is not one of 20, 21, 23, 24, 25, 27, 29 or 33"),
             "schema {version}: {error}"
         );
     }

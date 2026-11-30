@@ -21,9 +21,8 @@ fn the_tested_version_is_the_pin_the_recipe_installs() {
         tested_version(BackendKind::Vllm, &linux),
         python_lock::pinned_version("vllm")
     );
-    // Strata's pin is the version of its Control bundle and its engine package, the one
-    // `engine/BUILD.json` states; the app release that carries them is another number.
-    assert_eq!(tested_version(BackendKind::Strata, &linux), Some("0.1.65"));
+    // A Strata registration uses the platform's engine/BUILD.json version.
+    assert_eq!(tested_version(BackendKind::Strata, &linux), Some("0.1.69"));
     // The recipes install the pins they are named by: the package strings carry them.
     #[cfg(unix)]
     {
@@ -53,22 +52,21 @@ fn the_tested_version_is_the_pin_the_recipe_installs() {
 #[test]
 fn the_three_engines_built_from_source_on_linux_have_the_tested_version_of_their_pin() {
     let linux = ProductPlatform::Linux;
-    // One constant per engine across both systems where upstream has a version: Edge0 and PolyStrata
-    // build the commit their Windows release names; NInfer's Linux pin is a commit, not a release.
+    // Edge0 publishes newer tagged source than its latest Windows binary.
     assert_eq!(
-        tested_version(BackendKind::Edge0, &linux),
-        tested_version(BackendKind::Edge0, &ProductPlatform::Windows)
+        tested_version(BackendKind::Edge0, &ProductPlatform::Windows),
+        Some("0.3.1")
     );
     assert_eq!(
         tested_version(BackendKind::PolyStrata, &linux),
         tested_version(BackendKind::PolyStrata, &ProductPlatform::Windows)
     );
-    assert_eq!(tested_version(BackendKind::Edge0, &linux), Some("0.3.0"));
+    assert_eq!(tested_version(BackendKind::Edge0, &linux), Some("0.3.2"));
     assert_eq!(
         tested_version(BackendKind::PolyStrata, &linux),
-        Some("0.1.45-poly.9")
+        Some("0.2.20-poly.6")
     );
-    assert_eq!(tested_version(BackendKind::NInfer, &linux), Some("64d10fb"));
+    assert_eq!(tested_version(BackendKind::NInfer, &linux), Some("22c225b"));
     assert_eq!(
         tested_version(BackendKind::NInfer, &ProductPlatform::Windows),
         Some("0.9.1")
@@ -82,11 +80,11 @@ fn the_three_engines_built_from_source_on_linux_have_the_tested_version_of_their
 fn an_unknown_system_and_windows_strata_have_their_tested_versions() {
     assert_eq!(
         tested_version(BackendKind::Strata, &ProductPlatform::Windows),
-        Some(strata::VERSION)
+        Some(strata::WINDOWS_VERSION)
     );
     assert_eq!(
         tested_version(BackendKind::FreeToken, &ProductPlatform::Windows),
-        Some("0.2.2+g9866a699f"),
+        Some("0.2.3+g5d1655d72"),
     );
     assert_eq!(
         tested_version(BackendKind::LlamaCpp, &ProductPlatform::Other),
@@ -114,7 +112,7 @@ fn only_vllm_on_windows_has_a_guided_route_and_it_names_the_tested_version() {
     );
     assert_eq!(
         tested_version(BackendKind::Vllm, &ProductPlatform::Windows),
-        Some("0.33.0")
+        Some("0.34.0")
     );
     for kind in BackendKind::ALL {
         for platform in [

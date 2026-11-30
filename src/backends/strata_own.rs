@@ -42,6 +42,8 @@ const KV_TOKEN_BYTES: f64 = 13.0 * 1056.0;
 /// How Strata runs a file, or why it does not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum OwnForm {
+    /// A native Inkling component and its o200k tokenizer.
+    Inkling,
     /// A pack is prepared from the file.
     Pack(PackForm),
     /// The engine does not run the file through this adapter.
@@ -79,6 +81,7 @@ impl OwnRefusal {
 /// The form of the model whose first file is `file`, from its header `facts`.
 pub(crate) fn own_form(file: &Path, facts: &GgufFacts) -> OwnForm {
     match facts.architecture.as_deref() {
+        Some("inkling2_loop") if super::strata_inkling::pin(file).is_some() => OwnForm::Inkling,
         Some(PACK_ARCHITECTURE) => OwnForm::Pack(PackForm {
             compat_bf16: !gsq_rco(file),
             coder: facts.expert_count == Some(CODER_EXPERTS),

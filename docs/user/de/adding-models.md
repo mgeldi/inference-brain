@@ -15,14 +15,14 @@ anderes nennt ([Modelle laufen lassen](running-models.md)).
 
 1. **Modelle** öffnen, **„Modell hinzufügen“** drücken, dann den Reiter **„Hugging Face“**. (In der
    Einrichtung steckt dieselbe Suche hinter „Bei Hugging Face suchen“.)
-2. Den Namen eines Modells oder eines Autors eingeben und **„Suchen“** drücken. Gelistet werden nur
-   Repositories mit GGUF-Dateien; dieser Weg ist also für Engines, die GGUF lesen (vor allem
-   llama.cpp).
-3. Ein Ergebnis öffnen. Unter **„Version (Quant)“** hat die App die Version gewählt, die zu diesem PC
-   passt („Nach Dateigröße gewählt“). Ein kleinerer Quant ist eine kleinere Datei mit etwas
-   schlechteren Antworten; siehe [Glossar](glossary.md#quant). Die Zeile „Warum diese“ erklärt die
-   Wahl. Bei einem PC ohne Grafikkarte hält die Wahl 4 GiB des Arbeitsspeichers frei, bei einem
-   großen PC 5 %.
+2. Unter **„Modelle nach Engine-Version“** findest du Chatmodelle, die in neueren Engine-Versionen
+   hinzugekommen sind. Wähle ein Modell, um sein Repository mit der passenden Datei zu öffnen.
+   Im Einrichtungsassistenten richtet sich die Liste nach der zuvor gewählten Engine. Du kannst auch
+   nach einem Modellnamen suchen oder direkt `Besitzer/Repository` eingeben und **„Suchen“** drücken.
+3. Prüfe die gewählte Datei und ihre Downloadgröße. Bei einer allgemeinen GGUF-Suche schlägt die App
+   einen Quant anhand der Dateigröße vor. Bei einem Modell aus der Versionsliste ist der zugehörige
+   Pack oder Quant vorausgewählt. Brauchst du dafür eine neuere Engine, zeigt die App die Version an.
+   Öffne **Engines**, um sie vor dem Modelldownload zu aktualisieren.
 4. Die **Lizenz** prüfen. Ein Modell, dessen Seite keine Lizenz nennt, wird nicht heruntergeladen.
    Ein **„Geschützt“** markiertes Modell braucht das Hugging-Face-Token eines Kontos, das der Autor freigegeben
    hat: „Token hinzufügen“ speichert es in der Windows-Anmeldeinformationsverwaltung.
@@ -162,13 +162,19 @@ nennt.
 | Engine | Was sich hinzufügen lässt |
 | --- | --- |
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
-| PolyStrata | Eine einzelne GGUF-Datei (geteilte Teile erlaubt) eines MoE-Modells; die App bereitet den Tokenizer-Ordner vor, den die Engine braucht. |
-| Strata | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells (Original, Swift 1.5, Coder, die Dateien von Unsloth; geteilte Teile erlaubt). Strata braucht dazu ein vorbereitetes Pack: Die App schreibt es beim Hinzufügen (Sekunden bei den GSQ-RCO-Dateien, Minuten bei anderen) und wählt die Einstellungen für diesen PC. Andere Modelle, auch Qwen3.6-35B-A3B, lehnt sie mit dem Grund ab; dafür llama.cpp wählen. |
+| PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.6 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| Strata | Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. Für Inkling 2 Mini eignen sich die veröffentlichten .strata-Pakete SQ-10, SQ-15 und SQv2-20 sowie GGUF-Dateien in GSQ-RCO IQ3_S oder Unsloth UD-Q4_K_XL. Beim ersten Hinzufügen eines Inkling-Modells lädt die verwaltete Strata-Installation die passende Engine (je nach System und CUDA-Version 444–663 MB) und Tokenizer-Daten (26 MB). Der Textchat läuft ohne Entwurfsmodell. Stratas eigenes Setup unterstützt auch die separate Bilddatei und den optionalen DFlash-2-Drafter. |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
-| Basalt | Eine einzelne `.basalt`-Datei: Gewichte, Tokenizer, Chat-Vorlage, Entwurfsschichten und Bildleser stecken darin, und daraus wird nichts entpackt. Eine zweite Datei zum Auswählen gibt es nicht, und keine andere Engine liest die Datei. |
-| NInfer | Eine `.ninfer`-Datei der Formatversion 3. |
-| vLLM | Einen Modellordner, wie Hugging Face ihn veröffentlicht: `config.json` und der Tokenizer neben den `.safetensors`-Dateien. |
-| FreeToken | Einen Modellordner in dem Format, das FreeToken liest. |
+| Basalt | Eine `.basalt`-Datei. Basalt 0.6 liest Gemma 4 IT in den Größen 12B, 26B A4B und 31B sowie ERNIE 5.5 Flash Preview. Die Packs für 26B A4B und 31B verarbeiten auch Bilder. Die 12B- und ERNIE-Packs verarbeiten nur Text. Der ERNIE-Download ist rund 167 GB groß. Für eine Grafikkarte mit 16 bis 32 GB empfiehlt der Anbieter 192 GB Arbeitsspeicher. |
+| NInfer | Eine `.ninfer`-Datei der Formatversion 3. Der Linux-Build für die RTX 5090 unterstützt jetzt Inkling-2-Mini. Die Datei heißt `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. |
+| vLLM | Einen Hugging-Face-Modellordner mit Konfiguration, Tokenizer und Gewichten. vLLM 0.34 unterstützt unter anderem die neuen Chatmodelle Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 und ZAYA1. Die Hardwareanforderungen hängen vom Modell ab. |
+| FreeToken | Einen FTW- oder Hugging-Face-Modellordner oder eine unterstützte GGUF-Datei. Im Assistenten lassen sich Dateien und Ordner auswählen. Gemma 4 E2B und E4B unterstützen mit 0.2.3 Texteingaben. Für DeepSeek V4.1 Flash, Flint und Ripple-65B Preview gibt es ebenfalls GGUF-Unterstützung. Bei DeepSeek V4.1 Flash müssen die Engram-Gewichte zur selben GGUF-Datei oder ihrer Teilserie gehören. FreeToken 0.2.3 lädt keine separate Engram-Datei. |
+
+Wenn vLLM ab Version 0.34 installiert ist, öffne **Modelle → Modell hinzufügen → Auf diesem PC**. Unter **„Modelle für vLLM 0.34“** kannst du eine Veröffentlichung auswählen. Die App trägt die Hugging-Face-ID ein. Beim ersten Start lädt vLLM die Gewichte herunter. Für bereits vorhandene Gewichte wähle **„Lokale Datei oder lokalen Ordner verwenden“**.
+
+Über **„Andere Modell-ID eingeben“** kannst du weitere von vLLM unterstützte Chat- und Bild-Sprach-Modelle auswählen, auch aus früheren Veröffentlichungen. Gib die vollständige ID in der Form `Anbieter/Repository` ein. Eigene IDs verwenden die normalen vLLM-Argumente. Bei den gelisteten Modellen trägt die App die passenden Parser für Denktext und Werkzeugaufrufe ein.
+
+Liquids Beispiel für LFM3 verwendet 4.096 Tokens Kontext. ZAYA1 nutzt BF16 und einen float32-Mamba-Cache. Allein die BF16-Gewichte von Ripple belegen rund 130 GB. MiniMax-M3.1-Flash benötigt eine Blockgröße von 128, die die App beim Auswählen einträgt. Die dokumentierten Konfigurationen nutzen vier Blackwell-Rechenzentrums-GPUs oder acht Hopper-GPUs mit unterschiedlichen KV- und Attention-Einstellungen. Der ausgewählte FP8-Checkpoint von Mistral Large 4 umfasst rund 1,06 TB. Stelle bei mehreren GPUs vor dem Start unter **Experte** die passende Tensorparallelität und weitere Rohargumente ein. [Liquids vLLM-Anleitung](https://docs.liquid.ai/deployment/gpu-inference/vllm) · [MiniMax-Konfigurationen](https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3.1-Flash) · [Mistral-Large-4-Konfigurationen](https://recipes.vllm.ai/mistralai/Mistral-Large-4-1T-A52B)
 
 Der Bildschirm „Engines“ zeigt dasselbe je Engine unter „Modelldateien“.
 

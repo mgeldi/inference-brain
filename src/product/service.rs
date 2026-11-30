@@ -1879,6 +1879,7 @@ mod start_check;
 #[cfg(test)]
 mod start_check_tests;
 mod starter;
+mod strata_inkling;
 mod strata_own;
 mod tariff;
 pub(super) mod vision;

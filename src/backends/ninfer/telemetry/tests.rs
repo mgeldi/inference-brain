@@ -359,3 +359,90 @@ fn the_plan_facts_name_the_model_artifact_the_hook_prepares_the_log_for() {
         )
     );
 }
+
+fn byte_pool_runtime(temp: &TempDir) -> Config {
+    let mut config = config(temp);
+    config.backends.get_mut("ninfer").unwrap().program = temp.write("runtime/bin/ninfer-serve", "");
+    temp.write("runtime/lib/libninfer_ops.so", "");
+    temp.write(
+        "runtime/bin/ninfer-cli-schema.cpp",
+        "\"--context-capacity\"",
+    );
+    config
+}
+
+#[test]
+fn byte_pool_runtime_refuses_fork_options_before_launch() {
+    let temp = TempDir::new("ninfer-fork-options");
+    let config = byte_pool_runtime(&temp);
+    for (flag, value) in [
+        ("--vision-residency", "cpu"),
+        ("--ngram-draft-tokens", "15"),
+        ("--kv-headroom-mib", "512"),
+        ("--vram-headroom-mib", "128"),
+        ("--kv-dtype", "rk8v4"),
+    ] {
+        for args in [
+            vec![flag.to_owned(), value.to_owned()],
+            vec![format!("{flag}={value}")],
+        ] {
+            let request = LaunchRequest {
+                extra_args: args,
+                ..request(&[])
+            };
+            let error = LaunchPlan::resolve(
+                &config,
+                &EngineBuilds::static_only(),
+                &request,
+                LaunchRole::Primary,
+            )
+            .unwrap_err();
+            assert!(error.to_string().contains(flag), "{error}");
+        }
+    }
+}
+
+#[test]
+fn source_built_ninfer_uses_bytes_and_duration_without_changing_the_request_limit() {
+    let temp = TempDir::new("ninfer-bytes");
+    let config = byte_pool_runtime(&temp);
+    let host = SpawnHost {
+        log_dir: Some(temp.path()),
+    };
+    let mut default = plan(&config, &[]);
+    assert_eq!(value(&default, "--context-capacity"), "auto");
+    assert_eq!(count(&default, "--kv-capacity"), 0);
+    prepare_telemetry(&mut default, &host);
+    assert_eq!(value(&default, "--stats-interval"), "500ms");
+
+    let args = [
+        "--context-capacity",
+        "8GiB",
+        "--log-stats-interval-ms=250",
+        "--default-max-tokens",
+        "128",
+        "--default-thinking-budget=32",
+        "--lm-head-draft",
+    ];
+    let mut custom = plan(&config, &args);
+    prepare_telemetry(&mut custom, &host);
+    assert_eq!(count(&custom, "--context-capacity"), 1);
+    assert_eq!(value(&custom, "--context-capacity"), "8GiB");
+    assert_eq!(value(&custom, "--stats-interval"), "250ms");
+    assert_eq!(value(&custom, "--max-tokens"), "128");
+    assert_eq!(value(&custom, "--thinking-budget"), "32");
+    assert_eq!(value(&custom, "--proposal-head"), "optimized");
+    assert_eq!(custom.admission().pool, crate::launch::slots::Pool::Unknown);
+    assert_eq!(custom.admission().request_ceiling, Some(4096));
+    let refused = LaunchPlan::resolve(
+        &config,
+        &EngineBuilds::static_only(),
+        &request(&["--kv-capacity", "8192"]),
+        LaunchRole::Primary,
+    )
+    .unwrap_err();
+    assert!(matches!(
+        refused,
+        crate::launch::LaunchError::NInferBytePool { .. }
+    ));
+}

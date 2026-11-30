@@ -59,6 +59,8 @@ use crate::launch::argv::matches_option;
 use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 
+mod slots;
+
 const FAMILY: &str = "Basalt";
 /// The option that picks the cards (`docs/configuration/gpus.md`: "One setting picks the cards:
 /// `gpu`"). Its value is a number `nvidia-smi` uses, a list of them, or `auto`.
@@ -274,7 +276,12 @@ fn reserve_args(sources: [&[String]; 3]) -> Vec<String> {
 
 /// The raw sources follow typed options, in increasing precedence. Older Basalt profiles used
 /// the spelling `shared_pool` for granting every slot the full context.
-fn engine_options(model: &ModelConfig, typed: &TypedRow, sources: [&[String]; 3]) -> Vec<String> {
+fn engine_options(
+    model: &ModelConfig,
+    typed: &TypedRow,
+    sources: [&[String]; 3],
+    current: bool,
+) -> Vec<String> {
     use crate::backend_kind::basalt::FULL_CONTEXT;
     use crate::config::schema_v2::SlotPolicy;
     let mut options = typed.args.clone();
@@ -286,7 +293,8 @@ fn engine_options(model: &ModelConfig, typed: &TypedRow, sources: [&[String]; 3]
         policy,
         Some(SlotPolicy::Replicated | SlotPolicy::SharedPool)
     );
-    if full
+    if !current
+        && full
         && !sources
             .iter()
             .any(|source| source.iter().any(|arg| arg == FULL_CONTEXT))
@@ -312,8 +320,10 @@ fn build_command(
     let pack = config.settings.model_dir.join(&model.file);
 
     let sources = [&model.args[..], preset_args, &request.extra_args[..]];
-    let engine_args = engine_options(model, typed, sources);
+    let current = slots::per_request(&config.backend_program(model)?);
+    let mut engine_args = engine_options(model, typed, sources, current);
     let context = match &model.profile {
+        _ if current => slots::adapt(&mut engine_args, model)?,
         Some(profile) if profile.context_per_slot.is_some() => profile
             .v1_context(BackendKind::Basalt, &engine_args)
             .ok_or_else(|| crate::config::ConfigError::ProfileContextOverflow {

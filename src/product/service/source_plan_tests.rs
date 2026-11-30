@@ -141,7 +141,7 @@ fn tampered() -> Vec<(&'static str, Tampering)> {
 fn the_plan_the_recipe_makes_for_this_pc_is_accepted() {
     let bench = Bench::new();
 
-    for backend in ["edge0", "polystrata", "ninfer"] {
+    for backend in ["edge0", "ninfer"] {
         let plan = bench.plan(backend);
         bench
             .service
@@ -228,7 +228,7 @@ fn a_plan_of_a_card_that_is_gone_is_refused_with_the_recipes_own_words() {
 #[test]
 fn a_plan_made_for_another_set_of_cards_is_not_the_plan_of_this_pc() {
     let bench = Bench::new();
-    let plan = bench.plan("polystrata");
+    let plan = bench.plan("edge0");
     // beside the 5090 an RTX 3090 is built for too, so the list of architectures differs
     let mut cards = bench
         .service

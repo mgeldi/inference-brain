@@ -150,8 +150,8 @@ impl ProductService {
     pub(super) fn subject(&self, pin: &CatalogBinding, key: &str) -> Result<Subject, ProductError> {
         let text = storage::read_or_empty(&pin.catalog)?;
         let view = catalog::row_view(&text, key)?;
-        let switch = (view.kind)
-            .map(|kind| kind.capabilities().vision)
+        let switch = view
+            .switch()
             .filter(|switch| !matches!(switch, VisionSwitch::Own | VisionSwitch::None))
             .ok_or_else(|| ProductError::VisionNoSwitch {
                 engine: view

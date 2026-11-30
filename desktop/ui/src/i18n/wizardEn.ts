@@ -166,6 +166,7 @@ export const wizard = {
       title: 'A file you already have',
       body: 'Any GGUF file. It stays where it is and is not copied.',
       bodyFolder: 'A model folder as Hugging Face publishes it: config.json and the tokenizer beside the .safetensors files. It stays where it is and is not copied.',
+      bodyStrata: 'Choose a supported GGUF or an Inkling 2 Mini SQ pack (.strata). Adding Inkling for the first time also downloads its text engine (444–663 MB) and tokenizer data (26 MB).',
       bodyNinfer: 'A .ninfer model file (format version 3). It stays where it is and is not copied.',
       bodyBasalt: 'A .basalt model file: weights, tokenizer, chat template and drafter in one file. It stays where it is and is not copied.',
       buttonFolder: 'Choose a folder',

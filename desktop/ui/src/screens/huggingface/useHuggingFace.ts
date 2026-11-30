@@ -26,7 +26,8 @@ import { useRunAction, wordsOfRejection } from '../models/jobs';
 import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../models/downloadRecord';
 import { folderSetupOf, setupUnderway } from '../../app/setupUnderway';
 import { folderOfferOf, runningFolderSetup } from './folder';
-import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { releaseRuntimes, type ReleaseChoice } from './releaseModels';
 import { useHubToken, type HubToken } from './useHubToken';
 
 /** What the person sees of a search. */
@@ -80,6 +81,7 @@ export interface Run {
 
 /** A suggestion that names its own repository and file (the wizard's recipes). */
 export interface Target {
+  readonly release?: ReleaseChoice;
   readonly repo: string;
   readonly file: string;
 }
@@ -109,8 +111,8 @@ export interface HuggingFace {
   readonly confirmLarge: (confirmed: boolean) => void;
   /** An engine is installed to register a file with. */
   readonly hasEngine: boolean;
-  /** The engine the person chose for the file (the wizard's engine step), 
-ull for the first that reads it. */
+  readonly missingRelease?: string | null;
+  /** The selected release's engine or the wizard's engine. Without either, use a compatible installed runtime. */
   readonly engine: string | null;
   readonly run: Run | null;
   /** A download is under way (or just asked for): what must not be walked away from unseen. */
@@ -148,13 +150,14 @@ interface Options {
   readonly engine?: string | null;
 }
 
-export function useHuggingFace({ onAdded, visible = true, engine = null }: Options = {}): HuggingFace {
+export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine = null }: Options = {}): HuggingFace {
   const api = useApi();
   const store = useStore();
   const runAction = useRunAction();
   const product = useAppState((state) => state.product);
   const jobs = useAppState((state) => state.product?.jobs);
   const [query, setQuery] = useState('');
+  const [release, setRelease] = useState<ReleaseChoice | null>(null);
   const [search, setSearch] = useState<SearchState>({ phase: 'idle' });
   /**
    * A cancel of the search that is in flight, held until its job is settled. The panel keeps its
@@ -200,14 +203,19 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
 
   const hits = search.phase === 'done' ? search.hits : null;
   const open = useMemo(() => (hits === null || openId === null ? null : repoOf(hits, openId)), [hits, openId]);
-  const hasEngine = (product?.runtimes.length ?? 0) > 0;
+  const engine = wizardEngine ?? release?.backend ?? null;
+  const runtimes = useMemo(() => release === null ? product?.runtimes ?? [] : releaseRuntimes(product?.runtimes ?? [], release), [product?.runtimes, release]);
+  const hasEngine = chosen === null ? runtimes.length > 0 : runtimeOf(chosen, {
+    runtimes, support: product?.support ?? [], engine,
+  }) !== '';
   const taken = useMemo(() => new Set(product?.catalog.models.map((model) => model.key) ?? []), [product]);
 
   const cards = product?.catalog.models;
-  const openRepo = useCallback((repo: RepoHit, file: string | null = null): void => {
+  const openRepo = useCallback((repo: RepoHit, file: string | null = null, exact = false): void => {
     setOpenId(repo.repo);
     setReturnTo(null);
-    setChosen(startFile(repo, file, (candidate) => isOnThisPc(cards ?? [], repo.repo, candidate))?.path ?? null);
+    setChosen(exact ? modelFiles(repo).find((item) => item.path === file)?.path ?? null
+      : startFile(repo, file, (candidate) => isOnThisPc(cards ?? [], repo.repo, candidate))?.path ?? null);
     setStartWords(null);
     setLargeConfirmed(false);
   }, [cards]);
@@ -233,7 +241,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
         const target = wanted.current;
         wanted.current = null;
         const repo = target === null ? null : repoOf(parsed.data, target.repo);
-        if (target !== null && repo !== null) openRepo(repo, target.file);
+        if (target !== null && repo !== null) openRepo(repo, target.file, target.release !== undefined);
       }
     }
     if (!cancelling) return;
@@ -271,6 +279,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     }
     if (search.phase === 'searching' || cancelling) return;
     wanted.current = null;
+    setRelease(null);
     void send(term);
   }, [query, search.phase, cancelling, send]);
 
@@ -283,6 +292,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
       // A download that has ended has been read: the new search shows, not the end of the old one.
       if (!active) setRun(null);
       wanted.current = target;
+      setRelease(target.release ?? null);
       setQuery(target.repo);
       void send(target.repo);
     },
@@ -366,7 +376,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     // The row the download adds when the file is in place: this panel said it would, and says so again.
     // A file the chosen engine cannot run is not downloaded (Strata, by the hub's architecture).
     if (blockOf(open, file, hasEngine, engine) !== null) return;
-    const add = addDraft({ file: file.path, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken, engine });
+    const add = addDraft({ repo, file: file.path, runtimes, support: product?.support ?? [], taken, engine });
     if (add === null) return;
     // One file, or every part of a split model with the first one (and the row) last.
     const downloads = downloadsOf(file, add);
@@ -384,7 +394,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, taken, largeConfirmed, hasEngine, engine, startFolder]);
+  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
   // it. A part that failed or was cancelled ends the run as any download ends.
@@ -446,7 +456,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
   // The person adds a file the library did not (or could not) add: the draft of `register_model`.
   const register = useCallback(
     async (finished: Pick<DownloadResult, 'path' | 'repo'>): Promise<void> => {
-      const draft = registerDraft({ path: finished.path, repo: finished.repo, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken, engine });
+      const draft = registerDraft({ path: finished.path, file: run?.file ?? '', repo: finished.repo, runtimes, support: product?.support ?? [], taken, engine });
       if (draft === null) {
         say({ phase: 'failed', words: '' });
         return;
@@ -462,7 +472,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
       say({ phase: 'added', key: draft.key, name: draft.display_name });
       onAdded?.({ key: draft.key, name: draft.display_name });
     },
-    [product, taken, runAction, say, onAdded, engine],
+    [product, runtimes, run?.file, taken, runAction, say, onAdded, engine],
   );
 
   // A verified file ends the job with the row the library added, or with the words why it did not (a
@@ -519,9 +529,11 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     open,
     chosen,
     openRepo: (repo) => {
+      setRelease(null);
       openRepo(repo);
     },
     closeRepo: () => {
+      setRelease(null);
       setReturnTo(openId);
       setOpenId(null);
     },
@@ -533,6 +545,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     largeConfirmed,
     confirmLarge: setLargeConfirmed,
     hasEngine,
+    missingRelease: hasEngine ? null : release?.group ?? null,
     engine,
     run,
     active,

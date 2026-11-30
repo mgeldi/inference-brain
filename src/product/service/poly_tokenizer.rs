@@ -65,16 +65,16 @@ impl ProductService {
     }
 
     /// Runs the tool of the runtime the draft names, and returns the folder it wrote.
-    fn write_tokenizer(
+    pub(super) fn write_tokenizer(
         &self,
         draft: &ModelDraft,
         job: &JobHandle,
     ) -> Result<PathBuf, PrepareError> {
-        let state = self
-            .persisted_state()
-            .map_err(|error| PrepareError::Model(error.to_string()))?;
         let runtime = &draft.runtime_id;
-        let registration = (state.runtimes.iter())
+        let registration = self
+            .snapshot()
+            .runtimes
+            .into_iter()
             .find(|candidate| candidate.id == *runtime)
             .ok_or_else(|| PrepareError::NoRuntime {
                 id: runtime.clone(),
@@ -83,17 +83,24 @@ impl ProductService {
             (registration.runtime_dir.clone()).ok_or_else(|| PrepareError::NoRuntimeDirectory {
                 id: runtime.clone(),
             })?;
-        let work = self
-            .inner
-            .paths
-            .models
-            .join(format!("{}.prepared", draft.key));
+        // A verified Hub file may be registered under a numbered key. Anchor its tokenizer
+        // beside that file so two downloads requesting the same key cannot share one tokenizer.
+        let models = &self.inner.paths.models;
+        let work = if draft.fields.get("source").is_some() && draft.artifact.starts_with(models) {
+            draft.artifact.with_extension("prepared")
+        } else {
+            models.join(format!("{}.prepared", draft.key))
+        };
         // The tool writes `<out>/tokenizer/`: `--out` is the work folder, the row names the folder
         // below it.
         let folder = work.join("tokenizer");
         let model = draft.artifact.to_string_lossy().into_owned();
         let run = Run {
-            tool: TOOL.to_owned(),
+            tool: if crate::backends::polystrata::has_terminal_directory(&runtime_dir) {
+                format!("terminal/{TOOL}")
+            } else {
+                TOOL.into()
+            },
             args: vec![
                 "--gguf".into(),
                 model,

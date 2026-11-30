@@ -158,12 +158,7 @@ what the engine you chose reads: a GGUF file, a `.ninfer` file, a `.basalt` file
 the button is **"Choose a file"**, or "Choose a folder" for engines that read folders. Or press
 **"Search Hugging Face"** to find one. Then press **"Take this model"**.
 
-**A model of your own for Strata.** Strata starts only models prepared (packed) for it. Inference
-Brain prepares a GGUF file of your own when it is added; for the GSQ-RCO files of ISTA-DASLab and
-Swift 1.5 that takes a few seconds, for other files (such as Unsloth's) a few minutes. Strata runs
-Qwen3.8 Flash Next models only (the original, Swift 1.5, the Coder and Unsloth's files). Any other
-file, Qwen3.6-35B-A3B included, is refused when it is added, with the reason; it runs with
-llama.cpp.
+**Your own Strata model.** Adding a Qwen3.8 Flash Next GGUF prepares its pack. Adding an Inkling 2 Mini GGUF or native SQ pack prepares the Inkling component. Groot 19B-A3B runs with PolyStrata. See [adding models](adding-models.md) for file choices and download sizes.
 
 If the chosen engine cannot read the file as it is, the step says so; go back and choose
 llama.cpp, or see [adding models](adding-models.md).

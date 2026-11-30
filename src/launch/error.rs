@@ -137,6 +137,8 @@ pub(crate) enum LaunchError {
     },
     #[error("{family} context must be greater than zero")]
     ZeroContext { family: &'static str },
+    #[error("Strata Inkling cannot run {}: choose one of the released Inkling 2 Mini files", .path.display())]
+    StrataInklingFile { path: PathBuf },
     #[error("Strata options `--ple-file` and `--embd-file` must be given together")]
     PleWithoutEmbedding,
     #[error("Strata option `--ple-shard` cannot be combined with separate PLE and embedding files")]
@@ -194,10 +196,30 @@ pub(crate) enum LaunchError {
         #[source]
         source: std::io::Error,
     },
+    #[error(
+        "this Basalt build needs an explicit GPU layout for `--gpu {cards}`. Use one device number, or a list of devices with --gpu-mode peer, split or tensor as supported by the model"
+    )]
+    BasaltGpuLayout { cards: String },
+    #[error(
+        "this Basalt build removed `{option}`. Use --gpu, --gpu-mode and --gpu-share to configure multiple devices"
+    )]
+    BasaltRetiredGpuOption { option: &'static str },
+    #[error(
+        "this upstream NInfer build does not support the fork option `{option}`. Remove the option or select the fork that provides it"
+    )]
+    NInferForkOption { option: String },
+    #[error(
+        "this NInfer build does not support `{option}` for automatic KV sizing. Set --memory-headroom explicitly to choose a startup allowance in bytes"
+    )]
+    NInferHeadroom { option: String },
     #[error("NInfer option `{option}` requires a value")]
     NInferOptionNeedsValue { option: String },
     #[error("NInfer option `{option}` must be in 1..={SERVER_INT_MAX}, got `{value}`")]
     NInferOutOfRange { option: String, value: String },
+    #[error(
+        "this NInfer build sizes its KV pool in bytes. Replace the {tokens}-token KV pool with auto or set --context-capacity to a byte size such as 8GiB"
+    )]
+    NInferBytePool { tokens: String },
     #[error("NInfer `--kv-capacity` ({capacity}) must be at least `--max-context` ({context})")]
     NInferKvTooSmall { capacity: u32, context: u32 },
     #[error("model `{model}` backend executable missing or not executable: {}", .program.display())]

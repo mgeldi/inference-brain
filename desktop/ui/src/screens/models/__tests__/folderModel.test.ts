@@ -9,7 +9,7 @@ import { folderGgufOf, nameOfPath, pickKindFor } from '../addModel';
 
 const SUPPORT = [
   { backend: 'llama-cpp', model_formats: ['gguf'] },
-  { backend: 'freetoken', model_formats: ['ftw_directory'] },
+  { backend: 'freetoken', model_formats: ['ftw_directory', 'hf_directory', 'gguf'] },
   { backend: 'vllm', model_formats: ['hf_directory'] },
   { backend: 'strata', model_formats: ['gguf_pack'] },
 ] as unknown as readonly FormatSupport[];
@@ -23,7 +23,9 @@ describe('a folder that holds a GGUF', () => {
   });
 
   it('gives an archived card of a folder engine a folder to choose, and every other one a file', () => {
-    expect(pickKindFor(SUPPORT, 'freetoken')).toBe('folder');
+    expect(pickKindFor(SUPPORT, 'freetoken', 'models/foo.ftw')).toBe('folder');
+    expect(pickKindFor(SUPPORT, 'freetoken', 'models/foo')).toBe('folder');
+    expect(pickKindFor(SUPPORT, 'freetoken', 'models/foo.gguf')).toBe('file');
     expect(pickKindFor(SUPPORT, 'vllm')).toBe('folder');
     expect(pickKindFor(SUPPORT, 'llama-cpp')).toBe('file');
     expect(pickKindFor(SUPPORT, 'strata')).toBe('file');

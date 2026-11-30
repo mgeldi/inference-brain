@@ -10,7 +10,7 @@ import { readsFormat, type FormatSupport } from '../models/addModel';
 export const GGUF = 'gguf';
 
 /** What "Choose" asks for: a GGUF file, a NInfer artifact, a `.basalt` file, or a model folder. */
-export type PickKind = 'gguf' | 'ninfer' | 'basalt' | 'folder';
+export type PickKind = 'gguf' | 'strata' | 'ninfer' | 'basalt' | 'folder';
 
 /** The format of an engine that reads only its own single pack file (Basalt). */
 export const BASALT_PACK = 'basalt_pack';
@@ -22,7 +22,8 @@ export const BASALT_PACK = 'basalt_pack';
  * (vLLM, FreeToken).
  */
 export function pickFor(product: { readonly support: readonly FormatSupport[] }, engine: string | null): PickKind {
-  if (engine === null || readsFormat(product.support, engine, GGUF) || needsPack(product, engine)) return 'gguf';
+  if (engine !== null && readsFormat(product.support, engine, 'strata_pack')) return 'strata';
+  if (engine === null || readsFormat(product.support, engine, GGUF) || readsFormat(product.support, engine, 'gguf_single') || needsPack(product, engine)) return 'gguf';
   if (readsFormat(product.support, engine, BASALT_PACK)) return 'basalt';
   return readsFormat(product.support, engine, 'ninfer_artifact') ? 'ninfer' : 'folder';
 }
@@ -47,6 +48,6 @@ export function unreadingEngine(product: ProductSnapshot, format: string = GGUF)
   const first = product.runtimes[0];
   if (first === undefined) return null;
   // A GGUF file added for an engine that packs it (Strata) is prepared when it is added.
-  const reads = (backend: string): boolean => readsFormat(product.support, backend, format) || (format === GGUF && needsPack(product, backend));
+  const reads = (backend: string): boolean => readsFormat(product.support, backend, format === 'strata' ? 'strata_pack' : format) || (format === GGUF && (needsPack(product, backend) || readsFormat(product.support, backend, 'gguf_single')));
   return product.runtimes.some((runtime) => reads(runtime.backend)) ? null : first.backend;
 }

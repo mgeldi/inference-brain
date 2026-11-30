@@ -32,11 +32,11 @@ async function snapshot(): Promise<ProductSnapshot> {
   return {
     ...product,
     runtimes: [
-      registration('llama-cpp', 'b12359', 'managed'),
+      registration('llama-cpp', 'b12774', 'managed'),
       registration('llama-cpp-old', 'b11000', 'managed'),
       registration('llama-cpp-own', 'own', 'adopted'),
-      registration('llama-cpp-adopted', 'b12359', 'adopted'),
-      registration('llama-cpp-lost', 'b12359', 'managed'),
+      registration('llama-cpp-adopted', 'b12774', 'adopted'),
+      registration('llama-cpp-lost', 'b12774', 'managed'),
       registration('ninfer-0.7.0', '0.7.0', 'adopted', 'ninfer'),
     ],
     catalog: { ...product.catalog, models: [] },
@@ -64,7 +64,7 @@ describe('the screen over what the shell writes', () => {
     expect(build(view, 'llama-cpp-old').verification).toBe('untested');
     expect(build(view, 'llama-cpp-own').verification).toBe('untested');
     expect(build(view, 'llama-cpp-adopted').verification).toBe('unverified');
-    // NInfer has a tested pin on Linux now (`64d10fb`, built from source): the owner's own 0.7.0 is another version of it.
+    // NInfer has a tested pin on Linux now (`22c225b`, built from source): the owner's own 0.7.0 is another version of it.
     expect(build(view, 'ninfer-0.7.0').verification).toBe('untested');
     expect(primaryOf(build(view, 'llama-cpp-own'), 'linux', false)).toEqual({ kind: 'test', reason: 'engines.reason.test' });
   });
@@ -83,14 +83,14 @@ describe('the screen over what the shell writes', () => {
     expect(on.offersEnabled).toBe(true);
     expect(on.offersAvailable).toBe(true);
     expect(build(on, 'llama-cpp').update).toMatchObject({ kind: 'offer', version: 'b11600' });
-    expect(build(on, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b12359' });
+    expect(build(on, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b12774' });
     expect(build(on, 'llama-cpp-own').update).toBeNull();
     expect(build(on, 'llama-cpp-adopted').update).toBeNull();
 
     const off = await viewOf('linux_offers_off');
     expect(off.offersEnabled).toBe(false);
     expect(build(off, 'llama-cpp').update).toBeNull();
-    expect(build(off, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b12359' });
+    expect(build(off, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b12774' });
   });
 
   it('knows the switch has nothing behind it when the product has no source of newer versions', async () => {
@@ -105,10 +105,10 @@ describe('the screen over what the shell writes', () => {
     if (vllm?.kind !== 'missing') throw new Error('no vLLM row');
     expect(vllm.guided?.steps.map((step) => step.done)).toEqual([true, true, false, false]);
     // The WSL2 route installs the Linux build and names its version; the native install has its own pin.
-    expect(vllm.guided?.command).toBe('pip install vllm==0.29.0');
-    expect(vllm.guided?.version).toBe('0.29.0');
+    expect(vllm.guided?.command).toBe('pip install vllm==0.34.0');
+    expect(vllm.guided?.version).toBe('0.34.0');
     expect(vllm.runsOn).toEqual(['CUDA 13.2']);
-    expect(vllm.pinned).toBe('0.33.0');
+    expect(vllm.pinned).toBe('0.34.0');
   });
 });
 

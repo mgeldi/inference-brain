@@ -114,7 +114,7 @@ fn fallback_readiness_requires_local_ninfer_artifact_even_with_model_ref() {
 }
 
 #[test]
-fn fallback_readiness_accepts_only_a_freetoken_directory() {
+fn fallback_readiness_accepts_freetoken_directories_and_gguf_files() {
     let temp = TempDir::new("daemon");
     let mut config = config_with_fake_server(&temp, &ready_script(&temp.join("fake.log")));
     config.settings.default_port = Port::from(8081);
@@ -137,8 +137,8 @@ fn fallback_readiness_accepts_only_a_freetoken_directory() {
 
     assert!(fallback_model_ready(&config));
     fs::remove_dir(&artifact).unwrap();
-    fs::write(&artifact, b"wrong artifact shape").unwrap();
-    assert!(!fallback_model_ready(&config));
+    fs::write(&artifact, b"GGUF fixture").unwrap();
+    assert!(fallback_model_ready(&config));
     fs::remove_file(&artifact).unwrap();
     assert!(!fallback_model_ready(&config));
 }

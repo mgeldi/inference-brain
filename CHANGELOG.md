@@ -6,9 +6,15 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
-- The Linux and Windows installers now use Basalt 0.5.5 and Strata 0.2.19
-  (Control and CUDA engine 0.1.65). Basalt reads existing v2 packs and adds support for
-  Inkling 2 Mini and Hy4-Flash. Strata's managed recipe installs its Qwen engine.
+- Engine installation and updates now offer llama.cpp b12774, Basalt 0.6.0,
+  PolyStrata 0.2.20-poly.6, vLLM 0.34.0 and FreeToken 0.2.3 (the Windows port is a beta).
+  Strata release 0.2.23 supplies Control 0.1.70 and the Qwen CUDA engine, version 0.1.69
+  on Linux and 0.1.70 on Windows. Edge0 uses 0.3.2 on Linux and 0.3.1 on Windows.
+  Linux NInfer builds revision `22c225b`. Windows NInfer uses port 0.9.1.
+- **Models → Add model → Hugging Face** lists released chat models by engine. Choosing a model
+  opens its repository and file for review before downloading. The Basalt choices include all
+  three Gemma 4 IT packs and ERNIE 5.5 Flash Preview. vLLM can register a supported model by
+  repository ID, and FreeToken accepts supported GGUF weights alongside its model directories.
 - The Basalt model editor and the public model list now show the context available to one
   request when multiple slots share the total. Saving an inactive model leaves the active
   model running, including when another client switches models while the editor is open.

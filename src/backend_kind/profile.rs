@@ -115,12 +115,12 @@ pub(super) const NINFER_PROFILE: EngineProfile = EngineProfile {
 };
 
 /// FreeToken runs without a card, and its acceleration is NVIDIA's (the support row). It reads an
-/// FTW model folder.
+/// model folder or a supported GGUF file.
 pub(super) const FREETOKEN_PROFILE: EngineProfile = EngineProfile {
     gpu: GpuNeed::Optional,
     vendors: &[GpuVendor::Nvidia],
     focus: ThroughputFocus::Frugal,
-    models: ModelFormat::Own,
+    models: ModelFormat::Gguf,
 };
 
 /// Strata keeps its weights in system memory and streams the experts a token needs (the capability

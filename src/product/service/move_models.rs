@@ -216,7 +216,7 @@ fn step(
     let Some(row) = config.models.iter().find(|row| row.key == key) else {
         return Ok(Step::Kept(KeptReason::Shadowed));
     };
-    if target.check(row).is_err() {
+    if target.check(row, &config.settings.model_dir).is_err() {
         return Ok(Step::Kept(KeptReason::CannotRead));
     }
     // A row only the user catalog defines has no row in this file to edit.

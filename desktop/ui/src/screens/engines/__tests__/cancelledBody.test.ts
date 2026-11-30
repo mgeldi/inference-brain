@@ -14,8 +14,8 @@ const archive: InstallPlan = { ...strataPlan('strata-0.9.2', '0.9.2', 'cuda13'),
 
 describe('the sentence under "Install of {engine} cancelled"', () => {
   it('says that nothing was kept for a build from source', () => {
-    expect(cancelledBody(sourceBuildPlan('edge0-0.3.0', 'edge0', '0.3.0'))).toBe('engines.toast.installCancelledBuildBody');
-    expect(cancelledBody(sourceBuildPlan('ninfer-64d10fb', 'ninfer', '64d10fb'))).toBe('engines.toast.installCancelledBuildBody');
+    expect(cancelledBody(sourceBuildPlan('edge0-0.3.2', 'edge0', '0.3.2'))).toBe('engines.toast.installCancelledBuildBody');
+    expect(cancelledBody(sourceBuildPlan('ninfer-22c225b', 'ninfer', '22c225b'))).toBe('engines.toast.installCancelledBuildBody');
   });
 
   it('keeps the sentence of a download for an archive and for several archives', () => {

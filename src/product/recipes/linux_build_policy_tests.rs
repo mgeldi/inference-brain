@@ -1,6 +1,6 @@
-//! The Linux build policy (docs/backend-installers.md, "Linux build policy") and the three Linux
-//! source recipes: where a maker publishes a Linux binary the setup installs that, and only Edge0,
-//! PolyStrata and NInfer are built from a pinned source on the PC, with the PC's own tools, which the
+//! The Linux build policy (docs/backend-installers.md, "Linux build policy") and the two Linux
+//! source recipes: where a maker publishes a Linux binary the setup installs that, and only Edge0
+//! and NInfer are built from a pinned source on the PC, with the PC's own tools, which the
 //! install judges before it downloads anything. Synthetic inventories only; nothing is fetched or
 //! compiled.
 use super::llama_build::TestPc;
@@ -10,7 +10,7 @@ use crate::product::ComputeCap;
 use crate::product::archive::validate_plan;
 use crate::product::types::{BuildNeeds, BuildStep, GpuDevice, HardwareInventory, ValidationCheck};
 
-const BUILT: [&str; 3] = ["edge0", "polystrata", "ninfer"];
+const BUILT: [&str; 2] = ["edge0", "ninfer"];
 
 fn card(name: &str, driver: &str, cap: ComputeCap) -> GpuDevice {
     GpuDevice {
@@ -34,7 +34,7 @@ fn pc(cards: Vec<GpuDevice>) -> TestPc {
         stack: GpuStack {
             vulkan_loader: true,
             vulkan_drivers: vec![GpuVendor::Nvidia],
-            ..GpuStack::default()
+            cuda_runtimes: vec![(13, CudaRuntime::Old)],
         },
     }
 }
@@ -78,9 +78,8 @@ fn each_engine_with_no_linux_binary_is_a_pinned_source_build_on_an_rtx_5090() {
     let pc = pc(vec![rtx_5090("580.95")]);
     // (backend, version, parts, steps, checks, the files its runtime must hold)
     let expected = [
-        ("edge0", "0.3.0", 4, 4, 3, 7),
-        ("polystrata", "0.1.45-poly.9", 3, 2, 1, 3),
-        ("ninfer", "64d10fb", 1, 2, 1, 1),
+        ("edge0", "0.3.2", 4, 4, 3, 7),
+        ("ninfer", "22c225b", 1, 2, 1, 3),
     ];
     for (backend, version, parts, steps, checks, files) in expected {
         let plan = linux(backend, &pc).unwrap_or_else(|error| panic!("{backend}: {error}"));
@@ -111,13 +110,13 @@ fn the_download_of_each_plan_is_the_sum_of_its_pinned_files() {
     // archive that holds the picture reader
     assert_eq!(
         bytes("edge0"),
-        Some(38_455_402 + 37_513_049 + 94_518_092 + 190_489_895)
+        Some(38_567_152 + 37_513_049 + 94_828_716 + 191_892_270)
     );
     assert_eq!(
         bytes("polystrata"),
-        Some(28_612_239 + 37_513_049 + 94_518_092)
+        Some(56_092_814 + 94_828_716 + 81_247_593)
     );
-    assert_eq!(bytes("ninfer"), Some(11_275_102));
+    assert_eq!(bytes("ninfer"), Some(14_036_646));
 }
 
 /// Whether a step argument would let CMake or a tool fetch something that no digest pins.
@@ -172,49 +171,73 @@ fn the_pins_are_the_commits_the_windows_and_gguf_pins_name() {
     };
     // Edge0 and PolyStrata build the commit of their Windows release; both Strata engines are
     // compiled against the ggml commit the product pins for gguf-py.
-    assert!(url("edge0", 0).ends_with("/bc2dc409d420097b4e864d511901180d7c2c6bac"));
-    assert!(url("polystrata", 0).ends_with("/83a7a33272413bf87b8d2742dc557c165e2cb2d2"));
-    for backend in ["edge0", "polystrata"] {
-        assert!(url(backend, 1).ends_with("/3cf03257f219afbe7334045ff7c6a06ac68c627d"));
-    }
-    assert!(url("ninfer", 0).ends_with("/64d10fbf9f8e6bfc79ab0570b94674c5b9997929"));
+    assert!(url("edge0", 0).ends_with("/64d30fd497b8d28602b4ec1870fcaee7d42c9375"));
+    assert!(url("edge0", 1).ends_with("/3cf03257f219afbe7334045ff7c6a06ac68c627d"));
+    assert!(url("ninfer", 0).ends_with("/22c225b6017d228ed21c9bf1464d3d9ff24b46de"));
 }
 
 #[test]
-fn both_strata_configure_steps_say_where_ggml_is() {
+fn edge0_configures_the_pinned_ggml_and_builds_only_the_two_programs() {
     let pc = pc(vec![rtx_5090("580.95")]);
-    for backend in ["edge0", "polystrata"] {
-        let plan = linux(backend, &pc).unwrap();
-        let steps = built(&plan).steps;
-        let configure = &steps[0];
-        let ggml = configure
+    let plan = linux("edge0", &pc).unwrap();
+    let steps = built(&plan).steps;
+    assert!(
+        steps[0]
             .args
             .iter()
-            .find(|argument| argument.starts_with("-DSTRATA_GGML_DIR="))
-            .unwrap_or_else(|| panic!("{backend} does not name -DSTRATA_GGML_DIR"));
-        assert!(ggml.contains("{work}/") && ggml.ends_with("third_party/llama.cpp"));
-        assert!(
-            configure
-                .args
-                .iter()
-                .any(|a| a == "-DCMAKE_CUDA_COMPILER={nvcc}")
-        );
-        // the only target built is the engine's: Edge0's default target fails on GCC 16
-        let targets: Vec<&str> = steps
+            .any(|a| a.ends_with("third_party/llama.cpp"))
+    );
+    assert!(
+        steps[0]
+            .args
             .iter()
-            .filter(|step| step.args.first().is_some_and(|first| first == "--build"))
-            .filter_map(|step| {
-                step.args
-                    .iter()
-                    .position(|a| a == "--target")
-                    .map(|at| step.args[at + 1].as_str())
-            })
-            .collect();
-        match backend {
-            "edge0" => assert_eq!(targets, ["strata", "edge0-infer"]),
-            _ => assert_eq!(targets, ["strata-poly"]),
-        }
-    }
+            .any(|a| a == "-DCMAKE_CUDA_COMPILER={nvcc}")
+    );
+    let targets: Vec<_> = steps
+        .iter()
+        .filter_map(|step| {
+            step.args
+                .windows(2)
+                .find(|args| args[0] == "--target")
+                .map(|args| args[1].as_str())
+        })
+        .collect();
+    assert_eq!(targets, ["strata", "edge0-infer"]);
+}
+
+#[test]
+fn polystrata_installs_the_cuda_13_release_and_its_matching_server_without_a_compiler() {
+    let mut pc = pc(vec![rtx_5090("580.95")]);
+    let plan = linux("polystrata", &pc).unwrap();
+    validate_plan(&plan).unwrap();
+    let InstallSource::Archives {
+        parts,
+        required_files,
+        executable,
+        ..
+    } = plan.source
+    else {
+        panic!("PolyStrata ships a Linux engine");
+    };
+    assert_eq!(parts.len(), 3);
+    assert!(
+        parts[1]
+            .url
+            .ends_with("/ce7010d6cd1e15e6defed027360fd49de9afb246")
+    );
+    assert!(parts[1].include.contains(&PathBuf::from("terminal/serve")));
+    assert_eq!(
+        parts[2].sha256,
+        "bff503d7faf7b9fe4d0ddf03024813a2cc40a66f3b5dffa96ee11a02b1dd4fec"
+    );
+    assert_eq!(parts[2].dest, PathBuf::from("engine-poly"));
+    assert_eq!(executable, PathBuf::from("python/bin/python3"));
+    assert!(required_files.contains(&PathBuf::from("terminal/serve/server.py")));
+    pc.stack.cuda_runtimes.clear();
+    assert!(matches!(
+        linux("polystrata", &pc),
+        Err(RecipeError::CudaEngine { .. })
+    ));
 }
 
 #[test]
@@ -283,48 +306,47 @@ fn ninfer_is_refused_on_an_rtx_5080_and_edge0_and_polystrata_are_not() {
 }
 
 #[test]
-fn both_strata_engines_are_built_for_every_card_they_support() {
-    for backend in ["edge0", "polystrata"] {
-        let architectures = |cards: Vec<GpuDevice>| {
-            let plan = linux(backend, &pc(cards)).unwrap();
-            let configure = &built(&plan).steps[0];
-            // never `native`, which compiles for every visible card, a GTX 1080 included
-            assert!(
-                configure
-                    .args
-                    .iter()
-                    .all(|argument| !argument.contains("native")),
-                "{backend}: {:?}",
-                configure.args
-            );
+fn edge0_is_built_for_every_card_it_supports() {
+    let backend = "edge0";
+    let architectures = |cards: Vec<GpuDevice>| {
+        let plan = linux(backend, &pc(cards)).unwrap();
+        let configure = &built(&plan).steps[0];
+        // never `native`, which compiles for every visible card, a GTX 1080 included
+        assert!(
             configure
                 .args
                 .iter()
-                .find_map(|argument| argument.strip_prefix("-DCMAKE_CUDA_ARCHITECTURES="))
-                .map(str::to_owned)
-                .expect("the configure step names the architectures")
-        };
-        let rtx_3090 = || card("NVIDIA GeForce RTX 3090", "580.95", ComputeCap::new(8, 6));
-        assert_eq!(architectures(vec![rtx_5090("580.95")]), "120", "{backend}");
-        assert_eq!(
-            architectures(vec![rtx_3090(), rtx_5090("580.95")]),
-            "86;120",
-            "{backend}"
+                .all(|argument| !argument.contains("native")),
+            "{backend}: {:?}",
+            configure.args
         );
-        assert_eq!(
-            architectures(vec![rtx_5090("580.95"), rtx_3090()]),
-            "86;120",
-            "{backend}"
-        );
-        assert_eq!(
-            architectures(vec![rtx_3090(), rtx_3090()]),
-            "86",
-            "{backend}"
-        );
-        // a card the recipe does not build for is left out of the list, not passed to CMake
-        let pascal = card("NVIDIA GeForce GTX 1080", "580.95", ComputeCap::new(6, 1));
-        assert_eq!(architectures(vec![pascal, rtx_3090()]), "86", "{backend}");
-    }
+        configure
+            .args
+            .iter()
+            .find_map(|argument| argument.strip_prefix("-DCMAKE_CUDA_ARCHITECTURES="))
+            .map(str::to_owned)
+            .expect("the configure step names the architectures")
+    };
+    let rtx_3090 = || card("NVIDIA GeForce RTX 3090", "580.95", ComputeCap::new(8, 6));
+    assert_eq!(architectures(vec![rtx_5090("580.95")]), "120", "{backend}");
+    assert_eq!(
+        architectures(vec![rtx_3090(), rtx_5090("580.95")]),
+        "86;120",
+        "{backend}"
+    );
+    assert_eq!(
+        architectures(vec![rtx_5090("580.95"), rtx_3090()]),
+        "86;120",
+        "{backend}"
+    );
+    assert_eq!(
+        architectures(vec![rtx_3090(), rtx_3090()]),
+        "86",
+        "{backend}"
+    );
+    // a card the recipe does not build for is left out of the list, not passed to CMake
+    let pascal = card("NVIDIA GeForce GTX 1080", "580.95", ComputeCap::new(6, 1));
+    assert_eq!(architectures(vec![pascal, rtx_3090()]), "86", "{backend}");
 }
 
 #[test]
@@ -333,23 +355,22 @@ fn a_card_of_capability_12_refuses_the_cuda_13_2_compilers_that_miscompile_for_i
         built(&linux(backend, &pc(cards)).unwrap()).needs.clone()
     };
     let ada = card("NVIDIA GeForce RTX 4090", "580.95", ComputeCap::new(8, 9));
-    for backend in ["edge0", "polystrata"] {
-        let blackwell = needs(backend, vec![rtx_5090("580.95")]);
-        let span = blackwell
-            .cuda_refused
-            .expect("a 12.0 card refuses the span");
-        assert_eq!(
-            (span.from.as_str(), span.below.as_str()),
-            ("13.2.0", "13.2.86")
-        );
-        let older = needs(backend, vec![ada.clone()]);
-        assert!(older.cuda_refused.is_none(), "{backend}");
-        assert!(older.libraries.is_empty(), "{backend}");
-        assert_eq!(
-            (older.cmake.as_str(), older.cuda.as_str()),
-            ("3.24", "13.0")
-        );
-    }
+    let backend = "edge0";
+    let blackwell = needs(backend, vec![rtx_5090("580.95")]);
+    let span = blackwell
+        .cuda_refused
+        .expect("a 12.0 card refuses the span");
+    assert_eq!(
+        (span.from.as_str(), span.below.as_str()),
+        ("13.2.0", "13.2.86")
+    );
+    let older = needs(backend, vec![ada]);
+    assert!(older.cuda_refused.is_none(), "{backend}");
+    assert!(older.libraries.is_empty(), "{backend}");
+    assert_eq!(
+        (older.cmake.as_str(), older.cuda.as_str()),
+        ("3.24", "13.0")
+    );
     // NInfer is built for the one card of that class
     let ninfer = needs("ninfer", vec![rtx_5090("580.95")]);
     assert!(ninfer.cuda_refused.is_some());
@@ -377,6 +398,7 @@ fn ninfer_names_the_libraries_its_build_asks_pkg_config_for() {
             ("libavcodec", None),
             ("libavutil", None),
             ("libswscale", None),
+            ("libjpeg", None),
             ("libcurl", Some("7.85")),
         ]
     );
@@ -413,17 +435,17 @@ fn the_plans_publish_the_tree_the_adapters_expect() {
             "edge0 does not publish {path}"
         );
     }
-    let (poly, program) = outputs("polystrata");
-    assert_eq!(program, std::path::Path::new("python/bin/python3"));
-    for path in ["engine-poly/strata-poly", "serve", "python"] {
-        assert!(
-            poly.iter().any(|to| to == path),
-            "polystrata does not publish {path}"
-        );
-    }
     let (ninfer, program) = outputs("ninfer");
     assert_eq!(program, std::path::Path::new("bin/ninfer-serve"));
-    assert!(ninfer.iter().any(|to| to == "bin/ninfer-serve"));
+    assert_eq!(
+        ninfer,
+        [
+            "bin/ninfer-serve",
+            "lib",
+            "bin/ninfer-cli-schema.cpp",
+            "LICENSE"
+        ]
+    );
 }
 
 #[test]
@@ -452,7 +474,7 @@ fn a_plan_says_what_the_pc_must_have_and_what_the_build_costs() {
 }
 
 #[test]
-fn nothing_but_these_three_is_built_from_source_on_linux() {
+fn nothing_but_these_two_is_built_from_source_on_linux() {
     let pc = pc(vec![rtx_5090("615.78.08")]);
     for kind in BackendKind::ALL {
         let name = kind.as_str();

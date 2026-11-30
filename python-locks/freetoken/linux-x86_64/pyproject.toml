@@ -3,7 +3,7 @@
 name = "ib-lock-freetoken"
 version = "0"
 requires-python = ">=3.10,<3.14"
-dependencies = ["freetoken[accel]==0.1.3"]
+dependencies = ["freetoken[accel]==0.2.3"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

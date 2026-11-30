@@ -22,7 +22,7 @@ use crate::launch::argv::filter_options;
 use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const PYTHON_ENTRYPOINT: &str = include_str!("polystrata_adapter.py");
 const SEED_OPTION: &str = "--expert-profile-seed";
@@ -80,12 +80,26 @@ impl EngineAdapter for PolyStrataAdapter {
         else {
             return typed;
         };
+        let terminal = server_root(root);
         PassedOn {
-            row: Some(with_resolved_seed(&input.model.args, root)),
-            preset: Some(with_resolved_seed(input.preset(), root)),
-            request: Some(with_resolved_seed(&input.request.extra_args, root)),
+            row: Some(with_resolved_seed(&input.model.args, &terminal)),
+            preset: Some(with_resolved_seed(input.preset(), &terminal)),
+            request: Some(with_resolved_seed(&input.request.extra_args, &terminal)),
             ..typed
         }
+    }
+}
+
+/// PolyStrata 0.2 packages the server and its data under `terminal/`; older trees keep them at the root.
+pub(crate) fn has_terminal_directory(runtime: &Path) -> bool {
+    runtime.join("terminal/serve/server.py").is_file()
+}
+
+fn server_root(runtime: &Path) -> PathBuf {
+    if has_terminal_directory(runtime) {
+        runtime.join("terminal")
+    } else {
+        runtime.to_path_buf()
     }
 }
 
@@ -141,6 +155,7 @@ fn build_command(
     required_value("PolyStrata", &values, "--tokenizer")?;
     let launch = strata_launch("PolyStrata", config, model, request)?;
     let root = launch.root;
+    let terminal = server_root(root);
     let learned_profile = config
         .settings
         .prompt_cache_dir
@@ -150,8 +165,8 @@ fn build_command(
     push_path_options(
         &mut args,
         [
-            ("--runtime-dir", root.to_path_buf()),
-            ("--server-script", root.join("serve/server.py")),
+            ("--runtime-dir", terminal.clone()),
+            ("--server-script", terminal.join("serve/server.py")),
             ("--engine-exe", root.join(ENGINE)),
             ("--expert-profile", learned_profile),
             ("--model", config.settings.model_dir.join(&model.file)),
@@ -160,7 +175,7 @@ fn build_command(
     push_server_identity(&mut args, &launch, context);
     // A relative seed is the checkout's own file; the adapter copies it, never edits it.
     if let Some(seed) = values.get(SEED_OPTION) {
-        args.extend([SEED_OPTION.into(), resolved_seed(root, seed)]);
+        args.extend([SEED_OPTION.into(), resolved_seed(&terminal, seed)]);
     }
     // The seed is passed once and resolved rather than twice and raw.
     args.extend(filter_options(&policy, &[SEED_OPTION]));
@@ -278,6 +293,26 @@ mod tests {
 
     fn value<'a>(args: &'a [String], name: &str) -> &'a str {
         &args.windows(2).find(|pair| pair[0] == name).unwrap()[1]
+    }
+
+    #[test]
+    fn nested_terminal_supplies_the_server_and_seed_beside_the_release_engine() {
+        let f = Fixture::new();
+        let runtime = f.root.join("runtime");
+        let terminal = runtime.join("terminal");
+        std::fs::create_dir(&terminal).unwrap();
+        for directory in ["serve", "tools", "data"] {
+            std::fs::rename(runtime.join(directory), terminal.join(directory)).unwrap();
+        }
+        let command = build_command(&f.config, &f.request).unwrap();
+        for (option, path) in [
+            ("--runtime-dir", terminal.clone()),
+            ("--server-script", terminal.join("serve/server.py")),
+            (super::SEED_OPTION, terminal.join(SEED)),
+            ("--engine-exe", runtime.join(ENGINE)),
+        ] {
+            assert_eq!(std::path::Path::new(value(&command.args, option)), path);
+        }
     }
 
     #[test]

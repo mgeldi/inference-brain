@@ -98,6 +98,7 @@ const IGNORED_VALUES: &[&str] = &[
     "--served-model-name",
     "--request-log-jsonl",
     "--log-stats-interval-ms",
+    "--stats-interval",
     "--temp",
     "--temperature",
     "--top-k",

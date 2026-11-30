@@ -223,3 +223,29 @@ fn a_model_of_another_task_names_it() {
     assert_eq!(answer["repos"][0]["task"], Value::Null);
     assert_eq!(answer["repos"][1]["task"], "text-to-speech");
 }
+
+#[test]
+fn a_full_repository_opens_its_native_models_without_filtering_by_gguf_or_guessing_their_fit() {
+    let (body, digest) = weights(64);
+    let mut info = repo_info(&digest, 64, Some("apache-2.0"), false);
+    info["likes"] = 23.into();
+    info["siblings"] = serde_json::json!([
+        { "rfilename": "Widget.basalt", "size": 64, "lfs": {"size": 64, "sha256": digest } },
+        { "rfilename": "Widget.ninfer", "size": 65, "lfs": {"size": 65, "sha256": digest } }
+    ]);
+    let hub = FakeHub::start(
+        vec![(REPO, info)],
+        serde_json::json!([]),
+        Serving::Whole(body),
+    );
+    let fixture = Fixture::at(&hub);
+    fixture.set_gpu("Widget GPU", 24_576);
+    let answer = search(&fixture, REPO);
+    let hit = &answer["repos"][0];
+    assert_eq!(hub.requests().len(), 1);
+    assert_eq!(hit["repo"], REPO);
+    assert_eq!(hit["likes"], 23);
+    assert_eq!(hit["fit"], Value::Null);
+    assert_eq!(hit["files"][0]["path"], "Widget.basalt");
+    assert_eq!(hit["files"][1]["path"], "Widget.ninfer");
+}

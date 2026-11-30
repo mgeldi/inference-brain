@@ -46,11 +46,26 @@ fn a_gguf_engine_gets_the_file_and_a_folder_engine_is_refused_naming_it() {
     let folder = temp.join("folder");
     let resolved = with_folder_model(draft("llama-cpp", &folder)).expect("llama.cpp reads it");
     assert_eq!(resolved.artifact, gguf);
-    let refused = with_folder_model(draft("freetoken", &folder)).expect_err("FreeToken does not");
+    assert_eq!(
+        with_folder_model(draft("freetoken", &folder))
+            .unwrap()
+            .artifact,
+        gguf
+    );
+    let refused =
+        with_folder_model(draft("vllm", &folder)).expect_err("vLLM needs its weights folder");
     assert!(matches!(refused, ProductError::ModelFolderHoldsGguf { .. }));
     assert_eq!(
         refused.job_result().expect("a code")["error_code"],
         "model_folder_holds_gguf"
+    );
+    let metadata = temp.write("converted/source_metadata.gguf", WHOLE_GGUF);
+    let converted = metadata.parent().unwrap();
+    assert_eq!(
+        with_folder_model(draft("freetoken", converted))
+            .unwrap()
+            .artifact,
+        converted
     );
     let hf = temp.join("hf");
     temp.write("hf/config.json", "{}");

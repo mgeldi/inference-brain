@@ -100,6 +100,9 @@ fn build_command(
     model: &ModelConfig,
     typed: &TypedRow,
 ) -> Result<LaunchCommand, LaunchError> {
+    if super::strata_inkling::row(&model.args) {
+        return super::strata_inkling::command(config, request, model, typed);
+    }
     let context = model.context;
     let preset_args = resolve_preset(config, request)?;
     let spec = BackendKind::Strata.spec();

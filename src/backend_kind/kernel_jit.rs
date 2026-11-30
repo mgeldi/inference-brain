@@ -39,15 +39,14 @@ pub struct KernelJit {
     pub cache: Option<&'static KernelCache>,
 }
 
-/// The prebuilt kernels of one pinned engine version and the rule that names those a model needs.
-/// The rule is tied to the pin: a runtime whose `pin` folder is not there is not the version the
-/// rule was read from, and what it needs is unknown.
+/// The prebuilt kernels and their naming rule for the listed engine versions.
+/// Other versions have unknown requirements.
 #[derive(Debug, PartialEq, Eq)]
 pub struct KernelCache {
     /// The folder of the Python packages, relative to the folder of the engine's program.
     pub site_packages: &'static str,
-    /// A folder of `site_packages` that exists only in the pinned version.
-    pub pin: &'static str,
+    /// Metadata folders of versions that use these same kernel names.
+    pub pins: &'static [&'static str],
     /// The folder of `site_packages` that holds one folder per prebuilt kernel.
     pub dir: &'static str,
     /// The `architectures[0]` of a model `kernels` is confirmed for (dense, one KV group).
@@ -98,7 +97,10 @@ impl KernelFamily {
 
 const FREETOKEN_CACHE: KernelCache = KernelCache {
     site_packages: "Lib/site-packages",
-    pin: "freetoken-0.2.2+g9866a699f.dist-info",
+    pins: &[
+        "freetoken-0.2.3+g5d1655d72.dist-info",
+        "freetoken-0.2.2+g9866a699f.dist-info",
+    ],
     dir: "freetoken_kernel_cache/jit_cache",
     architectures: &[
         "LlamaForCausalLM",
@@ -169,7 +171,7 @@ mod tests {
 
     #[test]
     fn the_pin_is_the_version_the_installer_locks() {
-        let version = FREETOKEN_CACHE.pin.trim_start_matches("freetoken-");
+        let version = FREETOKEN_CACHE.pins[0].trim_start_matches("freetoken-");
         let version = version.trim_end_matches(".dist-info");
         let locks = include_str!("../product/recipes/python_lock_data.rs");
         assert!(locks.contains(&format!("requirement: \"freetoken=={version}\"")));

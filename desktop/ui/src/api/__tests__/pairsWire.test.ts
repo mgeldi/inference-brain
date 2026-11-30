@@ -235,7 +235,7 @@ describe('the lists of the fixture', () => {
     const here = withPairs(ready.product, '');
     expect(here.pairs.lists[0]?.top?.engine_installed).toBe('0.1.57');
     expect(here.pairs.lists[0]?.top?.engine_installed).toBe(ready.product.runtimes.find((runtime) => runtime.backend === 'strata')?.version);
-    expect(here.pairs.lists[0]?.by_engine?.find((group) => group.backend === 'llama-cpp')?.top.engine_installed).toBe('b12359');
+    expect(here.pairs.lists[0]?.by_engine?.find((group) => group.backend === 'llama-cpp')?.top.engine_installed).toBe('b12774');
     const empty = await loadScenario('empty');
     expect(withPairs(empty.product, '').pairs.lists[0]?.top?.engine_installed).toBeNull();
   });

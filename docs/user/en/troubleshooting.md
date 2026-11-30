@@ -12,7 +12,7 @@ Nothing is lost when the app closes, the network drops or you cancel an engine i
 - **A one-button setup** keeps the files that came in whole. On **Models**, "Suitable for this PC",
   press **"Continue"** for that model.
 - **An engine install** keeps a download that was cut off; installing again continues where it stopped.
-  An engine that is built on this PC (Edge0, PolyStrata and NInfer on Linux) does not keep a file that came
+  An engine that is built on this PC (Edge0 and NInfer on Linux) does not keep a file that came
   in whole, so a cancel or a failure while it is being built downloads the source again.
 - **"Cancel setup"** is different: it deletes what was newly downloaded on purpose.
 
@@ -88,7 +88,7 @@ without "Remove …"; the setup does not offer such a card as a choice:
 - "Does not start like this: Strata needs the model prepared. …": a Strata card without its pack,
   for example from an older version. **"Finish setup"** on the card prepares it (a few seconds for the
   GSQ-RCO files); then it starts.
-- "Does not start: Strata runs only Qwen3.8 Flash Next models; this file is another model (…)":
+- "Does not start: Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model (…)":
   Strata cannot run the file at all (a gpt-oss file an older version let through, for example).
   **"Add with llama.cpp"** makes it a model of llama.cpp, or **"Remove …"** takes the card away.
   Where llama.cpp is not installed yet the card offers **"Set up llama.cpp"**, which opens Engines;
@@ -160,7 +160,7 @@ The message names the cause and the next step, for example:
 - "The NVIDIA driver … is too old for Strata. It needs … or newer. Update the driver and try again."
 - "A model runs on this engine right now. Stop the model, then install again."
 
-On Linux, Edge0, PolyStrata and NInfer are built on this PC ([how that works](engines.md#engines-that-are-built-on-this-pc-linux)).
+On Linux, Edge0 and NInfer are built on this PC ([how that works](engines.md#engines-that-are-built-on-this-pc-linux)).
 The first four messages below come before anything is downloaded and name what to fix; the app
 installs no compiler or CUDA Toolkit, so fix it with the system's package manager and press
 "Install" again:
@@ -171,7 +171,7 @@ installs no compiler or CUDA Toolkit, so fix it with the system's package manage
   `nvcc` is also looked for in `$CUDA_HOME/bin`, `$CUDA_PATH/bin` and below `/usr/local` and `/opt`
   (`cuda`, `cuda-13.4`), because the background service often has no `/opt/cuda/bin` in its `PATH`.
 - "CMake 3.22.1 is too old to build this engine. Version 3.24 or newer is needed. Update it and try
-  again." The tool and its version are named; Edge0 and PolyStrata need CMake 3.24, NInfer 3.28 and a
+  again." The tool and its version are named; Edge0 needs CMake 3.24, NInfer 3.28 and a
   CUDA Toolkit 13.1.
 - "The CUDA compiler nvcc 13.2.51 on this PC produces faulty code for RTX 50 series cards. Update the
   CUDA Toolkit to one whose nvcc is 13.2.86 or newer and try again." The number after "nvcc" is the

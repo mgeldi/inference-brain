@@ -50,3 +50,25 @@ fn the_example_renders_the_tested_single_slot_flash_default_and_dense_fallback()
         );
     }
 }
+
+#[test]
+fn basalt_06_packs_render_their_native_cache_and_image_settings() {
+    let root = TempDir::new("basalt-release-rows");
+    let mut config = parse_config(EXAMPLE).unwrap();
+    config.settings.model_dir = root.join("models");
+    isolate_cache_dirs(&mut config, &root);
+    for (key, image) in [
+        ("gemma4-12b", false),
+        ("gemma4-26b-a4b", true),
+        ("gemma4-31b", true),
+        ("ernie55-flash", false),
+    ] {
+        let command = build_command(&config, &request(key, "balanced", None, &[])).unwrap();
+        assert_eq!(command.backend, crate::backend_kind::BackendKind::Basalt);
+        assert_eq!(last_stated_value(&command.args, "--kv"), Some("fp8"));
+        assert_eq!(
+            last_stated_value(&command.args, "--vision"),
+            image.then_some("dynamic")
+        );
+    }
+}

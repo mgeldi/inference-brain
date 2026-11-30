@@ -15,7 +15,7 @@ abgebrochen wird:
 - **Eine Einrichtung mit einem Knopf** behält die Dateien, die vollständig ankamen. Unter
   **Modelle**, „Passend für diesen PC“, bei diesem Modell **„Fortsetzen“** drücken.
 - **Eine Engine-Installation** behält einen abgebrochenen Download; eine neue Installation macht dort
-  weiter. Eine Engine, die auf diesem PC gebaut wird (Edge0, PolyStrata und NInfer unter Linux), behält
+  weiter. Eine Engine, die auf diesem PC gebaut wird (Edge0 und NInfer unter Linux), behält
   keine Datei, die ganz angekommen ist: Nach einem Abbruch oder Fehler während des Bauens wird der
   Quellcode neu heruntergeladen.
 - **„Einrichtung abbrechen“** ist etwas anderes: Es löscht absichtlich, was neu heruntergeladen
@@ -99,7 +99,7 @@ zur Auswahl an:
 - „Startet so nicht: Strata braucht das Modell vorbereitet. …“: eine Strata-Karte ohne ihr Pack,
   etwa aus einer älteren Version. **„Einrichtung abschließen“** auf der Karte bereitet es vor (bei
   den GSQ-RCO-Dateien einige Sekunden); danach startet sie.
-- „Startet nicht: Strata führt nur Qwen3.8-Flash-Next-Modelle aus; diese Datei ist ein anderes Modell
+- „Startet nicht: Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell
   (…)“: Strata kann die Datei gar nicht ausführen (etwa eine gpt-oss-Datei, die eine ältere Version
   zuließ). **„Mit llama.cpp hinzufügen“** macht sie zu einem Modell von llama.cpp, oder
   **„Entfernen …“** nimmt die Karte weg. Ist llama.cpp noch nicht installiert, steht dort
@@ -175,7 +175,7 @@ Die Meldung nennt Ursache und nächsten Schritt, zum Beispiel:
   es erneut versuchen.“
 - „Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.“
 
-Unter Linux werden Edge0, PolyStrata und NInfer auf diesem PC gebaut ([so funktioniert das](engines.md#engines-die-auf-diesem-pc-gebaut-werden-linux)).
+Unter Linux werden Edge0 und NInfer auf diesem PC gebaut ([so funktioniert das](engines.md#engines-die-auf-diesem-pc-gebaut-werden-linux)).
 Die ersten vier Meldungen unten kommen, bevor etwas heruntergeladen wird, und nennen, was zu beheben
 ist; die App installiert weder Compiler noch CUDA Toolkit, also mit der Paketverwaltung des Systems
 beheben und „Installieren“ erneut drücken:
@@ -187,8 +187,8 @@ beheben und „Installieren“ erneut drücken:
   `/usr/local` und `/opt` gesucht (`cuda`, `cuda-13.4`), weil im `PATH` des Hintergrunddienstes oft
   `/opt/cuda/bin` fehlt.
 - „CMake 3.22.1 ist zu alt, um diese Engine zu bauen. Nötig ist Version 3.24 oder neuer. Aktualisieren
-  und es erneut versuchen.“ Das Werkzeug und seine Version stehen in der Meldung; Edge0 und PolyStrata
-  brauchen CMake 3.24, NInfer 3.28 und ein CUDA Toolkit 13.1.
+  und es erneut versuchen.“ Das Werkzeug und seine Version stehen in der Meldung; Edge0
+  braucht CMake 3.24, NInfer 3.28 und ein CUDA Toolkit 13.1.
 - „Der CUDA-Compiler nvcc 13.2.51 auf diesem PC erzeugt für Karten der RTX-50-Serie fehlerhaften Code.
   Das CUDA Toolkit auf eine Version aktualisieren, deren nvcc 13.2.86 oder neuer ist, und es erneut
   versuchen.“ Die Zahl hinter „nvcc“ ist die Build-Nummer des Compilers (`nvcc --version` zeigt sie hinter

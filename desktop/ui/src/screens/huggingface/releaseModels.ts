@@ -1,0 +1,132 @@
+// Released chat models with a published artifact the engine can load. Selecting one opens the
+// live Hub listing, where the product reads the current file size, checksum, and licence.
+import type { ModelDraft, RuntimeRegistration } from '../../api/types';
+
+export interface ReleaseModel {
+  readonly label: string;
+  readonly repo: string;
+  readonly file: string;
+  readonly defaults?: Pick<ModelDraft, 'context' | 'fields'>;
+}
+
+interface ReleaseGroup {
+  readonly backend: string;
+  readonly name: string;
+  readonly version: string;
+  readonly windowsVersion?: string;
+  readonly linuxOnly?: boolean;
+  readonly models: readonly ReleaseModel[];
+}
+
+// These are the launch settings of the published Basalt packs in examples/basalt.models.toml.
+function basaltDefaults(vision: boolean): Pick<ModelDraft, 'context' | 'fields'> {
+  return {
+    context: 8192,
+    fields: {
+      kv: 'fp8',
+      args: vision ? ['--kv', 'fp8', '--vision', 'dynamic'] : ['--kv', 'fp8'],
+      capabilities: vision ? ['reasoning', 'vision'] : ['reasoning'],
+    },
+  };
+}
+
+export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
+  {
+    backend: 'basalt', name: 'Basalt', version: '0.6.0',
+    models: [
+      { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', defaults: basaltDefaults(false) },
+      { label: 'Gemma 4 26B A4B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', defaults: basaltDefaults(true) },
+      { label: 'Gemma 4 31B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-31B-it-NVFP4-F8.basalt', defaults: basaltDefaults(true) },
+      { label: 'ERNIE 5.5 Flash Preview · MXFP4', repo: 'florian862-art/ERNIE-5.5-Flash-Preview-Basalt', file: 'ERNIE-5.5-Flash-Preview-MXFP4.basalt', defaults: basaltDefaults(false) },
+    ],
+  },
+  {
+    backend: 'llama-cpp', name: 'llama.cpp', version: 'b12774',
+    models: [
+      { label: 'Domyn Edge 4B SFT', repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF', file: 'Domyn-Edge-SFT.Q4_K_M.gguf' },
+      { label: 'Hy4 Flash', repo: 'Xylolabs/Hy4-flash-GGUF', file: 'Hy4-flash-Q4_K_M-00001-of-00002.gguf' },
+      { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
+      { label: 'Inkling 2 Small', repo: 'unsloth/Inkling-2-Small-GGUF', file: 'UD-Q4_K_XL/Inkling-2-Small-UD-Q4_K_XL-00001-of-00009.gguf' },
+      { label: 'MiniMax M3.1 Flash', repo: 'unsloth/MiniMax-M3.1-Flash-GGUF', file: 'UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00001-of-00007.gguf' },
+      { label: 'Raon 1 Mini Preview', repo: 'KRAFTON/Raon-1-mini-preview-gguf', file: 'raon-1-mini-preview-Q4_K_M.gguf' },
+      { label: 'Ripple 65B Preview', repo: 'AtomicChat/Ripple-65B-Preview-GGUF', file: 'Ripple-65B-Preview-Q4_K_M.gguf' },
+      { label: 'ZAYA1 8B', repo: '1bit-MONSTER/ZAYA1-8B-GGUF', file: 'zaya1-8b-Q4_K_M.gguf' },
+    ],
+  },
+  {
+    backend: 'strata', name: 'Strata', version: '0.1.69', windowsVersion: '0.1.70',
+    models: [
+      { label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
+      { label: 'Inkling 2 Mini · SQ-15', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-15.strata' },
+      { label: 'Inkling 2 Mini · SQ-20 v2', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQv2-20.strata' },
+      { label: 'Inkling 2 Mini · GSQ-RCO IQ3_S', repo: 'ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF', file: 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf' },
+      { label: 'Inkling 2 Mini · UD-Q4_K_XL', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
+    ],
+  },
+  {
+    backend: 'ninfer', name: 'NInfer', version: '22c225b', linuxOnly: true,
+    models: [
+      { label: 'Inkling 2 Mini', repo: 'neroued/Inkling-2-Mini-NInfer', file: 'inkling2_mini.ninfer' },
+    ],
+  },
+  {
+    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.6',
+    models: [
+      { label: 'Groot 19B A3B', repo: 'bartowski/GrootTeam_Groot-19B-A3B-261023-GGUF', file: 'GrootTeam_Groot-19B-A3B-261023-Q4_K_M.gguf' },
+      { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
+    ],
+  },
+  {
+    backend: 'freetoken', name: 'FreeToken', version: '0.2.3', windowsVersion: '0.2.3+g5d1655d72',
+    models: [
+      { label: 'Flint · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', file: 'flint-nvfp4.gguf' },
+      { label: 'Gemma 4 E2B IT', repo: 'unsloth/gemma-4-E2B-it-GGUF', file: 'gemma-4-E2B-it-Q4_K_M.gguf' },
+      { label: 'Gemma 4 E4B IT', repo: 'unsloth/gemma-4-E4B-it-GGUF', file: 'gemma-4-E4B-it-Q4_K_M.gguf' },
+    ],
+  },
+];
+
+export interface ReleaseChoice extends ReleaseModel {
+  readonly backend: string;
+  readonly version: string;
+  readonly group: string;
+}
+
+export function releaseChoices(os: string | undefined, engine: string | null): ReleaseChoice[] {
+  return RELEASE_GROUPS.filter((group) => (!group.linuxOnly || os === 'linux') && (engine === null || group.backend === engine)).flatMap((group) => {
+    const version = (os === 'windows' ? group.windowsVersion : undefined) ?? group.version;
+    return group.models.map((model) => ({ ...model, backend: group.backend, version, group: group.name + ' ' + version }));
+  });
+}
+
+/** Build numbers and stable semantic releases can be ordered. Source revisions only match by identity. */
+function releaseNumber(version: string): number[] | null {
+  const build = /^b(\d+)$/u.exec(version);
+  if (build !== null) return [Number(build[1])];
+  const stable = /^(\d+)\.(\d+)\.(\d+)(?:-poly\.(\d+))?(?:\+[a-zA-Z0-9.-]+)?$/u.exec(version);
+  return stable === null ? null : [Number(stable[1]), Number(stable[2]), Number(stable[3]), Number(stable[4] ?? 0)];
+}
+
+function includesRelease(version: string, minimum: string): boolean {
+  if (version === minimum) return true;
+  const installed = releaseNumber(version);
+  const needed = releaseNumber(minimum);
+  if (needed === null || installed?.length !== needed.length) return false;
+  for (const [i, part] of needed.entries()) {
+    const difference = (installed[i] ?? 0) - part;
+    if (difference !== 0) return difference > 0;
+  }
+  return true;
+}
+
+/** Prefer the release whose files were checked when another version is installed alongside it. */
+export function releaseRuntimes(runtimes: readonly RuntimeRegistration[], choice: ReleaseChoice): RuntimeRegistration[] {
+  const compatible = runtimes.filter((runtime) => runtime.backend === choice.backend && includesRelease(runtime.version, choice.version));
+  return compatible.sort((a, b) => Number(b.version === choice.version) - Number(a.version === choice.version));
+}
+
+/** Apply a pack's settings only to the matching backend and published repository/file pair. */
+export function releaseDefaults(backend: string, repo: string | undefined, file: string) {
+  const group = RELEASE_GROUPS.find((candidate) => candidate.backend === backend);
+  return group?.models.find((model) => model.repo === repo && model.file === file)?.defaults;
+}

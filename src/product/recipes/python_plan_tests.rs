@@ -50,7 +50,7 @@ fn a_plan_is_named_by_the_engine_and_its_version_like_every_other_build() {
     // bracketed note ("(isolated Python environment)") used to become that name.
     let tmp = TempDir::new("python-plan-label");
     let interpreter = tmp.write("python3.12", b"x");
-    for (backend, label) in [("freetoken", "FreeToken 0.1.3"), ("vllm", "vLLM 0.29.0")] {
+    for (backend, label) in [("freetoken", "FreeToken 0.2.3"), ("vllm", "vLLM 0.34.0")] {
         let plan = plan(backend, interpreter.to_str().unwrap()).unwrap();
         assert_eq!(plan.label, label, "{backend}");
         assert!(!plan.label.contains('('), "{backend}: {}", plan.label);
@@ -62,8 +62,8 @@ fn the_pins_are_versions_that_exist_on_the_package_index() {
     // Checked against the index when the lock was written (`scripts/generate-python-locks.py`,
     // which resolves the pin and fails when it does not exist); this pins the values so a change
     // of either needs a deliberate edit of both.
-    assert_eq!(python_lock::pinned_version("freetoken"), Some("0.1.3"));
-    assert_eq!(python_lock::pinned_version("vllm"), Some("0.29.0"));
+    assert_eq!(python_lock::pinned_version("freetoken"), Some("0.2.3"));
+    assert_eq!(python_lock::pinned_version("vllm"), Some("0.34.0"));
 }
 
 #[test]
@@ -88,7 +88,7 @@ fn the_plan_says_in_plain_words_where_the_bytes_come_from_and_where_they_go() {
     assert_eq!(
         plan.requirements,
         [
-            "Python 3.10 to 3.13 must be installed on this PC.",
+            "Python 3.11 to 3.14 must be installed on this PC.",
             "The install downloads the engine and the NVIDIA libraries it needs from the Python package index (PyPI). That is several gigabytes.",
             "The engine gets its own Python environment in Inference Brain’s data folder; your own Python stays as it is.",
         ]
@@ -125,14 +125,13 @@ fn the_notes_are_plain() {
             ["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."]
         );
     }
-    // The three engines built on the PC say what the PC needs and what the build costs; the window
+    // The engines built on the PC say what the PC needs and what the build costs; the window
     // words each of these lines by its exact text (`noteWords`).
     let building = "Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.";
     let tools = "The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them.";
     let rtx = "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.";
-    for backend in ["edge0", "polystrata"] {
-        assert_eq!(row(backend).requirements, [rtx, tools], "{backend}");
-    }
+    assert_eq!(row("edge0").requirements, [rtx, tools]);
+    assert_eq!(row("polystrata").requirements, [notes::POLY_LINUX]);
     assert_eq!(
         row("edge0").limitations[1..],
         [
@@ -140,12 +139,12 @@ fn the_notes_are_plain() {
             building
         ]
     );
-    assert_eq!(row("polystrata").limitations[1..], [building]);
+    assert!(row("polystrata").limitations[1..].is_empty());
     assert_eq!(
         row("ninfer").requirements,
         [
             "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
-            "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them.",
+            "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this PC. Inference Brain installs none of them.",
         ]
     );
     assert_eq!(

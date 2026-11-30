@@ -7,10 +7,13 @@
 // rule and the size rules are the library's (`src/product/service/hf/`) and it enforces them again
 // whatever the window does; the window only says them first, in words, and does not offer a
 // download it knows will be refused.
+import { releaseDefaults } from './releaseModels';
+import strataInklingPins from '../../../../../assets/strata-inkling-models.txt?raw';
+import freeTokenArchitectures from '../../../../../assets/freetoken-gguf-architectures.txt?raw';
 import type { FolderFit, HubFile, ModelFolder, RepoHit, SearchHits } from '../../api/huggingface';
 import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
-import { DEFAULT_CONTEXT, draftOf, nameFrom, runtimeFor, type FormatSupport } from '../models/addModel';
+import { DEFAULT_CONTEXT, draftOf, nameFrom, readsFormat, type FormatSupport } from '../models/addModel';
 import { BYTES_PER_GIB } from '../../lib/size';
 
 /** The last path component, lower case: how a suggestion's file name is compared with a listing. */
@@ -49,7 +52,8 @@ export function repoOf(hits: SearchHits, id: string): RepoHit | null {
 /** The file of `repo` whose path or last component is `wanted`, else `null`. */
 export function fileOf(repo: RepoHit, wanted: string): HubFile | null {
   const name = leaf(wanted);
-  return modelFiles(repo).find((file) => file.path === wanted || leaf(file.path) === name) ?? null;
+  const files = modelFiles(repo);
+  return files.find((file) => file.path === wanted) ?? files.find((file) => leaf(file.path) === name) ?? null;
 }
 
 const WINDOWS_DRIVE = /^[A-Za-z]:\//;
@@ -96,16 +100,30 @@ export function isOnThisPc(models: readonly CardFile[], repo: string, file: HubF
 
 /** The quantisation of a file in words a person knows, else the file's own name. */
 export function quantOf(file: HubFile): string {
-  return file.quant ?? file.path.replace(/\.gguf$/i, '');
+  return file.quant ?? file.path.replace(/\.(?:gguf|basalt|ninfer|strata)$/i, '');
 }
 
 /** What stops a download of `file` before it starts; `null` when nothing does. */
-export type Block = 'noEngine' | 'noLicence' | 'noChecksum' | 'strataOther' | 'strataOwnPath';
+const INKLING_FILES = new Map(strataInklingPins.trim().split(/\r?\n/).map((line) => {
+  const [name, bytes, digest] = line.split(' ');
+  return [name, { bytes: Number(bytes), digest }] as const;
+}));
+
+export function strataInklingFile(file: HubFile | null): boolean {
+  if (file === null) return false;
+  const pin = INKLING_FILES.get(file.path.split('/').at(-1));
+  return pin?.bytes === file.bytes && pin.digest === file.sha256;
+}
+
+const FREETOKEN_GGUF = new Set(freeTokenArchitectures.trim().split(/\r?\n/));
+export type Block = 'freetokenArchitecture' | 'noEngine' | 'noLicence' | 'noChecksum' | 'strataOther' | 'strataOwnPath' | 'strataInklingFile';
 
 export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
+  freetokenArchitecture: 'models.fit.freetokenArchitecture',
   noEngine: 'hf.block.noEngine',
   noLicence: 'hf.block.noLicence',
   noChecksum: 'hf.block.noChecksum',
+  strataInklingFile: 'hf.block.strataInklingFile',
   strataOther: 'hf.block.strataOther',
   strataOwnPath: 'hf.block.strataOwnPath',
 };
@@ -123,6 +141,7 @@ const STRATA_OWN_PATH = 'qwen35moe';
  */
 export function strataBlockOf(repo: RepoHit, engine: string | null): Block | null {
   if (engine !== 'strata' || repo.architecture === null) return null;
+  if (repo.architecture === 'inkling2_loop') return null;
   if (repo.architecture === STRATA_ARCHITECTURE) return null;
   return repo.architecture === STRATA_OWN_PATH ? 'strataOwnPath' : 'strataOther';
 }
@@ -142,6 +161,10 @@ export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean,
   if (repo.licence === null || repo.licence.trim() === '') return 'noLicence';
   if (file !== null && (file.sha256 === null || file.sha256 === '')) return 'noChecksum';
   if (!hasEngine) return 'noEngine';
+  if (engine === 'freetoken' && repo.architecture && !FREETOKEN_GGUF.has(repo.architecture)) return 'freetokenArchitecture';
+  if (engine === 'strata' && file !== null && (repo.architecture?.startsWith('inkling2') || /inkling|\.strata$/i.test(file.path))) {
+    return strataInklingFile(file) ? null : 'strataInklingFile';
+  }
   return strataBlockOf(repo, engine);
 }
 
@@ -295,6 +318,7 @@ export interface RegisterInput {
   /** The engine the person chose for the file, `null` for the first that reads it. */
   readonly engine?: string | null;
   readonly path: string;
+  readonly file?: string;
   readonly repo: string;
   readonly runtimes: readonly RuntimeRegistration[];
   readonly support: readonly FormatSupport[];
@@ -305,13 +329,16 @@ export interface RegisterInput {
  * The runtime a downloaded file is added to: the one of the engine the person chose (the wizard's
  * engine step, Strata among them, which packs the file when it is added), else the first that reads it.
  */
-function runtimeOf(file: string, input: { readonly runtimes: readonly RuntimeRegistration[]; readonly support: readonly FormatSupport[]; readonly engine?: string | null }): string {
-  const chosen = input.engine == null ? undefined : input.runtimes.find((runtime) => runtime.backend === input.engine);
-  return chosen?.id ?? runtimeFor(file, input.runtimes, input.support) ?? '';
+export function runtimeOf(file: string, input: { readonly runtimes: readonly Pick<RuntimeRegistration, 'id' | 'backend'>[]; readonly support: readonly FormatSupport[]; readonly engine?: string | null }): string {
+  const suffix = file.toLowerCase().split('.').at(-1);
+  const formats = suffix === 'strata' ? ['strata_pack'] : suffix === 'basalt' ? ['basalt_pack'] : suffix === 'ninfer' ? ['ninfer_artifact'] : ['gguf', 'gguf_single', 'gguf_pack'];
+  const installed = input.runtimes.filter((r) => input.engine == null || input.engine === r.backend);
+  return installed.find((r) => formats.some((format) => readsFormat(input.support, r.backend, format)))?.id ?? '';
 }
 
 /** What the row of a download needs: the file as the hub names it, the engines and the keys that are taken. */
 export interface AddInput {
+  readonly repo?: string;
   /** The engine the person chose for the file, `null` for the first that reads it. */
   readonly engine?: string | null;
   /** The file's path inside the repository, as the listing names it. */
@@ -331,7 +358,8 @@ export function addDraft(input: AddInput): DownloadAdd | null {
   const runtimeId = runtimeOf(input.file, input);
   const draft = draftOf({ path: input.file, name, runtimeId, context: DEFAULT_CONTEXT }, input.runtimes, input.taken);
   if (draft === null) return null;
-  return { key: draft.key, display_name: draft.display_name, backend: draft.backend, runtime_id: draft.runtime_id, context: draft.context, fields: {} };
+  const defaults = releaseDefaults(draft.backend, input.repo, input.file);
+  return { key: draft.key, display_name: draft.display_name, backend: draft.backend, runtime_id: draft.runtime_id, context: defaults?.context ?? draft.context, fields: defaults?.fields ?? {} };
 }
 
 /** The draft of `register_model` for a downloaded file: its own name, this repository, in place. */
@@ -340,7 +368,7 @@ export function registerDraft(input: RegisterInput): ModelDraft | null {
   const runtimeId = runtimeOf(input.path, input);
   const form = { path: input.path, name, runtimeId, context: DEFAULT_CONTEXT };
   const draft = draftOf(form, input.runtimes, input.taken);
-  return draft === null ? null : { ...draft, model_ref: input.repo };
+  return draft === null ? null : { ...draft, model_ref: input.repo, ...releaseDefaults(draft.backend, input.repo, input.file ?? '') };
 }
 
 // --- how a repository sits on this PC ---------------------------------------------------------------

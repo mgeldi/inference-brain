@@ -464,6 +464,8 @@ pub enum ModelFormat {
     FtwDirectory,
     /// A GGUF file with the compatible pack, the MTP files, the tokenizer and the expert profile (Strata).
     GgufPack,
+    /// An Inkling 2 Mini native Strata weight pack.
+    StrataPack,
     /// A single GGUF file (split shards allowed) with its tokenizer (PolyStrata).
     GgufSingle,
     /// A released Edge0 model folder, used as provided (Edge0).
@@ -481,6 +483,7 @@ impl ModelFormat {
             Self::HfDirectory => "hf_directory",
             Self::NinferArtifact => "ninfer_artifact",
             Self::FtwDirectory => "ftw_directory",
+            Self::StrataPack => "strata_pack",
             Self::GgufPack => "gguf_pack",
             Self::GgufSingle => "gguf_single",
             Self::Edge0Folder => "edge0_folder",

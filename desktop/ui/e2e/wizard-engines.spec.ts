@@ -74,11 +74,11 @@ test.describe('every engine is a card, in the library order', () => {
 
   test('each card says how the engine gets onto the PC', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
-    // A Linux PC installs all eight: Edge0, PolyStrata and NInfer are built on it from pinned source, Basalt comes from its archive.
+    // A Linux PC installs all eight: Edge0 and NInfer are built on it from pinned source, Basalt comes from its archive.
     await expect(page.locator('[data-route="automatic"]')).toHaveCount(8);
     await expect(page.locator('[data-route="adopt"]')).toHaveCount(0);
     await expect(card(page, 'llama-cpp').getByText('Installs automatically')).toBeVisible();
-    await expect(card(page, 'llama-cpp').getByText('Tested version b12359')).toBeVisible();
+    await expect(card(page, 'llama-cpp').getByText('Tested version b12774')).toBeVisible();
     await expect(card(page, 'strata').getByText('Installs automatically')).toBeVisible();
     await expect(card(page, 'strata').getByText('Tested version 0.9.2')).toBeVisible();
     for (const backend of ['polystrata', 'edge0', 'ninfer']) await expect(card(page, backend).getByText('Installs automatically')).toBeVisible();
@@ -111,7 +111,7 @@ test.describe('the primary button follows the route of the chosen card', () => {
     await openEngineStep(page, 'scenario=empty&lang=en');
     // Strata installs by itself on this PC and is the first of the ranking.
     await expect(primary(page)).toHaveText('Install and continue');
-    // PolyStrata is built on a Linux PC, so it installs; it is adopted where the product has no recipe for it.
+    // PolyStrata has a Linux archive, so it installs; it is adopted where the product has no recipe for it.
     await card(page, 'polystrata').click();
     await expect(primary(page)).toHaveText('Install and continue');
     await sayAdopt(page, ['polystrata']);
@@ -224,7 +224,7 @@ test.describe('the recommendation follows the machine and the measurements', () 
     // A whole rate is written whole, a build the product does not install says so, and an engine has its name.
     await expect(page.locator('[data-why="llama-cpp"]')).toContainText('Fastest in a measurement: 130 tokens per second (version b12000)');
     await expect(page.locator('[data-note="llama-cpp"]')).toContainText('The measurement used another version of the engine than the one used here');
-    await expect(page.locator('[data-why="strata"]')).toContainText('In a measurement slower than llama.cpp: 100 tokens per second (version 0.1.65)');
+    await expect(page.locator('[data-why="strata"]')).toContainText('In a measurement slower than llama.cpp: 100 tokens per second (version 0.1.69)');
     await expect(page.getByText(/The order follows measurements where there are some/)).toBeVisible();
     await expect(primary(page)).toHaveText('Install and continue');
     await settled(page);
@@ -265,7 +265,7 @@ test.describe('the recommendation follows the machine and the measurements', () 
     await card(page, 'strata').click();
     await sayRanking(page, 'nvidia_linux_llama_pinned_build_slower');
     await expect(card(page, 'strata')).toBeChecked();
-    await expect(page.locator('[data-why="llama-cpp"]')).toContainText('In a measurement slower than Strata: 60 tokens per second (version b12359)');
+    await expect(page.locator('[data-why="llama-cpp"]')).toContainText('In a measurement slower than Strata: 60 tokens per second (version b12774)');
     await expect(page.locator('[data-note="llama-cpp"]')).toHaveCount(0);
   });
 

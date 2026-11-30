@@ -137,3 +137,21 @@ fn a_folder_fault_names_the_missing_member() {
     let body = fault(&hf).expect_err("vllm").job_result().expect("a code");
     assert_eq!(body["member"], "config.json");
 }
+
+#[test]
+fn freetokens_gguf_registry_accepts_new_families_and_refuses_an_unregistered_header() {
+    let temp = crate::testkit::TempDir::new("freetoken-gguf");
+    for architecture in ["gemma4", "deepseek41", "flint", "ricursive", "unregistered"] {
+        let header = crate::testkit::gguf::Gguf::new()
+            .string("general.architecture", architecture)
+            .bytes();
+        let mut row = draft("freetoken", json!({}));
+        row.artifact = temp.write(format!("{architecture}.gguf"), header);
+        if architecture == "unregistered" {
+            let error = fault(&row).expect_err("the pinned reader has no loader");
+            assert_eq!(error.job_result().unwrap()["architecture"], architecture);
+        } else {
+            assert!(fault(&row).is_ok(), "{architecture}");
+        }
+    }
+}

@@ -96,6 +96,29 @@ async function judge(page: Page, name: string, theme: Theme, lang: Lang): Promis
 }
 
 test.describe('add a model, from Hugging Face', () => {
+  test('a released model opens its exact file and uses the matching local engine', async ({ page }) => {
+    const panel = await openHub(page, 'scenario=ready&lang=en&hf=fast');
+    await panel.getByRole('combobox', { name: 'Models by engine release' }).click();
+    await page.getByRole('option', { name: 'Domyn Edge 4B SFT' }).click();
+    await expect(panel.getByRole('radio', { checked: true })).toContainText('Domyn-Edge-SFT.Q4_K_M.gguf');
+    expect(await sentOf(page, 'download_model')).toHaveLength(0);
+    await download(panel).click();
+    await expect.poll(() => sentOf(page, 'download_model')).toMatchObject([{
+      repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF',
+      file: 'Domyn-Edge-SFT.Q4_K_M.gguf',
+      add: { backend: 'llama-cpp', runtime_id: 'llama-cpp-b12774' },
+    }]);
+  });
+
+  test('a Basalt release choice opens its pack and asks for Basalt when the PC has another engine', async ({ page }) => {
+    const panel = await openHub(page, 'scenario=ready&lang=en&hf=fast');
+    await panel.getByRole('combobox', { name: 'Models by engine release' }).click();
+    await page.getByRole('option', { name: 'Gemma 4 26B A4B IT · NVFP4/FP8' }).click();
+    await expect(panel.getByRole('radio', { checked: true })).toContainText('Gemma-4-26B-A4B-it-NVFP4-F8.basalt');
+    await expect(panel.getByText(/install or update Basalt 0.6.0/u)).toBeVisible();
+    await expect(download(panel)).toBeDisabled();
+  });
+
   test('search_is_explicit_and_never_runs_on_typing_without_enter', async ({ page, baseURL }) => {
     const seen = await watch(page, baseURL ?? '');
     const panel = await openHub(page, 'scenario=ready&lang=en&hf=fast');

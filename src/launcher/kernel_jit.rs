@@ -148,7 +148,7 @@ fn refusal(
         .ok()??;
     let config = std::fs::read(Path::new(model).join("config.json")).ok()?;
     let packages = command.program.parent()?.join(cache.site_packages);
-    if !packages.join(cache.pin).is_dir() {
+    if !cache.pins.iter().any(|pin| packages.join(pin).is_dir()) {
         return None;
     }
     let directory = packages.join(cache.dir);
@@ -268,7 +268,7 @@ mod tests {
 
     const CACHE: KernelCache = KernelCache {
         site_packages: "Lib/site-packages",
-        pin: "pin.dist-info",
+        pins: &["pin.dist-info"],
         dir: "cache",
         architectures: &["Qwen3ForCausalLM"],
         dtypes: &["bfloat16"],

@@ -108,7 +108,7 @@ impl ProductService {
 
     /// The recipe for `backend`. Without a named build, the build of llama.cpp follows this PC: its
     /// cards from the inventory the service holds, and the libraries found on disk now — the scan
-    /// of the libraries runs only for that backend, the others do not read the PC's libraries.
+    /// also checks the host's CUDA 13 libraries for PolyStrata on Linux.
     fn find_install_plan(&self, backend: &str, variant: Option<&str>) -> ActionResult {
         let stack = stack_for(backend, recipes::GpuStack::read);
         self.find_install_plan_with(backend, variant, &stack)
@@ -248,12 +248,16 @@ impl ProductService {
     fn remove_model(&self, pin: &CatalogBinding, key: &str, delete_artifact: bool) -> ActionResult {
         let mut operation = self.begin(pin)?;
         let current = operation.text()?;
-        let owned = OwnedFiles::of(&current, key);
         let candidate = catalog::remove_model(&current, key)?;
+        let owned = if delete_artifact {
+            Some(OwnedFiles::of(&current, key).ok_or(ProductError::ArtifactPathUnknown)?)
+        } else {
+            None
+        };
         operation.save(&candidate)?;
         let mut result = json!({"removed": key, "artifact_deleted": delete_artifact});
-        if delete_artifact {
-            let removed = owned.ok_or(ProductError::ArtifactPathUnknown)?.delete()?;
+        if let Some(owned) = owned {
+            let removed = owned.delete()?;
             if let (Some(result), Value::Object(files)) = (result.as_object_mut(), removed.value())
             {
                 result.extend(files);
@@ -344,6 +348,9 @@ pub(super) fn registered_artifact(text: &str, key: &str) -> Option<PathBuf> {
         .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))?
         .get("file")?
         .as_str()?;
+    if file.trim().is_empty() {
+        return None;
+    }
     let artifact = PathBuf::from(file);
     Some(if artifact.is_absolute() {
         artifact
@@ -385,13 +392,14 @@ pub(super) fn holder_of_file(text: &str, artifact: &Path, key: &str) -> Option<S
 }
 
 /// The libraries of the PC as the plan of `backend` reads them: `read` scans them for llama.cpp,
-/// whose build follows them; no other engine looks at them, so none of those pays for the scan.
+/// and for PolyStrata's host-linked Linux binary.
 pub(super) fn stack_for(
     backend: &str,
     read: impl FnOnce() -> recipes::GpuStack,
 ) -> recipes::GpuStack {
     match backend.parse::<BackendKind>() {
         Ok(BackendKind::LlamaCpp) => read(),
+        Ok(BackendKind::PolyStrata) if cfg!(target_os = "linux") => read(),
         _ => recipes::GpuStack::default(),
     }
 }

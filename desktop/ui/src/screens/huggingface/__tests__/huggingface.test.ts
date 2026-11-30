@@ -20,6 +20,7 @@ import {
   modelFiles,
   percentOf,
   registerDraft,
+  runtimeOf,
   repoFit,
   repoOf,
   runningDownload,
@@ -73,6 +74,27 @@ function job(change: Partial<JobSnapshot>): JobSnapshot {
     ...change,
   };
 }
+
+describe('Strata native model selection', () => {
+  it('accepts the released Strata Mini files by checksum and keeps Inkling Small available on llama.cpp alone', async () => {
+    const base = await repo('acme-labs/Aster-35B-A3B-GGUF');
+    const model = must(base.files[0]);
+    const mini = { ...model, path: 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf', bytes: 11425259648,
+      sha256: '8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb' };
+    const small = { ...mini, path: 'Inkling-2-Small-Q4_K_M.gguf' };
+    expect(blockOf({ ...base, architecture: 'inkling2_loop' }, mini, true, 'strata')).toBeNull();
+    expect(blockOf({ ...base, architecture: 'inkling2_loop' }, { ...mini, sha256: 'b'.repeat(64) }, true, 'strata')).toBe('strataInklingFile');
+    expect(blockOf({ ...base, architecture: 'inkling2' }, small, true, 'strata')).toBe('strataInklingFile');
+    expect(blockOf({ ...base, architecture: 'inkling2' }, small, true, 'llama-cpp')).toBeNull();
+  });
+  it('routes native Inkling packs only to the installed Strata runtime', () => {
+    const native = 'Inkling-2-Mini-SQv2-20.strata';
+    const support = [{ backend: 'strata', model_formats: ['gguf_pack', 'strata_pack'] }, { backend: 'llama-cpp', model_formats: ['gguf'] }];
+    const runtimes = [{ id: 'llama', backend: 'llama-cpp' }, { id: 'strata', backend: 'strata' }];
+    expect(runtimeOf(native, { runtimes, support })).toBe('strata');
+    expect(runtimeOf(native, { runtimes: runtimes.slice(0, 1), support })).toBe('');
+  });
+});
 
 describe('a search answer reads the way the library writes it', () => {
   it('takes the documents of search.rs: snake_case roles, an optional fit, and a note for a repository that would not answer', () => {
@@ -383,4 +405,15 @@ describe('the fixture hub plays the library’s refusals and its stages', () => 
     expect(jobs.get(badId)?.error).toContain('the file was deleted and nothing was written to the models folder');
     expect(seen).toEqual(['complete', 'verifying']);
   });
+});
+
+it('uses only the matching installed engine for a native Hub file', async () => {
+  const product = await machine();
+  const base = must(product.runtimes[0]);
+  const runtimes = ['llama-cpp', 'basalt', 'ninfer'].map((backend) => ({ ...base, id: backend, backend }));
+  const input = { runtimes, support: product.support };
+  expect(runtimeOf('Widget.basalt', input)).toBe('basalt');
+  expect(runtimeOf('Widget.ninfer', input)).toBe('ninfer');
+  expect(runtimeOf('Widget.basalt', { ...input, engine: 'llama-cpp' })).toBe('');
+  expect(runtimeOf('Widget.gguf', { ...input, engine: 'basalt' })).toBe('');
 });

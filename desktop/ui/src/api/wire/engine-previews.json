@@ -1380,7 +1380,7 @@
           ],
           "value": "2",
           "source": "raw",
-          "takes": "a whole number from 1 to 8",
+          "takes": "a whole number from 1 to 64",
           "gate": {
             "state": "set_by_raw",
             "arg": "--parallel"

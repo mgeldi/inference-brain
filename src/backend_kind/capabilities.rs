@@ -72,6 +72,7 @@ pub struct HttpShutdown {
 pub enum ArtifactPolicy {
     RequiredFile,
     RequiredDirectory,
+    DirectoryOrGguf,
     RemoteOrFile,
 }
 
@@ -79,7 +80,16 @@ impl ArtifactPolicy {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::RequiredFile | Self::RemoteOrFile => "file",
-            Self::RequiredDirectory => "directory",
+            Self::RequiredDirectory | Self::DirectoryOrGguf => "directory",
+        }
+    }
+
+    /// What a missing artifact of this name would be, for the preflight's diagnostic.
+    pub(crate) fn kind_for(self, path: &std::path::Path) -> &'static str {
+        if self == Self::DirectoryOrGguf && path.extension().is_some_and(|ext| ext == "gguf") {
+            "file"
+        } else {
+            self.as_str()
         }
     }
 
@@ -91,6 +101,10 @@ impl ArtifactPolicy {
         match self {
             Self::RequiredFile => path.is_file(),
             Self::RequiredDirectory => path.is_dir(),
+            Self::DirectoryOrGguf => {
+                path.is_dir()
+                    || (path.extension().is_some_and(|ext| ext == "gguf") && path.is_file())
+            }
             Self::RemoteOrFile => match model_ref {
                 Some(reference) if !artifacts::is_local_reference(reference) => true,
                 Some(reference) => {
@@ -214,6 +228,19 @@ const POLICY_SHARED_POOL: &str = "shared_pool";
 const POLICY_REPLICATED: &str = "replicated";
 
 impl SlotContext {
+    /// The newer Basalt server names its cache mode explicitly. A missing switch identifies
+    /// the older divided-context command.
+    pub(crate) fn per_request_pool(self, args: &[String]) -> Option<bool> {
+        if !matches!(self, Self::SplitOrReplicated { .. }) {
+            return None;
+        }
+        args.iter().rev().find_map(|arg| match arg.as_str() {
+            super::basalt::KV_POOL => Some(true),
+            super::basalt::NO_KV_POOL => Some(false),
+            _ => None,
+        })
+    }
+
     /// Split budget in a typed catalog row. Where the engine also takes a full-context switch,
     /// its raw row arguments follow the typed slot count on the command line.
     pub(crate) fn split_factor(self, typed: u32, args: &[String]) -> u32 {
@@ -720,8 +747,8 @@ const NINFER_CAPABILITIES: BackendCapabilities = BackendCapabilities {
 /// (`tests/fixtures/telemetry/ninfer-v29.jsonl`) is synthetic until a real capture exists. Below
 /// 28 the same number can mean different fields on the two lines, and there is no fixture of 22,
 /// 26 or 28 (both lines wrote 28), so they stay refused: a changed wire contract must not silently
-/// corrupt prices.
-const NINFER_LOG_SCHEMAS: &[u64] = &[20, 21, 23, 24, 25, 27, 29];
+/// corrupt prices. The current upstream schema (33) retains the consumed fields of 29.
+const NINFER_LOG_SCHEMAS: &[u64] = &[20, 21, 23, 24, 25, 27, 29, 33];
 
 pub(super) static NINFER_SPEC: EngineSpec = EngineSpec {
     kind: BackendKind::NInfer,
@@ -773,7 +800,7 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     single_slot_flags: &[],
     runtime_written_options: &[],
     prompt_cache_writeback: false,
-    artifact_policy: ArtifactPolicy::RequiredDirectory,
+    artifact_policy: ArtifactPolicy::DirectoryOrGguf,
     artifact_arguments: artifacts::FREETOKEN,
     context_probe: false,
     restart_modes: false,
@@ -790,7 +817,7 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     rope_original_fixed: None,
 };
 
-/// The FreeToken options that are knobs, as its `argparse` CLI reads them (0.1.3): `--flag value`
+/// The FreeToken options that are knobs, as its `argparse` CLI reads them (0.2.3): `--flag value`
 /// or `--flag=value`, the last occurrence counting. A deprecated alias that maps to the same
 /// option is a spelling of its field. `--gpu` is not a row: it is a host setting
 /// (`HostSettings::gpu`) that the adapter fills in when the launch carries none.
@@ -827,7 +854,7 @@ const FREETOKEN_KNOBS: &[KnobDecl] = &[
         )
     },
     // `--moe-backend` is the deprecated spelling of the same option. The choices are those of the
-    // pinned package (0.1.3); a newer strategy is for the engine to accept.
+    // pinned package (0.2.3); a newer strategy is for the engine to accept.
     KnobDecl::new(
         Knob::Placement,
         "moe_strategy",
@@ -1225,7 +1252,7 @@ mod tests {
     }
 
     #[test]
-    fn freetoken_declares_strict_directory_and_http_contracts() {
+    fn freetoken_declares_its_local_artifacts_and_http_contract() {
         let capabilities = BackendKind::FreeToken.capabilities();
         let readiness = BackendKind::FreeToken.spec().readiness.http().unwrap();
 
@@ -1233,7 +1260,7 @@ mod tests {
         assert_eq!(BackendKind::FreeToken.default_runtime_id(), "freetoken");
         assert_eq!(
             capabilities.artifact_policy,
-            ArtifactPolicy::RequiredDirectory
+            ArtifactPolicy::DirectoryOrGguf
         );
         assert_eq!(capabilities.artifact_policy.as_str(), "directory");
         assert_eq!(readiness.path, "/health");
@@ -1285,7 +1312,7 @@ mod tests {
     }
 
     #[test]
-    fn artifact_policy_preserves_files_and_accepts_only_directories_for_freetoken() {
+    fn artifact_policies_accept_the_shapes_their_engines_read() {
         let root = crate::testkit::TempDir::new("backend-artifacts");
         let file = root.write("model.gguf", b"model");
         let directory = root.join("model.ftw");
@@ -1299,7 +1326,9 @@ mod tests {
         assert!(BackendKind::Vllm.artifact_available(Some("org/model"), &missing));
         assert!(!BackendKind::Vllm.artifact_available(None, &missing));
         assert!(BackendKind::FreeToken.artifact_available(None, &directory));
-        assert!(!BackendKind::FreeToken.artifact_available(None, &file));
+        assert!(BackendKind::FreeToken.artifact_available(None, &file));
+        let wrong = root.write("tokens.bin", b"model");
+        assert!(!BackendKind::FreeToken.artifact_available(None, &wrong));
         assert!(!BackendKind::FreeToken.artifact_available(None, &missing));
     }
 

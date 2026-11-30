@@ -35,8 +35,8 @@ describe('F1: a Strata row of a file Strata does not run', () => {
     const gptOss = item('strata_cannot_run', { reason: 'architecture', architecture: 'gpt-oss' }, 'strata', ['llama', 'remove']);
     expect(actionOf(gptOss, IDLE)).toEqual({ kind: 'fault' });
     for (const [language, words] of [
-      ['de', 'Strata führt nur Qwen3.8-Flash-Next-Modelle aus'],
-      ['en', 'Strata runs only Qwen3.8 Flash Next models'],
+      ['de', 'Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle'],
+      ['en', 'Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models'],
     ] as const) {
       const label = verdictOf(gptOss, createI18n(language)).label;
       expect(label).toContain(words);
@@ -186,10 +186,10 @@ describe('N1: a fault’s sentence names exactly the ways its place shows as but
     const fault: CardFault = { kind: 'strata', reason: 'architecture', architecture: 'gpt-oss' };
     expect(faultWaysOf(fault, { llama: false, pair: false, remove: true })).toEqual(['engine', 'remove']);
     expect(faultSentence(fault, 'Strata', createI18n('de'), ['engine', 'remove'])).toBe(
-      'Startet nicht: Strata führt nur Qwen3.8-Flash-Next-Modelle aus; diese Datei ist ein anderes Modell (gpt-oss). Unter „Engines“ llama.cpp einrichten und die Datei dann mit llama.cpp hinzufügen oder die Karte entfernen',
+      'Startet nicht: Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell (gpt-oss). Unter „Engines“ llama.cpp einrichten und die Datei dann mit llama.cpp hinzufügen oder die Karte entfernen',
     );
     expect(faultSentence(fault, 'Strata', createI18n('en'), ['llama', 'remove'])).toBe(
-      'Does not start: Strata runs only Qwen3.8 Flash Next models; this file is another model (gpt-oss). Add it with llama.cpp or remove the card',
+      'Does not start: Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model (gpt-oss). Add it with llama.cpp or remove the card',
     );
   });
 

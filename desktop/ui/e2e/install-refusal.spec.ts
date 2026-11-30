@@ -136,7 +136,7 @@ test.describe('a second press while the first is in flight does nothing', () => 
     await page.goto('/?scenario=ready&lang=en#/engines');
     await ready(page);
     await page.locator('[data-row="missing:vllm"]').getByRole('button', { name: 'Install', exact: true }).click();
-    await expect(dialog(page)).toContainText('Install vLLM 0.29.0');
+    await expect(dialog(page)).toContainText('Install vLLM 0.34.0');
     const confirm = dialog(page).getByRole('button', { name: 'Install', exact: true });
     await expect(confirm).toBeEnabled();
 
@@ -145,9 +145,9 @@ test.describe('a second press while the first is in flight does nothing', () => 
       button.click();
     });
 
-    await expect(toasts(page)).toContainText('vLLM 0.29.0 is installed', { timeout: 10_000 });
+    await expect(toasts(page)).toContainText('vLLM 0.34.0 is installed', { timeout: 10_000 });
     expect(await installs(page)).toBe(1);
-    await expect(toasts(page).getByText('vLLM 0.29.0 is installed')).toHaveCount(1);
+    await expect(toasts(page).getByText('vLLM 0.34.0 is installed')).toHaveCount(1);
   });
 
   test('an install refused on the Engines screen says it plainly there too', async ({ page }) => {

@@ -672,7 +672,8 @@ fn the_row_of_a_polystrata_gguf_names_the_folder_the_tool_wrote() {
         &python,
         "#!/bin/sh\nmkdir -p \"$8/tokenizer\" && touch \"$8/tokenizer/vocab.json\"\n",
     );
-    temp.write("runtime/tools/strata_tokenizer.py", b"# a tool\n");
+    temp.write("runtime/terminal/serve/server.py", b"# a server\n");
+    temp.write("runtime/terminal/tools/strata_tokenizer.py", b"# a tool\n");
     let service = service_with(&temp, registration(&temp, "polystrata", python));
     let job = service.inner.jobs.create("add", temp.join("job.log"));
     let draft = added(

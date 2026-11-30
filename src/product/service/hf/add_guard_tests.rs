@@ -406,3 +406,23 @@ fn a_validator_that_refuses_leaves_the_catalog_as_it_was_and_the_file_where_it_i
     assert_eq!(catalog_text(&fixture), before, "byte for byte as it was");
     assert!(staged_parts(&fixture.service.inner.paths).is_empty());
 }
+
+#[test]
+fn a_native_pack_for_the_wrong_runtime_stops_before_the_download() {
+    let (hub, digest) = served();
+    let fixture = Fixture::at(&hub);
+    with_engine(&fixture);
+    for file in ["Synthetic.basalt", "Synthetic.ninfer"] {
+        let result = fixture.run(ProductAction::DownloadModel {
+            repo: REPO.to_owned(),
+            file: file.to_owned(),
+            expected_sha256: digest.clone(),
+            add: Some(row("demo")),
+        });
+        assert!(matches!(
+            result,
+            Err(ProductError::EngineCannotReadModel { .. })
+        ));
+    }
+    assert!(hub.requests().is_empty());
+}

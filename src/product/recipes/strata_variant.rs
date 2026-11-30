@@ -18,8 +18,8 @@
 //! driver that cannot report a capability is told to update) or a card below 6.0. A figure that
 //! could not be read is a refusal as well; it is never guessed.
 //!
-//! The archs and floors are the pins of the engine release the recipe installs (v0.2.19, engine
-//! 0.1.65), so a new release changes the two lists below and the table of the tests, nothing
+//! The archs and floors are the pins of the engine release the recipe installs (v0.2.23, Qwen engine
+//! 0.1.69 on Linux and 0.1.70 on Windows), so a new release changes the two lists below and the table of the tests, nothing
 //! else. `strata update` is the fallback for a card this function refuses.
 
 use crate::product::{ComputeCap, DriverVersion};

@@ -899,7 +899,7 @@
      "key": "aster-35b-a3b",
      "display_name": "Aster 35B-A3B",
      "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b12359",
+     "runtime_id": "llama-cpp-b12774",
      "artifact": "~/models/aster-35b-a3b/aster-35b-a3b.gguf",
      "model_ref": "acme-labs/Aster-35B-A3B-GGUF",
      "context": 262144,
@@ -929,7 +929,7 @@
      "key": "cinder-27b-awq",
      "display_name": "Cinder 27B",
      "backend": "vllm",
-     "runtime_id": "vllm-0.29.0",
+     "runtime_id": "vllm-0.34.0",
      "artifact": "~/models/cinder-27b/cinder-27b-awq.gguf",
      "model_ref": "acme-labs/Cinder-27B-AWQ",
      "context": 131072,
@@ -944,7 +944,7 @@
      "key": "dune-scout-17b",
      "display_name": "Dune Scout 17B-16E",
      "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b12359",
+     "runtime_id": "llama-cpp-b12774",
      "artifact": "~/models/dune-scout-17b-16e/dune-scout-17b.gguf",
      "model_ref": "acme-labs/Dune-Scout-17B-16E-Instruct-GGUF",
      "context": 65536,
@@ -974,7 +974,7 @@
      "key": "fjord-120b",
      "display_name": "Fjord 120B",
      "backend": "vllm",
-     "runtime_id": "vllm-0.29.0",
+     "runtime_id": "vllm-0.34.0",
      "artifact": "~/models/fjord-120b/fjord-120b.gguf",
      "model_ref": "acme-labs/fjord-120b",
      "context": 65536,
@@ -989,7 +989,7 @@
      "key": "gale-code-24b",
      "display_name": "Gale Code 24B",
      "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b12359",
+     "runtime_id": "llama-cpp-b12774",
      "artifact": "",
      "model_ref": "acme-labs/Gale-Code-24B-GGUF",
      "context": 131072,
@@ -1020,14 +1020,14 @@
   },
   "runtimes": [
    {
-    "id": "llama-cpp-b12359",
+    "id": "llama-cpp-b12774",
     "backend": "llama-cpp",
-    "label": "llama.cpp (b12359)",
-    "version": "b12359",
-    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b12359/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b12359",
+    "label": "llama.cpp (b12774)",
+    "version": "b12774",
+    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b12774/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b12774",
     "ownership": "managed",
-    "source": "archive:llama-cpp/b12359",
+    "source": "archive:llama-cpp/b12774",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
     "previous": [
      {
@@ -1201,7 +1201,8 @@
     "install_available": true,
     "locally_qualified": true,
     "model_formats": [
-     "gguf_pack"
+     "gguf_pack",
+     "strata_pack"
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."
@@ -1250,7 +1251,7 @@
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
-     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them."
+     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this PC. Inference Brain installs none of them."
     ],
     "limitations": [
      "This build requires a version 3 .ninfer model artifact.",
@@ -1295,7 +1296,9 @@
     "install_available": true,
     "locally_qualified": true,
     "model_formats": [
-     "ftw_directory"
+     "ftw_directory",
+     "hf_directory",
+     "gguf"
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
@@ -1603,11 +1606,7 @@
        "code": "frugal"
       }
      ],
-     "cautions": [
-      {
-       "code": "own_model_format"
-      }
-     ]
+     "cautions": []
     }
    ]
   },

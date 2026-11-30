@@ -1,7 +1,8 @@
 //! The search a person starts: one query, the repositories that answer it, and for each of them
 //! the files the hub publishes and the quant this machine fits.
 //!
-//! The hub's search answers with repositories, not with weights: `GET /api/models` with `gguf` as
+//! A full repository ID opens that repository directly, including native engine model files.
+//! The hub's keyword search answers with repositories, not with weights: `GET /api/models` with `gguf` as
 //! the filter, ordered by what people download. Each hit is then asked for its files — the one call
 //! `files` describes — because the licence, the size of a quant and the SHA-256 the hub publishes
 //! for a file are only in the repository's own answer. A hit that will not answer (a gated
@@ -9,8 +10,8 @@
 //! search itself said about it, and its refusal as a note: a window that shows six of eight is
 //! better served by a page that says which two it could not read than by a search that fails.
 //!
-//! The query never reaches a URL by itself: it goes through the request's own query encoding, and
-//! the request is guard-checked like every other one. A hit whose id is not a repository name
+//! A full ID must pass the same owner and repository checks as a download before it forms a path.
+//! A keyword goes through the request's query encoding. A hit whose id is not a repository name
 //! (`owner/name` of the characters a download accepts) is dropped: the id becomes a path of the
 //! next request, and the hub's answer is not trusted to keep a path out of it. Nothing is written
 //! to disk here, and no token is needed to search: a keyring that cannot be read is a note on the
@@ -18,7 +19,9 @@
 
 use super::Endpoint;
 use super::download::is_repository;
-use super::files::{FitBudget, Gated, HubFile, QuantFit, RepoFiles, budget_of, licence_of_tags};
+use super::files::{
+    FitBudget, Gated, HubFile, QuantFit, RepoFiles, RepoInfo, budget_of, licence_of_tags,
+};
 use super::folder_disk;
 use super::model_folder::ModelFolder;
 use super::text::plain_text;
@@ -93,20 +96,31 @@ pub(in crate::product::service) fn search_models(
         JobStage::Preflight,
         format!("Searching Hugging Face for `{query}`"),
     );
-    let hits = hub
-        .json::<Vec<HubHit>>(Endpoint::search_path(), &search_query(&query))
-        .map_err(ProductError::from)?;
     let budget = budget_of(&snapshot.hardware);
     let here = Here {
+        budget: budget.as_ref(),
         hardware: &snapshot.hardware,
         paths: &service.inner.paths,
     };
-    let repos = hits
-        .into_iter()
-        .filter(|hit| is_repository(&hit.id))
-        .take(MAX_SEARCH_REPOS)
-        .map(|hit| one(hit, &hub, budget.as_ref(), &here))
-        .collect::<Result<Vec<_>, _>>()?;
+    let repos = if is_repository(&query) {
+        let info = RepoInfo::read(&hub, &query)?;
+        let files = RepoFiles::from_info(&query, &info);
+        let hit = HubHit {
+            id: query.clone(),
+            downloads: info.downloads,
+            likes: info.likes,
+            pipeline_tag: info.pipeline_tag,
+            ..HubHit::default()
+        };
+        vec![present(hit, files, None, &hub, &here)]
+    } else {
+        hub.json::<Vec<HubHit>>(Endpoint::search_path(), &search_query(&query))?
+            .into_iter()
+            .filter(|hit| is_repository(&hit.id))
+            .take(MAX_SEARCH_REPOS)
+            .map(|hit| one(hit, &hub, &here))
+            .collect::<Result<Vec<_>, _>>()?
+    };
     let listed = repos.len();
     let answer = SearchHits {
         query,
@@ -122,6 +136,7 @@ pub(in crate::product::service) fn search_models(
 
 /// What a search knows of this PC besides the hub: its hardware, and where the models folder is.
 struct Here<'a> {
+    budget: Option<&'a FitBudget>,
     hardware: &'a HardwareInventory,
     paths: &'a ProductPaths,
 }
@@ -129,13 +144,8 @@ struct Here<'a> {
 /// One repository of a search, asked for its files. The search's own words about it are kept when
 /// its files will not be read, and the refusal becomes the note the window shows.
 /// A cancelled search ends; every other refusal of one repository stays a note.
-fn one(
-    hit: HubHit,
-    hub: &Hub,
-    budget: Option<&FitBudget>,
-    here: &Here<'_>,
-) -> Result<RepoHit, ProductError> {
-    let (mut files, note) = match RepoFiles::list(hub, &hit.id) {
+fn one(hit: HubHit, hub: &Hub, here: &Here<'_>) -> Result<RepoHit, ProductError> {
+    let (files, note) = match RepoFiles::list(hub, &hit.id) {
         Ok(files) => (files, None),
         Err(error @ HfError::Cancelled(_)) => return Err(ProductError::from(error)),
         Err(error) => (
@@ -155,14 +165,31 @@ fn one(
             Some(words_of(&error)),
         ),
     };
+    Ok(present(hit, files, note, hub, here))
+}
+
+fn present(
+    hit: HubHit,
+    mut files: RepoFiles,
+    note: Option<String>,
+    hub: &Hub,
+    here: &Here<'_>,
+) -> RepoHit {
     // A model folder holds GGUF files that are parts of it: no quant is chosen from them, and none
     // is listed.
     let folder = files.model_folder.take().map(|folder| {
         let disk = folder_disk::look(hub.endpoint(), here.paths, &hit.id, &folder.members);
         folder.placed(&hit.id, here.hardware, &disk)
     });
-    let fit = budget
-        .filter(|_| folder.is_none())
+    let fit = here
+        .budget
+        .filter(|_| {
+            folder.is_none()
+                && !files
+                    .files
+                    .iter()
+                    .any(|file| super::download::native_model(&file.path))
+        })
         .map(|budget| files.fit(budget));
     let task = hit
         .pipeline_tag
@@ -173,7 +200,7 @@ fn one(
         files.files
     };
     listed.truncate(MAX_LISTED_FILES);
-    Ok(RepoHit {
+    RepoHit {
         repo: hit.id,
         downloads: hit.downloads,
         likes: hit.likes,
@@ -185,7 +212,7 @@ fn one(
         note,
         task,
         architecture: files.architecture,
-    })
+    }
 }
 
 /// The hub's tasks of a model that answers in text, the only kind the engines here serve.
@@ -197,7 +224,7 @@ const TEXT_TASKS: [&str; 4] = [
 ];
 
 /// The hub's search answer for one repository, in the fields this client reads.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct HubHit {
     id: String,
@@ -214,11 +241,16 @@ struct HubHit {
     pipeline_tag: Option<String>,
 }
 
-/// The query pairs of one search: the GGUF filter, the hub's own ordering, and the page size.
+/// Keyword searches use the GGUF tag by default and the Basalt tag when named.
 fn search_query(query: &str) -> Vec<(&'static str, String)> {
+    let tag = if query.to_ascii_lowercase().contains("basalt") {
+        "basalt"
+    } else {
+        "gguf"
+    };
     vec![
         ("search", query.to_owned()),
-        ("filter", "gguf".to_owned()),
+        ("filter", tag.to_owned()),
         ("sort", "downloads".to_owned()),
         ("direction", "-1".to_owned()),
         ("full", "true".to_owned()),

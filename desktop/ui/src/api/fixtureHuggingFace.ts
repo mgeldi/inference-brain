@@ -143,6 +143,14 @@ function filesOf(draft: RepoDraft): HubFile[] {
 }
 
 const REPOS: readonly RepoDraft[] = [
+  // A fixture for choosing one named release file out of several in the same repository.
+  { repo: 'jesdga/Gemma-4-Basalt', downloads: 1, likes: 0, licence: 'apache-2.0', files: [
+    { name: 'Gemma-4-12B-it-F8.basalt', quant: null, gib: 12 },
+    { name: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', quant: null, gib: 18 },
+  ] },
+  { repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF', downloads: 1, likes: 0, licence: 'apache-2.0', files: [
+    { name: 'Domyn-Edge-SFT.Q4_K_M.gguf', quant: 'Q4_K_M', gib: 2.3 },
+  ] },
   {
     repo: 'acme-labs/Aster-35B-A3B-GGUF',
     downloads: 1_240_000,

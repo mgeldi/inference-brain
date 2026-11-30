@@ -204,12 +204,13 @@ fn split_repository(repo: &str) -> Result<(&str, &str), ProductError> {
 /// leading `/`, no backslash, no drive or stream colon, no space) that Windows keeps as written (no
 /// device name, no trailing dot). Nothing else becomes a path.
 fn check_file(file: &str) -> Result<(), ProductError> {
-    if !(is_gguf_name(file) || is_basalt_pack(file) || is_folder_file(file)) {
+    if !(is_gguf_name(file) || native_model(file) || is_folder_file(file)) {
         return Err(ProductError::from(HfError::UnsafeName {
             name: format!("model file `{file}`"),
-            detail: "only a GGUF file, a Basalt pack, or a file of a model folder \
+            detail:
+                "only a GGUF file, a Basalt pack, an NInfer artifact, a Strata Inkling pack, or a file of a model folder \
                      (`.safetensors`, `.json`, `.txt`, `.bin`, `.f32`, `.jinja`), is downloaded"
-                .to_owned(),
+                    .to_owned(),
         }));
     }
     repo_path(file)
@@ -220,13 +221,15 @@ fn is_gguf_name(file: &str) -> bool {
     file.ends_with(".gguf") && !file.ends_with("/.gguf") && file != ".gguf"
 }
 
-/// A path that ends in `.basalt`: the one file a Basalt model is (weights, tokenizer, template,
-/// drafter and picture reader inside, as `backend_kind::basalt` states the suffix). The engine
-/// reads the file where it stands and unpacks nothing from it, so the download writes one file and
-/// no sibling of it, as for a GGUF.
-fn is_basalt_pack(file: &str) -> bool {
-    let suffix = crate::backend_kind::basalt::BASALT_PACK_SUFFIX;
-    file.ends_with(suffix) && !file.ends_with(&format!("/{suffix}")) && file != suffix
+/// A self-contained native model that can be selected and downloaded as one verified file.
+pub(super) fn native_model(path: &str) -> bool {
+    if crate::backends::strata_inkling::main_pack(Path::new(path)) {
+        return true;
+    }
+    let leaf = path.rsplit('/').next().unwrap_or_default();
+    [crate::backend_kind::basalt::BASALT_PACK_SUFFIX, ".ninfer"]
+        .iter()
+        .any(|suffix| leaf.len() > suffix.len() && leaf.ends_with(suffix))
 }
 
 /// The endings of the files of a model folder: what an engine reading the Hugging Face layout loads
@@ -264,7 +267,7 @@ pub(super) fn is_repository(id: &str) -> bool {
 /// which every GGUF engine reads, and a Basalt pack, which only Basalt reads, are single weights
 /// files; a folder file is a part of a model folder (vLLM, FreeToken, Edge0).
 pub(super) fn is_downloadable_file(name: &str) -> bool {
-    (is_gguf_name(name) || is_basalt_pack(name)) && repo_path(name).is_ok()
+    (is_gguf_name(name) || native_model(name)) && repo_path(name).is_ok()
 }
 
 /// Whether `file` is a path inside a repository this client can write: the rule the candidate check
@@ -420,7 +423,7 @@ pub(in crate::product::service) fn download_model(
     // The row can only be added if the engine it names is still installed: that is asked before a
     // byte is, so a download of many gigabytes does not end in a row nobody can write.
     if let Some(add) = &request.add {
-        register::precheck(service, add)?;
+        register::precheck(service, add, &request.file, &request.expected_sha256)?;
     }
     let placed = fetch_verified(service, request, job)?;
     Ok(register::finish(service, pin, request, placed, job))

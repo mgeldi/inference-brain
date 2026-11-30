@@ -15,12 +15,12 @@ You can have many models on this PC. One runs at a time; an app switches by nami
 
 1. Open **Models** and press **"Add model"**, then the tab **"Hugging Face"**. (In the setup the
    same search is behind "Search Hugging Face".)
-2. Type the name of a model or an author and press **"Search"**. Only repositories with GGUF files
-   are listed, so this route is for engines that read GGUF files (llama.cpp first of all).
-3. Open a result. Under **"Version (quant)"** the app has picked the version that fits this PC
-   ("Chosen by file size"). A smaller quant is a smaller file with slightly worse answers; see
-   [glossary](glossary.md#quant). The line "Why this one" explains the pick. On a PC with no
-   graphics card the pick keeps 4 GiB of the system memory free, or 5 % of it on a large PC.
+2. Choose **“Models by engine release”** to see the chat models added by recent engines. Choose a model to
+   open its repository with the release file selected. In the setup wizard the menu follows your engine choice.
+   You can also type a model name or an exact `owner/repository` and press **“Search”**.
+3. Check the selected file and download size. For a general GGUF search the app suggests a quant by
+   file size. A release choice opens its named pack or quant. If the engine needs an update, the panel
+   names the required version. Open **Engines** to update it before downloading the model.
 4. Check the **Licence**. A model whose page records no licence is not downloaded. A **"Gated"**
    model needs a Hugging Face token of an account the author approved: "Add a token" saves it in
    the Windows Credential Manager.
@@ -146,13 +146,19 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | Engine | What you can add |
 | --- | --- |
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
-| PolyStrata | A single GGUF file (split parts allowed) of a MoE model; the app prepares the tokenizer folder the engine needs. |
-| Strata | A GGUF file of a Qwen3.8 Flash Next model (the original, Swift 1.5, the Coder, Unsloth's files; split parts allowed). Strata needs a pack prepared from it: the app writes it when the file is added (seconds for the GSQ-RCO files, minutes for others) and chooses the settings for this PC. Other models, Qwen3.6-35B-A3B included, are refused with the reason; choose llama.cpp for them. |
+| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.6 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| Strata | Qwen3.8 Flash Next GGUFs are prepared into packs. For Inkling 2 Mini choose a released SQ-10, SQ-15 or SQv2-20 .strata pack, or the GSQ-RCO IQ3_S or Unsloth UD-Q4_K_XL GGUF. On the first Inkling add, managed Strata downloads its separate native engine (444–663 MB, depending on the system and CUDA variant) and tokenizer data (26 MB). This integration runs text chat with drafting off. Strata’s upstream setup supports the separate vision shard and optional DFlash 2 drafter. |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
-| Basalt | A single `.basalt` file: the weights, the tokenizer, the chat template, the drafter and the picture reader are inside it, and nothing is unpacked from it. There is no second file to choose, and no other engine reads the file. |
-| NInfer | A `.ninfer` file of format version 3. |
-| vLLM | A model folder as Hugging Face publishes it: `config.json` and the tokenizer beside the `.safetensors` files. |
-| FreeToken | A model folder in the format FreeToken reads. |
+| Basalt | One `.basalt` pack. Basalt 0.6 reads Gemma 4 IT 12B, 26B A4B and 31B, and ERNIE 5.5 Flash Preview. The 26B A4B and 31B packs include vision. The 12B and ERNIE packs are text-only. ERNIE downloads about 167 GB and upstream recommends 192 GB of system RAM with a 16–32 GB GPU. |
+| NInfer | A version 3 `.ninfer` artifact. The Linux RTX 5090 build adds Inkling-2-Mini, distributed as `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. |
+| vLLM | A Hugging Face model folder with its config, tokenizer and weights. vLLM 0.34 adds chat models including Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 and ZAYA1. Check each model’s hardware requirements. |
+| FreeToken | An FTW or Hugging Face model folder, or a supported GGUF model file. The setup wizard offers both file and folder selection. Gemma 4 E2B and E4B support text in 0.2.3. Flint and Ripple-65B Preview also have GGUF loaders. For DeepSeek V4.1 Flash, the Engram weights must be embedded in the GGUF or its shard series. A separate Engram file is not loaded by FreeToken 0.2.3. |
+
+With vLLM 0.34 or later installed, open **Models → Add model → On this PC** and choose a release under **“vLLM 0.34 models”**. This registers its Hugging Face model ID. vLLM downloads the weights on the first start. Choose **“Use a local file or folder”** for weights already on your PC.
+
+Use **“Enter another model ID”** for another chat or vision-language checkpoint that vLLM supports, including models from earlier releases. Enter its exact `owner/repository` ID. Custom IDs use the normal vLLM arguments. The listed releases set their reasoning and tool parsers.
+
+Liquid’s LFM3 example uses a 4,096-token context. ZAYA1 uses BF16 and a float32 Mamba cache. Ripple’s BF16 weights alone occupy about 130 GB. MiniMax-M3.1-Flash requires a block size of 128, set by the release choice. Its documented configurations use four datacenter Blackwell GPUs or eight Hopper GPUs with hardware-specific KV and attention settings. The selected Mistral Large 4 FP8 checkpoint has about 1.06 TB of weights. For multi-GPU deployments, set the matching tensor parallelism and other raw arguments under **Expert** before starting. [Liquid’s vLLM guide](https://docs.liquid.ai/deployment/gpu-inference/vllm) · [MiniMax serving configurations](https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3.1-Flash) · [Mistral Large 4 serving configurations](https://recipes.vllm.ai/mistralai/Mistral-Large-4-1T-A52B)
 
 The Engines screen shows the same under "Model files" for each engine.
 

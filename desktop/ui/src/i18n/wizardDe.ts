@@ -164,6 +164,7 @@ export const wizardDe: Catalog['wizard'] = {
     more: { one: '{count} weiteres Modell auf diesem PC steht unter „Modelle“.', other: '{count} weitere Modelle auf diesem PC stehen unter „Modelle“.' },
     choose: {
       bodyFolder: 'Ein Modellordner, wie Hugging Face ihn veröffentlicht: config.json und der Tokenizer neben den .safetensors-Dateien. Er bleibt, wo er ist, und wird nicht kopiert.',
+      bodyStrata: 'Eine unterstützte GGUF-Datei oder ein SQ-Paket für Inkling 2 Mini (.strata) auswählen. Beim ersten Hinzufügen lädt die App die Inkling-Engine für Textchat (444–663 MB) und Tokenizer-Daten (26 MB).',
       bodyNinfer: 'Eine .ninfer-Modelldatei (Formatversion 3). Sie bleibt, wo sie ist, und wird nicht kopiert.',
       bodyBasalt: 'Eine .basalt-Modelldatei: Gewichte, Tokenizer, Chat-Vorlage und Entwurfsschichten in einer Datei. Sie bleibt, wo sie ist, und wird nicht kopiert.',
       buttonFolder: 'Ordner wählen',

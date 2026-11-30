@@ -19,9 +19,10 @@ import { HuggingFacePanel } from '../huggingface/HuggingFacePanel';
 import { OfferButton, OfferSummary } from '../huggingface/Offer';
 import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
 import { modelsFolderOf } from '../settings/defaultModels';
-import { DEFAULT_CONTEXT, draftOf, errorsOf, faultOf, folderGgufOf, holderOf, nameFrom, nameOfPath, runtimeChoice, runtimeFor, type AddForm } from './addModel';
+import { DEFAULT_CONTEXT, draftOf, freeTokenRefusalOf, errorsOf, faultOf, folderGgufOf, holderOf, nameFrom, nameOfPath, runtimeChoice, runtimeFor, type AddForm } from './addModel';
 import { strataRefusalOf } from './finishSetup';
 import { useRunAction } from './jobs';
+import { VLLM_RELEASES, supportsVllmReleases } from './vllmReleases';
 
 interface AddModelSheetProps {
   readonly open: boolean;
@@ -111,6 +112,11 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  const vllmRuntimes = installed.filter((runtime) => runtime.backend === 'vllm');
+  const currentVllm = vllmRuntimes.filter((runtime) => supportsVllmReleases(runtime.version));
+  const vllm = currentVllm.find((runtime) => runtime.id === form.runtimeId) ?? currentVllm[0];
+  const chosenRelease = VLLM_RELEASES.find((entry) => entry.value === form.modelRef);
+  const remote = form.modelRef != null;
   const errors = errorsOf(form, installed);
   const shown = tried ? errors : {};
   const set = (change: Partial<AddForm>): void => {
@@ -125,7 +131,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
     picking.current = true;
     const path = await api.pickPath(kind, {
       ...(modelDir ? { defaultPath: modelDir } : {}),
-      ...(kind === 'file' ? { filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] } : {}),
+      ...(kind === 'file' ? { filters: [{ name: t('models.addSheet.modelFiles'), extensions: ['gguf', 'ninfer', 'basalt', 'strata'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] } : {}),
     })
       .catch(() => null)
       .finally(() => {
@@ -161,6 +167,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
       const name = rows?.find((row) => row.key === holder)?.display_name ?? holder;
       setHolderCard(holder);
       const fault = faultOf(outcome.result);
+      const freetoken = freeTokenRefusalOf(outcome.result);
       const strata = strataRefusalOf(outcome.result);
       const inside = folderGgufOf(outcome.result);
       const reader = inside === null ? null : runtimeFor(inside, installed, support ?? []);
@@ -170,6 +177,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
         setForm((current) => ({ ...current, path: inside, runtimeId: reader }));
         setRefusal(t('models.addSheet.folderGguf', { file: nameOfPath(inside) }));
       } else if (fault !== null) setRefusal(t(`models.addSheet.unsound.${fault}`));
+      else if (freetoken !== null) setRefusal(t('models.fit.freetokenArchitecture', { architecture: freetoken }));
       else if (strata !== null) setRefusal(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
       else if (name !== null) setRefusal(t('models.addSheet.taken', { model: name }));
       else setRefusal(outcome.words === '' ? t('models.addSheet.failedNone') : t('models.addSheet.failed', { reason: outcome.words }));
@@ -255,43 +263,90 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
             <HuggingFacePanel hf={hf} onDone={leave} offer="elsewhere" />
           </TabsContent>
           <TabsContent value="pc" className="grid gap-6 outline-none">
-            <p className="m-0 text-fg-2">{t('models.addSheet.lede')}</p>
-            <Field label={t('models.addSheet.path')} hint={t('models.addSheet.pathHint')} message={shown.path === undefined ? undefined : dynamic(shown.path)} tone={shown.path === undefined ? 'neutral' : 'error'}>
-              {(control) => (
-                <>
-                  <Input
-                    {...control}
-                    mono
-                    value={form.path}
-                    autoComplete="off"
-                    spellCheck={false}
+            <p className="m-0 text-fg-2">{t(remote ? 'models.addSheet.vllmReferenceLede' : 'models.addSheet.lede')}</p>
+            {vllmRuntimes.length > 0 && (
+              <Field label={t('models.addSheet.vllmRelease')} hint={vllm === undefined ? t('models.addSheet.vllmUpdate') : undefined}>
+                {(control) => (
+                  <Select
+                    id={control.id}
+                    label={t('models.addSheet.vllmRelease')}
+                    value={remote ? chosenRelease?.value ?? 'custom' : 'local'}
+                    disabled={vllm === undefined}
+                    entries={[
+                      { label: t('models.addSheet.localSource'), value: 'local' },
+                      ...VLLM_RELEASES,
+                      { label: t('models.addSheet.vllmCustom'), value: 'custom' },
+                    ]}
+                    onValueChange={(value) => {
+                      if (vllm === undefined) return;
+                      if (value === 'local') {
+                        set({ modelRef: null, name: nameFrom(form.path) });
+                        return;
+                      }
+                      const release = VLLM_RELEASES.find((entry) => entry.value === value);
+                      set({ modelRef: release?.value ?? '', name: release?.label ?? '', runtimeId: vllm.id });
+                    }}
+                    className="w-full"
+                  />
+                )}
+              </Field>
+            )}
+            {remote && (
+              <Field label={t('models.addSheet.vllmId')} hint={t('models.addSheet.vllmReferenceHint')}
+                message={shown.path === undefined ? undefined : dynamic(shown.path)} tone={shown.path === undefined ? 'neutral' : 'error'}>
+                {(control) => (
+                  <Input {...control} mono value={form.modelRef ?? ''} spellCheck={false}
                     onChange={(event) => {
-                      set({ path: event.target.value });
+                      const id = event.target.value;
+                      const rename = form.name === '' || form.name === chosenRelease?.label || form.name === nameOfPath(form.modelRef ?? '');
+                      set({ modelRef: id, ...(rename ? { name: nameOfPath(id) } : {}) });
                     }}
                   />
-                  <div className="flex flex-wrap gap-1.5">
-                    <Button
-                      size="sm"
-                      icon={File}
-                      onClick={() => {
-                        void choose('file');
+                )}
+              </Field>
+            )}
+            {chosenRelease?.requirements && <p className="m-0 text-fg-2">{dynamic(chosenRelease.requirements)}</p>}
+            {!remote && (
+              <Field label={t('models.addSheet.path')} hint={t('models.addSheet.pathHint')} message={shown.path === undefined ? undefined : dynamic(shown.path)} tone={shown.path === undefined ? 'neutral' : 'error'}>
+                {(control) => (
+                  <>
+                    <Input
+                      {...control}
+                      mono
+                      value={form.path}
+                      autoComplete="off"
+                      spellCheck={false}
+                      onChange={(event) => {
+                        set({ path: event.target.value });
                       }}
-                    >
-                      {t('models.addSheet.chooseFile')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      icon={FolderOpen}
-                      onClick={() => {
-                        void choose('folder');
-                      }}
-                    >
-                      {t('models.addSheet.chooseFolder')}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </Field>
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      <Button
+                        size="sm"
+                        icon={File}
+                        onClick={() => {
+                          void choose('file');
+                        }}
+                      >
+                        {t('models.addSheet.chooseFile')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        icon={FolderOpen}
+                        onClick={() => {
+                          void choose('folder');
+                        }}
+                      >
+                        {t('models.addSheet.chooseFolder')}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </Field>
+            )}
+            {!remote && /(?:^|[\\/])Inkling-2-Mini-/i.test(form.path) && installed.some((runtime) => runtime.id === form.runtimeId && runtime.backend === 'strata') && (
+              <p className="m-0 text-fg-2">{t('hf.download.strataInklingSetup')}</p>
+            )}
             <Field label={t('models.addSheet.name')} hint={t('models.addSheet.nameHint')} message={shown.name === undefined ? undefined : dynamic(shown.name)} tone={shown.name === undefined ? 'neutral' : 'error'}>
               {(control) => (
                 <Input
@@ -311,7 +366,8 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
                   label={t('models.addSheet.engine')}
                   value={form.runtimeId}
                   onValueChange={(runtimeId) => {
-                    set({ runtimeId });
+                    const local = form.modelRef != null && !currentVllm.some((runtime) => runtime.id === runtimeId);
+                    set(local ? { runtimeId, modelRef: null, name: nameFrom(form.path) } : { runtimeId });
                   }}
                   disabled={installed.length === 0}
                   entries={installed.map((runtime) => ({ value: runtime.id, label: runtimeChoice(runtime) }))}

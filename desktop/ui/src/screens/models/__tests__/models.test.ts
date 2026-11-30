@@ -1,3 +1,4 @@
+import { VLLM_RELEASES, isModelId, releaseArgs, supportsVllmReleases } from '../vllmReleases';
 import { describe, expect, it } from 'vitest';
 
 import type { Dashboard, ProductSnapshot } from '../../../api';
@@ -328,6 +329,29 @@ describe('the add-a-model form', () => {
     expect(draftOf({ ...form, name: '' }, runtimes, new Set())).toBeNull();
   });
 
+  it('registers each new vLLM release by model ID without a local path or a weight download', () => {
+    const current = [{ id: 'my-vllm', backend: 'vllm', version: '0.34.0' }] as unknown as ProductSnapshot['runtimes'];
+    for (const release of VLLM_RELEASES) {
+      const choice = { ...form, path: '', name: release.label, runtimeId: 'my-vllm', modelRef: release.value };
+      expect(errorsOf(choice, current)).toEqual({});
+      expect(draftOf(choice, current, new Set())).toMatchObject({ backend: 'vllm', runtime_id: 'my-vllm', artifact: '', model_ref: release.value });
+    }
+    for (const release of VLLM_RELEASES) {
+      expect(releaseArgs(release.value)).not.toContain('--trust-remote-code');
+      expect(releaseArgs(release.value)).toContain('--tool-call-parser');
+    }
+    expect(releaseArgs('MiniMaxAI/MiniMax-M3.1-Flash')).toContain('128');
+    const custom = { ...form, runtimeId: 'my-vllm', path: '', modelRef: 'example-org/Chat-1' };
+    expect(draftOf(custom, current, new Set())).toMatchObject({ artifact: '', model_ref: custom.modelRef, fields: { args: [] } });
+    for (const id of ['file:///tmp/local', '../repo', 'repo/name/path', 'owner/repo@branch', 'owner/repo --trust-remote-code']) {
+      expect(isModelId(id)).toBe(false);
+      expect(draftOf({ ...custom, modelRef: id }, current, new Set())).toBeNull();
+    }
+    expect(supportsVllmReleases('0.34.0')).toBe(true);
+    expect(supportsVllmReleases('0.33.0')).toBe(false);
+    expect(supportsVllmReleases('')).toBe(false);
+  });
+
   it('keys are letters, digits and dashes, never empty and never long', () => {
     expect(keyOf('Qwen 3.6 (35B) — Q4', new Set())).toBe('qwen-3-6-35b-q4');
     expect(keyOf('***', new Set())).toBe('model');
@@ -350,7 +374,7 @@ describe('the add-a-model form', () => {
     expect(runtimeFor('C:\\models\\qwen3-4b.ftw', installed, matrix)).toBe('freetoken-0.4.1');
     expect(runtimeFor('C:\\models\\qwen3-4b', installed, matrix)).toBe('freetoken-0.4.1');
     expect(runtimeFor('C:\\models\\qwen3_8_27b.ninfer', installed, matrix)).toBe('ninfer-0.7.0');
-    expect(runtimeFor('C:\\models\\Qwen3.5-2B-Q4_K_M.gguf', installed, matrix)).toBe('llama-cpp-b12359');
+    expect(runtimeFor('C:\\models\\Qwen3.5-2B-Q4_K_M.gguf', installed, matrix)).toBe('llama-cpp-b12774');
   });
 });
 

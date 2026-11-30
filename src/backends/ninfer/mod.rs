@@ -3,14 +3,18 @@
 //! ([`NInferAdapter::prepare_telemetry`]). The knob rows are in `backend_kind/ninfer_knobs.rs`.
 //!
 //! The model artifact comes first, then the loopback host, the port, the model id,
-//! `--max-context` and `--kv-capacity`. `--max-context` is the request's, else the preset's, else
-//! the row's raw one, else the row's context (a typed row's per-slot context). `--kv-capacity` is
+//! `--max-context` and the KV budget. `--max-context` is the request's, else the preset's, else
+//! the row's raw one, else the row's context (a typed row's per-slot context). Legacy `--kv-capacity` is
 //! the same chain, then the typed pool, then `auto` or the context, never smaller than the
 //! context. Both fit the server's integer (`SERVER_INT_MAX`) or are refused with a typed
 //! `LaunchError`, and are removed from every source so that each appears once. The rest of the
 //! row is its typed knobs in the order of the spec, then its raw arguments (`passed_on` gives the
 //! typed ones as a source of their own). Reserved options (`--host`, `--port`, `--model-id`,
 //! `--request-log-jsonl`) and llama.cpp-only options are refused anywhere.
+//!
+//! The byte-based upstream CLI is rendered by `current`. It defaults the shared KV/state
+//! budget to `auto` and takes an explicit size through `--context-capacity`. A numeric
+//! token pool cannot be translated to bytes at launch.
 //!
 //! Start at `build_command`.
 
@@ -30,6 +34,7 @@ use crate::launch::plan::LaunchPlan;
 use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest, SERVER_INT_MAX};
 
+mod current;
 pub(crate) mod request_log;
 #[cfg(test)]
 mod request_log_reuse_tests;
@@ -159,7 +164,7 @@ fn build_command(
     args.extend(filter_structured_options(preset_args));
     args.extend(filter_structured_options(&request.extra_args));
 
-    assemble_command(
+    let mut command = assemble_command(
         config,
         model,
         BackendKind::NInfer,
@@ -168,7 +173,11 @@ fn build_command(
             args,
             env: model.env.clone(),
         },
-    )
+    )?;
+    if current::byte_capacity(&command.program) {
+        current::adapt(&mut command.args, explicit_kv.as_deref())?;
+    }
+    Ok(command)
 }
 
 fn structured_value(args: &[String], option: &str) -> Result<Option<String>, LaunchError> {

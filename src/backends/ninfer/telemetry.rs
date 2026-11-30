@@ -17,7 +17,7 @@ use std::path::Path;
 
 /// How often NInfer writes a throughput record to the request log. The cockpit's live speed
 /// averages the last second of them.
-const STATS_INTERVAL_MS: u32 = 500;
+const STATS_INTERVAL_MS: &str = "500";
 
 /// Why the request log could not be named in the launch.
 #[derive(Debug, thiserror::Error)]
@@ -44,9 +44,14 @@ pub(crate) fn prepare_telemetry(plan: &mut LaunchPlan, host: &SpawnHost<'_>) -> 
             plan.append_option(flags.path_flag, &path.display().to_string());
             let mut added_options = vec![flags.path_flag];
             // A launch that sets its own interval keeps it.
-            if !plan.has_option(flags.stats_interval_flag) {
-                plan.append_option(flags.stats_interval_flag, &STATS_INTERVAL_MS.to_string());
-                added_options.push(flags.stats_interval_flag);
+            let (flag, interval) = if plan.has_option("--context-capacity") {
+                ("--stats-interval", "500ms")
+            } else {
+                (flags.stats_interval_flag, STATS_INTERVAL_MS)
+            };
+            if !plan.has_option(flag) {
+                plan.append_option(flag, interval);
+                added_options.push(flag);
             }
             TelemetryPrep {
                 session: PreparedPerformanceSession::ninfer_request_log(path),

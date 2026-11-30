@@ -64,7 +64,7 @@ test('a failed install without a cause the window has words for shows the daemon
 
 test('the install dialog says the plan in plain words in German', async ({ page }) => {
   await startInstall(page, 'de');
-  await expect(dialog(page)).toContainText('Auf diesem PC muss Python 3.10 bis 3.13 installiert sein.');
+  await expect(dialog(page)).toContainText('Auf diesem PC muss Python 3.11 bis 3.14 installiert sein.');
   await expect(dialog(page)).toContainText('Die Installation lädt die Engine und die benötigten NVIDIA-Bibliotheken aus dem Python-Paketindex (PyPI) herunter. Das sind mehrere Gigabyte.');
   await expect(dialog(page)).toContainText('Die Engine bekommt eine eigene Python-Umgebung im Datenordner von Inference Brain; das eigene Python bleibt unverändert.');
   expect(await dialog(page).innerText()).not.toMatch(/PyPI during|qualification|withheld/);

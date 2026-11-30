@@ -1,5 +1,5 @@
 # Copy to the checkout root before use; all paths are relative to this catalog.
-# Basalt 0.5.5 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
+# Basalt 0.6.0 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
 # 12.0) and driver 580.95.05 or newer. The install puts the release, its `data/` folder, its Python
 # and the CUDA 13 runtime libraries it needs under `runtimes/basalt/`, and the launch names that
 # Python to the server and the libraries' folder to the loader; a `.basalt` file is one file that
@@ -68,3 +68,68 @@ args = [
   "--gpu", "0",
   "--vision", "dynamic",
 ]
+
+# Basalt 0.6.0 release packs. The default 8192-token context and one slot keep the
+# examples usable without the longer contexts and memory budgets of upstream's benchmarks.
+# The Gemma packs come from jesdga/Gemma-4-Basalt on Hugging Face.
+[[models]]
+key = "gemma4-12b"
+display_name = "Gemma 4 12B IT FP8"
+file = "Gemma-4-12B-it-F8.basalt"
+alias = "gemma4-12b"
+purpose = "general"
+context = 8192
+quant = "FP8"
+kv = "fp8"
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+hint = "Basalt 0.6.0 release pack."
+args = ["--kv", "fp8"]
+
+[[models]]
+key = "gemma4-26b-a4b"
+display_name = "Gemma 4 26B A4B IT NVFP4/FP8"
+file = "Gemma-4-26B-A4B-it-NVFP4-F8.basalt"
+alias = "gemma4-26b-a4b"
+purpose = "general"
+context = 8192
+quant = "NVFP4-F8"
+kv = "fp8"
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+hint = "Basalt 0.6.0 release pack."
+args = ["--kv", "fp8", "--vision", "dynamic"]
+
+[[models]]
+key = "gemma4-31b"
+display_name = "Gemma 4 31B IT NVFP4/FP8"
+file = "Gemma-4-31B-it-NVFP4-F8.basalt"
+alias = "gemma4-31b"
+purpose = "general"
+context = 8192
+quant = "NVFP4-F8"
+kv = "fp8"
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+hint = "Basalt 0.6.0 release pack."
+args = ["--kv", "fp8", "--vision", "dynamic"]
+
+# Hugging Face: florian862-art/ERNIE-5.5-Flash-Preview-Basalt. The 155 GiB pack
+# keeps experts in host RAM; upstream recommends 192 GB RAM with 16–32 GB GPUs.
+[[models]]
+key = "ernie55-flash"
+display_name = "ERNIE 5.5 Flash Preview MXFP4"
+file = "ERNIE-5.5-Flash-Preview-MXFP4.basalt"
+alias = "ernie55-flash"
+purpose = "general"
+context = 8192
+quant = "MXFP4"
+kv = "fp8"
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+hint = "Basalt 0.6.0 release pack."
+args = ["--kv", "fp8"]

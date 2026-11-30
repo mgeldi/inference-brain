@@ -260,6 +260,11 @@ resolve unambiguously. `runtime_mode_profile` names the argument tables `ib mode
 applies on a llama.cpp row: a built-in profile (`qwen`, `qwen38` or `qwen40b`), or the name of a
 profile the catalog declares as data
 ([`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname)).
+FreeToken 0.2.3 accepts an HF or FTW folder and GGUF weights for architectures in its
+registry, including Gemma 4, Flint, Ripple and DeepSeek V4.1. The catalog names the first
+shard of a split GGUF. FreeToken reads the remaining shards beside it. A converted FTW
+folder that contains `source_metadata.gguf` is passed as a folder.
+
 
 Presets are named arrays of backend arguments. A preset appropriate for
 llama.cpp may be invalid for another adapter, and vLLM ignores a preset's
@@ -273,7 +278,13 @@ They are templates, not promises that an arbitrary artifact will work.
 
 ### Strata models
 
-A Strata row names its split GGUF in `file` and states the pack directory
+A prepared Inkling 2 Mini row includes `--inkling`. Its native engine receives the model file
+with `--native` and the row's context in tokens. A managed add installs the dedicated
+engine and tokenizer. GGUF rows also carry their extracted tokenizer in
+`--inkling-tokenizer <folder>`. These rows serve text with drafting off.
+[Inkling and Groot model files](backend-installers.md#inkling-and-groot-model-files).
+
+A Qwen Strata row names its split GGUF in `file` and states the pack directory
 (`--pack`) and, optionally, the MTP directory (`--mtp`) in `args`; without `--mtp` the
 adapter leaves out `--spec-min-p` as well, as upstream does. An absolute `--mtp` folder that
 does not hold all four files (`dense.txt`, `dense.bin`, `experts.bin`, `draft_vocab.bin`, none
@@ -297,12 +308,11 @@ entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux
 ([Strata on Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is
 registered that way by the install itself: `runtime_dir` is its folder
-(`runtimes/strata/0.1.65-cuda13` below the data folder) and `program` is
+(`runtimes/strata/0.1.69-cuda13` below the data folder) and `program` is
 `python/bin/python3` below it, the interpreter of the runtime's own Python; the
-engine is `engine/strata` from Strata v0.2.19. A Qwen row names its prepared pack and,
+engine is `engine/strata` from the Strata v0.2.23 feed. A Qwen row names its prepared pack and,
 when using MTP, the draft-layer folder. A shipped pair prepares these from its model files.
-Upstream's separate `strata-hy4` and `strata-inkling` engines each have their own model format
-and tokenizer setup. The managed Strata recipe installs the Qwen engine.
+The base managed recipe installs the Qwen engine. Selecting a supported Inkling 2 Mini model adds its own component. Upstream Hy4 also needs a separate engine and a matching Engram file.
 
 Only the options below are accepted in `args`, in a preset, or in a launch
 request, and each value is judged by the rule shown. Any other option is
@@ -392,7 +402,8 @@ relative seed resolves inside the runtime checkout and only seeds the first
 start. The adapter keeps its learned expert counts in a private copy under
 `prompt_cache_dir/expert-profiles` and never edits the checkout's file. The
 runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the
-PolyStrata checkout).
+PolyStrata runtime root). In 0.2.20-poly.6 the server, tokenizer tool and bundled seeds live under
+`terminal/` inside that root. The engine executable stays in `engine-poly/`.
 
 Only a fixed set of engine options is accepted in `args`, in a preset, or in a
 launch request: `--tokenizer`, `--expert-profile-seed`, `--draft-model`,
@@ -408,7 +419,7 @@ and change answers. The model and server options (`--model`, `--max-context`,
 
 Options the engine has but the list leaves out are refused too, so a row runs with the engine's
 own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows engine
-is poly.9): `--threads` left out now takes 70 % of the processors, where it took all of them
+is 0.2.20-poly.6): `--threads` left out now takes 70 % of the processors, where it took all of them
 (`--threads N` sets the count); and `--ram-experts-mib` left out keeps every expert outside VRAM in
 RAM only while they fit in the free RAM with 4 GiB to spare, and otherwise holds the most used ones
 in a budget of the free RAM less 4 GiB and reads the rest from the SSD. The opt-in options of
@@ -482,7 +493,7 @@ runtime) holds a `vision` object, so the launcher writes it right before the sta
 states images each template that exists gets `"vision": {"exe": <runtime>/edge0-strata/build/strata-vision,
 "mmproj": <the row's file>, "model": <model folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}`
 with absolute paths (`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
-The managed Edge0 install uses Strata 0.1.65's CPU reader. The reader runs on the processor,
+The managed Edge0 install uses Strata's CPU reader (0.1.69 on Linux, 0.1.70 on Windows). The reader runs on the processor,
 so enabling images adds no GPU memory to the placement estimate. The previous 0.1.59 reader
 held about 1 GB of system memory while the model ran. The
 command also carries `--max-body-bytes 268435456` (the engine's own limit; `serve` stops a body at
@@ -537,22 +548,25 @@ owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0
 
 ### Basalt models
 
-A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.5.5
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.6.0
 and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
 the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
 chat template and weights, plus any drafter and vision projector the pack was built with.
 The server reads them from the file. Upstream provides an offline converter for v1 packs.
-[Basalt 0.5.5 file format](https://github.com/jesdga95/basalt/blob/v0.5.5/docs/model-file.md)
+[Basalt 0.6.0 file format](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/model-file.md)
 
-The two offered Basalt pairs use the Qwen3.8 packs. The release also reads Hy4-flash and
-Inkling 2 Mini. These families use an FP16 cache by default and also support FP8. A Qwen
-row's `--kv int8` setting does not apply to those models.
-[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.5.5/docs/models/index.md)
+The measured pairs use Qwen3.8 packs. The release also reads DeepSeek-V4.1-Flash, Hy4-flash,
+Inkling 2 Mini, Gemma 4 and ERNIE-5.5-Flash Preview. The three Gemma IT packs (12B, 26B A4B and
+31B) and ERNIE have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
+The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/index.md)
 
-The model editor shows context per request. Basalt defaults to one slot. With an explicit
-`--parallel 2`, a row with `context = 262144` gives each request 131,072 tokens. The editor
-displays 128K and converts a new per-request choice back to the launch value when saving.
-`--slot-full-context` gives every slot the complete launch context.
+Basalt 0.6 uses `--max-context` as the per-request limit, including with several slots.
+Its default `--kv-pool` uses shared KV memory for a model that supports it (Inkling 2 Mini).
+`--no-kv-pool` allocates a full context for each slot. An explicit split or replicated typed
+profile on the new server preserves the per-request budget with fixed per-slot memory.
+The adapter recognizes the server's installed option parser and translates a legacy
+`--slot-full-context` to `--no-kv-pool`. Older servers keep the former split-context behavior. An older multi-GPU row that states `--gpu auto` needs an explicit device or a card list and the model’s supported `--gpu-mode`. The adapter reports the ambiguous setting before launch.
 
 The adapter writes, in this order: `serve`, the pack file as the argument after it, `--alias` with
 the row's served id, `--host 127.0.0.1`, `--port` with the port the launcher assigned, and
@@ -589,9 +603,9 @@ whose `code` is `model_not_found`, so the launch always carries `--alias` and a 
 under the file's name.
 
 The typed profile of a Basalt row has ten knobs, and the window's model page offers what it can: the
-memory (`--max-context`, the row's `context`), the requests at once (`--parallel`, 1 to 8), the
+memory (`--max-context`, the row's `context`), the requests at once (`--parallel`, up to the model’s own limit, at most 64), the
 precision of the cache (`--kv`: `fp16`, `int8`, `q4_0`, `k8v4` or `fp8`), the cells of it kept on the
-card (`--kv-resident`), the cards (`--gpu`: `"0"`, `"0,1"`, `auto`), the expert cache
+card (`--kv-resident`), the cards (`--gpu`: `0`, `0,1` or `all`; multiple GPUs require `--gpu-mode peer|split|tensor` as supported by the model), the expert cache
 (`--expert-cache`: `auto` or a count), the reserve (`--vram-reserve-mib`, at least 128 on Linux), the
 file mapping instead of the RAM copy (`--mmap-experts`), the level of the thinking
 (`--reasoning-effort`: `none`, `low`, `medium`, `high`, `xhigh`, `max`; the page's **off** is the
@@ -1026,8 +1040,9 @@ count, as a v1 row without `-np` does. An option that the profile and `args` bot
 command twice, and the one in `args` comes later. NInfer, FreeToken and vLLM do the same for the
 knobs they have an option for: the slots (`--max-concurrency`, `--max-running-requests`,
 `--max-num-seqs`), the context (their own `--max-context`, `--max-seq-len-override` and
-`--max-model-len`, from `context_per_slot`), `kv_pool` (NInfer's `--kv-capacity`, which is the
-ceiling when unset and never the per-slot context times the slots), the KV type (`kv`, one type
+`--max-model-len`, from `context_per_slot`), `kv_pool` (legacy NInfer's `--kv-capacity`, which defaults to the
+ceiling; the current Linux build uses `auto` or an explicit byte budget in `--context-capacity`
+and refuses a numeric token pool), the KV type (`kv`, one type
 for both sides), `prefill_chunk`, `max_output_tokens`, and for NInfer speculative mode and depth,
 `reasoning` (`preserve` is NInfer's `--preserve-thinking` when `true`; vLLM's `reasoning.mode` is
 `--default-chat-template-kwargs '{"enable_thinking": true}'` or `false` for `on` and `off`, the
@@ -1220,7 +1235,7 @@ The context (`context`):
 | --- | --- | --- | --- |
 | llama.cpp | `-c` | `-c`, `--ctx-size` or `--ctx_size` in the request's arguments, else the preset's; the same options are dropped from the row's arguments | passed on as `-c 0` |
 | vLLM | `--max-model-len` | `--max-model-len` in the row's or the request's arguments, which then stands in place of the adapter's, also over a context option of the preset; else a context option (the llama.cpp spellings) in the preset, over the row's `context` | passed on |
-| NInfer | `--max-context`, and the default of `--kv-capacity` | `--max-context` in the request's arguments, else the preset's, else the row's | refused, as is a value above the server's integer limit |
+| NInfer | `--max-context`, and the default of `--kv-capacity` on legacy builds | `--max-context` in the request's arguments, else the preset's, else the row's | refused, as is a value above the server's integer limit |
 | FreeToken | `--max-seq-len-override` and `--num-tokens` | nothing: those options, `-c` and `--ctx-size` are refused in every argument source | passed on |
 | Strata, PolyStrata | `--max-context` | nothing: `--max-context` is refused in every argument source | refused |
 | Basalt | `--max-context` | nothing: `--max-context` is refused in every argument source | refused |
@@ -1231,7 +1246,7 @@ The arguments (`args` of the row, the preset and the request):
 | --- | --- |
 | llama.cpp | The row's, then the preset's, then the request's, rendered as written, then `-t` and `-tb` from the host's settings (else the physical cores) where none of the three carries them, then `--port` and `--slot-save-path` where none does. Context options are dropped from all three, and the one context the adapter chose is written first. When the preset has arguments, the row's `-n`, `--predict`, `--n-predict`, `-b`, `--batch-size`, `-ub` and `--ubatch-size` are dropped too, so the preset's win, even when the preset sets none of them. Of `--reasoning`, `--reasoning-budget`, `--reasoning-budget-message`, `--chat-template-kwargs`, `--temp`, `--top-k`, `--top-p`, `--min-p`, `--repeat-penalty`, `--presence-penalty`, `--frequency-penalty`, `--dry-multiplier` and `--mirostat`, each one the request carries (a runtime mode sets them) is dropped from the row and the preset, and so are both `--reasoning-preserve` and `--no-reasoning-preserve` when the request carries either: the request's options win. The adapter knows each of these drops as a note (see [llama.cpp knobs and builds](#llamacpp-knobs-and-builds)); none is printed. |
 | vLLM | The row's, then the request's, both as written. The preset's arguments are not passed on: only its context option is read. Each other option of the preset is reported as a `note:` line on stderr by `ib dry-run`, `ib launch` and `ib doctor`, with its reason: ``note: preset `fast` argument `--tensor-parallel-size` is ignored by vLLM (set it in the row's `args`)``. A context option that does not count is reported too, and says why: a second one, one whose value is not a number, or one the row or the request replaces with its own `--max-model-len` (or `--max_model_len`, which vLLM reads as the same option). The launch itself is unchanged. **One argument is refused in all three sources**: a start argument that sets the thinking budget — `--thinking-token-budget`, `--thinking_token_budget`, or an unambiguous abbreviation of either — because vLLM reads `thinking_token_budget` on the request, where every client sends its own number, and a server that fixed it at the start would answer every request with one client's value (R-13). The refusal names the source and the option as it was written: ``model option `--thinking-token-budget` sets the request field `thinking_token_budget`, which vLLM reads on the request``. A mode's budget is not lost by this: llama.cpp states one at the start (`--reasoning-budget`, written by the mode's launch, R-7), and on vLLM the field is the client's to send, and the port forwards it (see [Control API: the model a request names](control-api.md#the-model-a-request-names)). **`--gpu-memory-utilization` is the share of the card the row's fit verdict is judged against**: the row writes it, the adapter passes it through, and the daemon asks whether the launch's weights, cache, allowance and projector live inside `0.90` (the value the daemon assumes when the row states none) of the card it publishes. `--cpu-offload-gb` of them, stated in whole GiB, stands in system memory, and the row reads `system_memory` when the card's share and the host both hold what they are given. Neither option is a knob of Inference Brain: an unambiguous abbreviation of `--gpu-memory-utilization` is read by vLLM and left unread by the fit, which states no share it cannot read. A `--tool-call-parser` of the row or the request whose token the model folder's tokenizer certainly lacks is refused as well (the paragraph on tool calling below says when). |
-| NInfer | The row's, then the preset's, then the request's, with `--max-context` and `--kv-capacity` removed (the adapter adds each once). `--host`, `--port`, `--model-id`, `--request-log-jsonl` and llama.cpp-only options such as `-c`, `-b`, `-t` and `--alias` are refused anywhere. |
+| NInfer | The row's, then the preset's, then the request's, with `--max-context` and `--kv-capacity` removed. The adapter writes the context and pool once. The current Linux build takes a byte pool, `--context-capacity SIZE|auto`, and maps the older output limit, thinking budget, draft head and logging options to its CLI. A numeric legacy token pool and fork-specific n-gram, vision placement, RK cache types and headroom settings are refused. Use `--memory-headroom SIZE` for an explicit startup allowance. `--host`, `--port`, `--model-id`, `--request-log-jsonl` and llama.cpp-only options such as `-c`, `-b`, `-t` and `--alias` are refused anywhere. |
 | FreeToken | The row's, then the preset's, then the request's, after the options the adapter adds (and `--gpu <index>` when the overlay names a GPU and no source carries `--gpu`). `--model`, `--model-path`, `--host`, `--port`, `--served-model-name`, `--max-seq-len-override`, `--num-tokens` (an unambiguous abbreviation counts), `--shell-mode` and llama.cpp-only options are refused anywhere. |
 | Strata | Only the options listed in [Strata models](#strata-models), from all three sources. Any other option is refused. |
 | PolyStrata | Only the policy options the adapter lists (`VALUE_OPTIONS` and `FLAG_OPTIONS` in its module; see [PolyStrata models](#polystrata-models)), from all three sources. Any other option is refused. |
@@ -1249,11 +1264,10 @@ table does not know (plain Qwen among them) gets none: pass the two options in
 the row's `args` then, with the parser vLLM documents for the family
 (`args = ["--enable-auto-tool-choice", "--tool-call-parser", "pythonic"]`).
 
-Some parsers need a token of the model's tokenizer: `mistral` needs `[TOOL_CALLS]`,
-`llama3_json` and `llama4_json` need `<|python_tag|>`. vLLM up to 0.31 built the
-parser on the first chat request, so a server with a parser its tokenizer could not
-serve started and answered every chat with a 500; vLLM 0.32 and newer (the Windows
-pin is 0.33.0) build it at the start and stop there. For a model served from a local
+The `mistral` parser needs `[TOOL_CALLS]` in the tokenizer. The Llama JSON parsers in
+vLLM 0.34 accept bare JSON as well. The adapter recognizes this implementation from the
+engine’s installed package. For a legacy or unidentified installation it retains the
+`<|python_tag|>` check for `llama3_json` and `llama4_json`. For a model served from a local
 folder, the adapter reads the folder's `tokenizer.json` and `tokenizer_config.json`
 (each up to 64 MiB; nothing is started): it leaves its own parser out when the token
 is certainly missing (the row then starts without tool calling, like a family the
@@ -1296,7 +1310,7 @@ N layers, so the largest N counts and the readings are never summed.
 Options upstream removed (`backends::llama_retired`) never reach the server, which would stop on
 them as invalid arguments. `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before
 anything is stopped, naming the `--load-mode` value that means the same (`none`, `mmap`,
-`mmap+mlock`, `dio`); no build the product installs or has qualified (`b11574`, `b11960`, `b12359`)
+`mmap+mlock`, `dio`); no build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12774`)
 has them. `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
 nothing with it, `b12359` refuses it.
 
@@ -1890,8 +1904,8 @@ the same kind the engine with the better place in the engine ranking stays.
   0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, Edge0 145B Q3_K on Linux with Edge0
   0.2.0, and the two Basalt packs on Linux with Basalt 0.4.1). The Basalt measurements cover one cold
   decode run per pack at almost empty context on an RTX 5090 with 91 GiB of RAM, at 232 tokens/s
-  for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12359`, Strata 0.1.65, Edge0
-  0.3.0 and Basalt 0.5.5. The ranking shows when a measurement was taken on another build.
+  for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12774`, Strata 0.1.69 on Linux and 0.1.70 on Windows, Edge0
+  0.3.2 on Linux and 0.3.1 on Windows and Basalt 0.6.0. The ranking shows when a measurement was taken on another build.
   **A pack of an engine's own format is never
   estimated**: it states neither the bytes a token reads nor a cache, so its speed is a measurement
   of a rig of this PC's class or nothing, and a pack placed on a PC no figure speaks for is listed

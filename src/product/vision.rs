@@ -298,6 +298,15 @@ pub(crate) struct RowView {
 }
 
 impl RowView {
+    /// Inkling uses a different native vision artifact from the Qwen GGUF projector.
+    pub(crate) fn switch(&self) -> Option<VisionSwitch> {
+        let kind = self.kind?;
+        if kind == BackendKind::Strata && crate::backends::strata_inkling::row(&self.args) {
+            return Some(VisionSwitch::None);
+        }
+        Some(kind.capabilities().vision)
+    }
+
     /// The view of `row`, whose relative paths are under `model_dir`.
     pub(crate) fn of(row: &toml::Value, model_dir: &Path) -> Self {
         let text = |name: &str| row.get(name).and_then(toml::Value::as_str);
@@ -604,7 +613,7 @@ fn table_in<'a>(parent: &'a mut Row, name: &str) -> Option<&'a mut Row> {
 /// reads images at all, and the reader "on" loads. `None` for a kind this build does not know.
 pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> {
     let view = RowView::of(row, model_dir);
-    let switch = view.kind?.capabilities().vision;
+    let switch = view.switch()?;
     let (can, reader) = match switch {
         VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. } => {
             projector_offer(&view, prefer, switch)

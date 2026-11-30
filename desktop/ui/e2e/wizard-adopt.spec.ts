@@ -37,7 +37,7 @@ for (const lang of ['en', 'de'] as const) {
     test('the dialog opens with the pin of the engine facts, adopts the engine and the step is done', async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await openEngineStep(page, lang);
-      // A Linux PC builds PolyStrata itself; the person who has one of their own meets the adopt route where the product has no recipe.
+      // A Linux PC can install PolyStrata; the person who has one of their own meets the adopt route where the product has no recipe.
       await sayAdopt(page, ['polystrata']);
       await page.locator('[role="radio"][value="polystrata"]').click();
       await primary(page).click();
@@ -45,14 +45,14 @@ for (const lang of ['en', 'de'] as const) {
       await expect(dialog).toBeVisible();
       // The window did not fall back to its error screen, and the version field names what the facts pin for PolyStrata.
       await expect(page.getByText(/could not draw its window|konnte sein Fenster nicht zeichnen/)).toHaveCount(0);
-      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.9.2');
+      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.2.20-poly.6');
       // Another engine of the same dialog reads its own pin.
       await dialog.getByRole('combobox').first().click();
       await page.getByRole('option', { name: /^vLLM$/ }).click();
-      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.29.0');
+      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.34.0');
       await dialog.getByRole('combobox').first().click();
       await page.getByRole('option', { name: /^PolyStrata$/ }).click();
-      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.9.2');
+      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.2.20-poly.6');
       await answerPicker(page, '/opt/engines/polystrata');
       await dialog.getByRole('group').first().getByRole('button').first().click();
       await expect(dialog.getByLabel(lang === 'en' ? 'Program' : 'Programm')).toHaveValue(/\/opt\/engines\/polystrata\/.+/);

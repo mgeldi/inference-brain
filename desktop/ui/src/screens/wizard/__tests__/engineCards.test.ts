@@ -125,7 +125,7 @@ describe('the primary button follows the route of the chosen card', () => {
   });
 
   it('looks up the tested version of the engines that install by themselves, and of no other', async () => {
-    // Linux too: Edge0, PolyStrata and NInfer are built there from pinned source, so all eight have a tested version to look up.
+    // Linux too: Edge0 and NInfer are built there from pinned source, so all eight have a tested version to look up.
     expect([...installable(engineCards(await scene('empty')))].sort()).toEqual(['basalt', 'edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
     expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['basalt', 'edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
   });

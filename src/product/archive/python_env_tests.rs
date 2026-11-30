@@ -39,13 +39,13 @@ fn plan(python: &Path) -> InstallPlan {
     InstallPlan {
         id: "vllm".into(),
         backend: "vllm".into(),
-        label: "vLLM 0.29.0 (isolated Python environment)".into(),
-        version: "0.29.0".into(),
+        label: "vLLM 0.34.0 (isolated Python environment)".into(),
+        version: "0.34.0".into(),
         platform: ProductPlatform::current(),
         architecture: std::env::consts::ARCH.into(),
         source: InstallSource::PythonEnvironment {
             python: python.to_owned(),
-            packages: vec!["vllm==0.29.0".into()],
+            packages: vec!["vllm==0.34.0".into()],
             executable: PathBuf::from("bin/python"),
             lock: python_lock::for_engine("vllm").unwrap().reference(),
         },
@@ -78,14 +78,14 @@ fn log_of(tmp: &TempDir) -> String {
 #[test]
 fn a_python_the_engine_has_no_wheels_for_is_refused_before_anything_is_made() {
     let tmp = TempDir::new("python-env-version");
-    let python = fake_python(&tmp, "3.14", "exit 0");
+    let python = fake_python(&tmp, "3.15", "exit 0");
     let (_store, job) = job(&tmp);
 
     let error = install(&plan(&python), &tmp.join("stage"), &job).unwrap_err();
 
     assert_eq!(
         error.to_string(),
-        "Python 3.14 cannot run this engine; it needs Python 3.10 to 3.13"
+        "Python 3.15 cannot run this engine; it needs Python 3.11 to 3.14"
     );
     assert_eq!(error.fault_code(), Some("python_unsupported"));
     assert_eq!(
@@ -108,7 +108,7 @@ fn what_the_tools_write_lands_in_the_job_log_after_the_installers_own_lines() {
     let log = log_of(&tmp);
     let lines: Vec<&str> = log.lines().collect();
     assert!(
-        lines[0].starts_with("== vLLM 0.29.0 (isolated Python environment) from vllm-0.29.0-"),
+        lines[0].starts_with("== vLLM 0.34.0 (isolated Python environment) from vllm-0.34.0-"),
         "{log}"
     );
     assert!(log.contains("== interpreter: Python 3.12"), "{log}");
@@ -228,7 +228,7 @@ fn a_plan_whose_lock_this_release_does_not_have_is_refused_before_a_process_star
         let mut plan = plan(&python);
         plan.source = InstallSource::PythonEnvironment {
             python: python.clone(),
-            packages: vec!["vllm==0.29.0".into()],
+            packages: vec!["vllm==0.34.0".into()],
             executable: PathBuf::from("bin/python"),
             lock: crate::product::types::PythonLockRef {
                 id: id.clone(),
@@ -278,7 +278,7 @@ fi
 #[test]
 fn a_python_the_engine_cannot_run_hands_the_window_what_it_found_and_what_it_needs() {
     let tmp = TempDir::new("python-env-version-result");
-    let python = fake_python(&tmp, "3.14", "exit 0");
+    let python = fake_python(&tmp, "3.15", "exit 0");
     let (store, job) = job(&tmp);
     let error = install(&plan(&python), &tmp.join("stage"), &job).unwrap_err();
 
@@ -288,8 +288,8 @@ fn a_python_the_engine_cannot_run_hands_the_window_what_it_found_and_what_it_nee
         store.snapshots().remove(0).result,
         Some(serde_json::json!({
             "error_code": "python_unsupported",
-            "found": "3.14",
-            "wanted": "3.10 to 3.13"
+            "found": "3.15",
+            "wanted": "3.11 to 3.14"
         }))
     );
 }
@@ -309,7 +309,7 @@ fn vllm_plan(python: &Path) -> InstallPlan {
     let mut plan = plan(python);
     plan.source = InstallSource::PythonEnvironment {
         python: python.to_owned(),
-        packages: vec!["vllm==0.29.0".into()],
+        packages: vec!["vllm==0.34.0".into()],
         executable: PathBuf::from("bin/vllm"),
         lock: python_lock::for_engine("vllm").unwrap().reference(),
     };
@@ -351,7 +351,7 @@ fn a_script_starts_after_the_move(label: &str, folder: &str) {
     );
 
     // The move: the staging folder is gone, the environment is where it is kept.
-    let kept = tmp.join("runtimes/vllm/0.29.0");
+    let kept = tmp.join("runtimes/vllm/0.34.0");
     std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
     std::fs::rename(&stage, &kept).unwrap();
     let mut command = std::process::Command::new(kept.join("bin/vllm"));
@@ -379,13 +379,13 @@ fn a_script_starts_after_the_move(label: &str, folder: &str) {
 
 #[test]
 fn a_console_script_still_starts_after_the_environment_is_moved_into_place() {
-    a_script_starts_after_the_move("python-env-relocate", "vllm-0.29.0-job");
+    a_script_starts_after_the_move("python-env-relocate", "vllm-0.34.0-job");
 }
 
 #[test]
 fn a_script_pip_wrote_in_its_long_path_form_still_starts_after_the_move() {
     // A staging folder under a long data root: pip's `/bin/sh` form, with the interpreter bare.
-    let folder = format!("{}vllm-0.29.0-job", "a-long-folder/".repeat(10));
+    let folder = format!("{}vllm-0.34.0-job", "a-long-folder/".repeat(10));
     a_script_starts_after_the_move("python-env-relocate-long", &folder);
 }
 

@@ -1,8 +1,8 @@
 //! The Windows recipe of Edge0: upstream's own Windows x64 binary release, and the cuBLAS DLLs it
 //! leaves to a CUDA Toolkit, beside its engine.
 //!
-//! Release `v0.3.0` of `Edge0-AI/Edge0` ships `edge0-chat-0.3.0-windows-x64.zip`, built from commit
-//! `bc2dc409d420097b4e864d511901180d7c2c6bac`: `edge0-infer.exe` (the launcher and API proxy),
+//! Release `v0.3.1` of `Edge0-AI/Edge0` ships `edge0-chat-0.3.1-windows-x64.zip`, built from commit
+//! `43ceac675bf94b5a292e56f97a738b0eed15195f`: `edge0-infer.exe` (the launcher and API proxy),
 //! `edge0-strata\` with the engine `build\strata.exe` (CUDA 13.1, architectures 7.5, 8.6, 8.9 and
 //! 12.0), its launch contract and a bundled Python 3.12 in `.venv\Scripts\`, and the desktop chat
 //! app, which is not unpacked. Both programs come from that one commit, so their launch contract
@@ -15,15 +15,15 @@
 //! documentation states.
 //!
 //! The release ships no picture reader, and the engine reads a picture only when its launch
-//! template names one. A third part puts the CPU reader of Strata 0.1.65 beside the engine
+//! template names one. A third part puts the CPU reader of Strata 0.1.70 beside the engine
 //! (`edge0-strata\build\strata-vision.exe`, [`READER_WINDOWS`]); the launcher writes the template
 //! before a start that states images (`launcher::reader_template`). An install made before this
 //! part has no reader: a start that states images is refused with the words that name the
 //! reinstall, and the model page's switch refuses "on" before it fetches anything.
 //!
 //! Nothing here is a model or a toolkit. Upstream publishes no Linux binaries: a Linux PC builds
-//! both programs from the same commit (`linux_source::edge0`, with the PC's own CUDA 13 toolkit,
-//! CMake, Ninja and C++ compiler) and installs the result. [`VERSION`] is the pin of both recipes.
+//! both programs from tagged source (`linux_source::edge0`, with the PC's own CUDA 13 toolkit,
+//! CMake, Ninja and C++ compiler) and installs the result. [`VERSION`] names the newest Windows archive.
 
 use super::notes::{EDGE0_REQUIREMENT, EDGE0_RUNTIME_ONLY};
 use super::windows_optional::{Zip, require_card, total_bytes};
@@ -34,13 +34,13 @@ use std::path::PathBuf;
 
 /// The release the recipe installs, by its tag. The programs of this release still state the one
 /// before: `project(edge0 VERSION 0.2.0)` at the tagged commit, so `edge0-infer info` and an adopted
-/// checkout of `v0.3.0` read 0.2.0, and the engine inside is edge0-strata 0.1.55 as before.
-pub(super) const VERSION: &str = "0.3.0";
+/// checkout of `v0.3.1` read 0.2.0, and the engine inside is edge0-strata 0.1.55 as before.
+pub(super) const VERSION: &str = "0.3.1";
 
 const RELEASE: Zip = Zip {
-    url: "https://github.com/Edge0-AI/Edge0/releases/download/v0.3.0/edge0-chat-0.3.0-windows-x64.zip",
-    sha256: "3a14c033b8a8334f38e7c54caeb2335809b3b32a3cc0adb2ee23499dc2dc2560",
-    bytes: 279_838_161,
+    url: "https://github.com/Edge0-AI/Edge0/releases/download/v0.3.1/edge0-chat-0.3.1-windows-x64.zip",
+    sha256: "128cdd9c75e60550ffd1196bef15bf005117d57a65df03e5a434187fead089a8",
+    bytes: 276_690_734,
 };
 
 /// cuBLAS 13.5 (toolkit 13.5.37), the `cublas64_13.dll` the release's engine (built with 13.1) loads.
@@ -50,29 +50,18 @@ const CUBLAS: Zip = Zip {
     bytes: 391_875_500,
 };
 
-/// The picture reader, `strata-vision.exe`, of Strata 0.1.65: the CPU reader of the release the
-/// product already pins for Strata (`v0.2.19` of `Niko1221/Strata`, a tag folder), unpacked from the
-/// smallest engine archive of that release that carries it. The archive's name says AMD
-/// (`hip-rdna2`); the reader in it is the portable CPU build (imports
-/// `KERNEL32.dll` only) and uses no GPU. It is the program Edge0's own
-/// `tools/vision` builds, which no Edge0 package ships (v0.2.0 and v0.3.0 alike). The size and the
-/// digest are the release API's and were recomputed on the downloaded file.
+/// The Windows CPU picture reader, extracted from Strata's RDNA2 archive.
 pub(super) const READER_WINDOWS: Zip = Zip {
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.19/strata-engine-0.1.65-windows-x86_64-hip-rdna2.tar.gz",
-    sha256: "fc1b78fe1f6f0d516cff28f958b0d0355e27ac55ed096f5673fc697b66c6ab43",
-    bytes: 166_003_861,
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-engine-0.1.70-windows-x86_64-hip-rdna2.tar.gz",
+    sha256: "5a81da2d9c1a69f9fb57a120bc9b133676dd664645a84870d96b025927dcc5f3",
+    bytes: 167_432_757,
 };
 
-/// The same reader for Linux, `strata-vision` (553,752 bytes, SHA-256 of the unpacked program
-/// `4fddb1a9bc24a1d0188a9a89b72f427bd6c2c3e81bb64cf0d2def5d6f18c4a0e`, needs `libstdc++`, `libm`,
-/// `libgcc_s` and `libc` only), from the smallest Linux engine archive that carries it
-/// (`hip-rx6000`). Edge0 is built from source on Linux, and the reader is not built with it: it
-/// is unpacked from this archive into the build folder and published beside the engine
-/// (`linux_source::edge0`).
+/// The Linux CPU picture reader, extracted from the Qwen engine archive in the stable feed.
 pub(super) const READER_LINUX: Zip = Zip {
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.19/strata-engine-0.1.65-linux-x86_64-hip-rx6000.tar.gz",
-    sha256: "5fb02c043aa47726cad022ccca150540ed3b1d50c92521ff66dd2cc4ab1a5005",
-    bytes: 190_489_895,
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-hip-rx6000.tar.gz",
+    sha256: "a754446a67e90e33b3d11abcdb050eef83343924ee902b4e8994f3af52488d5f",
+    bytes: 191_892_270,
 };
 
 const PROGRAM: &str = "edge0-infer.exe";
@@ -197,7 +186,7 @@ mod tests {
         assert_eq!(parts[1].dest, PathBuf::from("edge0-strata/build"));
         assert_eq!(
             plan.known_download_bytes,
-            Some(279_838_161 + 391_875_500 + 166_003_861)
+            Some(276_690_734 + 391_875_500 + 167_432_757)
         );
         assert!(
             required_files
@@ -234,7 +223,10 @@ mod tests {
         };
         let pc = pc_with("NVIDIA GeForce RTX 5090", "580.95", ComputeCap::new(12, 0));
         let plan = find_on(ProductPlatform::Linux, "x86_64", "edge0", None, &pc.facts()).unwrap();
-        assert_eq!(plan.version, VERSION);
+        assert_eq!(
+            plan.version,
+            crate::product::recipes::linux_source::EDGE0_VERSION
+        );
         assert!(matches!(plan.source, InstallSource::SourceBuild { .. }));
         for platform in [ProductPlatform::Linux, ProductPlatform::Windows] {
             let row = row(&platform);

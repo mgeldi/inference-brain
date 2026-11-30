@@ -314,3 +314,52 @@ fn gpu_values(command: &crate::launch::LaunchCommand) -> Vec<String> {
         .map(|pair| pair[1].clone())
         .collect()
 }
+
+#[test]
+fn basalt_06_uses_the_per_request_ceiling_and_accepts_old_full_context_profiles() {
+    let root = TempDir::new("basalt-current-slots");
+    let mut config = row_with(&root, &["--parallel", "2"]);
+    config.backends.get_mut("basalt").unwrap().program = root.join("bin/basalt");
+    root.write(
+        "serve/config.py",
+        b"ap.add_argument(\"--kv-pool\", action=argparse.BooleanOptionalAction)",
+    );
+    for (extra, flag) in [
+        (&[][..], "--kv-pool"),
+        (&["--slot-full-context"][..], "--no-kv-pool"),
+    ] {
+        let plan = plan_of(&config, extra);
+        assert_eq!(plan.facts().window.request_ceiling, Some(262_144));
+        assert!(plan.built().args.iter().any(|a| a == flag));
+        assert!(!plan.built().args.iter().any(|a| a == "--slot-full-context"));
+    }
+    let bad = request(KEY, "balanced", None, &["--gpu", "0,1"]);
+    assert!(matches!(
+        build_command(&config, &bad),
+        Err(LaunchError::BasaltGpuLayout { .. })
+    ));
+    let good = request(
+        KEY,
+        "balanced",
+        None,
+        &["--gpu", "0,1", "--gpu-mode", "peer"],
+    );
+    assert!(build_command(&config, &good).is_ok());
+    config
+        .models
+        .iter_mut()
+        .find(|row| row.key == KEY)
+        .unwrap()
+        .profile = Some(crate::config::Profile {
+        context_per_slot: Some(8_192),
+        slot_policy: Some(crate::config::schema_v2::SlotPolicy::SplitEvenly),
+        ..Default::default()
+    });
+    let plan = plan_of(&config, &[]);
+    assert_eq!(
+        last_stated_value(&plan.built().args, "--max-context"),
+        Some("8192")
+    );
+    assert_eq!(plan.facts().slots.slot_context, Some(8_192));
+    assert!(plan.built().args.iter().any(|a| a == "--no-kv-pool"));
+}

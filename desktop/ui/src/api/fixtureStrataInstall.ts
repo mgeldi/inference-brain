@@ -1,5 +1,5 @@
 // Strata's install in the fixture build: the plan the Linux recipe makes (`src/product/recipes/strata.rs`:
-// the Control bundle and the engine of the PC's build, two archives of one release), the refusals it
+// the Control bundle and the engine of the PC's build, two archives from the upstream feed), the refusals it
 // ends with for a PC it cannot serve, and the job of two archives, which reports each download on its
 // own as the daemon does. FIXTURE-ONLY: nothing here is in the production bundle (the dist audit finds
 // no trace of it), and every figure but the pinned sizes is synthetic.
@@ -19,15 +19,15 @@ export function strataPcOf(search: string): StrataPc {
   return STRATA_PCS.find((candidate) => candidate === asked) ?? 'cuda13';
 }
 
-/** The size of the Control bundle and of each engine package of release v0.2.19, as the recipe pins them. */
-const CONTROL_BYTES = 94_518_092;
-const ENGINE_BYTES = { cuda13: 584_031_359, cuda12: 772_153_289 } as const;
+/** The size of the Control bundle and of each engine package of the v0.2.23 feed, as the recipe pins them. */
+const CONTROL_BYTES = 94_828_716;
+const ENGINE_BYTES = { cuda13: 593_430_761, cuda12: 782_729_076 } as const;
 
-const RELEASE = 'https://github.com/Niko1221/Strata/releases/download/v0.2.19';
+const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
 
 /** The sentences of `src/product/recipes/notes.rs` that the plan of each engine carries. */
 const NEEDS = {
-  cuda13: ['An NVIDIA graphics card with driver 580.65 or newer.', 'About 1.1 GiB of disk space once installed, 1.7 GiB while it installs.'],
+  cuda13: ['An NVIDIA graphics card with driver 580.65 or newer.', 'About 1.2 GiB of disk space once installed, 1.7 GiB while it installs.'],
   cuda12: ['An NVIDIA graphics card with driver 575.51 or newer.', 'About 1.5 GiB of disk space once installed, 2.2 GiB while it installs.'],
 } as const;
 const SYSTEM = 'A reasonably recent Linux, such as Ubuntu 22.04 or newer. This is checked before anything is downloaded.';
@@ -66,21 +66,21 @@ export function strataRefusal(backend: string, pc: StrataPc | undefined): Refusa
   return REFUSALS[pc];
 }
 
-function part(name: string, bytes: number, dest: string) {
-  return { url: `${RELEASE}/${name}`, sha256: '0'.repeat(64), bytes, format: 'tar_gz', dest, strip_components: 0, include: [] };
+function part(name: string, bytes: number, dest: string, tag = 'v0.2.23') {
+  return { url: `${RELEASE}/${tag}/${name}`, sha256: '0'.repeat(64), bytes, format: 'tar_gz', dest, strip_components: 0, include: [] };
 }
 
 /** The plan of Strata for a PC the recipe serves: two archives, the size of both, the sentences the recipe writes. */
 export function strataPlan(id: string, version: string, pc: StrataPc | undefined, platform: 'linux' | 'windows' = 'linux'): PlanFact {
   const build = pc === 'cuda12' ? 'cuda12' : 'cuda13';
   const windows = platform === 'windows';
-  const engine = windows ? { cuda12: 743_821_368, cuda13: 490_092_153 }[build] : ENGINE_BYTES[build];
-  const control = windows ? 67_721_651 : CONTROL_BYTES;
+  const engine = windows ? { cuda12: 754_380_159, cuda13: 494_708_298 }[build] : ENGINE_BYTES[build];
+  const control = windows ? 68_055_221 : CONTROL_BYTES;
   const python = windows ? 'python/python.exe' : 'python/bin/python3';
   const executable = windows ? 'engine/strata.exe' : 'engine/strata';
   const parts = [
-    windows ? { ...part('strata-control-0.1.65-windows-x86_64.zip', control, ''), format: 'zip' } : part('strata-control-0.1.65-linux-x86_64.tar.gz', control, ''),
-    part(`strata-engine-0.1.65-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine'),
+    windows ? { ...part('strata-control-0.1.70-windows-x86_64.zip', control, ''), format: 'zip' } : part('strata-control-0.1.70-linux-x86_64.tar.gz', control, ''),
+    part(`strata-engine-${windows ? '0.1.70' : '0.1.69'}-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine', windows ? 'v0.2.23' : 'v0.2.22'),
   ];
   const requirements = windows
     ? [build === 'cuda12' ? 'An NVIDIA graphics card with driver 576.02 or newer.' : NEEDS[build][0], SELF_CONTAINED]

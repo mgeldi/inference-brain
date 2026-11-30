@@ -149,7 +149,7 @@ fn llama_cpp_recipe_rejects_unknown_variants_and_unsupported_platforms() {
 fn unknown_backend_name_is_rejected() {
     for name in ["nope", "", "LLAMA-CPP", "llama-cpp ", "llama.cpp", "vllm\n"] {
         let error = name.parse::<BackendKind>().unwrap_err().to_string();
-        assert_eq!(error.to_string(), format!("unknown backend `{name}`"));
+        assert_eq!(error, format!("unknown backend `{name}`"));
     }
     for kind in BackendKind::ALL {
         assert_eq!(kind.as_str().parse::<BackendKind>(), Ok(kind));
@@ -193,7 +193,7 @@ fn every_backend_kind_has_a_support_matrix_row() {
 mod host_recipes {
     use super::*;
     use crate::product::recipes::llama_build::TestPc;
-    use crate::product::recipes::{InstallPlan, RecipeError, notes};
+    use crate::product::recipes::{GpuStack, InstallPlan, RecipeError, notes};
     use crate::testkit::TempDir;
 
     /// `find` for a PC without a card or a library, as the first tests of this module ask.
@@ -214,20 +214,23 @@ mod host_recipes {
                 }],
                 ..Default::default()
             },
-            ..TestPc::default()
+            stack: GpuStack {
+                cuda_runtimes: vec![(13, crate::product::recipes::CudaRuntime::Fits)],
+                ..GpuStack::default()
+            },
         };
         crate::product::recipes::find(backend, variant, &pc.facts())
     }
 
     #[test]
-    fn engines_built_from_source_are_refused_in_words_on_a_pc_without_a_suitable_card() {
+    fn cuda_engines_are_refused_in_words_on_a_pc_without_a_suitable_card() {
         // The wording of every refusal is pinned with the error type (`recipes::error::tests`); the
-        // three engines no maker publishes a Linux binary for are installable (a row says so) and
+        // following engines offer an install on Linux and
         // judge the card before anything is downloaded.
         let matrix = support_matrix();
         for (kind, requirement) in [
             (BackendKind::NInfer, notes::NINFER_LINUX_REQUIREMENT),
-            (BackendKind::PolyStrata, notes::LINUX_RTX_CUDA13),
+            (BackendKind::PolyStrata, notes::POLY_LINUX),
             (BackendKind::Edge0, notes::LINUX_RTX_CUDA13),
         ] {
             let name = kind.as_str();
@@ -270,8 +273,8 @@ mod host_recipes {
         let tmp = TempDir::new("product-recipes-pins");
         let interpreter = tmp.write("python3", b"x");
         for (backend, package, program) in [
-            ("freetoken", "freetoken[accel]==0.1.3", "bin/python"),
-            ("vllm", "vllm==0.29.0", "bin/vllm"),
+            ("freetoken", "freetoken[accel]==0.2.3", "bin/python"),
+            ("vllm", "vllm==0.34.0", "bin/vllm"),
         ] {
             let plan = find(backend, interpreter.to_str()).unwrap();
 

@@ -73,15 +73,15 @@ pub(crate) fn bootstrap(lock: &PythonLock) -> Option<ArchivePart> {
     }
     let (file, digest, bytes) = if lock.engine == "vllm" {
         (
-            "20260127/cpython-3.14.2%2B20260127-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
-            "42638ce9bd8c177010c44c7a6a6fb3e1dc0b04ea372089036c689ccb57dc0d09",
-            22_260_684,
+            "20261124/cpython-3.14.10%2B20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+            "72d45d2d16c509293999550c684003b0411ab9ec6e473675d1df2af5be050790",
+            23_700_552,
         )
     } else {
         (
-            "20260901/cpython-3.12.14%2B20260901-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
-            "7c45c9622400d578709a9b2cddbe8124cc21d382409d9f13406d706d28e31b14",
-            21_980_728,
+            "20261124/cpython-3.12.16%2B20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+            "96694b50dcfde13d56e40346ddaa552a9cd650290e9b933cecf83c1d82226960",
+            22_388_338,
         )
     };
     Some(ArchivePart {
@@ -105,8 +105,7 @@ mod tests {
 
     #[test]
     fn the_vllm_row_says_its_port_was_not_tested_on_an_rtx_50_card() {
-        // The port's notes of v0.33.0-win-cu132-py314: run on an RTX 3090, "Blackwell hardware
-        // was not tested". The row says so beside the requirement, on Windows only.
+        // The port reports a real-model run on an RTX 3090 for v0.34.0-win-cu132-py314.
         let row = |platform| {
             support_matrix_for(&platform)
                 .into_iter()
@@ -128,8 +127,8 @@ mod tests {
         );
         // The pin, the package and the import check of the plan.
         let lock = lock_for("vllm").unwrap();
-        assert_eq!((lock.version, lock.requirement), ("0.33.0", "vllm==0.33.0"));
-        assert!(lock.text.contains("vllm-0.33.0-cp314-cp314-win_amd64.whl"));
+        assert_eq!((lock.version, lock.requirement), ("0.34.0", "vllm==0.34.0"));
+        assert!(lock.text.contains("vllm-0.34.0-cp314-cp314-win_amd64.whl"));
         assert!(
             lock.text
                 .contains("torch-2.14.0%2Bcu132-cp314-cp314-win_amd64.whl")

@@ -515,26 +515,26 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
         pins(&linux),
         [
             ("llama-cpp", Some(pin().to_owned())),
-            ("vllm", Some("0.29.0".to_owned())),
-            ("ninfer", Some("64d10fb".to_owned())),
-            ("freetoken", Some("0.1.3".to_owned())),
-            ("strata", Some("0.1.65".to_owned())),
-            ("polystrata", Some("0.1.45-poly.9".to_owned())),
-            ("edge0", Some("0.3.0".to_owned())),
-            ("basalt", Some("0.5.5".to_owned())),
+            ("vllm", Some("0.34.0".to_owned())),
+            ("ninfer", Some("22c225b".to_owned())),
+            ("freetoken", Some("0.2.3".to_owned())),
+            ("strata", Some("0.1.69".to_owned())),
+            ("polystrata", Some("0.2.20-poly.6".to_owned())),
+            ("edge0", Some("0.3.2".to_owned())),
+            ("basalt", Some("0.6.0".to_owned())),
         ]
     );
     assert_eq!(
         pins(&windows),
         [
             ("llama-cpp", Some(pin().to_owned())),
-            ("vllm", Some("0.33.0".to_owned())),
+            ("vllm", Some("0.34.0".to_owned())),
             ("ninfer", Some("0.9.1".to_owned())),
-            ("freetoken", Some("0.2.2+g9866a699f".to_owned())),
-            ("strata", Some("0.1.65".to_owned())),
-            ("polystrata", Some("0.1.45-poly.9".to_owned())),
-            ("edge0", Some("0.3.0".to_owned())),
-            ("basalt", Some("0.5.5".to_owned())),
+            ("freetoken", Some("0.2.3+g5d1655d72".to_owned())),
+            ("strata", Some("0.1.70".to_owned())),
+            ("polystrata", Some("0.2.20-poly.6".to_owned())),
+            ("edge0", Some("0.3.1".to_owned())),
+            ("basalt", Some("0.6.0".to_owned())),
         ]
     );
     assert!(
@@ -688,10 +688,10 @@ fn only_vllm_on_windows_has_a_route_and_it_runs_in_wsl2() {
     let vllm = backend_named(&facts, BackendKind::Vllm);
     assert_eq!(vllm.runs_on, ["CUDA 13.2"]);
     let guided = vllm.guided.as_ref().expect("a route");
-    assert_eq!(guided.command.as_deref(), Some("pip install vllm==0.29.0"));
-    // The route installs the Linux build in WSL2 and names its version; the native pin differs.
-    assert_eq!(guided.version.as_deref(), Some("0.29.0"));
-    assert_eq!(vllm.pinned_version.as_deref(), Some("0.33.0"));
+    assert_eq!(guided.command.as_deref(), Some("pip install vllm==0.34.0"));
+    // The route installs the Linux build in WSL2 and names that build’s version.
+    assert_eq!(guided.version.as_deref(), Some("0.34.0"));
+    assert_eq!(vllm.pinned_version.as_deref(), Some("0.34.0"));
     let seen: Vec<(StepId, bool, Option<&str>)> = guided
         .steps
         .iter()

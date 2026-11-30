@@ -51,8 +51,21 @@ pub(super) struct Target {
 impl Target {
     /// Whether the runtime can read the model `row` runs: its kind is the row's kind, or the kind's
     /// `model_formats` name the format of the row's artifact.
-    pub(super) fn check(&self, row: &ModelConfig) -> Result<(), ProductError> {
+    pub(super) fn check(
+        &self,
+        row: &ModelConfig,
+        model_dir: &std::path::Path,
+    ) -> Result<(), ProductError> {
         let format = row_format(&row.file, row.backend_kind());
+        if format == ModelFormat::Gguf
+            && self.kind == BackendKind::FreeToken
+            && let Some(error) = crate::product::setup_fault::freetoken_gguf_fault(
+                self.kind,
+                &model_dir.join(&row.file),
+            )
+        {
+            return Err(error);
+        }
         if self.kind != row.backend_kind() && !can_read(&self.support, self.kind.as_str(), format) {
             return Err(ProductError::EngineCannotReadModel {
                 runtime: self.runtime.clone(),
@@ -118,7 +131,7 @@ impl ProductService {
                 key: key.to_owned(),
             })
         })?;
-        target.check(row)?;
+        target.check(row, &file.settings.model_dir)?;
         let candidate = config_edit::replace_engine(&text, key, target.kind.as_str(), runtime)
             .map_err(|source| ProductError::EngineEdit(Cause::new(source)))?;
         require_moving(pin, &text, &candidate, key)?;
@@ -151,6 +164,9 @@ pub(super) fn names_row(text: &str, key: &str) -> bool {
 /// extension under Strata's kinds names their prepared artifact, which no other engine reads.
 fn row_format(file: &str, kind: BackendKind) -> ModelFormat {
     let lower = file.to_ascii_lowercase();
+    if lower.ends_with(".strata") {
+        return ModelFormat::StrataPack;
+    }
     if lower.ends_with(".ninfer") {
         return ModelFormat::NinferArtifact;
     }

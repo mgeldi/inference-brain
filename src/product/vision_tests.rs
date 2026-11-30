@@ -1009,3 +1009,11 @@ fn a_llama_cpp_reader_stands_on_the_card_for_as_long_as_the_model_runs() {
     );
     assert_eq!(found.reader.map(|reader| reader.on_demand), Some(false));
 }
+
+#[test]
+fn inkling_text_rows_never_offer_the_qwen_picture_reader() {
+    let raw: toml::Value = toml::from_str("file = 'Inkling-2-Mini-SQ-15.strata'\nbackend = 'strata'\nbackend_kind = 'strata'\nargs = ['--inkling']\nmmproj = 'mmproj.gguf'").unwrap();
+    let offer = offer(&raw, std::path::Path::new(".")).unwrap();
+    assert_eq!(offer.switch, crate::product::types::VisionSwitchWord::None);
+    assert!(offer.reader.is_none() && offer.can.is_none());
+}

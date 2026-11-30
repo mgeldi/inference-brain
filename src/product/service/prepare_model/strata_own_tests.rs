@@ -257,3 +257,127 @@ fn the_gguf_py_fetch_of_a_pack_stays_in_the_add_jobs_log() {
     assert!(log.contains("Fetching llama.cpp's gguf-py"), "{log}");
     assert!(log.contains("Installed llama.cpp's gguf-py"), "{log}");
 }
+
+#[test]
+fn inkling_model_formats_register_without_a_qwen_pack_or_native_launch() {
+    let temp = TempDir::new("strata-inkling-prepared");
+    let service = service_with(&temp, registration(&temp, "strata", temp.join("python")));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    temp.write(
+        "runtime/strata_control/inkling_family.py",
+        "SQ20_FILE = 'Inkling-2-Mini-SQv2-20.strata'",
+    );
+    temp.write("runtime/setup.py", b"fixture");
+    temp.write("runtime/tools/inkling_tokenizer.py", b"fixture");
+    temp.write("runtime/serve/inkling_kind.py", b"fixture");
+    let directory = temp
+        .join("runtime")
+        .join(crate::backends::strata_inkling::DIRECTORY);
+    temp.write(
+        crate::backends::strata_inkling::program(&directory),
+        b"fixture",
+    );
+    for name in [
+        "vocab.json",
+        "tokenizer.json",
+        "token_type.json",
+        "merges.txt",
+        "chat_template.jinja",
+    ] {
+        temp.write(directory.join("tokenizer").join(name), b"fixture");
+    }
+    // A completed tokenizer step for this GGUF, as a repeated add would find it.
+    let prepared = service.inner.paths.models.join("own.prepared/tokenizer");
+    temp.write(prepared.join("vocab.json"), b"fixture");
+    temp.write(prepared.join("vocab.json.done"), b"fixture");
+    let gguf = own_file(
+        &temp,
+        "strata",
+        "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+        "inkling2_loop",
+        &json!([]),
+    );
+    let mut pack = gguf.clone();
+    pack.artifact = temp.write("Inkling-2-Mini-SQv2-20.strata", b"STRATA\0\x01synthetic");
+    for draft in [gguf, pack] {
+        let ready = service.prepare_inkling_row(&draft, &job).unwrap();
+        if crate::model_file::gguf::named_gguf(&draft.artifact) {
+            assert_eq!(
+                ready.fields["args"],
+                json!(["--inkling", "--inkling-tokenizer", prepared])
+            );
+        } else {
+            assert_eq!(ready.fields["args"], json!(["--inkling"]));
+        }
+        assert!(
+            crate::product::setup_fault::setup_fault(
+                "strata",
+                &ready.fields,
+                &ready.artifact,
+                "model"
+            )
+            .is_none()
+        );
+    }
+    assert!(!temp.join("python").exists());
+}
+
+#[test]
+fn other_inkling_models_and_unverified_release_files_are_refused_before_setup() {
+    let temp = TempDir::new("strata-inkling-small");
+    let service = service_with(&temp, registration(&temp, "strata", temp.join("python")));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    for (name, arch) in [
+        ("Inkling-2-Small-Q4.gguf", "inkling2"),
+        ("custom.gguf", "inkling2_loop"),
+    ] {
+        let draft = own_file(&temp, "strata", name, arch, &json!([]));
+        assert!(matches!(
+            service.with_strata_pack(&draft, &job),
+            Err(ProductError::StrataCannotRun { .. })
+        ));
+    }
+    let draft = own_file(
+        &temp,
+        "strata",
+        "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+        "inkling2_loop",
+        &json!([]),
+    );
+    let error = service.with_strata_pack(&draft, &job).unwrap_err();
+    assert!(error.to_string().contains("five released"));
+}
+
+#[test]
+fn inkling_preflight_reads_the_registered_qwen_release_and_control_before_downloading() {
+    use crate::product::types::RuntimeOwnership;
+    let temp = TempDir::new("strata-inkling-preflight");
+    let mut runtime = registration(&temp, "strata", temp.join("python"));
+    let service = service_with(&temp, runtime.clone());
+    let root = service.inner.paths.runtimes.join("strata/0.1.69-cuda13");
+    runtime.runtime_dir = Some(root.clone());
+    runtime.ownership = RuntimeOwnership::Managed;
+    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-cuda-cuda13.tar.gz".into());
+    temp.write(root.join("setup.py"), "fixture");
+    temp.write(root.join("tools/inkling_tokenizer.py"), "fixture");
+    temp.write(root.join("serve/inkling_kind.py"), "fixture");
+    assert!(
+        service.inkling_runtime(&runtime).is_err(),
+        "an older Control"
+    );
+    temp.write(
+        root.join("strata_control/inkling_family.py"),
+        "Inkling-2-Mini-SQv2-20.strata",
+    );
+    assert_eq!(service.inkling_runtime(&runtime).unwrap().1, Some("cuda13"));
+    runtime.ownership = RuntimeOwnership::Adopted;
+    assert!(
+        service.inkling_runtime(&runtime).is_err(),
+        "no write to an adopted runtime"
+    );
+    assert!(
+        !root
+            .join(crate::backends::strata_inkling::DIRECTORY)
+            .exists()
+    );
+}

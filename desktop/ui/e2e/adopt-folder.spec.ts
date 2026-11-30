@@ -378,7 +378,7 @@ test.describe('the_version_field_is_for_the_engine_it_belongs_to', () => {
   test('a Python engine whose version is not found says so, shows the version this release pins for the engine (S-06) and may still be adopted', async ({ page }) => {
     const dialog = await open(page, 'scenario=empty&lang=en');
     const version = dialog.getByLabel('Version');
-    await expect(version).toHaveAttribute('placeholder', 'b12359');
+    await expect(version).toHaveAttribute('placeholder', 'b12774');
     await dialog.getByRole('combobox', { name: 'Engine' }).click();
     await page.getByRole('option', { name: /^Strata$/ }).click();
     // A llama.cpp build number is not the version of Strata: each engine shows the pin the engine facts state for it.
@@ -389,7 +389,7 @@ test.describe('the_version_field_is_for_the_engine_it_belongs_to', () => {
     await expect(dialog).toContainText('Version not found — you can type one');
     await dialog.getByRole('combobox', { name: 'Engine' }).click();
     await page.getByRole('option', { name: /^vLLM$/ }).click();
-    await expect(version).toHaveAttribute('placeholder', '0.29.0');
+    await expect(version).toHaveAttribute('placeholder', '0.34.0');
     await dialog.getByRole('combobox', { name: 'Engine' }).click();
     await page.getByRole('option', { name: /^NInfer$/ }).click();
     await expect(version).toHaveAttribute('placeholder', '0.7.0');

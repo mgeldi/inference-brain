@@ -65,6 +65,11 @@ pub(crate) fn folder_model(dir: &Path) -> FolderModel {
 /// only model folders, the refusal that names the file (`model_folder_holds_gguf`). Any other draft
 /// is returned as it came.
 pub(crate) fn with_folder_model(draft: ModelDraft) -> Result<ModelDraft, ProductError> {
+    // A converted FreeToken checkpoint embeds GGUF metadata alongside its FTW weights.
+    // Keep the folder intact even when the metadata is its only .gguf file.
+    if draft.backend == "freetoken" && draft.artifact.join("source_metadata.gguf").is_file() {
+        return Ok(draft);
+    }
     if draft.model_ref.is_some() || !draft.artifact.is_dir() {
         return Ok(draft);
     }

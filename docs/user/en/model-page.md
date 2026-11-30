@@ -43,10 +43,7 @@ model, the `config.json` of a vLLM or FreeToken folder, the skeleton of an Edge0
 tokens for Edge0 145B, "256K", with nothing longer on offer); where the file states none,
 the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
 accepts. A `.basalt` file states none here: the app reads nothing inside it, so the slider has no
-length of the file to stop at. The slider shows tokens per request. For example, choosing 128K
-with two shared slots gives each request 131,072 tokens. Basalt starts with a total
-`--max-context` of 262,144, and reopening the editor still shows 128K. With one slot or
-`--slot-full-context`, each request gets the full launch context. The editor allows up to
+length of the file to stop at. The slider shows tokens per request. In Basalt 0.6, 128K gives each request a limit of 131,072 tokens even when several requests run at once. Older Basalt versions divide the launch context across slots by default. The editor allows up to
 1,048,576 tokens per request. The pack, its RoPE settings and available memory determine which
 length can run. A request longer than its slot allows receives HTTP 400 with the limit.
 A page of an engine that offers no memory setting would say "This engine does not offer
@@ -269,4 +266,5 @@ engine. A raw argument the app sets itself (the port, the memory, the model file
 a sentence that says where to set it instead. An option llama.cpp no longer has (for example
 `--no-mmap`) is refused with the option that replaced it (`--load-mode none`). For vLLM, a
 `--tool-call-parser` whose token the model's tokenizer does not have (for example `mistral`, which
-needs `[TOOL_CALLS]`) is refused with that token: vLLM would stop at its start with it.
+needs `[TOOL_CALLS]`) is refused with that token. The Llama JSON parser shipped with vLLM 0.34
+accepts bare JSON, so it works with tokenizers that omit `<|python_tag|>`.

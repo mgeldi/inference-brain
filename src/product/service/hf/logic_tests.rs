@@ -108,7 +108,7 @@ fn the_token_prints_nothing_and_leaves_no_trace_in_the_words() {
     let echoed = format!("the token was {canary} and it was accepted");
     assert_eq!(
         redact_text(&echoed, Some(canary)),
-        format!("the token was [token] and it was accepted")
+        "the token was [token] and it was accepted"
     );
     assert!(!redact_text(&echoed, Some(canary)).contains(canary));
     // A short word is not treated as a token, so ordinary text survives.
@@ -516,6 +516,17 @@ fn a_file_is_a_model_a_shard_a_projector_an_importance_matrix_or_a_helper() {
         Some(FileRole::Model),
         "`of` alone is no shard"
     );
+}
+
+#[test]
+fn standalone_draft_heads_are_excluded_from_the_chat_model_list() {
+    for name in [
+        "dspark-Inkling-2-Mini-Q8_0.gguf",
+        "DFlash2-Ripple-65B-Q8_0.gguf",
+    ] {
+        let repo = listing(&json!({ "siblings": [sibling(name, 100)] }));
+        assert_eq!(repo.file(name).unwrap().role, FileRole::Helper);
+    }
 }
 
 #[test]

@@ -53,6 +53,23 @@ impl ProductService {
         draft: &ModelDraft,
         job: &JobHandle,
     ) -> Result<ModelDraft, ProductError> {
+        self.with_strata_verified(draft, job, None)
+    }
+
+    /// A Hub transfer has already verified the bytes just published. A local file has no proof yet.
+    pub(super) fn with_strata_verified(
+        &self,
+        draft: &ModelDraft,
+        job: &JobHandle,
+        verified: Option<&str>,
+    ) -> Result<ModelDraft, ProductError> {
+        if draft
+            .artifact
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("strata"))
+        {
+            return self.inkling_draft(draft, job, verified);
+        }
         if draft.backend != BackendKind::Strata.as_str()
             || !gguf::named_gguf(&draft.artifact)
             || names_pack(&draft.fields)
@@ -61,6 +78,7 @@ impl ProductService {
         }
         let read = read_model(&draft.artifact)?;
         let form = match strata_own::own_form(&draft.artifact, &read.facts) {
+            OwnForm::Inkling => return self.inkling_draft(draft, job, verified),
             OwnForm::Pack(form) => form,
             OwnForm::Refused(why) => {
                 return Err(ProductError::StrataCannotRun {

@@ -49,10 +49,7 @@ vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens bei Edge0 1
 dass etwas Längeres angeboten wird). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
 **Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Eine `.basalt`-Datei nennt
 hier keine Länge: Aus ihr liest die App nichts, darum hat der Regler keine Länge der Datei, bei der er
-endet. Der Regler zeigt Tokens pro Anfrage. Wählst du bei zwei geteilten Slots 128K, bekommt jede
-Anfrage 131.072 Tokens. Basalt startet mit insgesamt 262.144 Tokens (`--max-context`), und beim
-erneuten Öffnen zeigt der Regler weiterhin 128K. Mit einem Slot oder mit `--slot-full-context`
-steht jeder Anfrage der volle Startwert zur Verfügung. Im Editor sind bis zu 1.048.576 Tokens
+endet. Der Regler zeigt Tokens pro Anfrage. Unter Basalt 0.6 gilt die gewählte Grenze für jede einzelne Anfrage. Bei 128K sind das auch für mehrere gleichzeitige Anfragen jeweils 131.072 Tokens. Ältere Basalt-Versionen teilen den Startwert standardmäßig auf die Slots auf. Im Editor sind bis zu 1.048.576 Tokens
 pro Anfrage einstellbar. Welche Länge tatsächlich läuft, hängt vom Pack, seinen RoPE-Einstellungen
 und dem verfügbaren Speicher ab. Überschreitet eine Anfrage ihr Slotlimit, antwortet die Engine mit HTTP 400 und nennt
 das Limit. Bietet eine Engine das
@@ -292,5 +289,6 @@ alle, die die Engine kennen. Ein Rohargument, das die App selbst setzt (Port, Ge
 Modelldatei), wird mit einem Satz abgelehnt, der sagt, wo es stattdessen hingehört. Eine Option, die
 llama.cpp nicht mehr hat (etwa `--no-mmap`), wird mit der Option abgelehnt, die sie ersetzt
 (`--load-mode none`). Bei vLLM wird ein `--tool-call-parser`, dessen Token der Tokenizer des Modells
-nicht hat (etwa `mistral`, das `[TOOL_CALLS]` braucht), mit diesem Token abgelehnt: vLLM würde damit
-nicht starten.
+nicht hat (etwa `mistral`, das `[TOOL_CALLS]` braucht), unter Angabe des fehlenden Tokens abgelehnt.
+Der Llama-JSON-Parser von vLLM 0.34 erkennt auch reines JSON und funktioniert damit auch bei
+Tokenizern ohne `<|python_tag|>`.

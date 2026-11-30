@@ -9,7 +9,7 @@
 //! reaches its source tree and a stray repository far above an installation is never taken for it.
 
 use super::Place;
-use crate::backends::program::{VersionFile, VersionRead, WINDOWS_PYTHON};
+use crate::backends::program::{VersionFile, VersionRead};
 use crate::platform::fs::open_regular_within;
 use std::fs;
 use std::io::Read;
@@ -109,37 +109,12 @@ fn build_number(source: &str) -> Option<String> {
 /// (`<env>/bin/<program>`, `<env>\Scripts\<program>.exe`, or the portable Windows interpreter
 /// `<env>\python.exe` the product installs), from its `dist-info` folder.
 fn package(place: &Place<'_>, distribution: &str) -> Option<String> {
-    let folder = place.program.parent()?;
-    let environment = if place.program.ends_with(WINDOWS_PYTHON) {
-        folder
-    } else {
-        folder.parent()?
-    };
     let wanted = normalized(distribution);
-    site_packages(environment)
+    crate::backends::python_environment::site_packages(place.program)
         .iter()
         .flat_map(|folder| dist_infos(folder, &wanted))
         .max_by_key(|(_, modified)| *modified)
         .and_then(|(path, _)| dist_version(&path))
-}
-
-/// `site-packages` folders of an environment: `lib/python3.x/` and `lib64/python3.x/` on Unix,
-/// `Lib/` on Windows.
-fn site_packages(environment: &Path) -> Vec<PathBuf> {
-    let mut found = vec![environment.join("Lib").join("site-packages")];
-    for library in ["lib", "lib64"] {
-        let Ok(entries) = fs::read_dir(environment.join(library)) else {
-            continue;
-        };
-        found.extend(entries.flatten().take(MAX_LISTED).filter_map(|entry| {
-            let name = entry.file_name();
-            name.to_str()
-                .is_some_and(|name| name.starts_with("python"))
-                .then(|| entry.path().join("site-packages"))
-        }));
-    }
-    found.retain(|folder| folder.is_dir());
-    found
 }
 
 /// A package name as the package tools compare it: lower case, runs of `-`, `_` and `.` as one `_`.

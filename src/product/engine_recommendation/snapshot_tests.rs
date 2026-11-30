@@ -129,27 +129,27 @@ fn a_registered_engine_is_judged_by_the_build_that_is_registered() {
     write(
         &temp,
         "b.toml",
-        &recipe("b", "llama-cpp", "b12359", "measured", Some(60.0)),
+        &recipe("b", "llama-cpp", "b12774", "measured", Some(60.0)),
     );
     write(
         &temp,
         "c.toml",
-        &recipe("c", "llama-cpp", "b12400", "measured", Some(130.0)),
+        &recipe("c", "llama-cpp", "b99000", "measured", Some(130.0)),
     );
     let mut snapshot = snapshot();
-    // The product installs b12359: Strata leads.
+    // The product installs b12774: Strata leads.
     assert_eq!(
         ranked(&snapshot, temp.path()).engines[0].backend,
         BackendKind::Strata
     );
-    // The person registered b12400: the faster build is the one they have.
+    // The person registered b99000: the faster build is the one they have.
     let mut runtime = snapshot
         .runtimes
         .first()
         .cloned()
         .unwrap_or_else(registration);
     "llama-cpp".clone_into(&mut runtime.backend);
-    "b12400".clone_into(&mut runtime.version);
+    "b99000".clone_into(&mut runtime.version);
     snapshot.runtimes = vec![runtime];
     assert_eq!(
         ranked(&snapshot, temp.path()).engines[0].backend,

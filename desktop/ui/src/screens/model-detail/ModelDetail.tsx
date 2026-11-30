@@ -81,7 +81,7 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
   };
   /** "Choose file…": no picture reader was found, so the person names it, and the switch is sent again with it. */
   const chooseReader = async (): Promise<void> => {
-    const file = await api.pickPath('file', { filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] }).catch(() => null);
+    const file = await api.pickPath('file', { filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: 'Strata', extensions: ['strata'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] }).catch(() => null);
     if (file !== null) await detail.save(file);
   };
   /** What the bar's apply and the head's "Save and start" both do: the one-time arguments question when the arguments change, the save otherwise. */

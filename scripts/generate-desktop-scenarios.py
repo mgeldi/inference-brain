@@ -903,14 +903,14 @@ TELEMETRY = {
 # words them: `engines.format.<code>`). `engine_recommendation::wire_tests` holds the scenarios to the
 # support matrix.
 FORMATS = {
-    "llama-cpp": "gguf",
-    "vllm": "hf_directory",
-    "ninfer": "ninfer_artifact",
-    "freetoken": "ftw_directory",
-    "strata": "gguf_pack",
-    "polystrata": "gguf_single",
-    "edge0": "edge0_folder",
-    "basalt": "basalt_pack",
+    "llama-cpp": ["gguf"],
+    "vllm": ["hf_directory"],
+    "ninfer": ["ninfer_artifact"],
+    "freetoken": ["ftw_directory", "hf_directory", "gguf"],
+    "strata": ["gguf_pack", "strata_pack"],
+    "polystrata": ["gguf_single"],
+    "edge0": ["edge0_folder"],
+    "basalt": ["basalt_pack"],
 }
 
 
@@ -924,7 +924,7 @@ NINFER_LINUX_REQUIREMENT = "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 
 LINUX_BUILD_TOOLS = ("The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on "
                      "this PC. Inference Brain installs none of them.")
 NINFER_LINUX_TOOLS = ("The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config "
-                      "and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this "
+                      "and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this "
                       "PC. Inference Brain installs none of them.")
 LINUX_BUILT_HERE = ("Inference Brain downloads the engine\u2019s source and builds it on this PC. That takes several "
                     "minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that "
@@ -949,7 +949,7 @@ def support():
     recipe, the three that no maker publishes a Linux binary for are built from pinned source on the PC."""
     def entry(backend, *, install=True, requirements=(), limitations=()):
         return {"backend": backend, "platform": "linux", "adapter_present": True, "native_supported": True,
-                "install_available": install, "locally_qualified": True, "model_formats": [FORMATS[backend]],
+                "install_available": install, "locally_qualified": True, "model_formats": FORMATS[backend],
                 "requirements": list(requirements), "limitations": list(limitations),
                 "request_telemetry": copy.deepcopy(TELEMETRY[backend]), "project_url": None}  # a scenario file carries no address (the generator's test looks for one); the window's fixture adds the engines' own, `fixtureEngines.ts`
     return [entry("llama-cpp"),
@@ -991,7 +991,7 @@ def ranking():
         engine(5, "ninfer", "automatic", ["single_card"], ["own_model_format"]),
         engine(6, "llama-cpp", "automatic", ["reads_most_models"]),
         engine(7, "vllm", "automatic", ["many_requests"], ["own_model_format"]),
-        engine(8, "freetoken", "automatic", ["frugal"], ["own_model_format"])]}
+        engine(8, "freetoken", "automatic", ["frugal"], [])]}
 
 
 def pairs():

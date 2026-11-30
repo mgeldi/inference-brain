@@ -25,7 +25,7 @@ import { modelsFolderOf } from '../settings/defaultModels';
 import { SPACE } from '../../lib/symbols';
 import type { Recipe } from '../../api/recipes';
 import { useHuggingFace } from '../huggingface/useHuggingFace';
-import { DEFAULT_CONTEXT, draftOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
+import { DEFAULT_CONTEXT, draftOf, freeTokenRefusalOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
 import { buildItems, machineOf, type ModelItem } from '../models/items';
 import { wordsOfRejection } from '../engines/jobs';
 import { strataRefusalOf } from '../models/finishSetup';
@@ -147,6 +147,7 @@ function EntryCard({ entry, item, selected, markGb, gpuMib, onSelect, onGet, get
 const PICK = {
   gguf: { extensions: ['gguf'], body: 'wizard.model.choose.body', button: 'wizard.model.choose.button' },
   ninfer: { extensions: ['ninfer'], body: 'wizard.model.choose.bodyNinfer', button: 'wizard.model.choose.button' },
+  strata: { extensions: ['gguf', 'strata'], body: 'wizard.model.choose.bodyStrata', button: 'wizard.model.choose.button' },
   basalt: { extensions: ['basalt'], body: 'wizard.model.choose.bodyBasalt', button: 'wizard.model.choose.button' },
   folder: { extensions: null, body: 'wizard.model.choose.bodyFolder', button: 'wizard.model.choose.buttonFolder' },
 } as const satisfies Record<PickKind, unknown>;
@@ -175,14 +176,16 @@ function ChooseFile({ product, found, engine, onAdded }: { readonly product: Pro
   const pick = PICK[kind];
   const body = [t(pick.body), ...(found === 0 ? [] : [tn('wizard.model.choose.found', found)]), ...(noEngine ? [t('wizard.model.choose.noEngine')] : [])].join(SPACE);
 
-  const choose = async (): Promise<void> => {
+  const alsoFolder = kind === 'gguf' && product.support.some((row) => row.backend === engine && row.model_formats.includes('ftw_directory'));
+  const choose = async (choice: PickKind = kind): Promise<void> => {
+    const pick = PICK[choice];
     const modelDir = modelsFolderOf(product);
     const path = await api
       .pickPath(pick.extensions === null ? 'folder' : 'file', {
         ...(modelDir ? { defaultPath: modelDir } : {}),
         ...(pick.extensions === null
           ? {}
-          : { filters: [{ name: pick.extensions[0].toUpperCase(), extensions: [...pick.extensions] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] }),
+          : { filters: [{ name: pick.extensions.join(' / ').toUpperCase(), extensions: [...pick.extensions] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] }),
       })
       .catch(() => null);
     if (path === null || !alive()) return;
@@ -208,8 +211,10 @@ function ChooseFile({ product, found, engine, onAdded }: { readonly product: Pro
     setBusy(false);
     if (outcome.ok) onAdded(draft.key);
     else {
+      const freetoken = freeTokenRefusalOf(outcome.result);
       const strata = strataRefusalOf(outcome.result);
-      if (strata !== null) setFailure(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
+      if (freetoken !== null) setFailure(t('models.fit.freetokenArchitecture', { architecture: freetoken }));
+      else if (strata !== null) setFailure(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
       else setFailure(outcome.words === '' ? t('wizard.model.choose.failedNone') : t('wizard.model.choose.failed', { words: outcome.words }));
     }
   };
@@ -229,6 +234,11 @@ function ChooseFile({ product, found, engine, onAdded }: { readonly product: Pro
         {busy ? t('wizard.model.choose.busy') : t(pick.button)}
       </Button>
       <span className="col-start-2 text-xs leading-[18px] text-fg-3">{body}</span>
+      {alsoFolder ? (
+        <Button className="col-start-3" disabled={busy || noEngine} onClick={() => { void choose('folder'); }}>
+          {t(PICK.folder.button)}
+        </Button>
+      ) : null}
       {failure === null ? null : <p role="alert" className="col-[2/4] m-0 mt-1 text-xs text-bad-fg">{failure}</p>}
     </Card>
   );
@@ -337,8 +347,8 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
     () => (suggestions.state === 'ready' ? entriesFor(suggestions.recipes, suggestions.fits, rows, engine) : entriesFor([], {}, rows, engine)),
     [suggestions, rows, engine],
   );
-  // The search finds GGUF files: it is offered where the engine reads one or packs one (Strata).
-  const searchHelps = pickFor(product, engine) === 'gguf';
+  // Exact Hub repositories can publish native Basalt and NInfer files as well as GGUF.
+  const searchHelps = pickFor(product, engine) !== 'folder';
   const selected = entries.some((entry) => entry.row?.key === nav.modelKey) ? nav.modelKey : firstChoice(entries);
   const found = nav.scan.state === 'ready' ? modelsFound(nav.scan.installs) : 0;
   const hasEngine = product.runtimes.length > 0;

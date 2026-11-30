@@ -261,6 +261,7 @@ fn push_tool_calling(
     sources: [&[String]; 2],
     model: &ModelConfig,
     served: &Path,
+    program: Option<&Path>,
 ) {
     if is_set(sources, "--enable-auto-tool-choice") || is_set(sources, "--tool-call-parser") {
         return;
@@ -268,7 +269,7 @@ fn push_tool_calling(
     let Some(parser) = tool_parser(model) else {
         return;
     };
-    if vllm_tools::needed_token(parser)
+    if vllm_tools::needed_token(parser, program)
         .is_some_and(|token| vllm_tools::lacks_token(served, sources, token))
     {
         return;
@@ -297,7 +298,11 @@ fn build_command(
         .unwrap_or_else(|| model_dir.join(&model.file).display().to_string());
     let sources = [model.args.as_slice(), request.extra_args.as_slice()];
     let served = PathBuf::from(&model_ref);
-    if let Some(refused) = vllm_tools::refusal(&served, sources[0], sources[1]) {
+    let program = config
+        .backend_runtime(model)
+        .ok()
+        .map(|runtime| runtime.program.as_path());
+    if let Some(refused) = vllm_tools::refusal(&served, sources[0], sources[1], program) {
         return Err(refused);
     }
     let mut args = vec!["serve".to_string(), model_ref];
@@ -314,7 +319,7 @@ fn build_command(
         );
     }
     push_default_option(&mut args, sources, CONTEXT_FLAG, context.to_string());
-    push_tool_calling(&mut args, sources, model, &served);
+    push_tool_calling(&mut args, sources, model, &served, program);
     args.extend(typed.args.iter().cloned());
     args.extend(model.args.clone());
     args.extend(request.extra_args.clone());

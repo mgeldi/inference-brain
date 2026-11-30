@@ -378,6 +378,38 @@ test.describe('loading a model', () => {
 });
 
 test.describe('add a model', () => {
+  test('a vLLM release registers its model ID without asking for weights on disk', async ({ page }) => {
+    await open(page, 'scenario=notel&lang=en');
+    await page.getByRole('button', { name: 'Add model' }).click();
+    const panel = page.getByRole('dialog', { name: 'Add a model' });
+    await panel.getByRole('combobox', { name: 'vLLM 0.34 models' }).click();
+    await page.getByRole('option', { name: 'LFM3 1.7B' }).click();
+    await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('LFM3 1.7B');
+    await expect(panel.getByRole('textbox', { name: 'Hugging Face model ID' })).toHaveValue('LiquidAI/LFM3-1.7B');
+    await expect(panel.getByRole('button', { name: 'Choose folder' })).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Add model' }).click();
+    await expect(panel).toBeHidden();
+    expect(await calls(page)).toContain('dispatch register_model');
+    expect(await calls(page)).not.toContain('dispatch download_model');
+  });
+
+  test('a custom vLLM model ID can be registered but URLs and local paths cannot', async ({ page }) => {
+    await open(page, 'scenario=notel&lang=en');
+    await page.getByRole('button', { name: 'Add model' }).click();
+    const panel = page.getByRole('dialog', { name: 'Add a model' });
+    await panel.getByRole('combobox', { name: 'vLLM 0.34 models' }).click();
+    await page.getByRole('option', { name: 'Enter another model ID' }).click();
+    const id = panel.getByRole('textbox', { name: 'Hugging Face model ID' });
+    await id.fill('../local-model');
+    await panel.getByRole('button', { name: 'Add model' }).click();
+    await expect(id).toHaveAttribute('aria-invalid', 'true');
+    expect(await calls(page)).not.toContain('dispatch register_model');
+    await id.fill('example-org/Supported-Chat');
+    await panel.getByRole('button', { name: 'Add model' }).click();
+    await expect(panel).toBeHidden();
+    expect(await calls(page)).toContain('dispatch register_model');
+  });
+
   test('the panel asks for a name and a path, says what is missing, and sends nothing until they are there', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();

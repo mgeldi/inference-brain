@@ -50,6 +50,9 @@ pub(crate) fn derive(kind: BackendKind, context: u32, args: &[String]) -> ModelS
         } => shared_pool_slot_context(args, context, slots, pool_flags, request_limit_flags),
         // One slot owns the whole context, pooled or not.
         _ if slots == 1 => Some(context),
+        current if current.per_request_pool(args).is_some() => {
+            (current.per_request_pool(args) == Some(false)).then_some(context)
+        }
         SlotContext::Undivided => None,
         // Every slot has the whole context, whatever the count.
         SlotContext::Replicated => Some(context),
@@ -103,6 +106,9 @@ pub(crate) fn shape(
         None => knob_count(kind.spec(), knobs),
     };
     let policy = match capabilities.slot_context {
+        current if current.per_request_pool(args) == Some(false) => Some(SlotPolicy::Replicated),
+        // Pooling is model-dependent when requested: only the engine knows what the pack supports.
+        current if current.per_request_pool(args) == Some(true) => None,
         SlotContext::Undivided => None,
         // A launch that states a count runs that many whole copies of the context; one that
         // states none has no count to multiply and says nothing.
@@ -153,6 +159,10 @@ pub(crate) fn window(
 ) -> SlotWindow {
     let whole = (context > 0).then_some(context);
     match kind.capabilities().slot_context {
+        current if current.per_request_pool(args) == Some(true) => SlotWindow {
+            request_ceiling: whole,
+            pool: Pool::Unknown,
+        },
         SlotContext::SharedPool {
             pool_flags,
             request_limit_flags,
@@ -193,6 +203,7 @@ fn shared_pool_window(
     };
     let pool = match last_value(args, pool_flags) {
         Some(value) => positive(value),
+        None if last_value(args, &["--context-capacity"]).is_some() => None,
         None => limit,
     };
     SlotWindow {
@@ -294,6 +305,7 @@ fn shared_pool_slot_context(
     };
     let pool = match last_value(args, pool_flags) {
         Some(value) => positive(value)?,
+        None if last_value(args, &["--context-capacity"]).is_some() => return None,
         None => limit,
     };
     let per_slot = (pool / u64::from(slots)).min(limit);

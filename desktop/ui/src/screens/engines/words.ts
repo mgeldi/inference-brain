@@ -102,7 +102,7 @@ export function pinnedVersionOf(facts: EngineFacts | null, backend: string): str
 }
 
 /** The codes of `ModelFormat` (src/product/types.rs), each with its words in `engines.format.<code>`. */
-const MODEL_FORMATS = ['gguf', 'hf_directory', 'ninfer_artifact', 'ftw_directory', 'gguf_pack', 'gguf_single', 'edge0_folder', 'basalt_pack'] as const;
+const MODEL_FORMATS = ['gguf', 'hf_directory', 'ninfer_artifact', 'ftw_directory', 'gguf_pack', 'strata_pack', 'gguf_single', 'edge0_folder', 'basalt_pack'] as const;
 
 /** What an engine reads, in the window's language; a code this build has no words for shows as it is. */
 export function modelFormatWords(i18n: I18n, code: string): string {
@@ -196,7 +196,6 @@ const NOTES = [
   'engines.note.freetokenWindowsCuda',
   'engines.note.windowsPythonBundled',
   'engines.note.polyWindowsCuda',
-  'engines.note.polyNotRunOnWindows',
   'engines.note.ninferWindowsCuda',
   'engines.note.ninferWindowsModel',
   'engines.note.strataInstaller',
@@ -214,6 +213,7 @@ const NOTES = [
   'engines.note.edge0Requirement',
   'engines.note.edge0RuntimeOnly',
   'engines.note.edge0Installer',
+  'engines.note.polyLinux',
   'engines.note.linuxRtxCuda13',
   'engines.note.ninferLinuxRequirement',
   'engines.note.ninferLinuxModel',

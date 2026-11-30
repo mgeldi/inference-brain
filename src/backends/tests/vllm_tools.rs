@@ -134,3 +134,46 @@ fn a_parser_the_row_names_for_a_tokenizer_without_its_token_is_refused() {
     );
     assert!(build_command(&config, &other).is_ok());
 }
+
+#[test]
+fn the_engine_based_llama_parser_accepts_bare_json_on_linux_and_windows() {
+    let root = TempDir::new("vllm-llama-bare-json");
+    let repo = "someone/Llama-3-8B-Instruct";
+    let mut config = catalog(&root);
+    let model = model_mut(&mut config, "vllm-test");
+    model.file = repo.into();
+    model.model_ref = Some(repo.into());
+    local_copy(&config, repo, &["<|begin_of_text|>"]);
+    for (program, lib) in [
+        ("linux/bin/vllm", "linux/lib/python3.14/site-packages"),
+        (
+            "windows/python/python.exe",
+            "windows/python/Lib/site-packages",
+        ),
+    ] {
+        let package = format!("{lib}/vllm/tool_parsers/llama_json_engine_tool_parser.py");
+        root.write(&package, b"");
+        config.backends.get_mut("vllm").unwrap().program = root.join(program);
+        let automatic = request("vllm-test", "balanced", None, &[]);
+        assert_eq!(
+            tool_options(&build_command(&config, &automatic).unwrap().args)[2],
+            "llama3_json"
+        );
+        for parser in ["llama3_json", "llama4_json"] {
+            let explicit = request(
+                "vllm-test",
+                "balanced",
+                None,
+                &["--tool-call-parser", parser],
+            );
+            assert!(build_command(&config, &explicit).is_ok(), "{parser}");
+        }
+        let mistral = request(
+            "vllm-test",
+            "balanced",
+            None,
+            &["--tool-call-parser", "mistral"],
+        );
+        assert!(build_command(&config, &mistral).is_err());
+    }
+}

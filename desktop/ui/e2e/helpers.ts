@@ -72,7 +72,7 @@ export function push(page: Page, event: unknown): Promise<void> {
 
 /**
  * The product service says it has no recipe for `backends` on this system: their route in the engine ranking is
- * `adopt`, as it is on a system the recipes do not cover. The scenarios' Linux PC builds Edge0, PolyStrata and NInfer
+ * `adopt`, as it is on a system the recipes do not cover. The scenarios' Linux PC builds Edge0 and NInfer
  * itself, so a test of the adopt route needs this.
  */
 export async function sayAdopt(page: Page, backends: readonly string[]): Promise<void> {

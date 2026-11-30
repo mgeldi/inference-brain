@@ -340,7 +340,7 @@ const SHARE_VLLM: ShareRule = ShareRule {
     ],
 };
 
-/// FreeToken (0.1.3 knob table): `--gpu <index>` selects the device; the knob rows
+/// FreeToken (0.2.3 knob table): `--gpu <index>` selects the device; the knob rows
 /// `--moe-strategy auto|fused|offload|cpu|hybrid`, `--moe-cache-size` ("expert slots in GPU
 /// memory"), `--memory-ratio` and `--ple-backend pinned|disk` move weights off the card or size
 /// what stays there, and no source here says by how much. `--device` is in no knob table, no

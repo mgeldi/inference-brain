@@ -5,12 +5,14 @@
 // each says the same reason. Pure, no state.
 import type { Pair, ProductSnapshot, PurposeList } from '../../api';
 import type { I18n, MessageKey } from '../../i18n';
+import { freeTokenRefusalOf } from './addModel';
 import { strataRefusalOf, type StrataRefusal } from './finishSetup';
 
 /** The fault of a card, by what the person can do about it. */
 export type CardFault =
   /** Strata's row without its pack: "Finish setup" prepares it. */
   | { readonly kind: 'prepare' }
+  | { readonly kind: 'freetoken'; readonly architecture: string }
   /** A file Strata does not run: added again under llama.cpp, or removed. */
   | { readonly kind: 'strata'; readonly reason: StrataRefusal; readonly architecture: string }
   /** A model folder that lacks a file its engine needs, named when the check found it. */
@@ -25,6 +27,9 @@ export function cardFaultOf(code: string | null, detail: unknown): CardFault | n
   switch (code) {
     case 'model_needs_preparing':
       return { kind: 'prepare' };
+    case 'freetoken_gguf_architecture': {
+      return { kind: 'freetoken', architecture: freeTokenRefusalOf({ ...body, error_code: code }) ?? '?' };
+    }
     case 'strata_cannot_run': {
       const refusal = strataRefusalOf({ ...body, error_code: code });
       return refusal === null ? { kind: 'strata', reason: 'architecture', architecture: '?' } : { kind: 'strata', ...refusal };
@@ -60,6 +65,8 @@ function reasonOf(fault: CardFault, engine: string, i18n: I18n): string {
   switch (fault.kind) {
     case 'prepare':
       return i18n.t('models.fit.needsPreparing', { engine });
+    case 'freetoken':
+      return i18n.t('models.fit.freetokenArchitecture', { architecture: fault.architecture });
     case 'strata':
       return fault.reason === 'own_path'
         ? i18n.t('models.fit.strataOwnPath')
@@ -123,6 +130,7 @@ export function faultWaysOf(fault: CardFault, options: FaultOptions): readonly F
   switch (fault.kind) {
     case 'prepare':
       return ['finish'];
+    case 'freetoken':
     case 'strata':
       return [options.llama ? 'llama' : 'engine', ...remove];
     case 'member':

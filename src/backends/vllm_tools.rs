@@ -1,15 +1,10 @@
 //! The tool-call parsers of vLLM that need a token of the model's tokenizer, and what the vLLM
 //! adapter does when the tokenizer of a local model folder certainly lacks it.
 //!
-//! vLLM builds the parser that `--tool-call-parser` names. `mistral` needs `[TOOL_CALLS]` and
-//! `llama3_json` / `llama4_json` need `<|python_tag|>` in the tokenizer's vocabulary, or the
-//! parser's constructor raises (`vllm/parser/mistral.py`, `vllm/tool_parsers/llama_tool_parser.py`
-//! of 0.33.0). Up to 0.31 vLLM built the parser on the first chat request, so such a server started
-//! and answered every chat with a 500; from 0.32 on it builds it at the start (vLLM #59749) and
-//! stops there with a `TypeError`. The other parsers the adapter writes (`qwen3_coder`) need no
-//! token at their start. Read here, from the folder's `tokenizer.json` and
-//! `tokenizer_config.json`, without starting anything:
-//!
+//! Mistral needs `[TOOL_CALLS]`. Older vLLM Llama JSON parsers need `<|python_tag|>`.
+//! The engine-based Llama JSON parser shipped in 0.34 accepts bare JSON as well. Identify
+//! it from the installed package, so rolling back the engine restores its own token checks.
+//! For a local model folder:
 //! - the adapter's own parser, chosen by the model's name, is left out when the token is certainly
 //!   missing ([`lacks_token`]): the row starts without tool calling, as a family the adapter's table
 //!   does not know;
@@ -70,11 +65,26 @@ fn names(text: &str, token: &str) -> bool {
 }
 
 /// The token `parser` needs at vLLM's start, `None` for a parser that needs none here.
-pub(crate) fn needed_token(parser: &str) -> Option<&'static str> {
+pub(crate) fn needed_token(parser: &str, program: Option<&Path>) -> Option<&'static str> {
+    if matches!(parser, "llama3_json" | "llama4_json") && program.is_some_and(has_bare_json_parser)
+    {
+        return None;
+    }
     TOKEN_PARSERS
         .iter()
         .find(|(name, _)| *name == parser)
         .map(|(_, token)| *token)
+}
+
+/// The released 0.34 package replaced the legacy Llama tool parser with this adapter.
+fn has_bare_json_parser(program: &Path) -> bool {
+    super::python_environment::site_packages(program)
+        .iter()
+        .any(|site| {
+            let parsers = site.join("vllm/tool_parsers");
+            parsers.join("llama_json_engine_tool_parser.py").is_file()
+                && !parsers.join("llama_tool_parser.py").is_file()
+        })
 }
 
 /// True only when the tokenizer of the model folder `model` certainly lacks `token`: the folder
@@ -100,11 +110,16 @@ pub(crate) fn lacks_token(model: &Path, sources: [&[String]; 2], token: &str) ->
 /// The refusal of the parser the row or the request names, when that parser needs a token the
 /// model folder's tokenizer certainly lacks. The request's arguments follow the row's in the
 /// command, so its parser is the one vLLM reads when both name one.
-pub(crate) fn refusal(model: &Path, row: &[String], request: &[String]) -> Option<LaunchError> {
+pub(crate) fn refusal(
+    model: &Path,
+    row: &[String],
+    request: &[String],
+    program: Option<&Path>,
+) -> Option<LaunchError> {
     let (origin, parser) = [(ArgSource::Request, request), (ArgSource::Model, row)]
         .into_iter()
         .find_map(|(origin, args)| Some((origin, last_option_value(args, &PARSER_OPTIONS)?)))?;
-    let token = needed_token(&parser)?;
+    let token = needed_token(&parser, program)?;
     lacks_token(model, [row, request], token).then_some(LaunchError::ToolParserToken {
         origin,
         parser,
@@ -139,7 +154,7 @@ mod tests {
         let root = TempDir::new("vllm-parser-token");
         let plain = folder(&root, "plain", &["<|im_start|>"]);
         let row = args(&["--enable-auto-tool-choice", "--tool-call-parser", "mistral"]);
-        let refused = refusal(&plain, &row, &[]).expect("refused");
+        let refused = refusal(&plain, &row, &[], None).expect("refused");
         assert_eq!(
             refused.to_string(),
             "model option `--tool-call-parser mistral` needs the token `[TOOL_CALLS]`, which this \
@@ -148,7 +163,7 @@ mod tests {
         // The request's parser is the one vLLM reads, in either spelling.
         let request = args(&["--tool_call_parser=llama3_json"]);
         assert!(matches!(
-            refusal(&plain, &row, &request),
+            refusal(&plain, &row, &request, None),
             Some(LaunchError::ToolParserToken {
                 origin: ArgSource::Request,
                 token: "<|python_tag|>",
@@ -156,9 +171,17 @@ mod tests {
             })
         ));
         // A parser that needs no token here, and a tokenizer that has it, start as written.
-        assert!(refusal(&plain, &args(&["--tool-call-parser", "qwen3_coder"]), &[]).is_none());
+        assert!(
+            refusal(
+                &plain,
+                &args(&["--tool-call-parser", "qwen3_coder"]),
+                &[],
+                None
+            )
+            .is_none()
+        );
         let mistral = folder(&root, "mistral", &["[TOOL_CALLS]"]);
-        assert!(refusal(&mistral, &row, &[]).is_none());
+        assert!(refusal(&mistral, &row, &[], None).is_none());
     }
 
     #[test]

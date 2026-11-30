@@ -62,14 +62,45 @@ const LAST_NUMBER: u32 = 9_999;
 /// is installed, the key is a catalog key with room for its number, and the row itself builds (a
 /// context of zero, fields that are not an object, a secret in plain text), on an empty catalog and
 /// a file that is not there yet. The same things `RegisterModel` would refuse at the end.
-pub(super) fn precheck(service: &ProductService, add: &DownloadAdd) -> Result<(), ProductError> {
+pub(super) fn precheck(
+    service: &ProductService,
+    add: &DownloadAdd,
+    file: &str,
+    expected: &str,
+) -> Result<(), ProductError> {
     ident::validate(
         IdentKind::Key("model key"),
         &add.key,
         MAX_KEY_BYTES - SUFFIX_BYTES,
     )?;
-    service.require_runtime(&add.runtime_id)?;
-    let draft = draft_of(add, add.key.clone(), None, Path::new("model.gguf"), None);
+    let runtime = service
+        .snapshot()
+        .runtimes
+        .into_iter()
+        .find(|r| r.id == add.runtime_id)
+        .ok_or_else(|| ProductError::RuntimeNotInstalled {
+            id: add.runtime_id.clone(),
+        })?;
+    let reader = match Path::new(file).extension().and_then(|ext| ext.to_str()) {
+        Some("strata") => Some(("strata", "strata_pack")),
+        Some("basalt") => Some(("basalt", "basalt_pack")),
+        Some("ninfer") => Some(("ninfer", "ninfer_artifact")),
+        _ => None,
+    };
+    if let Some((backend, format)) = reader
+        && (runtime.backend != backend || add.backend != backend)
+    {
+        return Err(ProductError::EngineCannotReadModel {
+            runtime: runtime.id,
+            backend: runtime.backend,
+            format,
+        });
+    }
+    if runtime.backend == "strata" && file.to_ascii_lowercase().contains("inkling") {
+        crate::product::service::strata_inkling::supports_download(Path::new(file), expected)?;
+        service.inkling_runtime(&runtime)?;
+    }
+    let draft = draft_of(add, add.key.clone(), None, Path::new(file), None);
     let row = catalog::upsert_model("", &draft)?;
     catalog::validate_sensitive_env(&row)?;
     Ok(())
@@ -107,6 +138,7 @@ pub(super) fn finish(
         repo: &request.repo,
         target: &target,
         origin: origin.as_ref(),
+        sha256: &request.expected_sha256,
     };
     match add_row(service, pin, add, &arrived, job) {
         Ok(key) => {
@@ -154,6 +186,7 @@ struct Arrived<'a> {
     repo: &'a str,
     target: &'a Path,
     origin: Option<&'a Origin>,
+    sha256: &'a str,
 }
 
 /// Writes the row for the file that arrived and answers with the key it took.
@@ -171,8 +204,13 @@ fn add_row(
         arrived.target,
         arrived.origin,
     );
-    // A file added to Strata gets its pack first, as `RegisterModel` gives it (`strata_own`).
-    write_numbered(service, pin, &service.with_strata_pack(&draft, job)?)
+    // Prepare the row with the same engine tools as the local-file register action.
+    let draft = service.with_poly_tokenizer(&draft, job)?;
+    write_numbered(
+        service,
+        pin,
+        &service.with_strata_verified(&draft, job, Some(arrived.sha256))?,
+    )
 }
 
 /// The origin of the file that arrived, as `[models.source]` states it: the repository the job
@@ -200,6 +238,12 @@ pub(in crate::product::service) fn write_numbered(
     pin: &CatalogBinding,
     wanted: &ModelDraft,
 ) -> Result<String, ProductError> {
+    if let Ok(kind) = wanted.backend.parse()
+        && let Some(error) =
+            crate::product::setup_fault::freetoken_gguf_fault(kind, &wanted.artifact)
+    {
+        return Err(error);
+    }
     let mut operation = service.begin(pin)?;
     service.require_runtime(&wanted.runtime_id)?;
     let text = operation.text()?;

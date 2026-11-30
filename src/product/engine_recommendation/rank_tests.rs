@@ -206,10 +206,7 @@ fn an_amd_card_leaves_the_nvidia_engines_unavailable_and_llama_cpp_on_top() {
     // FreeToken runs on the processor: its acceleration is NVIDIA's, and this PC has an AMD card.
     let freetoken = engine(&ranking, "freetoken");
     assert!(freetoken.route.is_available());
-    assert_eq!(
-        freetoken.cautions,
-        [Reason::RunsOnProcessor, Reason::OwnModelFormat]
-    );
+    assert_eq!(freetoken.cautions, [Reason::RunsOnProcessor]);
     let usable = ranking
         .engines
         .iter()
@@ -311,7 +308,7 @@ fn a_measurement_reorders_only_the_engines_it_compared_inside_the_slots_they_hel
     // Strata, PolyStrata and NInfer, which nobody compared with them, keep theirs.
     let evidence = [
         figure(BackendKind::LlamaCpp, installed(), 60.0),
-        figure(BackendKind::Vllm, "0.29.0", 90.0),
+        figure(BackendKind::Vllm, "0.34.0", 90.0),
     ];
     let ranking = linux(&evidence);
     assert_eq!(ranking.basis, RankingBasis::Measured);
@@ -329,7 +326,7 @@ fn a_measurement_reorders_only_the_engines_it_compared_inside_the_slots_they_hel
         ]
     );
     assert!(engine(&ranking, "strata").recommended);
-    assert_eq!(engine(&ranking, "vllm").reasons[0], fastest("0.29.0", 90.0));
+    assert_eq!(engine(&ranking, "vllm").reasons[0], fastest("0.34.0", 90.0));
 }
 
 #[test]
@@ -373,9 +370,9 @@ fn two_groups_that_share_no_model_do_not_mix_their_shares() {
 
 #[test]
 fn a_measurement_that_puts_llama_cpp_ahead_of_strata_trades_their_slots_only() {
-    // Both figures are of the build each engine's recipe installs (Strata 0.1.65, llama.cpp b12359).
+    // Both figures are of the build each engine's recipe installs (Strata 0.1.69, llama.cpp b12774).
     let evidence = [
-        figure(BackendKind::Strata, "0.1.65", 40.0),
+        figure(BackendKind::Strata, "0.1.69", 40.0),
         figure(BackendKind::LlamaCpp, installed(), 60.0),
     ];
     let ranking = linux(&evidence);
@@ -396,7 +393,7 @@ fn a_measurement_that_puts_llama_cpp_ahead_of_strata_trades_their_slots_only() {
     assert_eq!(
         engine(&ranking, "strata").reasons[0],
         Reason::MeasuredSlower {
-            build: "0.1.65".to_owned(),
+            build: "0.1.69".to_owned(),
             tokens_per_second: 40.0,
             fastest: BackendKind::LlamaCpp,
             build_differs: false
@@ -559,7 +556,7 @@ fn the_newest_build_of_each_flavour_is_kept_apart_and_the_best_flavour_speaks() 
     let llama = figure(BackendKind::LlamaCpp, installed(), 60.0);
     let ranking = linux(&[slow_new, fast_old, llama]);
     assert_eq!(names(&ranking)[0], "strata");
-    // Neither build is the one the recipe installs (0.1.65), so the figure says it is another build.
+    // Neither build is the one the recipe installs (0.1.69), so the figure says it is another build.
     assert_eq!(
         engine(&ranking, "strata").reasons[0],
         Reason::MeasuredFastest {

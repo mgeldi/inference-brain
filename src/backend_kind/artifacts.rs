@@ -353,7 +353,7 @@ impl ArtifactArguments {
         match missing_artifact(model, policy) {
             Some(path) => Err(ArtifactError::ModelMissing {
                 key: key.to_owned(),
-                kind: policy.as_str(),
+                kind: policy.kind_for(Path::new(model)),
                 path,
             }),
             None => Ok(()),
@@ -477,7 +477,11 @@ fn missing_artifact(value: &str, policy: ArtifactPolicy) -> Option<String> {
     if policy == ArtifactPolicy::RemoteOrFile && !is_local_reference(value) {
         return None;
     }
-    if policy == ArtifactPolicy::RequiredFile {
+    if policy == ArtifactPolicy::RequiredFile
+        || (policy == ArtifactPolicy::DirectoryOrGguf
+            && !path.is_dir()
+            && path.extension().is_some_and(|ext| ext == "gguf"))
+    {
         // A split GGUF is usable only when every sibling shard is installed.
         artifact_files(path)
             .into_iter()

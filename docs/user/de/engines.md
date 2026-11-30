@@ -66,7 +66,7 @@ Zeile „Auf die CUDA-Variante wechseln“ an.
 
 ## Engines, die auf diesem PC gebaut werden (Linux)
 
-Edge0, PolyStrata und NInfer haben von ihren Entwicklern kein Linux-Programm, deshalb baut die App sie
+Edge0 und NInfer haben von ihren Entwicklern kein Linux-Programm, deshalb baut die App sie
 unter Linux selbst. **„Getestete Version installieren“** lädt dann den Quellcode herunter, baut ihn auf
 diesem PC, prüft das Ergebnis und legt es im eigenen Ordner der App ab; der Dialog sagt das: „Inference
 Brain lädt den Quellcode herunter, baut ihn auf diesem PC, prüft das Ergebnis und legt es in seinem
@@ -75,20 +75,19 @@ wird. Solange der Compiler arbeitet, steht in der Zeile **„Wird auf diesem PC 
 **„Abbrechen“** stoppt den Compiler und alle Programme, die er gestartet hat, und entfernt, was er gemacht
 hat. Ein Download, der mittendrin abbricht, wird beim nächsten Versuch fortgesetzt; eine Datei, die ganz
 angekommen ist, bleibt aber nicht erhalten: Nach einem Abbruch oder Fehler, während die Engine gebaut
-wird, lädt der nächste Versuch den Quellcode neu herunter (rund 159 MB bei Edge0, 166 MB bei PolyStrata und
-11 MB bei NInfer). Die Meldung nach einem Abbruch sagt das auch: **„Es bleibt nichts erhalten. Ein neuer
+wird, lädt der nächste Versuch den Quellcode neu herunter (rund 346 MB bei Edge0 und 13 MB bei NInfer). Die Meldung nach einem Abbruch sagt das auch: **„Es bleibt nichts erhalten. Ein neuer
 Versuch lädt den Quellcode erneut herunter und baut von vorn.“**
 
 Die App baut mit den Werkzeugen, die schon auf dem PC sind. Sie installiert weder Compiler noch CUDA
 Toolkit und verlangt nie Administratorrechte; was fehlt, kommt aus der Paketverwaltung des Systems.
 Die Zeile „Braucht“ im Feld nennt, was die Engine braucht:
 
-- **Edge0 und PolyStrata**: „Linux auf einem 64-Bit-PC und eine NVIDIA RTX der Serie 20, 30, 40 oder 50
+- **Edge0**: „Linux auf einem 64-Bit-PC und eine NVIDIA RTX der Serie 20, 30, 40 oder 50
   mit Treiber 580.65 oder neuer.“ und „CUDA Toolkit 13 (nvcc), CMake ab 3.24, Ninja und ein
   C++-Compiler müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.“
 - **NInfer**: „Linux auf einem 64-Bit-PC und eine NVIDIA GeForce RTX 5090 mit Treiber 580.65 oder
   neuer.“ und „CUDA Toolkit ab 13.1 (nvcc), CMake ab 3.28, Ninja, ein C++20-Compiler, pkg-config und die
-  Entwicklungspakete von FFmpeg, hwloc, liburing und libcurl müssen auf diesem PC installiert sein.
+  Entwicklungspakete von FFmpeg, hwloc, liburing, libjpeg und libcurl müssen auf diesem PC installiert sein.
   Inference Brain installiert nichts davon.“ Sein Modell muss ein `.ninfer`-Artefakt der Version 3 sein.
 
 Fehlt auf dem PC etwas davon, lehnt die App die Installation in der ersten Sekunde ab, bevor etwas
@@ -131,27 +130,21 @@ Das Menü der Zeile („Weitere Aktionen für …“) enthält:
   beides in einem Schritt.
 - **Programmpfad kopieren**.
 
-Das Strata-Update installiert die Qwen-CUDA-Engine und Control 0.1.65 aus Release 0.2.19.
+Das Strata-Update installiert Control 0.1.70 und die Qwen-CUDA-Engine gemäß Release 0.2.23 (0.1.69 unter Linux, 0.1.70 unter Windows).
 Vorhandene Modelldateien und vorbereitete Packs bleiben auf dem PC. Bei früheren
 Geschwindigkeitsmessungen steht die dafür verwendete Engine-Version. Für seine Varianten
 von Hy4-Flash und Inkling 2 Mini liefert Strata eigene ausführbare Programme.
 
-PolyStrata installiert die App unter Windows in der Version 0.1.45-poly.9 und baut sie unter Linux. Ihre Entwickler haben die
-Windows-Engine dieser Version gebaut, aber nicht unter Windows laufen lassen (denselben Quelltext haben
-sie unter Linux geprüft); ihre Zeile sagt das. Sie lässt außerdem 30 % der Prozessoren anderen
-Programmen, und wenn die Teile des Modells außerhalb der Grafikkarte nicht in den freien
-Arbeitsspeicher passen, behält sie die meistgenutzten dort und liest den Rest von der SSD. Ein schon
-vorhandenes PolyStrata 0.1.45-poly.7 läuft weiter, bis „Aktualisieren“ gedrückt wird, und „Zurück auf …“
-kehrt zu ihm zurück.
+Die App installiert unter Linux und Windows die fertige Version 0.2.20-poly.6 von PolyStrata. Unter Linux werden die CUDA-13-Laufzeitbibliotheken (libcudart und cuBLAS), glibc ab 2.34 und eine NVIDIA-Karte der RTX-20-, 30-, 40- oder 50-Serie mit Treiber ab 580.65 benötigt. Mit „Aktualisieren“ installierst du sie neben der bisherigen Version. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
-vLLM installiert die App unter Windows in der Version 0.33.0, aus der Windows-Portierung von vLLM. Deren
-Entwickler haben diese Version nur auf einer RTX 3090 getestet, nicht auf einer Karte der RTX-50-Serie;
-ihre Zeile sagt das (0.29.0, die Version davor, hatte ein Tester auf einer RTX 5090 laufen lassen). Sie
-bringt PyTorch 2.14 mit. Ein schon vorhandenes vLLM 0.29.0 läuft weiter, bis „Aktualisieren“ gedrückt
-wird, und „Zurück auf …“ kehrt zu ihm zurück. Die Schritte für vLLM in WSL2 installieren die
-Linux-Version von vLLM, die vorerst bei 0.29.0 bleibt.
+Die App installiert vLLM 0.34.0 unter Linux und Windows. Die Windows-Portierung enthält
+PyTorch 2.14. Ihre Entwickler haben sie auf einer RTX 3090 getestet. Die Anleitung für WSL2
+installiert die Linux-Version. Bei FreeToken installiert die App unter Linux die Version 0.2.3
+und unter Windows die zugehörige Beta-Version. Unter Linux benötigt FreeToken Python 3.10 bis
+3.13 und vLLM Python 3.11 bis 3.14. Eine vorhandene Installation behält ihre Version, bis du
+„Aktualisieren“ drückst. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
-Basalt installiert die App in der Version 0.5.5, unter Linux wie unter Windows, aus dem Archiv der
+Basalt installiert die App in der Version 0.6.0, unter Linux wie unter Windows, aus dem Archiv der
 Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC. Das Archiv enthält weder eine
 Python-Umgebung noch CUDA-Bibliotheken, deshalb bringt die Installation das Python mit, unter dem
 der Server läuft, seinen PDF-Leser und die CUDA-13-Laufzeitbibliotheken: unter Windows die DLLs neben

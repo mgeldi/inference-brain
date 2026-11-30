@@ -109,9 +109,9 @@ describe('the_tested_build_beside_your_own', () => {
     expect(after.needRepair).toBe(builds.filter((row) => row.status === 'broken').length);
     expect(after.updates).toBe(builds.filter((row) => row.update !== null).length);
     expect(after.ready).toBeGreaterThan(0);
-    // Strata 0.1.55 and Basalt 0.4.1 predate their pins. FreeToken has no recorded version.
+    // The configured Strata, Edge0 and Basalt builds predate their pins. FreeToken has no recorded version.
     const offers = rows(after).filter((row): row is Missing => row.kind === 'missing' && row.beside);
-    expect(offers.map((row) => row.backend)).toEqual(['strata', 'basalt', 'freetoken']);
+    expect(offers.map((row) => row.backend)).toEqual(['strata', 'edge0', 'basalt', 'freetoken']);
     expect(familyKeys(after, 'strata')).toEqual(['strata', 'missing:strata']);
   });
 });

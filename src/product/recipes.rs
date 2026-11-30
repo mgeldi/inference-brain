@@ -8,7 +8,7 @@
 //! inventory and what `gpu_stack` finds of the PC's libraries. The release's Linux and Windows
 //! files, with their digests, are `llama_asset` below.
 //!
-//! Edge0, PolyStrata and NInfer, which no maker publishes a Linux binary for, are installed on Linux
+//! Edge0 and NInfer are installed on Linux
 //! by building a pinned source on the PC with the PC's own tools (`linux_source`).
 use super::types::{
     ArchiveFormat, ArchivePart, BuildChoice, BuildWhy, HardwareCompatibility, HardwareInventory,
@@ -27,6 +27,7 @@ mod ld_cache;
 mod linux_source;
 mod llama_build;
 mod notes;
+mod polystrata_linux;
 mod python_choice;
 pub(crate) mod python_lock;
 mod python_lock_data;
@@ -46,7 +47,7 @@ pub use strata_variant::{StrataVariant, VariantRefusal, strata_variant};
 pub use tuning::TuningError;
 pub(crate) use windows_optional::ninfer_card;
 
-const LLAMA_RELEASE: &str = "b12359";
+const LLAMA_RELEASE: &str = "b12774";
 /// The one architecture every install recipe writes its files for: `find_on` refuses any other, and
 /// a feed that offers a build judges the host by the same rule.
 const RECIPE_ARCH: &str = "x86_64";
@@ -121,7 +122,7 @@ pub(crate) fn find_on(
             windows_optional::polystrata(facts)
         }
         BackendKind::PolyStrata if platform == ProductPlatform::Linux => {
-            linux_source::polystrata(facts)
+            polystrata_linux::plan(facts)
         }
         BackendKind::Strata if platform == ProductPlatform::Linux => strata::plan(facts),
         BackendKind::Strata if platform == ProductPlatform::Windows => strata::windows_plan(facts),
@@ -147,17 +148,15 @@ pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&
         (BackendKind::FreeToken, ProductPlatform::Linux) => {
             python_lock::pinned_version("freetoken")
         }
-        (BackendKind::Strata, ProductPlatform::Linux | ProductPlatform::Windows) => {
-            Some(strata::VERSION)
-        }
+        (BackendKind::Strata, ProductPlatform::Linux) => Some(strata::VERSION),
+        (BackendKind::Strata, ProductPlatform::Windows) => Some(strata::WINDOWS_VERSION),
         (BackendKind::PolyStrata, ProductPlatform::Linux | ProductPlatform::Windows) => {
             Some(windows_optional::POLY_VERSION)
         }
         (BackendKind::NInfer, ProductPlatform::Windows) => Some(windows_optional::NINFER_VERSION),
         (BackendKind::NInfer, ProductPlatform::Linux) => Some(linux_source::NINFER_VERSION),
-        (BackendKind::Edge0, ProductPlatform::Linux | ProductPlatform::Windows) => {
-            Some(edge0::VERSION)
-        }
+        (BackendKind::Edge0, ProductPlatform::Linux) => Some(linux_source::EDGE0_VERSION),
+        (BackendKind::Edge0, ProductPlatform::Windows) => Some(edge0::VERSION),
         (BackendKind::Basalt, ProductPlatform::Linux | ProductPlatform::Windows) => {
             Some(basalt::VERSION)
         }
@@ -284,10 +283,7 @@ fn runtime_notes(
             requirements.push(windows_optional::NINFER_REQUIREMENT.into());
             limitations.push(windows_optional::NINFER_MODEL.into());
         }
-        (
-            BackendKind::NInfer | BackendKind::PolyStrata | BackendKind::Edge0,
-            ProductPlatform::Linux,
-        ) => {
+        (BackendKind::NInfer | BackendKind::Edge0, ProductPlatform::Linux) => {
             if let Some(words) = linux_source::sentences(kind) {
                 requirements.extend(words.requirements.iter().map(|line| (*line).into()));
                 limitations.extend(words.limitations.iter().map(|line| (*line).into()));
@@ -296,9 +292,11 @@ fn runtime_notes(
         (BackendKind::NInfer, _) => requirements.push(
             "Official upstream build currently targets selected Linux/NVIDIA combinations.".into(),
         ),
+        (BackendKind::PolyStrata, ProductPlatform::Linux) => {
+            requirements.push(notes::POLY_LINUX.into())
+        }
         (BackendKind::PolyStrata, ProductPlatform::Windows) => {
             requirements.push(windows_optional::POLY_REQUIREMENT.into());
-            limitations.push(notes::POLY_NOT_RUN_ON_WINDOWS.into());
         }
         (BackendKind::PolyStrata, _) => {
             requirements.push("A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server.".into());
@@ -366,10 +364,10 @@ const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
 };
 
 const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
-    name: "llama-b12359-bin-win-rocm-10.0-x64.zip",
-    sha256: "d5021cebbd3bd50a7cab3b9f121a887e45df76c360ecfa927940aac3bb64a982",
+    name: "llama-b12774-bin-win-rocm-10.0-x64.zip",
+    sha256: "3c8ed914882c0d1be62ea8174772d61e18deddfc5c316e069e6a05ecd8a9d0f0",
     format: ArchiveFormat::Zip,
-    bytes: 280_132_437,
+    bytes: 284_696_439,
     required: &["ggml-hip.dll"],
 };
 
@@ -377,52 +375,52 @@ const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
 fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsset> {
     let (name, sha256, format, bytes) = match (platform, variant) {
         (ProductPlatform::Linux, Variant::Cpu) => (
-            "llama-b12359-bin-ubuntu-x64.tar.gz",
-            "0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e",
+            "llama-b12774-bin-ubuntu-x64.tar.gz",
+            "ab5837cca2317cfb7ecb5f85b550934e7355cd9df74cdde6e106581457034dbb",
             ArchiveFormat::TarGz,
-            23_311_084,
+            23_454_685,
         ),
         (ProductPlatform::Linux, Variant::Vulkan) => (
-            "llama-b12359-bin-ubuntu-vulkan-x64.tar.gz",
-            "19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0",
+            "llama-b12774-bin-ubuntu-vulkan-x64.tar.gz",
+            "75b7044df1232bd5bc78ffc753f14a5a44d9f3b5c67228b6103705c57084d02d",
             ArchiveFormat::TarGz,
-            36_153_377,
+            37_166_104,
         ),
         (ProductPlatform::Linux, Variant::Cuda12) => (
-            "llama-b12359-bin-ubuntu-cuda-12.8-x64.tar.gz",
-            "50c937bec5bbd9f74c99138034f7403283ee21f1943f2429d7b1e4c079eafc11",
+            "llama-b12774-bin-ubuntu-cuda-12.8-x64.tar.gz",
+            "0b21de91989e04e7cca05a320b1c075046ce427b59256ba51038df61e52bd5fe",
             ArchiveFormat::TarGz,
-            199_223_370,
+            220_356_732,
         ),
         (ProductPlatform::Linux, Variant::Cuda13) => (
-            "llama-b12359-bin-ubuntu-cuda-13.5-x64.tar.gz",
-            "9440f417615bed0e191acef03bff0249117d2be74335358265a6d28475a9baf0",
+            "llama-b12774-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "15ffe2e6ab20d9383d22ce96e1376a05966b343c3b23e8b4294a602318b5274f",
             ArchiveFormat::TarGz,
-            178_419_847,
+            225_744_161,
         ),
         (ProductPlatform::Linux, Variant::Rocm) => (
-            "llama-b12359-bin-ubuntu-rocm-10.0-x64.tar.gz",
-            "2d934c367e613ec67a5f78dffa450ee30bc3a6024f559b70c207896ee4bc9108",
+            "llama-b12774-bin-ubuntu-rocm-10.0-x64.tar.gz",
+            "3d77aaa712a3253b0fc4c892bc1a1430d90dc7a103c11c7cb80c2a20cee9921d",
             ArchiveFormat::TarGz,
-            270_816_049,
+            274_916_227,
         ),
         (ProductPlatform::Windows, Variant::Cpu) => (
-            "llama-b12359-bin-win-cpu-x64.zip",
-            "837c1655e87df3b66989f4be33a792a1399c785bf259038dc75c900096683e69",
+            "llama-b12774-bin-win-cpu-x64.zip",
+            "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
             ArchiveFormat::Zip,
-            25_097_509,
+            25_288_075,
         ),
         (ProductPlatform::Windows, Variant::Vulkan) => (
-            "llama-b12359-bin-win-vulkan-x64.zip",
-            "e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e",
+            "llama-b12774-bin-win-vulkan-x64.zip",
+            "d29a16265d26ef7598209caaf1a544cbfa6abe2858c24b0ce4ae6bff87a76f22",
             ArchiveFormat::Zip,
-            38_090_643,
+            39_160_850,
         ),
         (ProductPlatform::Windows, Variant::Cuda13) => (
-            "llama-b12359-bin-win-cuda-13.5-x64.zip",
-            "1de9ca1ff408d6e348ea0007c6880ad2393311a02e7799bcde26dc16daef03dd",
+            "llama-b12774-bin-win-cuda-13.5-x64.zip",
+            "28ebbb62c43039b54e3e0b6da9c2cf869c5747ddb5731070684a2c5ec106638f",
             ArchiveFormat::Zip,
-            179_546_112,
+            226_955_179,
         ),
         (ProductPlatform::Windows, Variant::Rocm) => return Some(WINDOWS_ROCM),
         _ => return None,
@@ -781,16 +779,20 @@ pub(crate) fn support_formats(kind: BackendKind) -> Vec<ModelFormat> {
 }
 
 fn formats(kind: BackendKind) -> Vec<ModelFormat> {
-    vec![match kind {
-        BackendKind::LlamaCpp => ModelFormat::Gguf,
-        BackendKind::Vllm => ModelFormat::HfDirectory,
-        BackendKind::NInfer => ModelFormat::NinferArtifact,
-        BackendKind::FreeToken => ModelFormat::FtwDirectory,
-        BackendKind::Strata => ModelFormat::GgufPack,
-        BackendKind::PolyStrata => ModelFormat::GgufSingle,
-        BackendKind::Edge0 => ModelFormat::Edge0Folder,
-        BackendKind::Basalt => ModelFormat::BasaltPack,
-    }]
+    match kind {
+        BackendKind::FreeToken => vec![
+            ModelFormat::FtwDirectory,
+            ModelFormat::HfDirectory,
+            ModelFormat::Gguf,
+        ],
+        BackendKind::LlamaCpp => vec![ModelFormat::Gguf],
+        BackendKind::Vllm => vec![ModelFormat::HfDirectory],
+        BackendKind::NInfer => vec![ModelFormat::NinferArtifact],
+        BackendKind::Strata => vec![ModelFormat::GgufPack, ModelFormat::StrataPack],
+        BackendKind::PolyStrata => vec![ModelFormat::GgufSingle],
+        BackendKind::Edge0 => vec![ModelFormat::Edge0Folder],
+        BackendKind::Basalt => vec![ModelFormat::BasaltPack],
+    }
 }
 
 #[cfg(test)]

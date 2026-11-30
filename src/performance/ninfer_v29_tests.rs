@@ -77,7 +77,7 @@ fn ninfer_v29_log_is_accepted_and_reads_the_v25_counters() {
 /// The error of a log whose schema is none of the declared ones.
 fn refusal() -> Option<PerformanceError> {
     Some(PerformanceError::InvalidNinferRecord(
-        "schema_version is not one of 20, 21, 23, 24, 25, 27 or 29".to_owned(),
+        "schema_version is not one of 20, 21, 23, 24, 25, 27, 29 or 33".to_owned(),
     ))
 }
 
@@ -104,6 +104,15 @@ fn the_upstream_line_shape_at_schema_29_reads_the_same_counters() {
     assert_eq!(at_29.totals, at_25.totals);
     assert_eq!(at_29.averages, at_25.averages);
     assert_eq!(at_29.finished_requests, Some(1));
+}
+
+#[test]
+fn upstream_schema_33_retains_the_request_and_throughput_counters() {
+    let current = snapshot_of(&at_version(v25(), 33));
+    let previous = snapshot_of(&v25());
+    assert!(current.available, "{:?}", current.error);
+    assert_eq!(current.totals, previous.totals);
+    assert_eq!(current.finished_requests, Some(1));
 }
 
 #[test]

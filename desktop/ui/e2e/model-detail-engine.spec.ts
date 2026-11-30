@@ -16,7 +16,7 @@ type Theme = (typeof THEMES)[number];
 
 const MODEL = 'aster-35b-a3b';
 const FORK = 'llama.cpp turboquant fork';
-const BUILT = 'llama.cpp (b12359)';
+const BUILT = 'llama.cpp (b12774)';
 const GONE = 'llama.cpp (b11574)';
 const FORK_RE = new RegExp(FORK.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const GONE_RE = new RegExp(GONE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -74,10 +74,10 @@ test.describe('the select', () => {
     await expect(options.filter({ hasText: FORK })).toBeVisible();
     await expect(options.filter({ hasText: GONE })).toBeVisible();
     await expect(options.filter({ hasText: 'Program missing' })).toBeVisible();
-    // Only the llama.cpp builds: the GGUF file is theirs to read; the other kinds are not offered.
+    // The installed llama.cpp and FreeToken builds can take this GGUF.
     await expect(options.filter({ hasText: 'Strata' })).toHaveCount(0);
     await expect(options.filter({ hasText: 'NInfer' })).toHaveCount(0);
-    await expect(options.filter({ hasText: 'FreeToken' })).toHaveCount(0);
+    await expect(options.filter({ hasText: 'FreeToken' })).toBeVisible();
     // The option names the runtime's own label; its version rides on the line.
     await expect(options.filter({ hasText: FORK })).toContainText('turboquant');
   });

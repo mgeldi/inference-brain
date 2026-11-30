@@ -106,16 +106,16 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(self.script.RUST_MODULE.read_bytes(), before)
 
     def test_a_version_changed_in_the_spec_alone_is_out_of_date(self):
-        self.edit("python-locks/spec.toml", 'version = "0.29.0"', 'version = "0.30.0"')
+        self.edit("python-locks/spec.toml", 'version = "0.34.0"', 'version = "0.35.0"')
         found = "\n".join(self.problems())
         self.assertIn("vllm/linux-x86_64: pyproject.toml differs from the spec", found)
-        self.assertIn("the spec says 0.30.0", found)
+        self.assertIn("the spec says 0.35.0", found)
         self.assertIn("python_lock_data.rs differs", found)
 
     def test_an_edited_pin_in_the_requirements_is_found(self):
-        self.edit("python-locks/vllm/linux-x86_64/requirements.txt", "vllm==0.29.0 ;", "vllm==0.29.1 ;")
+        self.edit("python-locks/vllm/linux-x86_64/requirements.txt", "vllm==0.34.0 ;", "vllm==0.34.1 ;")
         found = "\n".join(self.problems())
-        self.assertIn("holds vllm 0.29.1, the spec says 0.29.0", found)
+        self.assertIn("holds vllm 0.34.1, the spec says 0.34.0", found)
         self.assertIn("uv.lock", found)
 
     def test_a_requirement_without_a_hash_is_refused(self):
@@ -184,12 +184,12 @@ class RefusalTests(unittest.TestCase):
     def test_a_changed_marker_is_found_by_comparing_with_uv_export(self):
         self.edit(
             "python-locks/vllm/linux-x86_64/requirements.txt",
-            "blake3==1.0.10 ; python_full_version < '3.11'",
-            "blake3==1.0.10 ; python_full_version < '3.0'",
+            "networkx==3.6.1 ; python_full_version < '3.12'",
+            "networkx==3.6.1 ; python_full_version < '3.0'",
         )
         found = "\n".join(self.problems())
         self.assertIn("under the marker `python_full_version < '3.0'", found)
-        self.assertIn("uv export has blake3 1.0.10 under the marker `python_full_version < '3.11'", found)
+        self.assertIn("uv export has networkx 3.6.1 under the marker `python_full_version < '3.12'", found)
 
     def test_without_uv_the_markers_are_not_compared_and_the_check_says_so(self):
         original = self.script.shutil.which

@@ -1,4 +1,4 @@
-// The engines a Linux PC builds from pinned source (Edge0, PolyStrata, NInfer), as the fixture build plays
+// The engines a Linux PC builds from pinned source (Edge0 and NInfer), as the fixture build plays
 // them: the support entry that now offers an install, the plan of `kind: "source_build"` the recipes make
 // (src/product/recipes/linux_source.rs), and the job of an install, which downloads the parts, builds on
 // the PC and checks the result. FIXTURE-ONLY: nothing here is in the production bundle (the dist audit
@@ -10,7 +10,7 @@ import type { InstallPlan, JobSnapshot, ProductSnapshot } from './types';
 type Support = ProductSnapshot['support'][number];
 
 /** The engines a Linux PC builds from source. */
-export const SOURCE_BUILT = ['edge0', 'polystrata', 'ninfer'] as const;
+export const SOURCE_BUILT = ['edge0', 'ninfer'] as const;
 
 export function isSourceBuilt(backend: string): backend is (typeof SOURCE_BUILT)[number] {
   return SOURCE_BUILT.some((candidate) => candidate === backend);
@@ -21,6 +21,9 @@ export function isSourceBuilt(backend: string): backend is (typeof SOURCE_BUILT)
  * them: installable, with what the card and the tools must be and what the person is told before the build.
  */
 export function linuxSourceSupport(entry: Support): Support {
+  if (entry.backend === 'polystrata') {
+    return { ...entry, install_available: true, requirements: [en.engines.note.polyLinux], limitations: [en.engines.note.untested] };
+  }
   if (!isSourceBuilt(entry.backend)) return entry;
   const note = en.engines.note;
   const ninfer = entry.backend === 'ninfer';
@@ -39,7 +42,7 @@ function part(url: string, bytes: number, dest: string, include: string[] = []) 
 }
 
 const GGML = part('https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d', 37_513_049, '');
-const CONTROL = { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.19/strata-control-0.1.65-linux-x86_64.tar.gz', 94_518_092, 'strata-python', ['python']), strip_components: 0 };
+const CONTROL = { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz', 94_828_716, 'strata-python', ['python']), strip_components: 0 };
 
 /** The compilers that produce wrong answers for the newest cards (nvcc 13.2.0 to 13.2.85). */
 const REFUSED = { from: '13.2.0', below: '13.2.86' };
@@ -50,9 +53,10 @@ const RECIPES = {
   edge0: {
     label: 'Edge0',
     parts: [
-      part('https://codeload.github.com/Edge0-AI/Edge0/tar.gz/bc2dc409d420097b4e864d511901180d7c2c6bac', 38_455_402, '', ['edge0-infer', 'edge0-strata', 'LICENSE', 'NOTICE']),
+      part('https://codeload.github.com/Edge0-AI/Edge0/tar.gz/64d30fd497b8d28602b4ec1870fcaee7d42c9375', 38_567_152, '', ['edge0-infer', 'edge0-strata', 'LICENSE', 'NOTICE']),
       { ...GGML, dest: 'edge0-strata/third_party/llama.cpp' },
       CONTROL,
+      { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-hip-rx6000.tar.gz', 191_892_270, 'strata-reader', ['strata-vision']), strip_components: 0 },
     ],
     needs: NEEDS,
     steps: [
@@ -65,32 +69,20 @@ const RECIPES = {
     executable: 'edge0-infer',
     checks: [{ label: 'the engine', program: 'edge0-strata/build/strata', args: ['--version'] }],
   },
-  polystrata: {
-    label: 'PolyStrata',
-    parts: [part('https://codeload.github.com/simplexai-labs/PolyStrata/tar.gz/83a7a33', 28_612_239, ''), { ...GGML, dest: 'third_party/llama.cpp' }, CONTROL],
-    needs: NEEDS,
-    steps: [
-      { label: 'Configuring the engine', args: ['-S', '{work}', '-B', '{work}/build-poly', '-G', 'Ninja'], seconds: 120 },
-      { label: 'Building the engine', args: ['--build', '{work}/build-poly', '--target', 'strata-poly'], seconds: 1800 },
-    ],
-    outputs: [{ from: 'build-poly/strata-poly', to: 'engine-poly/strata-poly' }],
-    executable: 'python/bin/python3',
-    checks: [{ label: 'the engine', program: 'python/bin/python3', args: ['-I', '-c', 'import serve.server'] }],
-  },
   ninfer: {
     label: 'NInfer',
-    parts: [part('https://codeload.github.com/Neroued/ninfer/tar.gz/64d10fbf9f8e6bfc79ab0570b94674c5b9997929', 11_275_102, '')],
+    parts: [part('https://codeload.github.com/Neroued/ninfer/tar.gz/22c225b6017d228ed21c9bf1464d3d9ff24b46de', 14_036_646, '')],
     needs: {
       cmake: '3.28',
       cuda: '13.1',
       cuda_refused: REFUSED,
-      libraries: ['hwloc', 'liburing', 'libavformat', 'libavcodec', 'libavutil', 'libswscale', 'libcurl'].map((module) => ({ module })),
+      libraries: ['hwloc', 'liburing', 'libavformat', 'libavcodec', 'libavutil', 'libswscale', 'libjpeg', 'libcurl'].map((module) => ({ module })),
     },
     steps: [
       { label: 'Configuring the engine', args: ['-S', '{work}', '-B', '{work}/build', '-G', 'Ninja'], seconds: 120 },
       { label: 'Building the engine', args: ['--build', '{work}/build', '--target', 'ninfer-serve'], seconds: 2400 },
     ],
-    outputs: [{ from: 'build/apps/ninfer-serve', to: 'bin/ninfer-serve' }],
+    outputs: [{ from: 'build/apps/ninfer-serve', to: 'bin/ninfer-serve' }, { from: 'build/lib', to: 'lib' }, { from: 'src/product/config/schema.cpp', to: 'bin/ninfer-cli-schema.cpp' }, { from: 'LICENSE', to: 'LICENSE' }],
     executable: 'bin/ninfer-serve',
     checks: [{ label: 'the server', program: 'bin/ninfer-serve', args: ['--help'] }],
   },

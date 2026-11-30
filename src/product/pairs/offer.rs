@@ -66,6 +66,20 @@ pub(crate) fn is_folder_weights(file: &str) -> bool {
     file.ends_with(".safetensors") || file.ends_with(".bin")
 }
 
+/// The format of the candidate's primary file. A backend that accepts both GGUF and HF
+/// folders uses the usual folder setup when its candidate names a safetensors shard.
+pub(super) fn candidate_format(kind: BackendKind, file: &str) -> ModelFormat {
+    let format = kind.capabilities().profile.models;
+    if format == ModelFormat::Gguf
+        && file.ends_with(".safetensors")
+        && crate::product::recipes::support_formats(kind)
+            .contains(&crate::product::types::ModelFormat::HfDirectory)
+    {
+        return ModelFormat::Own;
+    }
+    format
+}
+
 impl Offer {
     /// Whether the candidate lists `purpose`.
     pub(crate) fn lists(&self, purpose: Purpose) -> bool {
@@ -79,7 +93,7 @@ impl Offer {
 
     /// What the engine reads.
     pub(crate) fn format(&self) -> ModelFormat {
-        self.backend.capabilities().profile.models
+        candidate_format(self.backend, &self.file)
     }
 
     /// Whether the model is a folder for an engine that reads its own format: a Hugging Face model

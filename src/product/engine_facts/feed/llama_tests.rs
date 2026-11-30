@@ -32,7 +32,7 @@ fn asset_json(name: &str, digest: Option<&str>, size: u64) -> String {
     let digest = digest.map_or_else(|| "null".to_owned(), |value| format!("\"{value}\""));
     format!(
         "{{\"id\": 1, \"name\": \"{name}\", \"digest\": {digest}, \"size\": {size}, \
-         \"browser_download_url\": \"https://github.com/ggml-org/llama.cpp/releases/download/b12400/{name}\"}}"
+         \"browser_download_url\": \"https://github.com/ggml-org/llama.cpp/releases/download/b99000/{name}\"}}"
     )
 }
 
@@ -55,11 +55,11 @@ fn latest_json(tag_url: &str) -> String {
     )
 }
 
-/// The `/releases/tags/b12400` answer carrying `assets`. A nightly build **is** a prerelease, and
+/// The `/releases/tags/b99000` answer carrying `assets`. A nightly build **is** a prerelease, and
 /// the build answer is not judged on that.
 fn build_json(assets: &[String]) -> String {
     format!(
-        "{{\"tag_name\": \"b12400\", \"draft\": false, \"prerelease\": true, \"assets\": [{}]}}",
+        "{{\"tag_name\": \"b99000\", \"draft\": false, \"prerelease\": true, \"assets\": [{}]}}",
         assets.join(", ")
     )
 }
@@ -139,7 +139,7 @@ fn a_draft_or_a_prerelease_is_never_a_stable_release() {
 #[test]
 fn a_tag_that_names_no_stable_version_is_refused() {
     let text = latest_json("https://github.com/x/nightly-tag.txt")
-        .replace("\"tag_name\": \"v0.9.0\"", "\"tag_name\": \"b12400\"");
+        .replace("\"tag_name\": \"v0.9.0\"", "\"tag_name\": \"b99000\"");
     assert!(
         matches!(
             parse_latest(text.as_bytes()),
@@ -179,14 +179,14 @@ fn an_answer_that_is_not_json_is_malformed() {
         Err(FeedError::Malformed { .. })
     ));
     assert!(matches!(
-        parse_build(b"", "b12400"),
+        parse_build(b"", "b99000"),
         Err(FeedError::Malformed { .. })
     ));
 }
 
 #[test]
 fn the_tag_file_holds_one_build_number_and_nothing_else() {
-    for good in ["b12400", " b12400\r\n", "b1", "b1234567"] {
+    for good in ["b99000", " b99000\r\n", "b1", "b1234567"] {
         assert!(
             parse_build_text(good.as_bytes()).is_ok(),
             "accepted: {good:?}"
@@ -194,14 +194,14 @@ fn the_tag_file_holds_one_build_number_and_nothing_else() {
     }
     // The text is trimmed, so the build the file names is what the feed states.
     assert_eq!(
-        parse_build_text(b"  b12400\n").expect("a build number"),
-        "b12400"
+        parse_build_text(b"  b99000\n").expect("a build number"),
+        "b99000"
     );
 }
 
 #[test]
 fn a_build_text_that_is_not_one_build_number_is_refused() {
-    let long = "b12400".to_owned() + &" ".repeat(70);
+    let long = "b99000".to_owned() + &" ".repeat(70);
     for bad in [
         "",
         "   ",
@@ -209,7 +209,7 @@ fn a_build_text_that_is_not_one_build_number_is_refused() {
         "b",
         "b12345678",
         "v0.9.0",
-        "b12400 extra",
+        "b99000 extra",
         long.as_str(),
         "x".repeat(65).as_str(),
     ] {
@@ -227,34 +227,34 @@ fn a_build_text_that_is_not_one_build_number_is_refused() {
 fn an_asset_is_kept_only_when_it_carries_a_sha256_digest() {
     let assets = [
         asset_json(
-            "llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz",
             Some(&digest('a')),
             163_957_335,
         ),
         asset_json(
-            "llama-b12400-bin-ubuntu-x64.tar.gz",
+            "llama-b99000-bin-ubuntu-x64.tar.gz",
             Some(&digest('b')),
             22_686_210,
         ),
         // No digest at all, a digest of another algorithm, and a short one: none pins the file.
         asset_json(
-            "llama-b12400-bin-ubuntu-vulkan-x64.tar.gz",
+            "llama-b99000-bin-ubuntu-vulkan-x64.tar.gz",
             None,
             35_474_467,
         ),
         asset_json(
-            "llama-b12400-bin-ubuntu-rocm-10.0-x64.tar.gz",
+            "llama-b99000-bin-ubuntu-rocm-10.0-x64.tar.gz",
             Some(&format!("sha512:{}", hex64('c'))),
             251_572_351,
         ),
         asset_json(
-            "llama-b12400-bin-win-cpu-x64.zip",
+            "llama-b99000-bin-win-cpu-x64.zip",
             Some("sha256:deadbeef"),
             24_407_745,
         ),
     ];
-    let kept = parse_build(build_json(&assets).as_bytes(), "b12400").expect("the build");
-    assert_eq!(kept.build, "b12400");
+    let kept = parse_build(build_json(&assets).as_bytes(), "b99000").expect("the build");
+    assert_eq!(kept.build, "b99000");
     let names: Vec<&str> = kept
         .assets
         .iter()
@@ -263,8 +263,8 @@ fn an_asset_is_kept_only_when_it_carries_a_sha256_digest() {
     assert_eq!(
         names,
         [
-            "llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz",
-            "llama-b12400-bin-ubuntu-x64.tar.gz"
+            "llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "llama-b99000-bin-ubuntu-x64.tar.gz"
         ]
     );
     let cuda = &kept.assets[0];
@@ -272,7 +272,7 @@ fn an_asset_is_kept_only_when_it_carries_a_sha256_digest() {
     assert_eq!(cuda.size, Some(163_957_335));
     assert_eq!(
         cuda.url,
-        "https://github.com/ggml-org/llama.cpp/releases/download/b12400/llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz"
+        "https://github.com/ggml-org/llama.cpp/releases/download/b99000/llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz"
     );
 }
 
@@ -281,10 +281,10 @@ fn a_file_that_states_no_size_is_kept_as_one_of_unknown_size() {
     // GitHub's answer carries a size; a document that does not must leave the plan's download
     // unstated, and the dialog says so — it must not call an unstated size zero bytes.
     let assets = [asset_without_size(
-        "llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz",
-        "https://github.com/ggml-org/llama.cpp/releases/download/b12400/llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz",
+        "llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz",
+        "https://github.com/ggml-org/llama.cpp/releases/download/b99000/llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz",
     )];
-    let kept = parse_build(build_json(&assets).as_bytes(), "b12400").expect("the build");
+    let kept = parse_build(build_json(&assets).as_bytes(), "b99000").expect("the build");
     assert_eq!(kept.assets.len(), 1);
     assert_eq!(kept.assets[0].size, None);
 }
@@ -292,14 +292,14 @@ fn a_file_that_states_no_size_is_kept_as_one_of_unknown_size() {
 #[test]
 fn a_build_answer_that_names_another_build_is_refused() {
     let text = build_json(&[asset_json(
-        "llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz",
+        "llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz",
         Some(&digest('a')),
         1,
     )])
-    .replace("\"tag_name\": \"b12400\"", "\"tag_name\": \"b99999\"");
+    .replace("\"tag_name\": \"b99000\"", "\"tag_name\": \"b99999\"");
     assert!(
         matches!(
-            parse_build(text.as_bytes(), "b12400"),
+            parse_build(text.as_bytes(), "b99000"),
             Err(FeedError::Malformed { detail }) if detail.contains("b99999")
         ),
         "{text}"
@@ -452,7 +452,7 @@ fn asset(name: &str, fill: char, size: u64, host: &str) -> FeedAsset {
         name: name.to_owned(),
         sha256: hex64(fill),
         size: Some(size),
-        url: format!("https://{host}/ggml-org/llama.cpp/releases/download/b12400/{name}"),
+        url: format!("https://{host}/ggml-org/llama.cpp/releases/download/b99000/{name}"),
     }
 }
 
@@ -470,13 +470,13 @@ fn write_document(root: &ProductPaths, build: &str, assets: Vec<FeedAsset>) {
     .expect("the feed document");
 }
 
-/// The release file of the CUDA 13.5 build of `b12400`, as the recipe names it.
-const CUDA_13_5: &str = "llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz";
-/// The release file of the processor build of `b12400`.
-const CPU: &str = "llama-b12400-bin-ubuntu-x64.tar.gz";
+/// The release file of the CUDA 13.5 build of `b99000`, as the recipe names it.
+const CUDA_13_5: &str = "llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz";
+/// The release file of the processor build of `b99000`.
+const CPU: &str = "llama-b99000-bin-ubuntu-x64.tar.gz";
 /// Where the recipe says a release file is, for this build and name.
 fn recipe_url(name: &str) -> String {
-    format!("https://github.com/ggml-org/llama.cpp/releases/download/b12400/{name}")
+    format!("https://github.com/ggml-org/llama.cpp/releases/download/b99000/{name}")
 }
 
 #[test]
@@ -488,7 +488,7 @@ fn a_managed_cuda_build_is_offered_the_newest_stable_build_of_its_variant() {
     let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "libggml-cuda.so");
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![
             asset(CPU, 'b', 22_686_210, "github.com"),
             asset(CUDA_13_5, 'a', 163_957_335, "github.com"),
@@ -498,24 +498,24 @@ fn a_managed_cuda_build_is_offered_the_newest_stable_build_of_its_variant() {
     let reads = feed.reads();
     let offer = reads
         .newer(BackendKind::LlamaCpp, &installed)
-        .expect("the offer of b12400");
-    assert_eq!(offer.version, "b12400");
+        .expect("the offer of b99000");
+    assert_eq!(offer.version, "b99000");
     assert_eq!(
         offer.plan.id, "llama-cpp",
         "the plan files over the registration"
     );
     assert_eq!(offer.plan.backend, "llama-cpp");
     assert_eq!(
-        offer.plan.version, "b12400",
+        offer.plan.version, "b99000",
         "the version the document names"
     );
     assert_eq!(offer.plan.variant.as_deref(), Some("cuda-13.5"));
-    assert_eq!(offer.plan.folder(), "b12400-cuda-13.5");
+    assert_eq!(offer.plan.folder(), "b99000-cuda-13.5");
     assert_eq!(offer.plan.platform, ProductPlatform::Linux);
     assert_eq!(offer.plan.architecture, std::env::consts::ARCH);
     // I6: the label is the recipe's own shape. That the build is not tried is said by the
     // verification of the facts, and worded by the window — never baked into a stored name.
-    assert_eq!(offer.plan.label, "llama.cpp cuda-13.5 (b12400)");
+    assert_eq!(offer.plan.label, "llama.cpp cuda-13.5 (b99000)");
     assert!(
         !offer.plan.label.contains("not tested"),
         "{}",
@@ -544,7 +544,7 @@ fn a_windows_cuda_update_needs_the_build_and_its_dll_archive_from_the_release() 
     let root = paths(&temp);
     let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "ggml-cuda.dll");
     let engine = asset(
-        "llama-b12400-bin-win-cuda-13.5-x64.zip",
+        "llama-b99000-bin-win-cuda-13.5-x64.zip",
         'a',
         100,
         "github.com",
@@ -556,14 +556,14 @@ fn a_windows_cuda_update_needs_the_build_and_its_dll_archive_from_the_release() 
         "github.com",
     );
     let feed = CachedLlamaFeed::new(root.clone(), ProductPlatform::Windows);
-    write_document(&root, "b12400", vec![engine.clone()]);
+    write_document(&root, "b99000", vec![engine.clone()]);
     assert!(
         feed.reads()
             .newer(BackendKind::LlamaCpp, &installed)
             .is_none()
     );
 
-    write_document(&root, "b12400", vec![engine, dlls.clone()]);
+    write_document(&root, "b99000", vec![engine, dlls.clone()]);
     let offer = feed
         .reads()
         .newer(BackendKind::LlamaCpp, &installed)
@@ -583,7 +583,7 @@ fn a_cpu_build_is_offered_the_cpu_file_and_its_folder_is_the_build_alone() {
     let installed = managed(&temp, "b11960", "b11960", "llama-server-only");
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![asset(CPU, 'b', 22_686_210, "github.com")],
     );
     let feed = feed(&temp);
@@ -592,8 +592,8 @@ fn a_cpu_build_is_offered_the_cpu_file_and_its_folder_is_the_build_alone() {
         .newer(BackendKind::LlamaCpp, &installed)
         .expect("the offer of the processor build");
     assert_eq!(offer.plan.variant.as_deref(), Some("cpu"));
-    assert_eq!(offer.plan.folder(), "b12400", "as the recipe's folder rule");
-    assert_eq!(offer.plan.label, "llama.cpp cpu (b12400)");
+    assert_eq!(offer.plan.folder(), "b99000", "as the recipe's folder rule");
+    assert_eq!(offer.plan.label, "llama.cpp cpu (b99000)");
     let InstallSource::Archive { url, sha256, .. } = offer.plan.source else {
         panic!("an archive plan");
     };
@@ -610,7 +610,7 @@ fn a_file_that_states_no_size_offers_a_plan_that_states_no_size() {
     let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "libggml-cuda.so");
     let mut unstated = asset(CUDA_13_5, 'a', 1, "github.com");
     unstated.size = None;
-    write_document(&root, "b12400", vec![unstated]);
+    write_document(&root, "b99000", vec![unstated]);
     let feed = feed(&temp);
     let offer = feed
         .reads()
@@ -631,7 +631,7 @@ fn a_document_naming_another_hosts_url_still_offers_the_recipes_address() {
     let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "libggml-cuda.so");
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![asset(CUDA_13_5, 'a', 1, "cdn.evil.example.org")],
     );
     let feed = feed(&temp);
@@ -653,7 +653,7 @@ fn a_document_naming_another_hosts_url_still_offers_the_recipes_address() {
             .expect("the document")
             .assets[0]
             .url,
-        "https://cdn.evil.example.org/ggml-org/llama.cpp/releases/download/b12400/llama-b12400-bin-ubuntu-cuda-13.5-x64.tar.gz",
+        "https://cdn.evil.example.org/ggml-org/llama.cpp/releases/download/b99000/llama-b99000-bin-ubuntu-cuda-13.5-x64.tar.gz",
         "the record of the answer stays as the answer wrote it"
     );
 }
@@ -667,7 +667,7 @@ fn an_asset_whose_digest_is_not_hex_is_read_as_no_file() {
     pinned.sha256 = "z".repeat(64);
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![pinned, asset(CPU, 'b', 1, "github.com")],
     );
     let kept = read_document(&document_path(&root))
@@ -701,12 +701,12 @@ fn a_document_whose_build_is_not_a_build_number_reads_as_nothing() {
 fn the_pinned_build_is_not_offered_over_the_build_that_is_installed() {
     let temp = TempDir::new("llama-feed-pin");
     let root = paths(&temp);
-    let installed = managed(&temp, "b12359", "b12359-cuda-13.5", "libggml-cuda.so");
+    let installed = managed(&temp, "b12774", "b12774-cuda-13.5", "libggml-cuda.so");
     let feed = feed(&temp);
-    // Today's real state: the newest stable release v1.0.0 stands for b12359, the pin.
+    // Today's real state: the newest stable release v1.1.0 stands for b12774, the pin.
     write_document(
         &root,
-        "b12359",
+        "b12774",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(
@@ -736,7 +736,7 @@ fn a_build_at_the_pin_is_not_offered_over_an_older_installed_one() {
     let installed = managed(&temp, "b11000", "b11000-cuda-13.4", "libggml-cuda.so");
     write_document(
         &root,
-        "b12359",
+        "b12774",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(
@@ -751,10 +751,10 @@ fn a_build_at_the_pin_is_not_offered_over_an_older_installed_one() {
 fn no_offer_when_the_installed_build_is_already_the_newest() {
     let temp = TempDir::new("llama-feed-latest");
     let root = paths(&temp);
-    let installed = managed(&temp, "b12400", "b12400-cuda-13.5", "libggml-cuda.so");
+    let installed = managed(&temp, "b99000", "b99000-cuda-13.5", "libggml-cuda.so");
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(
@@ -770,7 +770,7 @@ fn no_offer_when_the_build_has_no_file_for_the_installed_variant() {
     let temp = TempDir::new("llama-feed-no-asset");
     let root = paths(&temp);
     let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "libggml-cuda.so");
-    write_document(&root, "b12400", vec![asset(CPU, 'b', 1, "github.com")]);
+    write_document(&root, "b99000", vec![asset(CPU, 'b', 1, "github.com")]);
     assert!(
         feed(&temp)
             .reads()
@@ -785,7 +785,7 @@ fn no_offer_for_an_engine_the_feed_has_no_files_for() {
     let root = paths(&temp);
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     let feed = feed(&temp);
@@ -798,10 +798,10 @@ fn no_offer_for_an_engine_the_feed_has_no_files_for() {
 fn a_registration_that_states_no_build_number_is_not_offered() {
     let temp = TempDir::new("llama-feed-odd-version");
     let root = paths(&temp);
-    let installed = managed(&temp, "0.3.2", "b12400-cuda-13.5", "libggml-cuda.so");
+    let installed = managed(&temp, "0.3.2", "b99000-cuda-13.5", "libggml-cuda.so");
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(
@@ -892,7 +892,7 @@ fn a_document_stamp_is_read_back_for_the_age_the_service_judges() {
     let path = document_path(&root);
     write_document(
         &root,
-        "b12400",
+        "b99000",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert_eq!(
@@ -909,7 +909,7 @@ fn a_check_asks_the_three_questions_and_answers_with_the_document() {
     // The tag file answers on its own port, so its URL is in the first answer before it is served.
     let tag_server = serve_once(vec![
         redirect("/download/nightly-tag.txt"),
-        http_ok("b12400\n"),
+        http_ok("b99000\n"),
     ]);
     let api_server = serve_once(vec![
         http_ok(&latest_json(&format!(
@@ -918,12 +918,12 @@ fn a_check_asks_the_three_questions_and_answers_with_the_document() {
         ))),
         http_ok(&build_json(&[
             asset_json(CUDA_13_5, Some(&digest('a')), 163_957_335),
-            asset_json("llama-b12400-bin-ubuntu-vulkan-x64.tar.gz", None, 1),
+            asset_json("llama-b99000-bin-ubuntu-vulkan-x64.tar.gz", None, 1),
         ])),
     ]);
     let document = check(&LlamaReleases::loopback(api_server.port)).expect("the document");
     assert_eq!(document.stable_version, "v0.9.0");
-    assert_eq!(document.build, "b12400");
+    assert_eq!(document.build, "b99000");
     let names: Vec<&str> = document
         .assets
         .iter()
@@ -946,7 +946,7 @@ fn a_check_asks_the_three_questions_and_answers_with_the_document() {
         request_lines(&api_server),
         [
             "GET /repos/ggml-org/llama.cpp/releases/latest HTTP/1.1",
-            "GET /repos/ggml-org/llama.cpp/releases/tags/b12400 HTTP/1.1"
+            "GET /repos/ggml-org/llama.cpp/releases/tags/b99000 HTTP/1.1"
         ]
     );
     assert_eq!(

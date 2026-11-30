@@ -29,6 +29,17 @@ describe('the row a download asks the library to add', () => {
     expect(Object.keys(add ?? {}).sort()).toEqual(['backend', 'context', 'display_name', 'fields', 'key', 'runtime_id']);
   });
 
+  it('uses the named Basalt pack settings on download and when retrying registration', async () => {
+    const product = await machine();
+    const runtimes = product.runtimes.slice(0, 1).map((runtime) => ({ ...runtime, backend: 'basalt', version: '0.6.0' }));
+    const file = 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt';
+    const input = { repo: 'jesdga/Gemma-4-Basalt', file, runtimes, support: [{ backend: 'basalt', model_formats: ['basalt_pack'] }], taken: new Set<string>() };
+    const settings = { context: 8192, fields: { args: ['--kv', 'fp8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] } };
+    expect(addDraft(input)).toMatchObject(settings);
+    expect(registerDraft({ ...input, path: '/models/' + file })).toMatchObject(settings);
+    expect(addDraft({ ...input, repo: 'other/Gemma-4-Basalt' })?.fields).toEqual({});
+  });
+
   it('does not exist without an engine to write the row with', async () => {
     const product = await machine();
     expect(addDraft({ file: FILE, runtimes: [], support: product.support, taken: new Set() })).toBeNull();
@@ -67,6 +78,13 @@ describe('a download for the engine the person chose', () => {
       for (const block of ['strataOther', 'strataOwnPath'] as const) expect(i18n.dynamic(BLOCK_KEY[block], { architecture: 'qwen3' })).toContain('qwen3');
       expect(i18n.t('hf.download.strataUnknown')).not.toBe('hf.download.strataUnknown');
     }
+  });
+
+  it('offers new FreeToken GGUF families and blocks known unsupported architectures', () => {
+    for (const arch of ['gemma4', 'deepseek41', 'flint', 'ricursive', null]) {
+      expect(blockOf(repo(arch), null, true, 'freetoken')).toBeNull();
+    }
+    expect(blockOf(repo('unknown'), null, true, 'freetoken')).toBe('freetokenArchitecture');
   });
 
   it('reads the architecture of the listing, and none from an older shell', () => {

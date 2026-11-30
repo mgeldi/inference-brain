@@ -337,7 +337,9 @@ impl Artifact {
     fn of(catalog: &Config, row: &ModelConfig) -> Self {
         let model_dir = catalog.settings.model_dir.clone();
         let root = artifact_root(&model_dir, &row.file);
-        let paths = if root.is_dir() {
+        let paths = if row.file.trim().is_empty() {
+            Vec::new()
+        } else if root.is_dir() {
             vec![root.clone()]
         } else {
             crate::backend_kind::artifacts::artifact_files(&root)
@@ -551,7 +553,7 @@ fn live_users(catalog: &Config, key: &str) -> Vec<(String, Vec<PathBuf>)> {
     catalog
         .models
         .iter()
-        .filter(|row| row.key != key && !row.is_archived())
+        .filter(|row| row.key != key && !row.is_archived() && !row.file.trim().is_empty())
         .map(|row| {
             let root = artifact_root(model_dir, &row.file);
             let mut files = if root.is_dir() {

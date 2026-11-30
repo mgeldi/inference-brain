@@ -140,7 +140,7 @@ export function useArchiveModel(fallback: () => string | null): ArchiveModel {
   const chooseFile = useCallback(
     async (item: ModelItem): Promise<void> => {
       // A folder engine's card is given back a folder, never a file it cannot read.
-      const kind = pickKindFor(store.getState().product?.support ?? [], item.row.backend_kind);
+      const kind = pickKindFor(store.getState().product?.support ?? [], item.row.backend_kind, item.row.file);
       const file = await api.pickPath(kind).catch(() => null);
       if (file === null) {
         store.dispatch({ kind: 'toast', toast: { kind: 'neutral', title: 'models.archived.noFile' } });

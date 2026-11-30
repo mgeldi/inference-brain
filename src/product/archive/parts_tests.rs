@@ -659,8 +659,8 @@ mod served {
             "archive 2 of 2 (runtime.tar.gz): runtime archive entry bin/strata would replace a \
              file or link that is already there"
         );
-        let original = std::fs::read_to_string(release.payload().join("bin/strata")).unwrap();
-        assert!(original.contains("0.2.19"), "{original}");
+        let original = std::fs::read(release.payload().join("bin/strata")).unwrap();
+        assert_eq!(original, layout::CONTROL_STRATA);
     }
 
     #[test]

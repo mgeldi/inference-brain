@@ -13,7 +13,7 @@
 use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
 use super::curation::curation_of;
 use super::error::PairsError;
-use super::offer::{Offer, is_folder_weights};
+use super::offer::{Offer, candidate_format, is_folder_weights};
 use super::prepared::unknown_word;
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::basalt::BASALT_PACK_SUFFIX;
@@ -112,7 +112,11 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
     check_model(name, backend, &candidate.model)?;
     check_projector(name, backend, &candidate)?;
     check_header(name, &candidate)?;
-    check_prepared(name, backend.capabilities().profile.models, &candidate)?;
+    check_prepared(
+        name,
+        candidate_format(backend, &candidate.model.file),
+        &candidate,
+    )?;
     check_low_ram(name, &candidate)?;
     let curation = curation_of(name, &candidate)?;
     let Candidate {
@@ -374,7 +378,7 @@ fn ranged(name: &str, field: &str, value: u64, least: u64, most: u64) -> Result<
 
 /// The file, the size and the digest, as far as the engine's format makes them matter.
 fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Result<(), PairsError> {
-    let reads_gguf = backend.capabilities().profile.models != ModelFormat::Own;
+    let reads_gguf = candidate_format(backend, &model.file) != ModelFormat::Own;
     if reads_gguf && !downloadable_gguf(&model.file) {
         return Err(PairsError::ModelFile {
             name: name.to_owned(),

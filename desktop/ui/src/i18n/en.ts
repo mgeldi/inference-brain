@@ -293,7 +293,8 @@ export const en = {
       needsPreparing: 'Does not start like this: {engine} needs the model prepared',
       folderIncomplete: 'Does not start like this: no complete model folder for {engine}',
       folderMissing: 'Does not start like this: the model folder for {engine} lacks {member}',
-      strataCannotRun: 'Does not start: Strata runs only Qwen3.8 Flash Next models; this file is another model ({architecture})',
+      freetokenArchitecture: 'FreeToken cannot read GGUF architecture {architecture}.',
+      strataCannotRun: 'Does not start: Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture})',
       strataOwnPath: 'Does not start: Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet',
       withWays: '{reason}. {ways}',
       remote: 'Runs on another machine',
@@ -470,6 +471,18 @@ export const en = {
       failedNone: 'The card was not brought back. Details are in the logs.',
     },
     addSheet: {
+      modelFiles: 'Model files',
+      vllmUpdate: 'Install or update to vLLM 0.34 or later to select these releases.',
+      vllmCustom: 'Enter another model ID',
+      vllmId: 'Hugging Face model ID',
+      needModelId: 'Enter a Hugging Face ID in the form owner/model.',
+      vllmRipple: 'This is the BF16 65B checkpoint. The weights alone require roughly 130 GB. Set tensor parallelism in the model’s expert settings if using several GPUs.',
+      vllmMiniMax: 'Set the GPU configuration before starting. The vLLM recipe uses four datacenter Blackwell GPUs or eight Hopper GPUs, with different KV and attention settings for each.',
+      vllmMistral: 'This FP8 checkpoint has about 1.06 TB of weights. Before starting, configure tensor parallelism for your GPU cluster in the model’s expert settings.',
+      vllmRelease: 'vLLM 0.34 models',
+      localSource: 'Use a local file or folder',
+      vllmReferenceLede: 'Add a model by its Hugging Face ID.',
+      vllmReferenceHint: 'Adding the ID registers the model. vLLM downloads its weights on the first start. Check disk space and hardware requirements first.',
       title: 'Add a model',
       lede: 'Register a model that is already on this PC. Nothing is copied, moved or deleted.',
       path: 'Model file or folder',
@@ -505,7 +518,7 @@ export const en = {
       openCard: 'Open that card',
       strata: {
         own_path: 'Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet. Add the file with llama.cpp; nothing was added.',
-        architecture: 'Strata runs only Qwen3.8 Flash Next models (Swift 1.5, the Coder, Unsloth’s files); this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
+        architecture: 'Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
       },
     },
   },
@@ -868,6 +881,7 @@ export const en = {
       hf_directory: 'Hugging Face model directory or model reference',
       ninfer_artifact: 'NInfer .ninfer artifact',
       ftw_directory: 'FTW directory artifact',
+      strata_pack: 'Inkling 2 Mini native model pack (.strata)',
       gguf_pack: 'GGUF plus compatible pack, MTP, tokenizer and expert profile',
       gguf_single: 'Single-file GGUF (split shards allowed) plus tokenizer',
       edge0_folder: 'Released Edge0 model folder, used as provided',
@@ -1307,8 +1321,6 @@ export const en = {
       freetokenWindowsCuda: 'FreeToken on Windows needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
       windowsPythonBundled: 'This install includes its own Python and CUDA libraries. The download is several gigabytes.',
       polyWindowsCuda: 'Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
-      polyNotRunOnWindows:
-        'PolyStrata’s makers built this version’s Windows engine but did not run it on Windows; they checked the same source on Linux.',
       ninferWindowsCuda: 'Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.',
       ninferWindowsModel: 'This Windows build requires a version 3 .ninfer model artifact.',
       strataInstaller: 'Inference Brain installs Strata on 64-bit Linux and Windows PCs with an NVIDIA graphics card. If Strata is already on this PC, adopt it.',
@@ -1320,7 +1332,7 @@ export const en = {
       strataDriverOlder: 'An NVIDIA graphics card with driver 575.51 or newer.',
       strataWindowsDriverOlder: 'An NVIDIA graphics card with driver 576.02 or newer.',
       strataSystem: 'A reasonably recent Linux, such as Ubuntu 22.04 or newer. This is checked before anything is downloaded.',
-      strataDiskNewer: 'About 1.1 GiB of disk space once installed, 1.7 GiB while it installs.',
+      strataDiskNewer: 'About 1.2 GiB of disk space once installed, 1.7 GiB while it installs.',
       strataDiskOlder: 'About 1.5 GiB of disk space once installed, 2.2 GiB while it installs.',
       strataSelfContained:
         'Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.',
@@ -1332,6 +1344,7 @@ export const en = {
       edge0Requirement: 'Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
       edge0RuntimeOnly: 'Inference Brain installs edge0-infer and its edge0-strata engine with the cuBLAS libraries, but no model. The Edge0 model folder is a separate download of about 98 GB.',
       edge0Installer: 'Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program.',
+      polyLinux: 'Linux x86-64 with glibc 2.34 or newer, an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer, and the CUDA 13 runtime libraries (libcudart.so.13 and libcublas.so.13).',
       linuxRtxCuda13:
         'Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.',
       ninferLinuxRequirement:
@@ -1340,7 +1353,7 @@ export const en = {
       linuxBuildTools:
         'The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them.',
       ninferLinuxTools:
-        'The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them.',
+        'The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this PC. Inference Brain installs none of them.',
       linuxBuiltHere:
         'Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.',
       edge0LinuxRuntimeOnly:

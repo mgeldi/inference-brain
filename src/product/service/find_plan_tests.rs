@@ -64,7 +64,7 @@ fn the_plan_follows_the_inventory_the_service_holds() {
     with_card(&service);
     let cuda = lookup(&stack(&[13]), None);
     assert_eq!(cuda["build"], json!({"kind": "cuda", "why": "nvidia_cuda"}));
-    assert_eq!(cuda["known_download_bytes"], 178_419_847);
+    assert_eq!(cuda["known_download_bytes"], 225_744_161);
     let vulkan = lookup(&stack(&[]), None);
     assert_eq!(
         vulkan["build"],
@@ -88,7 +88,7 @@ fn a_backend_that_comes_in_one_build_carries_no_choice() {
 }
 
 #[test]
-fn only_llama_cpp_has_the_libraries_of_the_pc_scanned() {
+fn only_recipes_using_host_libraries_scan_the_pc() {
     let scans = std::cell::Cell::new(0_u32);
     let scan = || {
         scans.set(scans.get() + 1);
@@ -100,7 +100,6 @@ fn only_llama_cpp_has_the_libraries_of_the_pc_scanned() {
         "strata",
         "vllm",
         "freetoken",
-        "polystrata",
         "ninfer",
         "no-such-engine",
         "",
@@ -108,5 +107,14 @@ fn only_llama_cpp_has_the_libraries_of_the_pc_scanned() {
         let stack = super::actions::stack_for(other, scan);
         assert_eq!(stack, GpuStack::default(), "{other}");
     }
-    assert_eq!(scans.get(), 1, "no other engine scans the PC's libraries");
+    assert_eq!(scans.get(), 1, "those recipes do not use host libraries");
+    let poly = super::actions::stack_for("polystrata", scan);
+    assert_eq!(
+        poly,
+        if cfg!(target_os = "linux") {
+            stack(&[13])
+        } else {
+            GpuStack::default()
+        }
+    );
 }

@@ -2192,8 +2192,7 @@ documented in [hibernation](hibernation.md).
 
 ## Model downloads from Hugging Face
 
-The desktop product can search the Hugging Face hub for GGUF repositories and download one of
-their files. Both are **user-initiated**, and both contact the hub from Rust: the
+The desktop product searches Hugging Face for GGUF repositories. A full repository ID opens its file listing directly, including native model formats. A keyword search containing Basalt uses the Basalt tag. Both are **user-initiated**, and both contact the hub from Rust: the
 window is never given the address of a request, the bytes, or the token. The two requests are
 `ProductAction::SearchModels { query }` and `ProductAction::DownloadModel { repo, file,
 expected_sha256, add }`, each a job a window watches in the product's job list; neither starts a
@@ -2247,7 +2246,7 @@ engine that loads it; the licence gate and the hub's gating say who may publish 
 is safe.
 
 **What a listing offers.** Only files a download accepts: a name of ASCII letters, digits, `.`,
-`_` and `-`, ending in `.gguf` or in `.basalt` (the one file a Basalt model is, weights, tokenizer,
+`_` and `-`, ending in `.gguf`, `.ninfer` or `.basalt` (the one file a Basalt model is, weights, tokenizer,
 template, drafter and picture reader inside it), at the top of the repository and no Windows device
 name. A file is
 listed as a model, one shard of a split model (`-00001-of-00003`), a multimodal projector or an

@@ -523,7 +523,7 @@ mod tests {
         for kind in BackendKind::ALL {
             let schemas = kind.spec().telemetry_schemas;
             if kind == BackendKind::NInfer {
-                assert_eq!(schemas, [20, 21, 23, 24, 25, 27, 29]);
+                assert_eq!(schemas, [20, 21, 23, 24, 25, 27, 29, 33]);
             } else {
                 assert!(schemas.is_empty(), "{}", kind.as_str());
             }

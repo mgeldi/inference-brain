@@ -26,9 +26,9 @@ describe('the engine a file that the wizard adds would be handed to, when it can
   });
 
   it('is the first engine that is set up, the one `runtimeFor` falls back to', async () => {
-    const base = await product(['polystrata']);
-    expect(unreadingEngine(base)).toBe('polystrata');
-    expect(unreadingEngine(base, 'GGUF')).toBe('polystrata');
+    const base = await product(['ninfer']);
+    expect(unreadingEngine(base)).toBe('ninfer');
+    expect(unreadingEngine(base, 'GGUF')).toBe('ninfer');
   });
 
   it('is none when an engine that reads the format is set up, whichever comes first', async () => {
@@ -49,7 +49,7 @@ describe('what "Choose" asks for after an engine was chosen', () => {
   const support = [
     { backend: 'llama-cpp', model_formats: ['gguf'] },
     { backend: 'vllm', model_formats: ['hf_directory'] },
-    { backend: 'freetoken', model_formats: ['hf_directory', 'ftw_directory'] },
+    { backend: 'freetoken', model_formats: ['ftw_directory', 'hf_directory', 'gguf'] },
     { backend: 'ninfer', model_formats: ['ninfer_artifact'] },
     { backend: 'basalt', model_formats: ['basalt_pack'] },
   ];
@@ -62,7 +62,7 @@ describe('what "Choose" asks for after an engine was chosen', () => {
   it('is a .ninfer file for NInfer and a model folder for vLLM and FreeToken', () => {
     expect(pickFor({ support }, 'ninfer')).toBe('ninfer');
     expect(pickFor({ support }, 'vllm')).toBe('folder');
-    expect(pickFor({ support }, 'freetoken')).toBe('folder');
+    expect(pickFor({ support }, 'freetoken')).toBe('gguf');
   });
 
   it('is a .basalt file for Basalt', () => {

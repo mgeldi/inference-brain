@@ -74,7 +74,7 @@ const PROJECT_PAGES: Readonly<Record<string, string>> = {
  */
 export function withPlatform(source: ProductSnapshot, platform: Platform, legacyWsl = false): ProductSnapshot {
   const product = { ...source, support: source.support.map((entry) => ({ ...entry, project_url: entry.project_url ?? PROJECT_PAGES[entry.backend] ?? null })) };
-  // Linux builds Edge0, PolyStrata and NInfer from pinned source (`linux_source.rs`): the scenarios' entries say they cannot be installed.
+  // Linux builds Edge0 and NInfer from pinned source (`linux_source.rs`): the scenarios' entries say they cannot be installed.
   if (platform === 'linux') return { ...product, support: product.support.map(linuxSourceSupport) };
   return {
     ...product,
@@ -91,7 +91,7 @@ function day(month: number, date: number): number {
   return Date.UTC(2026, month - 1, date, 12);
 }
 
-const GUIDED_VERSION = '0.29.0';
+const GUIDED_VERSION = '0.34.0';
 const GUIDED_COMMAND = `pip install vllm==${GUIDED_VERSION}`;
 
 interface BuildFacts extends Pick<EngineBuildFact, 'verification' | 'variant' | 'runs_on' | 'installed_ms'> {
@@ -103,7 +103,7 @@ interface BuildFacts extends Pick<EngineBuildFact, 'verification' | 'variant' | 
 
 /** What the daemon would read of each runtime of the scenarios. */
 const BUILDS: Readonly<Record<string, BuildFacts>> = {
-  'llama-cpp-b12359': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 24), pinned: 'b12359', offer: true },
+  'llama-cpp-b12774': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 24), pinned: 'b12774', offer: true },
   'llama-cpp-tq-0.3.1': { verification: 'tested', variant: 'KV turbo2–4', runs_on: ['CUDA 13'], installed_ms: null, pinned: 'tq-0.3.1' },
   'llama-cpp-mtp-fix': { verification: 'untested', variant: null, runs_on: ['CUDA 13'], installed_ms: null },
   // UI8: a configured fork the catalog names itself, and a managed build whose program is gone — the
@@ -130,25 +130,25 @@ const BUILDS: Readonly<Record<string, BuildFacts>> = {
     broken: { code: 'requirement_missing', subject: 'CUDA toolkit 13.0' },
   },
   'freetoken-0.4.1': { verification: 'tested', variant: null, runs_on: ['CPU', 'CUDA'], installed_ms: day(10, 21), pinned: '0.4.1' },
-  'vllm-0.29.0': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: null, pinned: '0.29.0' },
+  'vllm-0.34.0': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: null, pinned: '0.34.0' },
 };
 
 /** What the daemon reads of the configured builds (`facts=configured`): the rules cannot be read without starting a program, so none is verified. */
 const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
-  'llama-cpp': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: 'b12359' },
+  'llama-cpp': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: 'b12774' },
   ninfer: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   'ninfer-gsq': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
-  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.5.5' },
+  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.6.0' },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
     variant: null,
     runs_on: [],
     installed_ms: null,
-    pinned: '0.29.0',
+    pinned: '0.34.0',
     broken: { code: 'program_missing', subject: '/opt/engines/vllm-env/.venv/bin/vllm' },
   },
 };
@@ -163,7 +163,7 @@ function configuredBuild(id: string, backend: string, version: string, program: 
  * any file, one differs from the tested one, one program is gone.
  */
 const CONFIGURED: readonly RuntimeRegistration[] = [
-  configuredBuild('llama-cpp', 'llama-cpp', 'b12359', '/opt/engines/llama/build/bin/llama-server'),
+  configuredBuild('llama-cpp', 'llama-cpp', 'b12774', '/opt/engines/llama/build/bin/llama-server'),
   configuredBuild('ninfer', 'ninfer', '0.7.0', '/opt/engines/ninfer/build/bin/ninfer-serve'),
   configuredBuild('ninfer-gsq', 'ninfer', '', '/opt/engines/ninfer-gsq/build/bin/ninfer-serve'),
   configuredBuild('strata', 'strata', '0.9.1', '/opt/engines/strata/.venv/bin/python'),
@@ -171,7 +171,7 @@ const CONFIGURED: readonly RuntimeRegistration[] = [
   configuredBuild('edge0', 'edge0', '0.3.0', '/opt/engines/edge0/edge0-infer/build/cpu/bin/edge0-infer'),
   configuredBuild('basalt', 'basalt', '0.4.1', '/opt/engines/basalt/bin/basalt'),
   configuredBuild('freetoken', 'freetoken', '', '/opt/engines/freetoken/.venv/bin/python'),
-  configuredBuild('vllm', 'vllm', '0.29.0', '/opt/engines/vllm-env/.venv/bin/vllm'),
+  configuredBuild('vllm', 'vllm', '0.34.0', '/opt/engines/vllm-env/.venv/bin/vllm'),
 ];
 
 /** The version of the owner's own Strata, in the PC of `?facts=configured&ownstrata=1`. */
@@ -243,19 +243,19 @@ export function withConfigured(product: ProductSnapshot, facts: string, own: boo
 
 /** What the fixture's release pins for each backend: the facts' `pinned_version`, one source. */
 export const PINNED: Readonly<Record<string, string>> = {
-  'llama-cpp': 'b12359',
+  'llama-cpp': 'b12774',
   strata: '0.9.2',
-  polystrata: '0.9.2',
-  edge0: '0.3.0',
-  basalt: '0.5.5',
+  polystrata: '0.2.20-poly.6',
+  edge0: '0.3.2',
+  basalt: '0.6.0',
   ninfer: '0.7.0',
-  vllm: '0.29.0',
+  vllm: '0.34.0',
   freetoken: '0.4.1',
 };
 
 /** The plan of a newer, untested llama.cpp: the one offer of the fixtures. */
 function newerLlama(): EngineBuildFact['newer'] {
-  return { version: 'b6912', plan: installPlan('llama-cpp-b12359', 'llama-cpp', 'llama.cpp', 'b6912', 'linux') };
+  return { version: 'b6912', plan: installPlan('llama-cpp-b12774', 'llama-cpp', 'llama.cpp', 'b6912', 'linux') };
 }
 
 const GUIDED_STEPS = [
@@ -266,12 +266,12 @@ const GUIDED_STEPS = [
 ] as const;
 
 const WINDOWS_PINS: Readonly<Record<string, string>> = {
-  strata: '0.1.65',
-  polystrata: '0.1.45-poly.9',
-  edge0: '0.3.0',
+  strata: '0.1.70',
+  polystrata: '0.2.20-poly.6',
+  edge0: '0.3.1',
   ninfer: '0.9.1',
-  freetoken: '0.2.2+g9866a699f',
-  vllm: '0.33.0',
+  freetoken: '0.2.3+g5d1655d72',
+  vllm: '0.34.0',
 };
 
 function pinnedVersion(backend: string, platform: Platform): string | null {
@@ -355,6 +355,20 @@ export function installPlan(
   version: string,
   platform: 'linux' | 'windows',
 ): PlanFact {
+  if (backend === 'polystrata' && platform === 'linux') {
+    const release = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.6';
+    const parts = [
+      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz', bytes: 94_828_716 },
+      { url: 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/ce7010d6cd1e15e6defed027360fd49de9afb246', bytes: 56_092_814 },
+      { url: `${release}/strata-poly-linux-x64-cuda13-a5588664228fc21e.tar.gz`, bytes: 81_247_593 },
+    ];
+    return {
+      id, backend, label, version, platform, architecture: 'x86_64',
+      source: { kind: 'archives', executable: 'python/bin/python3', parts },
+      known_download_bytes: parts.reduce((sum, file) => sum + file.bytes, 0),
+      requirements: [en.engines.note.polyLinux], validation_args: [], build: null, variant: null,
+    };
+  }
   const python = backend === 'vllm' || backend === 'freetoken';
   return {
     id,
@@ -384,7 +398,7 @@ export function installPlan(
     known_download_bytes: python ? null : 31_457_280,
     requirements: python
       ? [
-          'Python 3.10 to 3.13 must be installed on this PC.',
+          backend === 'vllm' ? 'Python 3.11 to 3.14 must be installed on this PC.' : 'Python 3.10 to 3.13 must be installed on this PC.',
           'The install downloads the engine and the NVIDIA libraries it needs from the Python package index (PyPI). That is several gigabytes.',
           'The engine gets its own Python environment in Inference Brain’s data folder; your own Python stays as it is.',
         ]
@@ -488,7 +502,7 @@ const READ_BUILD = 'b7001';
 const READ_VERSION: Readonly<Record<string, string>> = {
   strata: '0.1.44',
   polystrata: '0.1.44',
-  edge0: '0.3.0',
+  edge0: '0.3.2',
   basalt: '0.4.1',
   ninfer: '0.3.1',
   vllm: '0.11.0',

@@ -10,10 +10,10 @@ use crate::product::archive::validate_plan;
 use crate::product::types::GpuDevice;
 use std::path::{Path, PathBuf};
 
-const WINDOWS_ARCHIVE: &str = "strata-engine-0.1.65-windows-x86_64-hip-rdna2.tar.gz";
-const WINDOWS_SHA256: &str = "fc1b78fe1f6f0d516cff28f958b0d0355e27ac55ed096f5673fc697b66c6ab43";
-const LINUX_ARCHIVE: &str = "strata-engine-0.1.65-linux-x86_64-hip-rx6000.tar.gz";
-const LINUX_SHA256: &str = "5fb02c043aa47726cad022ccca150540ed3b1d50c92521ff66dd2cc4ab1a5005";
+const WINDOWS_ARCHIVE: &str = "strata-engine-0.1.70-windows-x86_64-hip-rdna2.tar.gz";
+const WINDOWS_SHA256: &str = "5a81da2d9c1a69f9fb57a120bc9b133676dd664645a84870d96b025927dcc5f3";
+const LINUX_ARCHIVE: &str = "strata-engine-0.1.69-linux-x86_64-hip-rx6000.tar.gz";
+const LINUX_SHA256: &str = "a754446a67e90e33b3d11abcdb050eef83343924ee902b4e8994f3af52488d5f";
 
 fn rtx_5090(driver: &str) -> TestPc {
     let mut pc = TestPc::default();
@@ -52,10 +52,10 @@ fn the_windows_plan_unpacks_the_cpu_reader_beside_the_engine() {
     let reader = parts.last().unwrap();
     assert_eq!(
         reader.url,
-        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.19/{WINDOWS_ARCHIVE}")
+        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.23/{WINDOWS_ARCHIVE}")
     );
     assert_eq!(reader.sha256, WINDOWS_SHA256);
-    assert_eq!(reader.bytes, Some(166_003_861));
+    assert_eq!(reader.bytes, Some(167_432_757));
     assert_eq!(reader.format, ArchiveFormat::TarGz);
     assert_eq!(reader.dest, Path::new("edge0-strata/build"));
     assert_eq!(reader.strip_components, 0);
@@ -73,7 +73,7 @@ fn the_windows_plan_unpacks_the_cpu_reader_beside_the_engine() {
     );
     let sum: u64 = parts.iter().filter_map(|part| part.bytes).sum();
     assert_eq!(plan.known_download_bytes, Some(sum));
-    assert_eq!(sum, 279_838_161 + 391_875_500 + 166_003_861);
+    assert_eq!(sum, 276_690_734 + 391_875_500 + 167_432_757);
 }
 
 #[test]
@@ -93,10 +93,10 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     let reader = parts.last().unwrap();
     assert_eq!(
         reader.url,
-        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.19/{LINUX_ARCHIVE}")
+        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.22/{LINUX_ARCHIVE}")
     );
     assert_eq!(reader.sha256, LINUX_SHA256);
-    assert_eq!(reader.bytes, Some(190_489_895));
+    assert_eq!(reader.bytes, Some(191_892_270));
     assert_eq!(reader.format, ArchiveFormat::TarGz);
     assert_eq!(reader.dest, Path::new("strata-reader"));
     assert_eq!(reader.strip_components, 0);
@@ -128,16 +128,23 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     );
     assert_eq!(
         plan.known_download_bytes,
-        Some(38_455_402 + 37_513_049 + 94_518_092 + 190_489_895)
+        Some(38_567_152 + 37_513_049 + 94_828_716 + 191_892_270)
     );
 }
 
 #[test]
 fn both_archives_are_the_release_the_strata_recipe_pins() {
-    let version = strata::VERSION;
-    for plan in [
-        plan_on(ProductPlatform::Windows, "621.14"),
-        plan_on(ProductPlatform::Linux, "580.95"),
+    for (plan, tag, version) in [
+        (
+            plan_on(ProductPlatform::Windows, "621.14"),
+            "v0.2.23",
+            strata::WINDOWS_VERSION,
+        ),
+        (
+            plan_on(ProductPlatform::Linux, "580.95"),
+            "v0.2.22",
+            strata::VERSION,
+        ),
     ] {
         let parts = match &plan.source {
             InstallSource::Archives { parts, .. } | InstallSource::SourceBuild { parts, .. } => {
@@ -147,9 +154,9 @@ fn both_archives_are_the_release_the_strata_recipe_pins() {
         };
         let reader = parts.last().unwrap();
         assert!(
-            reader
-                .url
-                .starts_with("https://github.com/Niko1221/Strata/releases/download/v0.2.19/"),
+            reader.url.starts_with(&format!(
+                "https://github.com/Niko1221/Strata/releases/download/{tag}/"
+            )),
             "{}",
             reader.url
         );

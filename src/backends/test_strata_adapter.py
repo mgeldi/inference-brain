@@ -43,6 +43,25 @@ def arguments(root):
 SYNTHETIC_RUNTIME = Path(__file__).with_name("fixtures") / "synthetic-strata"
 
 
+class InklingConfigTest(unittest.TestCase):
+    def test_shape_engine_uses_the_native_file_without_qwen_pack_options(self):
+        namespace = {"__name__": "inkling_test"}
+        exec(SOURCE.read_text(), namespace)
+        exec(SOURCE.with_name("strata_inkling_adapter.py").read_text(), namespace)
+        args = namespace["parser"]().parse_args([
+            "--runtime-dir", "/runtime", "--server-script", "/runtime/serve/server.py",
+            "--engine-exe", "/runtime/inkling/strata-inkling", "--model", "/models/inkling.strata",
+            "--tokenizer", "/runtime/inkling/tokenizer", "--served-model-name", "Inkling",
+            "--host", "127.0.0.1", "--port", "18082", "--max-context", "8192",
+        ])
+        with mock.patch.dict(namespace, {"expert_placement": lambda _: ["--vram-experts-gb", "8.00"]}):
+            cfg, _ = namespace["configuration"](args)
+        self.assertEqual(cfg["arch"], "inkling2_loop")
+        self.assertEqual(cfg["args"], ["--native", adapter.engine_path(args.model), "--max-context", "8192", "--draft", "off", "--vram-experts-gb", "8.00"])
+        self.assertEqual(cfg["parallel"], 1)
+        self.assertEqual(cfg["tokenizer"], args.tokenizer)
+
+
 def native(path):
     return str(Path(path))
 

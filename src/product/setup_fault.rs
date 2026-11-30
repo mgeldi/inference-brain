@@ -51,11 +51,22 @@ pub(crate) fn setup_fault(
         .as_ref()
         .and_then(|_| strata_cannot_run(kind, artifact))
         .or(unprepared)
+        .or_else(|| freetoken_gguf_fault(kind, artifact))
         .or_else(|| incomplete_folder(kind, artifact, key))
         .or_else(|| not_weights(kind, artifact))
 }
 
 fn unprepared(kind: BackendKind, fields: &Value) -> Option<ProductError> {
+    let inkling = fields
+        .get("args")
+        .and_then(Value::as_array)
+        .is_some_and(|args| {
+            args.iter()
+                .any(|v| v.as_str() == Some(crate::backends::strata_inkling::FLAG))
+        });
+    if kind == BackendKind::Strata && inkling {
+        return None;
+    }
     let flag = kind.prepared_row_flag()?;
     let named = (fields.get("args"))
         .and_then(Value::as_array)
@@ -80,12 +91,24 @@ fn strata_cannot_run(kind: BackendKind, artifact: &Path) -> Option<ProductError>
         ..GgufFacts::default()
     };
     match own_form(artifact, &facts) {
-        OwnForm::Pack(_) => None,
+        OwnForm::Pack(_) | OwnForm::Inkling => None,
         OwnForm::Refused(why) => Some(ProductError::StrataCannotRun {
             reason: why.code(),
             architecture: facts.architecture.unwrap_or_default(),
         }),
     }
+}
+
+/// FreeToken 0.2.3's GGUF registry, shared with the hub chooser. HF and FTW folders use their
+/// own loaders. A repository may omit the architecture, so the downloaded header decides.
+pub(crate) fn freetoken_gguf_fault(kind: BackendKind, artifact: &Path) -> Option<ProductError> {
+    if kind != BackendKind::FreeToken || !gguf::named_gguf(artifact) || !artifact.is_file() {
+        return None;
+    }
+    const REGISTERED: &str = include_str!("../../assets/freetoken-gguf-architectures.txt");
+    let architecture = architecture_of(artifact)??;
+    (!REGISTERED.lines().any(|key| key == architecture))
+        .then_some(ProductError::FreeTokenGgufArchitecture { architecture })
 }
 
 /// The architecture the header of `file` states (`Some(None)` when it states none), from the memo

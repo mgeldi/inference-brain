@@ -9184,7 +9184,7 @@
      "key": "qwen3-5-2b-q4-k-m",
      "display_name": "Qwen3.5-2B-Q4_K_M",
      "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b12359",
+     "runtime_id": "llama-cpp-b12774",
      "artifact": "C:\\Users\\user\\models\\unsloth\\Qwen3.5-2B-GGUF\\Qwen3.5-2B-Q4_K_M.gguf",
      "model_ref": null,
      "context": 4096,
@@ -9200,14 +9200,14 @@
   },
   "runtimes": [
    {
-    "id": "llama-cpp-b12359",
+    "id": "llama-cpp-b12774",
     "backend": "llama-cpp",
-    "label": "llama.cpp (b12359)",
-    "version": "b12359",
-    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12359\\bin\\server.exe",
-    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12359",
+    "label": "llama.cpp (b12774)",
+    "version": "b12774",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12774\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12774",
     "ownership": "managed",
-    "source": "archive:llama-cpp/b12359",
+    "source": "archive:llama-cpp/b12774",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
     "previous": [
      {
@@ -9381,7 +9381,8 @@
     "install_available": true,
     "locally_qualified": true,
     "model_formats": [
-     "gguf_pack"
+     "gguf_pack",
+     "strata_pack"
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."
@@ -9430,7 +9431,7 @@
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
-     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them."
+     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this PC. Inference Brain installs none of them."
     ],
     "limitations": [
      "This build requires a version 3 .ninfer model artifact.",
@@ -9475,7 +9476,9 @@
     "install_available": true,
     "locally_qualified": true,
     "model_formats": [
-     "ftw_directory"
+     "ftw_directory",
+     "hf_directory",
+     "gguf"
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
@@ -9795,11 +9798,7 @@
        "code": "frugal"
       }
      ],
-     "cautions": [
-      {
-       "code": "own_model_format"
-      }
-     ]
+     "cautions": []
     }
    ]
   },

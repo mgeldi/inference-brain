@@ -73,9 +73,9 @@ another origin will not work.
   and reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.
-- For a Basalt model, use `slot_context` as the per-request token limit when it is present.
-  Two shared slots with a total context of 262,144 each serve 131,072 tokens. When Basalt
-  runs with `--slot-full-context`, each slot serves the full launch context.
+- For Basalt 0.6 the public context is the per-request ceiling. The model determines whether
+  slots can share KV memory. An older Basalt build divides the aggregate among slots unless
+  launched with `--slot-full-context`.
 
 Full semantics: [the gateway's own model list](../control-api.md#the-gateways-own-model-list).
 
@@ -134,9 +134,9 @@ engine's and the model's:
   parser for (`qwen3-coder`, `llama3`, `mistral`). For another family the person adds
   `--enable-auto-tool-choice` and a `--tool-call-parser` to the model's arguments; without them vLLM
   answers every request with `tools` with a 400. A model folder whose tokenizer lacks the token the
-  family's parser needs (`[TOOL_CALLS]` for `mistral`, `<|python_tag|>` for `llama3_json`) starts
-  without tool calling, because vLLM 0.32 and newer stop at the start with such a parser; send one
-  tool request and check before you depend on it.
+  family’s parser needs starts without tool calling. Mistral requires `[TOOL_CALLS]`. A recognized
+  vLLM 0.34 Llama JSON parser accepts bare JSON. Older and unidentified Llama parser installations
+  retain the `<|python_tag|>` check.
 - **Strata** reads tool calls from the model's output itself. A call of a tool the request did not
   declare comes back as the text the model wrote, not as a `tool_calls` entry, and the answer names it
   in `strata_rejected_tool_calls` (Strata's default, which Inference Brain does not change).
@@ -167,6 +167,8 @@ OpenAI-style servers such as llama.cpp put it in `message.reasoning_content` (in
 `delta.reasoning_content`) beside `content`. An answer with an empty `content` and
 `finish_reason: "length"` means the budget went to thinking: raise `max_tokens` or lower the level.
 
+The managed Strata Inkling and PolyStrata Groot/Inkling paths serve text. Read the active model’s `vision` field before sending images.
+
 ## Context limits
 
 Plan the prompt plus `max_tokens` within one request’s context window. For Basalt,
@@ -174,6 +176,8 @@ Plan the prompt plus `max_tokens` within one request’s context window. For Bas
 Other engines report the catalog context in those fields. Use `slot_context` when present to
 account for a launch that shares the total between slots. The engine refuses requests over
 its limit. Changes saved on an inactive model’s “Memory” control apply at its next start.
+
+The current Linux NInfer build reports an unknown token pool and per-slot context. Its engine option budgets shared KV memory in bytes. The per-request context limit remains available in tokens.
 
 ## Switches, wakes and what they cost
 

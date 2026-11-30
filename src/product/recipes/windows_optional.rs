@@ -13,21 +13,21 @@ use crate::product::types::{
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
 
-pub(super) const POLY_VERSION: &str = "0.1.45-poly.9";
+pub(super) const POLY_VERSION: &str = "0.2.20-poly.6";
 pub(super) const NINFER_VERSION: &str = "0.9.1";
 
 const POLY_ENGINE: Zip = Zip {
-    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.1.45-poly.9/strata-poly-windows-x64-66af087edd486c6d.zip",
-    sha256: "68b344cc4cbaa4afedbe292d3b26ad778801de2ac9c2fbc0cff531b58e4bae92",
-    bytes: 170_179_677,
+    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.6/strata-poly-windows-x64-be429311cde9fc84.zip",
+    sha256: "937f0d9ac763498bc331d39fa8332b10ea153fc8b864f06e5e4d63b962a875ab",
+    bytes: 81_200_427,
 };
-/// The PolyStrata source of the version above: Windows takes its Python server from it, Linux builds
-/// the engine from it.
+/// The source of the Python server and tools for both platform recipes.
 pub(super) const POLY_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/simplexai-labs/PolyStrata/zip/83a7a33272413bf87b8d2742dc557c165e2cb2d2",
-    sha256: "1ed678ad3db5c865e1dee229370cf9ad359b0b9ce0c9f82245f9b35044f746b9",
-    bytes: 28_612_239,
+    url: "https://codeload.github.com/simplexai-labs/PolyStrata/zip/ce7010d6cd1e15e6defed027360fd49de9afb246",
+    sha256: "6e7edccf3fb23ce175381c82cff5fb974ee2741660e7a5f0a4058823cc6e85d4",
+    bytes: 56_092_814,
 };
+/// The CUDA 13 cuBLAS wheel pinned by this PolyStrata release's terminal/setup.py (CUDA_WHEELS).
 const CUBLAS: Zip = Zip {
     url: "https://files.pythonhosted.org/packages/f3/91/bda39230b7a4c102bb724c21b50823efc63544490a885fea0b604911c0ab/nvidia_cublas-13.0.2.14-py3-none-win_amd64.whl",
     sha256: "5f7a90456b1392db60e28719547ba6e00696bfa81304b6887cf287f9edf2c1d7",
@@ -45,7 +45,7 @@ import subprocess, sys
 from pathlib import Path
 
 root = Path(sys.executable).parent.parent
-sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / 'terminal'))
 import serve.server
 
 result = subprocess.run([str(root / 'engine-poly' / 'strata-poly.exe'), '--help'],
@@ -54,6 +54,22 @@ result = subprocess.run([str(root / 'engine-poly' / 'strata-poly.exe'), '--help'
 if result.returncode != 2 or b'usage: strata-poly --model' not in result.stdout:
     sys.exit('PolyStrata help did not run: ' + result.stdout.decode(errors='replace'))
 "#;
+
+/// Server and tools from the release's matching source, in the upstream terminal layout.
+pub(super) fn poly_server_part() -> ArchivePart {
+    POLY_SOURCE.part(
+        "",
+        1,
+        &[
+            "LICENSE",
+            "terminal/serve",
+            "terminal/tools",
+            "terminal/data",
+            "terminal/strata_control",
+            "terminal/strata_cli",
+        ],
+    )
+}
 
 pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
     require_card(facts, "PolyStrata", POLY_REQUIREMENT, |gpu| {
@@ -64,12 +80,13 @@ pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
     })?;
     let parts = vec![
         strata::windows_python_part(),
-        POLY_SOURCE.part("", 1, &["serve", "tools", "data", "LICENSE"]),
+        poly_server_part(),
         POLY_ENGINE.part("engine-poly", 0, &[]),
         CUBLAS.part("engine-poly", 4, &["cublas64_13.dll", "cublasLt64_13.dll"]),
     ];
     let required = [
-        "serve/server.py",
+        "terminal/serve/server.py",
+        "LICENSE",
         "engine-poly/strata-poly.exe",
         "engine-poly/strata-vision.exe",
         "engine-poly/BUILD.json",
@@ -274,7 +291,7 @@ mod tests {
     #[test]
     fn the_polystrata_pin_is_the_release_its_engine_and_source_name() {
         // The engine ZIP and the source ZIP come from one release: its tag in the one, its commit
-        // (the release's target, 0.1.45-poly.9 = 83a7a33) in the other.
+        // (the release's target, 0.2.20-poly.6 = ce7010d) in the other.
         assert!(
             POLY_ENGINE
                 .url
@@ -283,35 +300,11 @@ mod tests {
         assert!(
             POLY_SOURCE
                 .url
-                .ends_with("/83a7a33272413bf87b8d2742dc557c165e2cb2d2")
+                .ends_with("/ce7010d6cd1e15e6defed027360fd49de9afb246")
         );
         for zip in [&POLY_ENGINE, &POLY_SOURCE] {
             assert_eq!(zip.sha256.len(), 64, "{}", zip.url);
             assert!(zip.bytes > 0, "{}", zip.url);
         }
-    }
-
-    #[test]
-    fn the_windows_row_says_its_engine_was_not_run_on_windows_by_its_makers() {
-        // PolyStrata's notes of 0.1.45-poly.8 and poly.9 say the Windows engine was "built from
-        // this release's source but not run on Windows"; the row says so beside the requirement.
-        let row = support_matrix_for(&ProductPlatform::Windows)
-            .into_iter()
-            .find(|row| row.backend == "polystrata")
-            .unwrap();
-        assert_eq!(row.requirements, [POLY_REQUIREMENT]);
-        assert_eq!(
-            row.limitations,
-            [
-                super::super::notes::UNTESTED,
-                super::super::notes::POLY_NOT_RUN_ON_WINDOWS
-            ]
-        );
-        let linux = support_matrix_for(&ProductPlatform::Linux)
-            .into_iter()
-            .find(|row| row.backend == "polystrata")
-            .unwrap();
-        let said = super::super::notes::POLY_NOT_RUN_ON_WINDOWS;
-        assert!(!linux.limitations.iter().any(|line| line == said));
     }
 }

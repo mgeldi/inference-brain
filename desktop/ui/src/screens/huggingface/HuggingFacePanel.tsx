@@ -15,6 +15,7 @@ import { Button } from '../../components/ui/Button';
 import { useI18n } from '../../i18n/react';
 import { cn } from '../../lib/cn';
 import { DownloadView } from './DownloadView';
+import { ReleasePicker } from './ReleasePicker';
 import { RepoDetail } from './RepoDetail';
 import { Results } from './Results';
 import { SearchBar } from './SearchBar';
@@ -135,6 +136,7 @@ export function HuggingFacePanel({ hf, onDone, offer = 'inline', className }: Hu
         <>
           <Notice />
           <SearchBar hf={hf} />
+          <ReleasePicker hf={hf} />
           <TokenField token={hf.token} note={hits?.token_note ?? null} />
         </>
       ) : null}

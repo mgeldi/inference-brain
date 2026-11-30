@@ -34,9 +34,9 @@ function panel(row: Missing, language: 'en' | 'de'): string {
 }
 
 describe('the sentence of the product that an engine is built on this PC', () => {
-  it('is on the three engines Linux builds and on no other', async () => {
-    for (const backend of ['edge0', 'polystrata', 'ninfer']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(true);
-    for (const backend of ['llama-cpp', 'strata', 'vllm', 'freetoken', 'basalt']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(false);
+  it('is on the two engines Linux builds and on no other', async () => {
+    for (const backend of ['edge0', 'ninfer']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(true);
+    for (const backend of ['llama-cpp', 'strata', 'polystrata', 'vllm', 'freetoken', 'basalt']) expect(builtHere((await missing(backend, 'linux')).limitations), backend).toBe(false);
     // Windows downloads a finished engine for every one of them.
     for (const backend of ['edge0', 'polystrata', 'ninfer']) expect(builtHere((await missing(backend, 'windows')).limitations), backend).toBe(false);
   });
@@ -61,7 +61,7 @@ describe('the intro of the side panel of an engine that is not installed', () =>
   });
 
   it('says it beside an engine of the person’s own as well', async () => {
-    const row = { ...(await missing('ninfer', 'linux')), beside: true, pinned: '64d10fb' };
+    const row = { ...(await missing('ninfer', 'linux')), beside: true, pinned: '22c225b' };
     expect(panel(row, 'en')).toContain('Beside your own');
     expect(panel(row, 'en')).toContain('downloads the source of the tested version, builds it on this PC and looks after it');
     expect(panel(row, 'de')).toContain('lädt den Quellcode der getesteten Version herunter, baut ihn auf diesem PC und kümmert sich um sie');

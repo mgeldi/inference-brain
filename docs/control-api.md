@@ -305,7 +305,7 @@ Installing an engine is a product job too (`ProductAction`): `{"action": "find_i
 returned, and neither loads a model.
 The plan's `source.kind` is `archive`, `archives`, `python_environment` or `source_build`. The last is
 a pinned source that is compiled on the PC with its own tools, for an engine whose makers publish no
-binary for the system (Edge0, PolyStrata and NInfer on Linux): `parts` (as for `archives`), `needs`
+binary for the system (Edge0 and NInfer on Linux): `parts` (as for `archives`), `needs`
 (`cmake`, `cuda`, an optional `cuda_refused` span and the `pkg-config` `libraries`), `steps` (each a
 run of `cmake`: `label`, `args`, `seconds`; `{work}` and `{nvcc}` are the only placeholders), `outputs`
 (`from` and `to`), `executable`, `required_files` and `checks`
@@ -948,6 +948,8 @@ leaves each worker far less than the total.
 | `effective_slots` | Requests the server will run at once: the count the launch states (`parallel_slots`), else the engine's own default for a launch that states none (llama.cpp: 4, NInfer: 1, FreeToken: 4). `null` when the engine has no default to name (vLLM's depends on the host; Strata and PolyStrata state none). FreeToken's count is its `--max-running-requests`, which is read here and is not a `parallel_slots`. The field is new; a client reads a daemon without it as `null`. |
 | `slot_policy` | How the context is shared between those slots: `split_evenly` (each slot gets its share and no more), `shared_pool` (one pool serves every slot) or `replicated` (every slot gets the whole context, so the memory grows with the count: Strata and PolyStrata, for a launch that states a count). `null` for an engine that does not divide its context. llama.cpp is `shared_pool` with `--kv-unified`, and always when the launch states no positive count (an absent `-np`, or `-1`, is auto, which sets a unified KV cache whatever `--no-kv-unified` says); with a count stated and no unified switch it is `split_evenly`. NInfer is always `shared_pool`. The field is new; a client reads a daemon without it as `null`. |
 
+Strata Inkling launches serve text and publish `vision: false`.
+
 How each backend states and divides them:
 
 - **llama.cpp**: `--parallel`/`-np` sets `parallel_slots`. `slot_context` is
@@ -956,7 +958,9 @@ How each backend states and divides them:
   of `--kv-unified`/`--no-kv-unified` wins), because the slots then share the
   total, and when the division leaves no token.
 - **NInfer**: `--max-concurrency` sets `parallel_slots`. The lanes share one KV
-  pool, `--kv-capacity` tokens (without it, a pool as large as the per-request
+  pool. The current Linux build specifies its pool with `--context-capacity` in bytes or
+  `auto`. Its token capacity depends on the model and deployment, so `slot_context` is
+  `null`. Older builds specify `--kv-capacity` tokens (without it, a pool as large as the per-request
   limit). `slot_context` is the pool divided by the lanes, capped at the
   per-request limit, `--max-context` else `context`. That holds for one lane as
   well: it gets `min(pool, limit)`, which is below `context` when the pool is
@@ -968,9 +972,11 @@ How each backend states and divides them:
   row's `context` for any stated count and `slot_policy` is `replicated`; the memory grows with the
   count. `effective_slots` is the stated count. A launch that states no count publishes `null` for
   all four: the engine's own default is not declared.
-- **Basalt**: `--parallel` sets the number of requests and defaults to one. With two slots,
-  `--max-context 262144` gives each request 131,072 tokens. With `--slot-full-context`, each
-  slot receives the full launch context and the policy is `replicated`.
+- **Basalt**: `--parallel` defaults to one. In 0.6, `--max-context` is the ceiling of one
+  request, including with several simultaneous requests. With `--no-kv-pool`, slots are
+  `replicated`. With `--kv-pool` the pack decides whether the KV pool is shared, so the
+  plan leaves the policy and the guaranteed share of multiple slots unknown. On an older
+  server, two slots divide the aggregate evenly unless `--slot-full-context` is set.
 - **vLLM, FreeToken**: no slot option is read, so both fields are always `null`.
 
 `slot_context` is `null` whenever `parallel_slots` is. `effective_slots` and `slot_policy` do not

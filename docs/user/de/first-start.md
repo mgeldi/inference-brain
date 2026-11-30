@@ -167,12 +167,7 @@ fragt nach dem, was die gewählte Engine liest: eine GGUF-Datei, eine `.ninfer`-
 lesen, „Ordner wählen“. Oder mit **„Bei Hugging Face suchen“** eines finden. Dann **„Dieses Modell
 nehmen“** drücken.
 
-**Ein eigenes Modell für Strata.** Strata startet nur Modelle, die für Strata vorbereitet (gepackt)
-sind. Eine eigene GGUF-Datei bereitet Inference Brain beim Hinzufügen vor; das dauert bei den
-GSQ-RCO-Dateien von ISTA-DASLab und Swift 1.5 einige Sekunden, bei anderen Dateien (etwa denen von
-Unsloth) einige Minuten. Strata führt nur Qwen3.8-Flash-Next-Modelle aus (das Original, Swift 1.5,
-den Coder und die Dateien von Unsloth). Eine andere Datei, auch Qwen3.6-35B-A3B, lehnt das
-Hinzufügen ab und sagt warum; sie läuft mit llama.cpp.
+**Ein eigenes Modell für Strata.** Beim Hinzufügen einer GGUF-Datei für Qwen3.8 Flash Next erstellt die App ein Paket. Für eine Inkling-2-Mini-GGUF-Datei oder ein natives SQ-Paket richtet sie die Inkling-Komponente ein. Groot 19B-A3B läuft mit PolyStrata. Die geeigneten Dateien und Downloadgrößen stehen unter [Modelle hinzufügen](adding-models.md).
 
 Kann die gewählte Engine die Datei so nicht lesen, sagt der Schritt das; dann zurückgehen und
 llama.cpp wählen oder [Modelle hinzufügen](adding-models.md) lesen.

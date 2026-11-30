@@ -366,7 +366,8 @@
     "install_available": true,
     "locally_qualified": true,
     "model_formats": [
-     "gguf_pack"
+     "gguf_pack",
+     "strata_pack"
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."
@@ -415,7 +416,7 @@
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
-     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them."
+     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this PC. Inference Brain installs none of them."
     ],
     "limitations": [
      "This build requires a version 3 .ninfer model artifact.",
@@ -460,7 +461,9 @@
     "install_available": true,
     "locally_qualified": true,
     "model_formats": [
-     "ftw_directory"
+     "ftw_directory",
+     "hf_directory",
+     "gguf"
     ],
     "requirements": [
      "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
@@ -766,11 +769,7 @@
        "code": "frugal"
       }
      ],
-     "cautions": [
-      {
-       "code": "own_model_format"
-      }
-     ]
+     "cautions": []
     }
    ]
   },

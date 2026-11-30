@@ -1,6 +1,6 @@
-//! The Linux recipes of Edge0, PolyStrata and NInfer: a pinned source tree, compiled on this PC.
+//! The Linux recipes of Edge0 and NInfer: a pinned source tree, compiled on this PC.
 //!
-//! None of the three makers publishes a Linux binary, so each plan is an `InstallSource::SourceBuild`:
+//! Each Linux plan is an `InstallSource::SourceBuild`:
 //! the source archive and, for the Strata family, the ggml source and the Python of Strata's Linux
 //! Control bundle are fetched (every one pinned by its SHA-256), unpacked into a build folder of the
 //! job's staging, and compiled by runs of the PC's own `cmake` with the PC's own CUDA Toolkit, Ninja
@@ -8,8 +8,8 @@
 //! install judges them before a byte is downloaded (`archive::toolchain`). No step runs pip, uv or
 //! git, and the build is told where ggml is (`-DSTRATA_GGML_DIR`) so that CMake fetches nothing.
 //!
-//! - **Edge0 0.3.0** (commit `bc2dc409`, the Windows pin too): `edge0-strata` is configured for the
-//!   compute capability of every card of the PC the recipe supports (`86;120`, as for PolyStrata:
+//! - **Edge0 0.3.2** (commit `64d30fd4`): `edge0-strata` is configured for the
+//!   compute capability of every card of the PC the recipe supports (`86;120`;
 //!   its `CMakeLists.txt` walks `CMAKE_CUDA_ARCHITECTURES` as a list of numbers and `setup.py`
 //!   passes one the same way; `native` would compile for every visible card, also a GTX 1080 that
 //!   CUDA 13 cannot target), and only its `strata` target is built. `edge0-infer` is built from its
@@ -17,21 +17,16 @@
 //!   file). The tree published is that of upstream's own Windows package: `edge0-infer` beside
 //!   `edge0-strata/{.venv,build,edge0,serve,strata_cli,strata_control,tools}`, with the Python of the
 //!   Control bundle as `.venv`, so the adapter needs no change. Measured by hand
-//!   with these steps on a 16-thread PC with an RTX 5090 (the list is `120` there, CUDA Toolkit 13.5,
+//!   on Edge0 0.3.0 with these steps on a 16-thread PC with an RTX 5090 (the list is `120` there, CUDA Toolkit 13.5,
 //!   GCC 16): configure 2 s, `strata` 163 s, `edge0-infer` 22 s (0.2.0: 4, 160 and 21 s). The picture reader is the one thing of the tree that is neither built nor
-//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.19`) does, as a CPU
-//!   program of 7.6 MB that needs only the C++ library the build's own compiler brings. A fourth
+//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.22`) does, as a CPU
+//!   program that needs only the C++ library the build's own compiler brings. A fourth
 //!   part unpacks it (`edge0::READER_LINUX`) and the outputs publish it as
 //!   `edge0-strata/build/strata-vision`; building it from Edge0's `tools/vision` would compile
 //!   llama.cpp's `mtmd` with the PC's compiler, which nobody has run.
-//! - **PolyStrata 0.1.45-poly.9** (commit `83a7a33`, the Windows source pin): `strata-poly` is built
-//!   for the compute capability of every card the recipe supports (`86;120`; CMake walks the list as
-//!   numbers, so `native` is not used). Measured: configure 2 s, build 105 s. No vision encoder is built,
-//!   because the product never starts one for PolyStrata.
-//! - **NInfer `64d10fb`**: the commit that runs on the owner's PC, not upstream's `master`, whose
-//!   server renamed the two options the adapter writes (`--kv-capacity`, `--log-stats-interval-ms`).
-//!   The build is for the RTX 5090 only (`sm_120a`) and needs the development packages of FFmpeg,
-//!   hwloc, liburing and libcurl. Measured: configure 1 s, `ninfer-serve` 235 s, program 300 MB.
+//! - **NInfer `22c225b`**: the RTX 5090 server, its shared libraries and the upstream CLI
+//!   schema the adapter uses to identify its byte-based pool. The build needs the development
+//!   packages of FFmpeg, libjpeg, hwloc, liburing and libcurl.
 //!
 //! A build is made for the cards of this PC, so the folder of the install carries no variant: after a
 //! card swap, "Reinstall" builds again. The built engine loads the CUDA libraries of the toolkit it
@@ -39,14 +34,13 @@
 //! faulty code for `sm_120` (PolyStrata's installer, issues 892 and 968), so a PC with such a card
 //! asks the install to refuse it (`BuildNeeds::cuda_refused`).
 //!
-//! Start at [`edge0`], [`polystrata`] and [`ninfer`]. Pure: each reads the inventory it is given,
+//! Start at [`edge0`] and [`ninfer`]. Pure: each reads the inventory it is given,
 //! nothing else; the tools of the PC are judged at install time.
 
 use super::edge0::SERVER_IMPORTS;
 use super::strata::linux_python_part;
 use super::windows_optional::{
-    POLY_SOURCE, POLY_VERSION, Zip, ninfer_card, nvidia_cards, require_card, supported_cap,
-    total_bytes,
+    Zip, ninfer_card, nvidia_cards, require_card, supported_cap, total_bytes,
 };
 use super::{PcFacts, RecipeError, edge0, notes};
 use crate::backend_kind::BackendKind;
@@ -58,9 +52,12 @@ use crate::product::{ComputeCap, DriverVersion};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+/// Latest tagged Edge0 Linux source.
+pub(super) const EDGE0_VERSION: &str = "0.3.2";
+
 /// The NInfer commit the recipe builds, as the seven characters an adopted checkout reads as
 /// (`engine_version::files`), so an adopted and a managed NInfer name the same line.
-pub(super) const NINFER_VERSION: &str = "64d10fb";
+pub(super) const NINFER_VERSION: &str = "22c225b";
 
 /// The oldest driver of a CUDA 13 build, the floor of Strata's CUDA 13 engine. That an engine built
 /// with a newer 13.x toolkit runs on it rests on CUDA's minor-version compatibility.
@@ -83,41 +80,24 @@ const GGML: Zip = Zip {
     sha256: "c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280",
     bytes: 37_513_049,
 };
-/// Edge0 `v0.3.0`: commit `bc2dc409`, the commit of the Windows release.
+/// Edge0 `v0.3.2`: commit `64d30fd4`.
 const EDGE0_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/Edge0-AI/Edge0/tar.gz/bc2dc409d420097b4e864d511901180d7c2c6bac",
-    sha256: "08ca69fd12db7ae7eae62a696a71167cbc9167380a7e21837c9570e3fd4c93d7",
-    bytes: 38_455_402,
+    url: "https://codeload.github.com/Edge0-AI/Edge0/tar.gz/64d30fd497b8d28602b4ec1870fcaee7d42c9375",
+    sha256: "e9c8b15be9a497343cd83d150169d0a2084d72c7f7c9d4b058d5c6d9d7bf76b9",
+    bytes: 38_567_152,
 };
 /// NInfer at the commit named by [`NINFER_VERSION`].
 const NINFER_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/Neroued/ninfer/tar.gz/64d10fbf9f8e6bfc79ab0570b94674c5b9997929",
-    sha256: "48123f26643ff3dd4d04666cc810a1e8bfdd2f8b2529b560e28c1211e86f1daf",
-    bytes: 11_275_102,
+    url: "https://codeload.github.com/Neroued/ninfer/tar.gz/22c225b6017d228ed21c9bf1464d3d9ff24b46de",
+    sha256: "b72905e581e4e9eae8184082bf79cdb934f943382a141e7412a5e083fc0c553f",
+    bytes: 14_036_646,
 };
 
 /// Where the Python of the Control bundle is unpacked in the build folder of both Strata engines.
 const PYTHON_DIR: &str = "strata-python";
-/// Where the CPU picture reader of Strata 0.1.65 is unpacked in the build folder of Edge0
+/// Where the CPU picture reader of Strata 0.1.69 is unpacked in the build folder of Edge0
 /// (`edge0::READER_LINUX`): nothing is compiled for it, and the output step moves it into place.
 const READER_DIR: &str = "strata-reader";
-
-/// PolyStrata's check: its server imports with the bundled interpreter (three parents above it is the
-/// runtime root) and the engine answers `--help` with its usage and status 2. The Linux form of the
-/// Windows script (`windows_optional::POLY_HELP`): no `creationflags`, no `.exe`.
-const POLY_HELP: &str = r#"
-import subprocess, sys
-from pathlib import Path
-
-root = Path(sys.executable).parent.parent.parent
-sys.path.insert(0, str(root))
-import serve.server
-
-result = subprocess.run([str(root / 'engine-poly' / 'strata-poly'), '--help'],
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=25)
-if result.returncode != 2 or b'usage: strata-poly --model' not in result.stdout:
-    sys.exit('PolyStrata help did not run: ' + result.stdout.decode(errors='replace'))
-"#;
 
 /// What a Linux row of the support matrix and a Linux plan say about an engine built on this PC.
 pub(super) struct Sentences {
@@ -131,10 +111,6 @@ const EDGE0_SENTENCES: Sentences = Sentences {
     requirements: &[notes::LINUX_RTX_CUDA13, notes::LINUX_BUILD_TOOLS],
     limitations: &[notes::EDGE0_LINUX_RUNTIME_ONLY, notes::LINUX_BUILT_HERE],
 };
-const POLY_SENTENCES: Sentences = Sentences {
-    requirements: &[notes::LINUX_RTX_CUDA13, notes::LINUX_BUILD_TOOLS],
-    limitations: &[notes::LINUX_BUILT_HERE],
-};
 const NINFER_SENTENCES: Sentences = Sentences {
     requirements: &[notes::NINFER_LINUX_REQUIREMENT, notes::NINFER_LINUX_TOOLS],
     limitations: &[notes::NINFER_LINUX_MODEL, notes::LINUX_BUILT_HERE],
@@ -144,7 +120,6 @@ const NINFER_SENTENCES: Sentences = Sentences {
 pub(super) fn sentences(kind: BackendKind) -> Option<&'static Sentences> {
     match kind {
         BackendKind::Edge0 => Some(&EDGE0_SENTENCES),
-        BackendKind::PolyStrata => Some(&POLY_SENTENCES),
         BackendKind::NInfer => Some(&NINFER_SENTENCES),
         _ => None,
     }
@@ -199,11 +174,11 @@ impl Recipe {
 /// The install plan of Edge0 on Linux x86-64: refused with words when no card of the PC suits the
 /// CUDA 13 build.
 pub(super) fn edge0(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
-    let caps = strata_caps(facts, "Edge0")?;
+    let caps = edge0_caps(facts)?;
     Ok(Recipe {
         id: "edge0",
-        label: format!("Edge0 {} (CUDA 13)", edge0::VERSION),
-        version: edge0::VERSION,
+        label: format!("Edge0 {} (CUDA 13)", EDGE0_VERSION),
+        version: EDGE0_VERSION,
         sentences: &EDGE0_SENTENCES,
         parts: vec![
             EDGE0_SOURCE.tar_gz_part("", 1, &["edge0-infer", "edge0-strata", "LICENSE", "NOTICE"]),
@@ -334,68 +309,6 @@ fn edge0_outputs() -> Vec<BuildOutput> {
     outputs
 }
 
-/// The install plan of PolyStrata on Linux x86-64, built for the compute capability of every card of
-/// the PC the recipe supports.
-pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
-    let caps = strata_caps(facts, "PolyStrata")?;
-    let mut outputs = vec![output("build-poly/strata-poly", "engine-poly/strata-poly")];
-    outputs.extend(same(&["serve", "tools", "data", "LICENSE"]));
-    outputs.push(output("strata-python/python", "python"));
-    Ok(Recipe {
-        id: "polystrata",
-        label: format!("PolyStrata {POLY_VERSION} (CUDA 13)"),
-        version: POLY_VERSION,
-        sentences: &POLY_SENTENCES,
-        parts: vec![
-            POLY_SOURCE.part("", 1, &[]),
-            GGML.tar_gz_part("third_party/llama.cpp", 1, &[]),
-            linux_python_part(PYTHON_DIR),
-        ],
-        needs: strata_needs(&caps),
-        steps: polystrata_steps(&architectures(&caps)),
-        outputs,
-        executable: "python/bin/python3",
-        required_files: &["serve/server.py", "engine-poly/strata-poly", "LICENSE"],
-        checks: vec![check(
-            "the PolyStrata server import and engine help",
-            "python/bin/python3",
-            &["-B", "-I", "-c", POLY_HELP],
-        )],
-    }
-    .into_plan())
-}
-
-/// The two runs of `build_engine_poly` in PolyStrata's `setup.py`, for the cards `architectures`
-/// names. ggml is given, or CMake would fetch it.
-fn polystrata_steps(architectures: &str) -> Vec<BuildStep> {
-    let architectures = format!("-DCMAKE_CUDA_ARCHITECTURES={architectures}");
-    vec![
-        step(
-            "Configuring the PolyStrata engine",
-            CONFIGURE_SECONDS,
-            &[
-                "-S",
-                "{work}",
-                "-B",
-                "{work}/build-poly",
-                "-G",
-                "Ninja",
-                "-DCMAKE_BUILD_TYPE=Release",
-                "-DSTRATA_ENABLE_CUDA=ON",
-                "-DSTRATA_BUILD_TESTS=OFF",
-                &architectures,
-                "-DCMAKE_CUDA_COMPILER={nvcc}",
-                "-DSTRATA_GGML_DIR={work}/third_party/llama.cpp",
-            ],
-        ),
-        step(
-            "Building the PolyStrata engine",
-            BUILD_SECONDS,
-            &["--build", "{work}/build-poly", "--target", "strata-poly"],
-        ),
-    ]
-}
-
 /// The install plan of NInfer on Linux x86-64: an RTX 5090 (compute capability 12.0) with a CUDA 13
 /// driver, as on Windows.
 pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
@@ -416,10 +329,16 @@ pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
         steps: ninfer_steps(),
         outputs: vec![
             output("build/apps/ninfer-serve", "bin/ninfer-serve"),
+            output("build/lib", "lib"),
+            output("src/product/config/schema.cpp", "bin/ninfer-cli-schema.cpp"),
             output("LICENSE", "LICENSE"),
         ],
         executable: "bin/ninfer-serve",
-        required_files: &["LICENSE"],
+        required_files: &[
+            "LICENSE",
+            "lib/libninfer_ops.so",
+            "bin/ninfer-cli-schema.cpp",
+        ],
         checks: vec![check(
             "the NInfer server help",
             "bin/ninfer-serve",
@@ -460,17 +379,14 @@ fn ninfer_steps() -> Vec<BuildStep> {
 /// The compute capabilities of the PC's NVIDIA cards this build is made for: the cards the Strata
 /// family supports (RTX 20, 30, 40 and 50 series) with a driver of CUDA 13. The PC is refused when
 /// there is none.
-fn strata_caps(
-    facts: &PcFacts<'_>,
-    backend: &'static str,
-) -> Result<BTreeSet<ComputeCap>, RecipeError> {
+fn edge0_caps(facts: &PcFacts<'_>) -> Result<BTreeSet<ComputeCap>, RecipeError> {
     let usable = |gpu: &GpuDevice| {
         gpu.compute_cap.is_some_and(supported_cap)
             && gpu
                 .driver_version()
                 .is_some_and(|driver| driver >= DRIVER_FLOOR)
     };
-    require_card(facts, backend, notes::LINUX_RTX_CUDA13, usable)?;
+    require_card(facts, "Edge0", notes::LINUX_RTX_CUDA13, usable)?;
     Ok(nvidia_cards(facts.hardware)
         .into_iter()
         .filter(|gpu| usable(gpu))
@@ -518,6 +434,7 @@ fn ninfer_needs() -> BuildNeeds {
             module("libavcodec", None),
             module("libavutil", None),
             module("libswscale", None),
+            module("libjpeg", None),
             module("libcurl", Some("7.85")),
         ],
     }

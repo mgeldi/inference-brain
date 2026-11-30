@@ -554,7 +554,10 @@ fn names_a_secret(name: &str) -> bool {
 /// file is not there, is a tree that cannot be read, or carries no time. This is the date the
 /// weights arrived on this PC, which the model list sorts by; a row with no date is sorted last by
 /// the front end.
-fn artifact_modified_ms(path: &Path) -> Option<u64> {
+fn artifact_modified_ms(name: &str, path: &Path) -> Option<u64> {
+    if name.trim().is_empty() {
+        return None;
+    }
     std::fs::metadata(path)
         .ok()
         .and_then(|found| found.modified().ok())
@@ -608,6 +611,7 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
             .unwrap_or_else(|| string("key")),
         runtime_id: runtime_id_of(row, &string("key")),
         backend,
+        artifact_modified_ms: artifact_modified_ms(&artifact, &resolved),
         artifact,
         model_ref,
         context: row
@@ -616,7 +620,6 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
             .and_then(|value| u32::try_from(value).ok())
             .unwrap_or_default(),
         available,
-        artifact_modified_ms: artifact_modified_ms(&resolved),
         file_fault,
         fault_detail: setup,
         vision: super::vision::offer(row, model_dir),

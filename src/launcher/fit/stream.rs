@@ -4,7 +4,7 @@
 //! FreeToken is a CUDA engine. Its `--gpu` is a device **index**: the adapter writes it from the
 //! host settings whenever the overlay names a GPU, to *every* launch, so it says which card and
 //! nothing about where the weights stand. Where they stand is the row's placement knobs, and the
-//! engine's own knob table (0.1.3) declares an offloading mixture-of-experts engine:
+//! engine's own knob table (0.2.3) declares an offloading mixture-of-experts engine:
 //!
 //! - `--moe-strategy auto|fused|offload|cpu|hybrid`, `--moe-cache-size` ("expert slots in GPU
 //!   memory"), `--memory-ratio` and `--ple-backend pinned|disk`.

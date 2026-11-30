@@ -19,18 +19,18 @@ import { SidePanel } from '../SidePanel';
 import { StatusCell } from '../StatusCell';
 import { noteWords } from '../words';
 
-// Edge0, PolyStrata and NInfer are built on a Linux PC from pinned source. The plan is of `kind:
+// Edge0 and NInfer are built on a Linux PC from pinned source. The plan is of `kind:
 // "source_build"` (the parts come down like the archives of Strata's, then tools of the PC compile
 // them), the job has a stage of its own with no bytes and no percent, and the install can end for five
 // reasons the window words. The plan here is the fixture's, which copies the shape of `InstallSource::SourceBuild`.
 
-const EDGE0_PARTS = [38_455_402, 37_513_049, 94_518_092];
+const EDGE0_PARTS = [38_567_152, 37_513_049, 94_828_716, 191_892_270];
 
-const edge0 = (): InstallPlan => sourceBuildPlan('edge0-0.3.0', 'edge0', '0.3.0');
+const edge0 = (): InstallPlan => sourceBuildPlan('edge0-0.3.2', 'edge0', '0.3.2');
 
 const job = (change: Partial<JobSnapshot> = {}): JobSnapshot => ({
   id: 'j1',
-  label: 'Install Edge0 0.3.0',
+  label: 'Install Edge0 0.3.2',
   stage: 'building',
   status: 'running',
   progress: null,
@@ -51,20 +51,20 @@ describe('the plan that builds from source', () => {
     expect(sourceOf(edge0())).toEqual({ kind: 'build', host: 'codeload.github.com, github.com' });
     expect(archivesOf(edge0()).map((part) => part.bytes)).toEqual(EDGE0_PARTS);
     expect(archivesOf(edge0()).map((part) => part.url).every((url) => url.startsWith('https://'))).toBe(true);
-    expect(sourceOf(sourceBuildPlan('ninfer-64d10fb', 'ninfer', '64d10fb'))).toEqual({ kind: 'build', host: 'codeload.github.com' });
+    expect(sourceOf(sourceBuildPlan('ninfer-22c225b', 'ninfer', '22c225b'))).toEqual({ kind: 'build', host: 'codeload.github.com' });
   });
 
   it('adds the sizes up for the line "Download" and for the bar over all the parts', () => {
-    expect(edge0().known_download_bytes).toBe(170_486_543);
+    expect(edge0().known_download_bytes).toBe(362_801_187);
     expect(partSizes(edge0())).toEqual(EDGE0_PARTS);
     // The job reports each part on its own; the window shows one figure for the whole install.
     const second = overallOf(job({ stage: 'downloading', downloaded_bytes: 18_756_524, total_bytes: 37_513_049 }), partSizes(edge0()));
-    expect(second.total_bytes).toBe(170_486_543);
-    expect(second.downloaded_bytes).toBe(38_455_402 + 18_756_524);
+    expect(second.total_bytes).toBe(362_801_187);
+    expect(second.downloaded_bytes).toBe(38_567_152 + 18_756_524);
   });
 
   it('has no sizes to add up for a plan of one part, and no host for a plan with no part', () => {
-    expect(partSizes(sourceBuildPlan('ninfer-64d10fb', 'ninfer', '64d10fb'))).toEqual([]);
+    expect(partSizes(sourceBuildPlan('ninfer-22c225b', 'ninfer', '22c225b'))).toEqual([]);
     expect(sourceOf({ ...edge0(), source: { kind: 'source_build', parts: [] } })).toEqual({ kind: 'unknown' });
     expect(archivesOf({ ...edge0(), source: { kind: 'source_build' } })).toEqual([]);
   });
@@ -78,8 +78,8 @@ describe('the plan that builds from source', () => {
   });
 
   it('is the engines Linux builds, and only those', () => {
-    expect(['edge0', 'polystrata', 'ninfer'].every(isSourceBuilt)).toBe(true);
-    expect(['strata', 'llama-cpp', 'vllm', 'freetoken'].some(isSourceBuilt)).toBe(false);
+    expect(['edge0', 'ninfer'].every(isSourceBuilt)).toBe(true);
+    expect(['strata', 'polystrata', 'llama-cpp', 'vllm', 'freetoken'].some(isSourceBuilt)).toBe(false);
   });
 });
 
@@ -120,7 +120,7 @@ describe('the engines screen on Linux', () => {
     );
   }
 
-  it('offers an install for the three, with the sentences the product writes, worded in both languages', async () => {
+  it('offers an install for the Linux recipes, with the sentences the product writes, worded in both languages', async () => {
     for (const backend of ['edge0', 'polystrata', 'ninfer']) {
       const { row } = await missing(backend);
       expect(row.installable, backend).toBe(true);
@@ -308,8 +308,8 @@ describe('the sentences the product writes about an engine it builds', () => {
       'CUDA Toolkit 13 (nvcc), CMake ab 3.24, Ninja und ein C++-Compiler müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.',
     ],
     [
-      'The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them.',
-      'CUDA Toolkit ab 13.1 (nvcc), CMake ab 3.28, Ninja, ein C++20-Compiler, pkg-config und die Entwicklungspakete von FFmpeg, hwloc, liburing und libcurl müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.',
+      'The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing, libjpeg and libcurl must be installed on this PC. Inference Brain installs none of them.',
+      'CUDA Toolkit ab 13.1 (nvcc), CMake ab 3.28, Ninja, ein C++20-Compiler, pkg-config und die Entwicklungspakete von FFmpeg, hwloc, liburing, libjpeg und libcurl müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.',
     ],
     [
       'Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.',

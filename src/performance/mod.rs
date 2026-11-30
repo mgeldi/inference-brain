@@ -3869,7 +3869,7 @@ llamacpp:spec_decode_num_accepted_tokens_total 9
         assert!(!snapshot.available);
         let error = format!("{:?}", snapshot.error);
         assert!(
-            error.contains("schema_version is not one of 20, 21, 23, 24, 25, 27 or 29"),
+            error.contains("schema_version is not one of 20, 21, 23, 24, 25, 27, 29 or 33"),
             "{error}"
         );
     }

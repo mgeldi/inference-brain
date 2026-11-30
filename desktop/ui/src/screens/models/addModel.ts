@@ -2,6 +2,7 @@
 // `register_model` takes. The shell checks the path against the disk (a job that fails says so in
 // its own words); this file only refuses what can be known before asking: an empty path, an empty
 // name, no engine, a context that is not a whole number above zero.
+import { isModelId, releaseArgs } from './vllmReleases';
 import type { ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
 
@@ -15,6 +16,7 @@ const MAX_KEY_LENGTH = 64;
 
 export interface AddForm {
   readonly path: string;
+  readonly modelRef?: string | null;
   readonly name: string;
   readonly runtimeId: string;
   readonly context: string;
@@ -89,11 +91,14 @@ export function readsFormat(support: readonly FormatSupport[], backend: string, 
 
 /**
  * What a person picks for a model of `backend`: a folder for an engine that reads model folders and
- * no file format (FreeToken, vLLM), a file for every other one. "Choose file…" of an archived card
+ * no file format (vLLM). A mixed-format engine uses the archived artifact’s extension. "Choose file…" of an archived card
  * asks for this, so a folder engine's card never comes back pointing at a file it cannot read.
  */
-export function pickKindFor(support: readonly FormatSupport[], backend: string): 'file' | 'folder' {
+export function pickKindFor(support: readonly FormatSupport[], backend: string, artifact?: string): 'file' | 'folder' {
   const formats = support.find((entry) => entry.backend === backend)?.model_formats ?? [];
+  if (artifact !== undefined && formats.includes('gguf') && formats.some((code) => FOLDER_FORMATS.includes(code))) {
+    return extensionOf(artifact) === 'gguf' ? 'file' : 'folder';
+  }
   const folders = formats.length > 0 && formats.every((code) => FOLDER_FORMATS.includes(code));
   return folders ? 'folder' : 'file';
 }
@@ -111,6 +116,7 @@ const FOLDER_FORMATS: readonly string[] = ['hf_directory', 'ftw_directory'];
 function formatsOf(extension: string | null): readonly string[] {
   if (extension === null) return ['hf_directory', 'ftw_directory'];
   if (extension === 'ninfer') return ['ninfer_artifact'];
+  if (extension === 'strata') return ['strata_pack'];
   if (extension === 'basalt') return ['basalt_pack'];
   return extension === 'ftw' ? ['ftw_directory'] : [extension];
 }
@@ -128,7 +134,7 @@ export function runtimeFor(
   const format = extensionOf(path);
   const codes = formatsOf(format);
   const readers = runtimes.filter((runtime) => codes.some((code) => readsFormat(support, runtime.backend, code)));
-  return readers[0]?.id ?? runtimes[0]?.id ?? null;
+  return readers[0]?.id ?? (format === 'strata' ? null : runtimes[0]?.id ?? null);
 }
 
 function contextOf(text: string): number | null {
@@ -140,8 +146,10 @@ function contextOf(text: string): number | null {
 
 /** What is wrong with the form, by field; an empty object is a form that can be sent. */
 export function errorsOf(form: AddForm, runtimes: readonly RuntimeRegistration[]): AddErrors {
+  const remote = form.modelRef != null;
   return {
-    ...(form.path.trim() === '' ? { path: 'models.addSheet.needPath' as const } : {}),
+    ...(form.modelRef != null && !isModelId(form.modelRef.trim()) ? { path: 'models.addSheet.needModelId' as const } : {}),
+    ...(!remote && form.path.trim() === '' ? { path: 'models.addSheet.needPath' as const } : {}),
     ...(form.name.trim() === '' ? { name: 'models.addSheet.needName' as const } : {}),
     ...(runtimes.some((runtime) => runtime.id === form.runtimeId) ? {} : { engine: 'models.addSheet.needEngine' as const }),
     ...(contextOf(form.context) === null ? { context: 'models.addSheet.needContext' as const } : {}),
@@ -157,16 +165,19 @@ export function draftOf(
   const runtime = runtimes.find((candidate) => candidate.id === form.runtimeId);
   const context = contextOf(form.context);
   const name = form.name.trim();
-  if (runtime === undefined || context === null || name === '' || form.path.trim() === '') return null;
+  if (runtime === undefined || context === null || name === '') return null;
+  const reference = form.modelRef?.trim() ?? null;
+  if (reference !== null && (runtime.backend !== 'vllm' || !isModelId(reference))) return null;
+  if (reference === null && form.path.trim() === '') return null;
   return {
     key: keyOf(name, taken),
     display_name: name,
     backend: runtime.backend,
     runtime_id: runtime.id,
-    artifact: form.path.trim(),
-    model_ref: null,
+    artifact: reference === null ? form.path.trim() : '',
+    model_ref: reference,
     context,
-    fields: {},
+    fields: reference === null ? {} : { args: releaseArgs(reference) },
   };
 }
 
@@ -178,6 +189,13 @@ export function draftOf(
 export function holderOf(result: unknown): string | null {
   const { code, model } = codeOf(result);
   return code === 'model_file_taken' && typeof model === 'string' ? model : null;
+}
+
+/** The GGUF architecture named by a FreeToken registration refusal. */
+export function freeTokenRefusalOf(result: unknown): string | null {
+  if (typeof result !== 'object' || result === null || Reflect.get(result, 'error_code') !== 'freetoken_gguf_architecture') return null;
+  const architecture: unknown = Reflect.get(result, 'architecture');
+  return typeof architecture === 'string' ? architecture : null;
 }
 
 /** The faults of a file named like a GGUF that is none, or not a whole one (`model_file::soundness`). */

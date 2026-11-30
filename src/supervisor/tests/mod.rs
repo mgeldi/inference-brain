@@ -375,7 +375,7 @@ fn models_json_requires_ninfer_artifact_even_with_model_ref() {
 }
 
 #[test]
-fn models_json_accepts_only_a_directory_for_freetoken() {
+fn models_json_accepts_a_directory_or_gguf_for_freetoken() {
     let temp = TempDir::new("supervisor");
     let mut config = config_with_fake_server(&temp, &ready_script(&temp.join("fake.log")));
     let program = config.backends["llama-cpp"].program.clone();
@@ -408,7 +408,7 @@ fn models_json_accepts_only_a_directory_for_freetoken() {
     assert_eq!(directory_model["artifact_available"], true);
 
     fs::remove_dir(&artifact).unwrap();
-    fs::write(&artifact, b"wrong artifact shape").unwrap();
+    fs::write(&artifact, b"GGUF").unwrap();
     let file_value =
         serde_json::from_str::<serde_json::Value>(&Supervisor::new(config, None).models_json())
             .unwrap();
@@ -418,8 +418,8 @@ fn models_json_accepts_only_a_directory_for_freetoken() {
         .iter()
         .find(|entry| entry["key"] == "dense-test")
         .unwrap();
-    assert_eq!(file_model["availability"], "missing");
-    assert_eq!(file_model["artifact_available"], false);
+    assert_eq!(file_model["availability"], "available");
+    assert_eq!(file_model["artifact_available"], true);
 }
 
 #[test]
@@ -706,7 +706,7 @@ fn set_mode_rejects_unsupported_model_without_stopping_current_process() {
 }
 
 #[test]
-fn missing_freetoken_directory_is_rejected_before_stopping_current_process() {
+fn missing_freetoken_gguf_is_rejected_before_stopping_current_process() {
     let temp = TempDir::new("supervisor");
     let mut config = config_with_fake_server(&temp, &ready_script(&temp.join("fake.log")));
     let program = config.backends["llama-cpp"].program.clone();
@@ -744,7 +744,7 @@ fn missing_freetoken_directory_is_rejected_before_stopping_current_process() {
         .unwrap_err();
 
     assert!(
-        error.to_string().contains("requires a model directory"),
+        error.to_string().contains("requires a model file"),
         "{error}"
     );
     assert_eq!(supervisor.current_pids().0, before_pid);
