@@ -723,7 +723,7 @@ mod nvml_tests {
             *slot = std::ffi::c_char::from_ne_bytes([*byte]);
         }
         assert_eq!(name_from_buffer(&buffer), "RTX");
-        let unterminated = [std::ffi::c_char::from_ne_bytes([b'A']); 4];
+        let unterminated = [std::ffi::c_char::from_ne_bytes(*b"A"); 4];
         assert_eq!(name_from_buffer(&unterminated), "AAAA");
     }
 

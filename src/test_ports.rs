@@ -441,7 +441,7 @@ impl Pool {
     pub(crate) fn reserve(&self) -> u16 {
         while let Ok(drawn) = self
             .drawn
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
                 (drawn < POOL_SIZE).then_some(drawn + 1)
             })
         {
@@ -483,7 +483,7 @@ impl Pool {
     pub(crate) fn try_reserve_pair(&self) -> Option<(u16, u16)> {
         while let Ok(drawn) =
             self.pair_drawn
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
                     (drawn < PAIR_BAND).then_some(drawn + 1)
                 })
         {
@@ -545,7 +545,7 @@ impl Pool {
         );
         while let Ok(drawn) =
             self.pair_fallback_drawn
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
                     (drawn < PAIR_BAND).then_some(drawn + 1)
                 })
         {
@@ -569,7 +569,7 @@ impl Pool {
         loop {
             let drawn = self
                 .fallback_drawn
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |drawn| {
                     (drawn < POOL_SIZE).then_some(drawn + 1)
                 })
                 .expect("the test port pool is exhausted");

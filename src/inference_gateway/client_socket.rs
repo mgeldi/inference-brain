@@ -53,7 +53,7 @@ impl Owed {
         // best effort: a count that is already zero has nothing to settle
         let _ = self
             .0
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |owed| {
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |owed| {
                 owed.checked_sub(1)
             });
     }
@@ -526,8 +526,8 @@ mod tests {
         };
         let runtime = runtime();
         runtime.block_on(async {
-            let waker = noop_waker();
-            let mut cx = Context::from_waker(&waker);
+            let waker = std::task::Waker::noop();
+            let mut cx = Context::from_waker(waker);
             assert!(stall.would_block(&mut cx).is_pending());
             assert!(stall.running.is_some());
 
@@ -536,14 +536,6 @@ mod tests {
             stall.took(1);
             assert!(stall.running.is_none(), "enough bytes do");
         });
-    }
-
-    fn noop_waker() -> std::task::Waker {
-        struct Nobody;
-        impl std::task::Wake for Nobody {
-            fn wake(self: Arc<Self>) {}
-        }
-        std::task::Waker::from(Arc::new(Nobody))
     }
 
     /// An answer given before the request's body was read reaches the client. The server

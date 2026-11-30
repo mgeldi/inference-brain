@@ -17,7 +17,7 @@ fn a_record_has_the_same_window_wherever_it_is_read() {
         Value::Null,
     ];
     for record in records {
-        let listed = Window::from_records(&json!([record.clone()]));
+        let listed = Window::from_records(&json!([record]));
         let evidence = RequestEvidence::from_record(&record, true);
         assert_eq!(
             listed.first().copied(),

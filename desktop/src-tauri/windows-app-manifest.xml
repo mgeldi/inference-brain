@@ -1,4 +1,4 @@
-<!-- A copy of tauri-build 2.7.4 src/windows-app-manifest.xml (see desktop/src-tauri/build.rs); compare it when tauri-build is updated. -->
+<!-- A copy of tauri-build 2.7.6 src/windows-app-manifest.xml (see desktop/src-tauri/build.rs); compare it when tauri-build is updated. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <dependency>
     <dependentAssembly>

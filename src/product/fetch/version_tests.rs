@@ -48,7 +48,7 @@ fn file(len: usize, seed: usize) -> Vec<u8> {
 }
 
 fn sha256_of(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 
 fn terms(max_rounds: usize) -> Terms {

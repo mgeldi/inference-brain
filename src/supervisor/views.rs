@@ -832,7 +832,7 @@ impl Supervisor {
     /// Supervisor lock, the lock every publisher holds, so the numbers order the publishes.
     fn next_routing_version(&self) -> u64 {
         self.routing_version
-            .fetch_update(
+            .try_update(
                 std::sync::atomic::Ordering::SeqCst,
                 std::sync::atomic::Ordering::SeqCst,
                 |version| version.checked_add(1),

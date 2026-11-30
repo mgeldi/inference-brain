@@ -243,7 +243,7 @@ comparison of the engines, since every row runs a different model.
 ## Build from source
 
 You need Rust through [rustup](https://rustup.rs/) (`rust-toolchain.toml` pins the version), Node
-24 or newer with pnpm 12.16.1, and Git; on Windows also the Microsoft C++ Build Tools and the
+24 or newer with pnpm 12.23.0, and Git; on Windows also the Microsoft C++ Build Tools and the
 WebView2 runtime, on Linux the WebKitGTK 4.1 development files.
 
 ```bash

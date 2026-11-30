@@ -790,11 +790,8 @@ pub(super) fn model_status(model: &ModelRow, runtime: &ModelRuntime) -> ModelSta
 }
 
 pub(super) fn terminal_width(value: &str) -> usize {
-    // Ratatui's Buffer adds one terminal cell for each halfwidth katakana
-    // (han)dakuten even though unicode-width treats those grapheme extenders
-    // as zero-width. Mirror that CellWidth compatibility rule so measurement
-    // and the Buffer-based grapheme truncation cannot disagree.
-    Line::from(value).width().saturating_add(
+    // Mirror the halfwidth kana adjustment in Ratatui's Buffer::set_stringn.
+    unicode_width::UnicodeWidthStr::width(&Line::from(value)).saturating_add(
         value
             .chars()
             .filter(|character| matches!(*character, '\u{ff9e}' | '\u{ff9f}'))

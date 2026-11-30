@@ -201,7 +201,7 @@ pub(in crate::product) fn archive_of(members: Members) -> Vec<u8> {
 
 /// The SHA-256 of `bytes`, as the hex digits a plan pins.
 pub(in crate::product) fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 
 /// A plan for the two archives served at `control_url` and `engine_url` with the pinned digests:

@@ -394,7 +394,7 @@ pub(super) fn digest_of(
         }
         let count = source.read(&mut buffer)?;
         if count == 0 {
-            return Ok(Some(format!("{:x}", hasher.finalize())));
+            return Ok(Some(hex::encode(hasher.finalize())));
         }
         hasher.update(&buffer[..count]);
     }

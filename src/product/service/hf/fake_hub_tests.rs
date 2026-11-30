@@ -508,7 +508,7 @@ pub(super) fn alt_weights(length: usize) -> (Vec<u8>, String) {
     let body: Vec<u8> = (0..length)
         .map(|index| u8::try_from((index % 251) ^ 0x5a).unwrap_or(0))
         .collect();
-    let digest = format!("{:x}", Sha256::digest(&body));
+    let digest = hex::encode(Sha256::digest(&body));
     (body, digest)
 }
 
@@ -518,7 +518,7 @@ pub(super) fn weights(length: usize) -> (Vec<u8>, String) {
     let body: Vec<u8> = (0..length)
         .map(|index| u8::try_from(index % 251).unwrap_or(0))
         .collect();
-    let digest = format!("{:x}", Sha256::digest(&body));
+    let digest = hex::encode(Sha256::digest(&body));
     (body, digest)
 }
 
@@ -691,7 +691,7 @@ fn collect(root: &Path, directory: &Path, names: &mut Vec<String>) {
             .strip_prefix(root)
             .map(|rest| rest.display().to_string())
             .unwrap_or_else(|_| path.display().to_string());
-        names.push(relative.clone());
+        names.push(relative);
         if path.is_dir() {
             collect(root, &path, names);
         }

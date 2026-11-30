@@ -1350,7 +1350,7 @@ fn the_rows_the_chain_asks_for_load_with_the_profile_they_carry() {
     for (resolved, experts) in cases {
         let temp = TempDir::new("pairs-setup-loads");
         let product = with_engine(&temp, "b1");
-        let door = Scripted::new(product.clone(), vec![downloaded("row"), Reply::done(ok())]);
+        let door = Scripted::new(product, vec![downloaded("row"), Reply::done(ok())]);
         let ran = drive(&door, &resolved);
         assert!(ran.result.is_ok(), "{:?}", ran.result);
         let ProductAction::DownloadModel { add: Some(add), .. } = &door.queued()[0] else {

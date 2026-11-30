@@ -144,8 +144,11 @@ fn run(args: &[&str]) -> Result<String, WslError> {
 pub(super) fn decode(bytes: &[u8]) -> String {
     if bytes.contains(&0) {
         let units: Vec<u16> = bytes
-            .chunks_exact(2)
-            .map(|pair| <[u8; 2]>::try_from(pair).map_or(0, u16::from_le_bytes))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .copied()
+            .map(u16::from_le_bytes)
             .collect();
         String::from_utf16_lossy(&units)
     } else {

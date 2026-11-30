@@ -105,7 +105,7 @@ pub(super) enum PrepareError {
     #[error("step {step} (`{tool}`) failed: {source}")]
     Step {
         step: usize,
-        tool: String,
+        tool: Box<str>,
         #[source]
         source: ArchiveError,
     },
@@ -397,7 +397,7 @@ fn run_step(
     watch::while_fetching(run, job, || log.run_tool(&tool, job)).map_err(|source| {
         PrepareError::Step {
             step,
-            tool: run.tool.clone(),
+            tool: run.tool.as_str().into(),
             source,
         }
     })?;

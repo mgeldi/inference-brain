@@ -385,7 +385,7 @@ React front end (`desktop/ui`: Vite, React, TypeScript, Tailwind 4). The decisio
 **What it needs.** Node 24 or newer, pnpm (the version in `package.json` `packageManager`),
 `pkg-config` with `webkit2gtk-4.1` (the WebKitGTK and GTK 3 development packages) and, for the
 browser specs, the Chromium that the pinned `@playwright/test` wants. The Playwright pin
-(1.61.1) follows the Chromium revision installed in `~/.cache/ms-playwright`; a newer Playwright
+(1.65.1) follows the Chromium revision installed in `~/.cache/ms-playwright`; a newer Playwright
 needs a newer browser (`pnpm --dir desktop/ui exec playwright install chromium`), so bump both
 together.
 
@@ -1261,7 +1261,7 @@ What the `build` job does on `windows-latest`, in order: it installs the toolcha
 `rust-toolchain.toml` for `x86_64-pc-windows-msvc`, restores the cargo cache, checks and installs
 the Tauri CLI (`cargo install tauri-cli`, the version in `TAURI_CLI_VERSION`; the job fails when
 its major.minor differs from the `tauri` crate in `Cargo.lock`, so a bump of the crate bumps the
-variable too), installs Node 24 and pnpm 12.16.1, builds the front end
+variable too), installs Node 24 and pnpm 12.23.0, builds the front end
 (`pnpm --dir desktop/ui install --frozen-lockfile`, `pnpm --dir desktop/ui run build`), builds
 `ib.exe` (`cargo build --locked --release --bin ib`), stages it as the sidecar
 `desktop/src-tauri/binaries/ib-x86_64-pc-windows-msvc.exe` (ignored by Git), and runs
@@ -1362,7 +1362,7 @@ yourself on Windows 10 or 11 (x86-64). Install first:
 - Rust through [rustup](https://rustup.rs/) (the toolchain in `rust-toolchain.toml` is fetched on
   the first build), and Git;
 - Node 24 or newer and pnpm (the version in `desktop/ui/package.json`: `corepack enable` installs it
-  on Node 24; Node 25 and newer ship no corepack, so there `npm install -g pnpm@12.16.1`).
+  on Node 24; Node 25 and newer ship no corepack, so there `npm install -g pnpm@12.23.0`).
 
 Then, in PowerShell in the checkout:
 

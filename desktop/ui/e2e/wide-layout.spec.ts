@@ -89,7 +89,7 @@ async function gridTracks(page: Page, selector: string): Promise<number[][]> {
 async function bars(page: Page): Promise<Rail[]> {
   const rails = page.locator('[aria-labelledby="home-memory"] [role="img"]');
   await expect(rails.first(), 'the card draws a bar').toBeVisible();
-  return await rails.evaluateAll<Rail[]>((rails) =>
+  return await rails.evaluateAll((rails) =>
     rails.map((rail) => ({
       label: rail.getAttribute('aria-label') ?? '',
       width: Math.round(rail.getBoundingClientRect().width),
@@ -108,7 +108,7 @@ function share(railPx: number, px: number, mib: number, poolMib: number): number
 async function cardBoxes(page: Page): Promise<Box[]> {
   const boxes = await page
     .locator('main section[class*="rounded-xl"], .ib-model-cards > li')
-    .evaluateAll<Box[]>((items) =>
+    .evaluateAll((items) =>
       items
         .map((item) => {
           const box = item.getBoundingClientRect();

@@ -32,7 +32,7 @@ fn plan(readers: &[(&str, &[u8])]) -> Vec<FolderFile> {
         .map(|(path, bytes)| FolderFile {
             path: (*path).to_owned(),
             bytes: bytes.len() as u64,
-            sha256: format!("{:x}", Sha256::digest(bytes)),
+            sha256: hex::encode(Sha256::digest(bytes)),
         })
         .collect()
 }
@@ -80,10 +80,7 @@ fn the_reader_of_the_plan_is_a_file_of_the_folder_and_the_pin_of_the_offer() {
         (REPO, "mmproj-BF16.gguf", 16),
         "the folder's own repository, so the file lies in the folder"
     );
-    assert_eq!(
-        pin.sha256,
-        format!("{:x}", Sha256::digest(b"a picture reader"))
-    );
+    assert_eq!(pin.sha256, hex::encode(Sha256::digest(b"a picture reader")));
     assert!(
         offer
             .extra

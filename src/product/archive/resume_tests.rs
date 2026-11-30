@@ -58,8 +58,8 @@ fn a_package_cut_at_forty_percent_arrives_whole_in_a_second_round() {
 
     let arrived = std::fs::read(fixture.destination()).unwrap();
     assert_eq!(
-        format!("{:x}", Sha256::digest(&arrived)),
-        format!("{:x}", Sha256::digest(&file)),
+        hex::encode(Sha256::digest(&arrived)),
+        hex::encode(Sha256::digest(&file)),
         "the digest the install plan pins is the digest of the whole package"
     );
     assert_eq!(server.ranges(), vec![None, Some(format!("bytes={cut}-"))]);

@@ -31,7 +31,7 @@ fn gguf_with(text: &str) -> Vec<u8> {
 
 /// A hub serving one file of `body`, and the digest a download of it verifies.
 fn served_bytes(body: Vec<u8>) -> (FakeHub, String) {
-    let digest = format!("{:x}", Sha256::digest(&body));
+    let digest = hex::encode(Sha256::digest(&body));
     let size = u64::try_from(body.len()).expect("a small fixture");
     let hub = FakeHub::start(
         vec![(REPO, repo_info(&digest, size, Some("mit"), false))],

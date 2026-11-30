@@ -130,7 +130,7 @@ fn a_failing_tool_names_its_step_and_stops() {
     let PrepareError::Step { step, tool, .. } = &error else {
         panic!("not a step failure: {error}");
     };
-    assert_eq!((*step, tool.as_str()), (1, "tools/two.py"));
+    assert_eq!((*step, tool.as_ref()), (1, "tools/two.py"));
 }
 
 /// An optional step that fails (the draft layers of a Strata model) leaves the model ready: it

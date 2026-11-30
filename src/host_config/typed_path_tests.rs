@@ -91,11 +91,11 @@ fn a_typed_path_that_cannot_expand_is_the_error_a_raw_argument_gets() {
     let temp = TempDir::new("typed-path-bytes");
     let mut config = load(&temp, &catalog("${model_dir}/draft.gguf")).unwrap();
     config.settings.model_dir = std::ffi::OsString::from_vec(vec![b'/', 0xff, b'm']).into();
-    let model = config.models.iter_mut().next().unwrap();
+    let model = config.models.first_mut().unwrap();
     model.args = vec!["${model_dir}/draft.gguf".to_owned()];
     let raw = expand_model_args(&mut config, &temp.join(""), None).unwrap_err();
     // The same text in the profile is the same refusal.
-    let model = config.models.iter_mut().next().unwrap();
+    let model = config.models.first_mut().unwrap();
     model.args.clear();
     model.profile = Some(Profile {
         speculative: Some(Speculative {
@@ -120,7 +120,7 @@ fn the_expansion_is_the_loaders_and_does_not_depend_on_the_backend() {
     let mut config = load(&temp, &catalog("${model_dir}/draft.gguf")).unwrap();
     fs::create_dir_all(temp.join("models")).unwrap();
     let model_dir = config.settings.model_dir.clone();
-    let model = config.models.iter_mut().next().unwrap();
+    let model = config.models.first_mut().unwrap();
     model.backend_kind = crate::backend_kind::BackendKind::PolyStrata;
     model.args.clear();
     model.profile = Some(Profile {

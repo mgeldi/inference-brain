@@ -910,7 +910,7 @@ pub(crate) fn require_effect(
 /// it was made from, and a writer that was told that name refuses a file that is not that text any
 /// more.
 pub(crate) fn catalog_revision(text: &str) -> String {
-    format!("{:x}", Sha256::digest(text.as_bytes()))
+    hex::encode(Sha256::digest(text.as_bytes()))
 }
 
 #[cfg(test)]

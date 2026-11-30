@@ -49,7 +49,7 @@ fn cut_of(bytes: &[u8]) -> usize {
 }
 
 fn digest_of(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 
 /// `bytes` as another version of the same file: other bytes, so another `ETag`.

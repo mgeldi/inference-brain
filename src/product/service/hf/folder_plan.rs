@@ -456,7 +456,7 @@ fn mismatch(at: &At<'_>, member: &Member, listed: &str, found: String) -> HfErro
 
 /// The SHA-256 of `bytes`, in lowercase hex.
 fn sha256_of(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 
 /// The model `model.json` names, when the Edge0 this app sets up runs it (`EDGE0_MODEL_NAMES`) and

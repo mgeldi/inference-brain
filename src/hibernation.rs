@@ -1074,7 +1074,7 @@ mod tests {
                 request_barrier.wait();
                 requester.admit(Port::from(8081))
             });
-            let unloader = state.clone();
+            let unloader = state;
             let stop_barrier = Arc::clone(&barrier);
             let stopped = std::thread::spawn(move || {
                 stop_barrier.wait();

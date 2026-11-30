@@ -157,7 +157,7 @@ impl BodyBudget {
         }
         let taken = self
             .used
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |used| {
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |used| {
                 used.checked_add(more).filter(|total| *total <= self.cap)
             })
             .is_ok();

@@ -34,7 +34,7 @@ fn listing(model: (u64, &str), readers: &[(&str, u64, &str)]) -> Value {
 }
 
 fn digest_of(body: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(body))
+    hex::encode(Sha256::digest(body))
 }
 
 /// A GGUF whose template names an image part and whose header sizes a cache.

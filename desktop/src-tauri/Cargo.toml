@@ -18,12 +18,12 @@ name = "inference-brain"
 path = "src/main.rs"
 
 [build-dependencies]
-tauri-build = { version = "=2.7.4", features = [] }
+tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
-# `tray-icon` and `image-png` are for the tray of the shell task; they are on from the start so the
-# lock file and the licence list are final for it. The pins are the spike's, which built clean.
-tauri = { version = "=2.12.4", features = ["tray-icon", "image-png"] }
+# The GTK file picker in tauri-plugin-dialog 2.8 uses gtk-sys 0.18. Tauri 2.13
+# uses gtk-sys 0.19, and the two cannot link to the same native GTK library.
+tauri = { version = "=2.12.7", features = ["tray-icon", "image-png"] }
 # The shell is a thin wrapper over the library's desktop core: the headless build (no tray,
 # no D-Bus) is what the shell links, so a server install never pulls GTK in through here.
 inference-brain = { path = "../..", default-features = false }
@@ -34,13 +34,13 @@ inference-brain = { path = "../..", default-features = false }
 #                      (AD-3's token door);
 #   dialog  the native file picker the screens that choose a folder use (AD-3's `dialog open`
 #           permission, Task 20 and 21).
-tauri-plugin-notification = "=2.8.0"
+tauri-plugin-notification = "=2.8.1"
 tauri-plugin-single-instance = "=2.5.5"
 tauri-plugin-clipboard-manager = "=2.5.0"
 tauri-plugin-dialog = "=2.8.4"
 # The same versions the library pins, so one table of the wire types is compiled for both crates.
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.150"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
 thiserror = "2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -53,14 +53,13 @@ thiserror = "2"
 webkit2gtk = { version = "=2.0.2", default-features = false, features = ["v2_34"] }
 # The `Notify` call of the desktop's notification service, made here so that the notification names
 # this program (`src/notify.rs`): the notification plugin sends the executable's file name. The
-# plugin links the same zbus, so this adds no package; the features are the ones the library's tray
-# uses.
-zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+# synchronous API is the one the library also uses for its D-Bus connections.
+zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "async-io"] }
 
 [dev-dependencies]
 # `test` is the crate's own unit-test harness: `tauri::test::mock_builder()` and the mock runtime,
 # with which the command layer is tested without a window (the lane has no display).
-tauri = { version = "=2.12.4", features = ["test"] }
+tauri = { version = "=2.12.7", features = ["test"] }
 # A test that looks in a folder gets one that goes away with the test.
 tempfile = "3"
 

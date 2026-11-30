@@ -58,7 +58,11 @@ export default defineConfig([
       tseslint.configs.stylisticTypeChecked,
       react.configs.flat.recommended,
       react.configs.flat['jsx-runtime'],
-      reactHooks.configs['recommended-latest'],
+      // Keep the project's hook checks independent of the optional React Compiler rules.
+      {
+        plugins: { 'react-hooks': reactHooks },
+        rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
+      },
       jsxA11y.flatConfigs.strict,
     ],
     languageOptions: {

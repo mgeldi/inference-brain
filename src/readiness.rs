@@ -1499,7 +1499,7 @@ mod tests {
             let (release, released) = std::sync::mpsc::channel();
             let exchange = RestoreExchange {
                 listener,
-                directory: directory.clone(),
+                directory,
                 succeeds,
                 remains_serving,
                 restore_started,
@@ -1712,7 +1712,7 @@ mod tests {
             let (release, released) = std::sync::mpsc::channel();
             let slow = SlowRestore {
                 listener,
-                directory: directory.clone(),
+                directory,
                 busy: Arc::clone(&busy),
                 stopped: Arc::clone(&stopped),
                 busy_seen,

@@ -25,7 +25,7 @@ env:
   RUST_TARGET: x86_64-pc-windows-msvc
   # The Tauri CLI that bundles the installer. Keep its major.minor equal to the `tauri` crate in
   # Cargo.lock: the "Check the Tauri CLI pin" step fails when they differ.
-  TAURI_CLI_VERSION: "2.12.4"
+  TAURI_CLI_VERSION: "2.12.6"
   # Name of the one artifact the build uploads and the release job downloads.
   ARTIFACT_NAME: inference-brain-windows-x64
 
@@ -85,11 +85,11 @@ jobs:
           fi
           cargo tauri --version
 
-      # pnpm 12.16.1 is the version desktop/ui/package.json pins in "packageManager".
+      # pnpm 12.23.0 is the version desktop/ui/package.json pins in "packageManager".
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 12.16.1
+          version: 12.23.0
 
       # Node 24 is the LTS line the front end needs (engines: node >= 24).
       - name: Set up Node

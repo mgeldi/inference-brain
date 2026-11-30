@@ -69,6 +69,13 @@ class RepositoryBoundaryTests(unittest.TestCase):
                 content = (ROOT / relative).read_text()
             except (UnicodeDecodeError, OSError):
                 continue
+            # The React Hooks linter depends on Meta's JavaScript parser and its AST types.
+            # Exclude only those two upstream npm keys, retaining the scan of the lockfile.
+            if relative == Path("desktop/ui/pnpm-lock.yaml"):
+                content = re.sub(
+                    rf"(?m)^( +){old}-(parser|estree)(?=@[0-9]|: [0-9])",
+                    r"\1upstream-\2", content,
+                )
             # The bare predecessor word covers every compound marker
             # (kebab, title, upper and header forms), in any case.
             if old in content.lower():

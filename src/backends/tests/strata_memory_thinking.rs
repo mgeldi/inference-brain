@@ -180,7 +180,7 @@ fn a_typed_thinking_level_is_the_servers_default_effort() {
     for (kind, config, key) in rows(&root) {
         let name = kind.as_str();
         // The fixture rows state no level of their own to begin with.
-        let mut plain = config.clone();
+        let mut plain = config;
         without_effort(model_mut(&mut plain, key));
         assert_eq!(rendered(&plain, key, "--reasoning-effort"), None, "{name}");
 

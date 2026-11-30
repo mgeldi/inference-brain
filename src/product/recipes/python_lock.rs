@@ -62,7 +62,7 @@ impl PythonLock {
 
     /// The SHA-256 of the lock's text, as lowercase hex.
     pub(crate) fn sha256(&self) -> String {
-        format!("{:x}", Sha256::digest(self.text.as_bytes()))
+        hex::encode(Sha256::digest(self.text.as_bytes()))
     }
 
     /// The reference a plan carries: which lock, and the digest of its text.

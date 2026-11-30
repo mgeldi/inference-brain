@@ -46,7 +46,7 @@ fn plan_of(contents: &[(&str, &[u8])]) -> Vec<FolderFile> {
         .map(|(path, bytes)| FolderFile {
             path: (*path).to_owned(),
             bytes: bytes.len() as u64,
-            sha256: format!("{:x}", Sha256::digest(bytes)),
+            sha256: hex::encode(Sha256::digest(bytes)),
         })
         .collect()
 }
@@ -149,7 +149,7 @@ fn a_folder_no_candidate_sets_up_is_offered_plainly_as_the_listing_states_it() {
     assert_eq!(offer.total_bytes(), Some(total));
     assert_eq!(
         resolved.sha256,
-        format!("{:x}", Sha256::digest(b"the routed experts, a lot of them"))
+        hex::encode(Sha256::digest(b"the routed experts, a lot of them"))
     );
     assert!(
         resolved_for(REPO, "mit", &plan_of(&contents()[..1]), None).is_none(),

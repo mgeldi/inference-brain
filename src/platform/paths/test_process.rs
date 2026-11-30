@@ -3,10 +3,9 @@
 //!
 //! `cfg(test)` is true only in the library's own unit-test build. The integration tests under
 //! `tests/` and the desktop shell's tests link the library as it ships, so the library cannot tell
-//! them apart by a build flag. What it can read is where its own executable sits: Cargo puts every
-//! test binary (unit, integration, the shell crate's) in `<profile>/deps`, beside the profile's
-//! `.fingerprint` directory, and puts a program that ships (`ib`, the desktop shell, `cargo run`)
-//! in `<profile>` itself. A process whose executable is in such a `deps` directory is a test.
+//! them apart by a build flag. Cargo puts test executables either in `<profile>/deps` beside a
+//! fingerprint directory, or in a per-unit `out` directory beside a test fingerprint. Programs
+//! copied to the profile root for running or installation have neither layout.
 //!
 //! `refuse_in_test_process` is the guard the resolvers of the real directories and the writers of
 //! the real places call: `app_config_path`, `app_state_dir`, `xdg_autostart_dir`, the
@@ -27,16 +26,32 @@
 
 use std::path::Path;
 
-/// Whether `exe` is a binary Cargo built for a test: in a `deps` directory whose parent holds
-/// `.fingerprint`.
+/// Recognize the shared deps directory and Cargo's per-unit build directory.
 fn is_cargo_test_binary(exe: &Path) -> bool {
-    let Some(deps) = exe.parent() else {
+    let Some(folder) = exe.parent() else {
         return false;
     };
-    deps.file_name().is_some_and(|name| name == "deps")
-        && deps
-            .parent()
-            .is_some_and(|profile| profile.join(".fingerprint").is_dir())
+    let Some(parent) = folder.parent() else {
+        return false;
+    };
+    if folder.ends_with("deps") {
+        return parent.join(".fingerprint").is_dir();
+    }
+    if !folder.ends_with("out") {
+        return false;
+    }
+    let Some((name, hash)) = exe
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .and_then(|stem| stem.rsplit_once('-'))
+    else {
+        return false;
+    };
+    let fingerprint = parent.join("fingerprint");
+    parent.ends_with(hash)
+        && ["integration-test", "lib", "bin", "example", "bench"]
+            .iter()
+            .any(|kind| fingerprint.join(format!("test-{kind}-{name}")).is_file())
 }
 
 /// Whether this process is a test: the library's own unit-test build, or a Cargo test binary of any
@@ -81,6 +96,22 @@ mod tests {
 
         assert!(is_cargo_test_binary(&test));
         assert!(!is_cargo_test_binary(&shipped), "a program that ships");
+    }
+
+    #[test]
+    fn per_unit_outputs_require_the_matching_test_fingerprint() {
+        let temp = TempDir::new("test-process-unit");
+        let unit = temp.join("debug/build/pkg/abc123");
+        let exe = unit.join("out/check-abc123");
+        temp.write("debug/build/pkg/abc123/fingerprint/bin-check", b"");
+        assert!(!is_cargo_test_binary(&exe));
+        temp.write(
+            "debug/build/pkg/abc123/fingerprint/test-integration-test-check",
+            b"",
+        );
+        assert!(is_cargo_test_binary(&exe));
+        assert!(is_cargo_test_binary(&exe.with_extension("exe")));
+        assert!(!is_cargo_test_binary(&unit.join("out/other-abc123")));
     }
 
     #[test]

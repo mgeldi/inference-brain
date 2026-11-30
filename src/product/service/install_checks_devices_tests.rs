@@ -62,7 +62,7 @@ impl Fixture {
         let tmp = TempDir::new("product-install-devices");
         let paths = ProductPaths::from_root(tmp.join("app"));
         let bytes = archive_of(script);
-        let sha256 = format!("{:x}", Sha256::digest(&bytes));
+        let sha256 = hex::encode(Sha256::digest(&bytes));
         let service = ProductService::open_with_validator(
             paths.clone(),
             "unused-control-binary".into(),

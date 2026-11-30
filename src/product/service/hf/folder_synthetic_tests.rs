@@ -67,7 +67,7 @@ pub(super) fn model_json(name: &str) -> Vec<u8> {
 
 /// The SHA-256 of `bytes`, in lowercase hex.
 pub(super) fn sha256_hex(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 
 /// The digest the hub is made to publish for a large file: the SHA-256 of its path, so that no two

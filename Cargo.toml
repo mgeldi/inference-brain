@@ -30,26 +30,30 @@ hyper = { version = "1", features = ["client", "server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }
-png = { version = "0.18", optional = true }
-ratatui = { version = "0.30.1", default-features = false, features = ["crossterm"] }
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = { version = "1.0.150", features = ["preserve_order"] }
-toml = "1.1.2"
-toml_edit = { version = "0.25.15", default-features = false, features = ["parse", "display"] }
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
+# Ratatui 0.30.2 adds a cell for each halfwidth kana sound mark. unicode-width
+# 0.2.3 also counts it, so their combination double-counts cells in the display buffer.
+unicode-width = "=0.2.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+toml = "1.2.3"
+toml_edit = { version = "0.25.21", default-features = false, features = ["parse", "display"] }
 thiserror = "2"
 
-reqwest = { version = "0.12.24", default-features = false, features = ["blocking", "rustls-tls"] }
-sha2 = "0.10"
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "rustls", "query"] }
+sha2 = "0.11"
+hex = "0.4.3"
 # SHA-1 only, for the git object id of a small file of a model folder (`product::service::hf::git_blob`).
-# Already in the build through rustls; no second SHA-1 implementation.
 ring = "0.17"
-zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 tar = "0.4"
 flate2 = "1"
 
 [target.'cfg(unix)'.dependencies]
+png = { version = "0.18", optional = true }
 ksni = { version = "0.3", default-features = false, features = ["blocking", "async-io"], optional = true }
-zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"], optional = true }
+# zbus 5 provides the blocking API and its background signal dispatcher.
+zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "async-io"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 dunce = "1.0.5"
@@ -62,7 +66,7 @@ tempfile = "3"
 [target.'cfg(unix)'.dev-dependencies]
 # The wire tests of platform::scope serve a fake systemd manager over a direct connection, which
 # zbus offers behind `p2p`; the product reads and writes that connection itself.
-zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io", "p2p"] }
+zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "async-io", "p2p"] }
 
 [features]
 default = ["tray", "host-performance", "systemd-scope"]

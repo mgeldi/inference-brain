@@ -128,10 +128,7 @@ fn digest_matches_known_vectors_and_streams_files_larger_than_its_buffer() {
     // 2.5 MiB is more than two reads of the 1 MiB buffer and ends on a short read.
     let big: Vec<u8> = (0..2_621_440u32).map(|index| (index % 251) as u8).collect();
     let path = tmp.write("big", &big);
-    assert_eq!(
-        digest(&path).unwrap(),
-        format!("{:x}", Sha256::digest(&big))
-    );
+    assert_eq!(digest(&path).unwrap(), hex::encode(Sha256::digest(&big)));
 
     let error = digest(&tmp.join("missing")).unwrap_err().to_string();
     assert!(
