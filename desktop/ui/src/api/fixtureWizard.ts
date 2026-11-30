@@ -226,5 +226,5 @@ export function addDownloaded(host: WizardHost, add: DownloadAdd, repo: string, 
 
 /** Plays the actions of the wizard that no other screen needs; `null` for any other action. */
 export function playWizardAction(host: WizardHost, action: ProductAction): string | null {
-  return action.action === 'register_model' ? registerModel(host, action.draft) : null;
+  return action.action === 'register_model' || action.action === 'register_backend_model' ? registerModel(host, action.draft) : null;
 }

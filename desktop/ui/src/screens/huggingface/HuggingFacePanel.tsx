@@ -21,12 +21,13 @@ import { Results } from './Results';
 import { SearchBar } from './SearchBar';
 import { TokenField } from './TokenField';
 import { gpuGbOf, ramGbOf } from './model';
-import type { HuggingFace } from './useHuggingFace';
+import type { HuggingFace, Target } from './useHuggingFace';
 
 const FALLBACK_MARK_GB = 32;
 
 interface HuggingFacePanelProps {
   readonly hf: HuggingFace;
+  readonly catalogTarget?: Target | null;
   /** Closes what holds the panel; offered once a file has been added. */
   readonly onDone?: () => void;
   /** Where the download button of an open repository is drawn; `elsewhere` leaves it to the holder (a footer). */
@@ -89,7 +90,7 @@ function Failed({ words, onRetry }: { readonly words: string; readonly onRetry: 
   );
 }
 
-function Body({ hf, offer }: { readonly hf: HuggingFace; readonly offer: 'inline' | 'elsewhere' }) {
+function Body({ hf, offer, target }: { readonly target: Target | null; readonly hf: HuggingFace; readonly offer: 'inline' | 'elsewhere' }) {
   const { t } = useI18n();
   const dashboard = useAppState((state) => state.dashboard);
   const product = useAppState((state) => state.product);
@@ -105,8 +106,11 @@ function Body({ hf, offer }: { readonly hf: HuggingFace; readonly offer: 'inline
     case 'cancelled':
       return <InlineEmpty className="min-h-[96px] content-center">{t('hf.cancelled')}</InlineEmpty>;
     case 'failed':
-      return <Failed words={search.words} onRetry={hf.runSearch} />;
+      return <Failed words={search.words} onRetry={target === null ? hf.runSearch : () => { hf.seek(target); }} />;
     case 'done':
+      if (target !== null && (hf.open === null || (hf.open.model_folder !== null && hf.open.model_folder.engine !== hf.engine))) {
+        return <InlineEmpty>{t('hf.catalogUnavailable', { file: target.file })}</InlineEmpty>;
+      }
       return hf.open === null ? (
         <Results
           query={search.hits.query}
@@ -118,18 +122,18 @@ function Body({ hf, offer }: { readonly hf: HuggingFace; readonly offer: 'inline
           onOpen={hf.openRepo}
         />
       ) : (
-        <RepoDetail repo={hf.open} hf={hf} offer={offer} />
+        <RepoDetail repo={hf.open} hf={hf} offer={offer} catalogTarget={target} />
       );
   }
 }
 
 /** The panel. A download in view takes the whole of it: nothing else can be started under it. */
-export function HuggingFacePanel({ hf, onDone, offer = 'inline', className }: HuggingFacePanelProps) {
+export function HuggingFacePanel({ hf, onDone, offer = 'inline', className, catalogTarget = null }: HuggingFacePanelProps) {
   const { t } = useI18n();
   const hits = hf.search.phase === 'done' ? hf.search.hits : null;
   const watching = hf.run !== null;
   // An open repository or a download takes the panel: the search is above the list, not above a decision.
-  const searching = !watching && hf.open === null;
+  const searching = !watching && hf.open === null && catalogTarget === null;
   return (
     <div className={cn('grid min-w-0 content-start gap-5', className)}>
       {searching ? (
@@ -141,7 +145,7 @@ export function HuggingFacePanel({ hf, onDone, offer = 'inline', className }: Hu
         </>
       ) : null}
       <div aria-label={t('hf.panel.label')} role="group" className="grid min-w-0 gap-3">
-        {watching ? <DownloadView hf={hf} {...(onDone === undefined ? {} : { onDone })} /> : <Body hf={hf} offer={offer} />}
+        {watching ? <DownloadView hf={hf} {...(onDone === undefined ? {} : { onDone })} /> : <Body hf={hf} offer={offer} target={catalogTarget} />}
       </div>
     </div>
   );

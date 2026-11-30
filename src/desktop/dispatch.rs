@@ -46,6 +46,7 @@ pub(crate) fn allow(action: &ProductAction) -> Result<(), DesktopError> {
         | ProductAction::SaveSettings { .. }
         | ProductAction::SavePreset { .. }
         | ProductAction::RegisterModel { .. }
+        | ProductAction::RegisterBackendModel { .. }
         | ProductAction::EditModel { .. }
         | ProductAction::ApplyProfileEdits(_)
         | ProductAction::SetModelEngine { .. }
@@ -100,6 +101,7 @@ pub(crate) fn writes_catalog(action: &ProductAction) -> bool {
         | ProductAction::SaveSettings { .. }
         | ProductAction::SavePreset { .. }
         | ProductAction::RegisterModel { .. }
+        | ProductAction::RegisterBackendModel { .. }
         | ProductAction::EditModel { .. }
         | ProductAction::ApplyProfileEdits(_)
         | ProductAction::SetModelEngine { .. }
@@ -180,6 +182,7 @@ pub(crate) fn writes_user_catalog(action: &ProductAction) -> bool {
         | ProductAction::SaveSettings { .. }
         | ProductAction::SavePreset { .. }
         | ProductAction::RegisterModel { .. }
+        | ProductAction::RegisterBackendModel { .. }
         | ProductAction::EditModel { .. }
         | ProductAction::ApplyProfileEdits(_)
         | ProductAction::SetModelEngine { .. }

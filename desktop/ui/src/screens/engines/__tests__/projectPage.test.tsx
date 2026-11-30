@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { engineFacts } from '../../../api/fixtureEngines';
@@ -18,18 +19,25 @@ async function table(language: 'en' | 'de'): Promise<string> {
   const view = overview({ product, dashboard: loaded.dashboard, facts: engineFacts(product, 'linux', false) });
   const noop = (): void => undefined;
   return renderToStaticMarkup(
-    <I18nProvider language={language}><TooltipProvider>
+    <I18nProvider language={language}><TooltipProvider><MemoryRouter>
       <BuildTable overview={view} selected={null} jobOf={() => null} onSelect={noop} onPrimary={noop} onRollback={noop} onReinstall={noop} onCopyPath={noop} onRemove={noop} />
-    </TooltipProvider></I18nProvider>,
+    </MemoryRouter></TooltipProvider></I18nProvider>,
   );
 }
 
 describe('the project page link of an engine', () => {
   it('links the engine that has one, with the engine in its name, and no other', async () => {
     const html = await table('en');
-    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html.match(/href="https?:\/\//g)).toHaveLength(1);
     expect(html).toContain('href="https://github.com/ggml-org/llama.cpp"');
     expect(html).toContain('aria-label="Project page of llama.cpp"');
+  });
+
+  it('links every engine to its own model catalog even when the project URL is missing', async () => {
+    const html = await table('en');
+    for (const id of ['llama-cpp', 'strata', 'polystrata', 'ninfer', 'edge0', 'basalt', 'freetoken', 'vllm']) {
+      expect(html).toContain(`href="/engines/${id}/models"`);
+    }
   });
 
   it('says it in German', async () => {

@@ -10,8 +10,10 @@ weights are never downloaded as part of these recipes.
 Review the upstream release notes between the old and new pins for each supported platform. For
 each newly supported chat or vision-language model, check the released engine component, artifact
 format, model files, licence, tokenizer, optional drafter and projector. Verify the public repository
-and file names through Hub metadata. Add usable choices to
-[`releaseModels.ts`](../desktop/ui/src/screens/huggingface/releaseModels.ts) and run
+and file names through Hub metadata. Record the engine maker’s default packs and supported quants
+with their pinned upstream guide in [the backend catalog](../desktop/ui/src/screens/engines/backendCatalog.ts).
+New chat models also have [release shortcuts](../desktop/ui/src/screens/huggingface/releaseModels.ts).
+Run
 `node desktop/ui/tools/check-release-models.ts` to check file names, sizes, digests and licences
 against current Hub metadata. Check that the picker opens
 the exact file and registers it with the intended engine. A draft head or projector belongs to its

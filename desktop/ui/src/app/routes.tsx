@@ -31,6 +31,12 @@ export const MAIN_PAGES: readonly PageInfo[] = [HOME, MODELS];
 export const ADVANCED_PAGES: readonly PageInfo[] = [ROLES, ENGINES, ACTIVITY, ENERGY, SETTINGS];
 export const ALL_PAGES: readonly PageInfo[] = [...MAIN_PAGES, ...ADVANCED_PAGES];
 
+/** The model catalog and registrations belonging to one backend. */
+export const ENGINE_MODELS: PageInfo = { path: '/engines/:backend/models', title: 'nav.models', icon: Cpu };
+export function engineModelsPath(backend: string): string {
+  return `/engines/${encodeURIComponent(backend)}/models`;
+}
+
 /** The address of a model's page. */
 export function modelPath(key: string): string {
   return `/models/${encodeURIComponent(key)}`;
@@ -38,6 +44,7 @@ export function modelPath(key: string): string {
 
 /** The page a location belongs to, for the top bar and the announcements. */
 export function pageOf(pathname: string): PageInfo {
+  if (/^\/engines\/[^/]+\/models\/?$/.test(pathname)) return ENGINE_MODELS;
   if (pathname.startsWith('/models/')) return MODEL_DETAIL;
   if (pathname === WIZARD.path) return WIZARD;
   return ALL_PAGES.find((page) => page.path === pathname) ?? HOME;

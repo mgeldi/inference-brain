@@ -87,6 +87,8 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
 ];
 
 export interface ReleaseChoice extends ReleaseModel {
+  /** Earlier runtime qualified for this exact artifact. */
+  readonly compatibleSince?: string;
   readonly backend: string;
   readonly version: string;
   readonly group: string;
@@ -121,7 +123,7 @@ function includesRelease(version: string, minimum: string): boolean {
 
 /** Prefer the release whose files were checked when another version is installed alongside it. */
 export function releaseRuntimes(runtimes: readonly RuntimeRegistration[], choice: ReleaseChoice): RuntimeRegistration[] {
-  const compatible = runtimes.filter((runtime) => runtime.backend === choice.backend && includesRelease(runtime.version, choice.version));
+  const compatible = runtimes.filter((runtime) => runtime.backend === choice.backend && includesRelease(runtime.version, choice.compatibleSince ?? choice.version));
   return compatible.sort((a, b) => Number(b.version === choice.version) - Number(a.version === choice.version));
 }
 

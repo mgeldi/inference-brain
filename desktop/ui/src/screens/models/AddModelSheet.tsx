@@ -17,12 +17,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/Ta
 import { useI18n } from '../../i18n/react';
 import { HuggingFacePanel } from '../huggingface/HuggingFacePanel';
 import { OfferButton, OfferSummary } from '../huggingface/Offer';
+import { releaseRuntimes } from '../huggingface/releaseModels';
 import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
 import { modelsFolderOf } from '../settings/defaultModels';
 import { DEFAULT_CONTEXT, draftOf, freeTokenRefusalOf, errorsOf, faultOf, folderGgufOf, holderOf, nameFrom, nameOfPath, runtimeChoice, runtimeFor, type AddForm } from './addModel';
 import { strataRefusalOf } from './finishSetup';
 import { useRunAction } from './jobs';
-import { VLLM_RELEASES, supportsVllmReleases } from './vllmReleases';
+import { VLLM_RELEASES, isModelId, supportsVllmReleases } from './vllmReleases';
 
 interface AddModelSheetProps {
   readonly open: boolean;
@@ -36,11 +37,15 @@ interface AddModelSheetProps {
    * or for nothing yet. `null` opens on the tab of this PC, as it always has.
    */
   readonly start?: HubStart | null;
+  /** The engine catalog this sheet was opened from. */
+  readonly backend?: string;
+  readonly vllmModel?: string | null;
 }
 
 /** A way to open the panel on the Hugging Face tab: for a suggestion's repository, or for a search of the person's own. */
 export interface HubStart {
   readonly target: Target | null;
+  readonly existingPath?: string;
 }
 
 const EMPTY: AddForm = { path: '', name: '', runtimeId: '', context: DEFAULT_CONTEXT };
@@ -48,7 +53,7 @@ const EMPTY: AddForm = { path: '', name: '', runtimeId: '', context: DEFAULT_CON
 /** Where the model comes from: a file already on this PC, or the Hugging Face hub. */
 type Source = 'pc' | 'hub';
 
-export function AddModelSheet({ open, onOpenChange, taken, opener, start = null }: AddModelSheetProps) {
+export function AddModelSheet({ open, onOpenChange, taken, opener, start = null, backend, vllmModel }: AddModelSheetProps) {
   const { t, dynamic } = useI18n();
   const api = useApi();
   const store = useStore();
@@ -58,7 +63,12 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const rows = useAppState((state) => state.dashboard?.models.models);
   const support = useAppState((state) => state.product?.support);
   const modelDir = useAppState((state) => modelsFolderOf(state.product));
-  const installed = useMemo(() => runtimes ?? [], [runtimes]);
+  const target = backend === undefined ? null : start?.target ?? null;
+  const existingPath = target === null ? undefined : start?.existingPath;
+  const installed = useMemo(() => {
+    if (target?.release !== undefined) return releaseRuntimes(runtimes ?? [], target.release);
+    return backend === undefined ? runtimes ?? [] : (runtimes ?? []).filter((runtime) => runtime.backend === backend);
+  }, [runtimes, backend, target?.release]);
   const [form, setForm] = useState<AddForm>(EMPTY);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,6 +93,9 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const added = useRef<string | null>(null);
   const hf = useHuggingFace({
     visible: open,
+    engine: backend ?? null,
+    catalogTarget: target,
+    followExisting: backend === undefined,
     onAdded: ({ key, name }) => {
       if (!opened.current) {
         store.dispatch({
@@ -101,13 +114,22 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   useEffect(() => {
     if (!open) return;
     added.current = null;
-    setForm({ ...EMPTY, runtimeId: installed[0]?.id ?? '' });
+    const reference = vllmModel && isModelId(vllmModel) ? vllmModel : null;
+    const runtimeId = reference === null ? installed[0]?.id : installed.find((runtime) => runtime.backend === 'vllm' && supportsVllmReleases(runtime.version))?.id;
+    setForm({
+      ...EMPTY, runtimeId: runtimeId ?? '',
+      ...(reference === null ? {} : { modelRef: reference, name: VLLM_RELEASES.find((entry) => entry.value === reference)?.label ?? nameOfPath(reference) }),
+      ...(existingPath === undefined ? {} : {
+        path: existingPath, name: nameFrom(existingPath),
+        context: String(target?.release?.defaults?.context ?? DEFAULT_CONTEXT),
+      }),
+    });
     setTried(false);
     setBusy(false);
     setRefusal(null);
-    setSource(active || start !== null ? 'hub' : 'pc');
+    setSource(active || (start !== null && existingPath === undefined) ? 'hub' : 'pc');
     if (!active) leaveRun();
-    if (start?.target != null && !active) seek(start.target);
+    if (start?.target != null && existingPath === undefined && !active) seek(start.target);
     // Only the opening resets the form: a runtime list that changes under it must not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -159,7 +181,11 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
     const draft = Object.keys(errors).length === 0 ? draftOf(form, installed, taken) : null;
     if (draft === null) return;
     setBusy(true);
-    const outcome = await run({ action: 'register_model', draft });
+    const local = existingPath !== undefined && target !== null;
+    const outcome = await run({
+      action: local ? 'register_backend_model' : 'register_model',
+      draft: local ? { ...draft, model_ref: target.repo, fields: target.release?.defaults?.fields ?? draft.fields } : draft,
+    });
     if (!mounted.current) return;
     setBusy(false);
     if (!outcome.ok) {
@@ -225,10 +251,10 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
           title={t('models.addSheet.title')}
           closeLabel={t('models.addSheet.close')}
           tabs={
-            <TabsList aria-label={t('hf.tab.label')}>
+            backend === undefined ? <TabsList aria-label={t('hf.tab.label')}>
               <TabsTrigger value="pc">{t('hf.tab.pc')}</TabsTrigger>
               <TabsTrigger value="hub">{t('hf.tab.hub')}</TabsTrigger>
-            </TabsList>
+            </TabsList> : undefined
           }
           footer={
             source === 'hub' ? (
@@ -253,18 +279,18 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
                     void submit();
                   }}
                 >
-                  {busy ? t('models.addSheet.submitting') : t('models.addSheet.submit')}
+                  {busy ? t('models.addSheet.submitting') : t(existingPath === undefined ? 'models.addSheet.submit' : 'hf.addExistingFile')}
                 </Button>
               </SheetFooter>
             )
           }
         >
           <TabsContent value="hub" className="outline-none">
-            <HuggingFacePanel hf={hf} onDone={leave} offer="elsewhere" />
+            <HuggingFacePanel hf={hf} onDone={leave} offer="elsewhere" catalogTarget={target} />
           </TabsContent>
           <TabsContent value="pc" className="grid gap-6 outline-none">
             <p className="m-0 text-fg-2">{t(remote ? 'models.addSheet.vllmReferenceLede' : 'models.addSheet.lede')}</p>
-            {vllmRuntimes.length > 0 && (
+            {vllmRuntimes.length > 0 && !vllmModel && (
               <Field label={t('models.addSheet.vllmRelease')} hint={vllm === undefined ? t('models.addSheet.vllmUpdate') : undefined}>
                 {(control) => (
                   <Select
@@ -295,7 +321,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
               <Field label={t('models.addSheet.vllmId')} hint={t('models.addSheet.vllmReferenceHint')}
                 message={shown.path === undefined ? undefined : dynamic(shown.path)} tone={shown.path === undefined ? 'neutral' : 'error'}>
                 {(control) => (
-                  <Input {...control} mono value={form.modelRef ?? ''} spellCheck={false}
+                  <Input {...control} mono value={form.modelRef ?? ''} readOnly={Boolean(vllmModel)} spellCheck={false}
                     onChange={(event) => {
                       const id = event.target.value;
                       const rename = form.name === '' || form.name === chosenRelease?.label || form.name === nameOfPath(form.modelRef ?? '');
@@ -314,13 +340,14 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
                       {...control}
                       mono
                       value={form.path}
+                      readOnly={existingPath !== undefined}
                       autoComplete="off"
                       spellCheck={false}
                       onChange={(event) => {
                         set({ path: event.target.value });
                       }}
                     />
-                    <div className="flex flex-wrap gap-1.5">
+                    {existingPath === undefined && <div className="flex flex-wrap gap-1.5">
                       <Button
                         size="sm"
                         icon={File}
@@ -339,7 +366,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
                       >
                         {t('models.addSheet.chooseFolder')}
                       </Button>
-                    </div>
+                    </div>}
                   </>
                 )}
               </Field>

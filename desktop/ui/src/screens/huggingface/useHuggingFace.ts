@@ -138,6 +138,8 @@ function useJob(id: JobId | null): JobSnapshot | null {
 }
 
 interface Options {
+  readonly catalogTarget?: Target | null;
+  readonly followExisting?: boolean;
   /** A verified file was added to the catalog as `key`. */
   readonly onAdded?: (added: { readonly key: string; readonly name: string }) => void;
   /**
@@ -150,7 +152,7 @@ interface Options {
   readonly engine?: string | null;
 }
 
-export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine = null }: Options = {}): HuggingFace {
+export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine = null, catalogTarget = null, followExisting = true }: Options = {}): HuggingFace {
   const api = useApi();
   const store = useStore();
   const runAction = useRunAction();
@@ -241,7 +243,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         const target = wanted.current;
         wanted.current = null;
         const repo = target === null ? null : repoOf(parsed.data, target.repo);
-        if (target !== null && repo !== null) openRepo(repo, target.file, target.release !== undefined);
+        if (target !== null && repo !== null) openRepo(repo, target.file, target.release !== undefined || catalogTarget !== null);
       }
     }
     if (!cancelling) return;
@@ -254,7 +256,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [searchJob, search, openRepo, cancelling]);
+  }, [searchJob, search, openRepo, cancelling, catalogTarget]);
 
   const send = useCallback(
     async (term: string): Promise<void> => {
@@ -312,23 +314,23 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
 
   // A download is in view: the one this panel started, or one still running that it finds again.
   useEffect(() => {
-    if (run !== null || jobs === undefined) return;
+    if (run !== null || jobs === undefined || !followExisting) return;
     const found = runningDownload(jobs);
     const parts = found === null ? null : labelParts(found.label);
     if (found === null || parts === null) return;
     setRun({ jobId: found.id, repo: parts.repo, file: parts.file, quant: null, add: { phase: 'waiting' }, cancelling: false });
-  }, [run, jobs]);
+  }, [run, jobs, followExisting]);
 
   // The setup of a model folder is under way (the panel was closed and opened again, another window started
   // it, or it is still in its plan step, which has no progress yet): the panel follows its job as the one it
   // started, found by the label the daemon lists it under, the way a download of one file is.
   useEffect(() => {
-    if (run !== null || jobs === undefined) return;
+    if (run !== null || jobs === undefined || !followExisting) return;
     const job = runningFolderSetup(jobs);
     const named = job === null ? null : folderSetupOf(job.label);
     if (job === null || named === null) return;
     setRun({ jobId: job.id, repo: named.repo, file: '', quant: null, add: { phase: 'waiting' }, cancelling: false, folder: { engine: named.engine } });
-  }, [run, jobs]);
+  }, [run, jobs, followExisting]);
 
   /** The press that asks for the setup of a folder is in flight: a second one waits for the first one's answer. */
   const asking = useRef(false);
@@ -368,6 +370,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
       return;
     }
     if (open === null || chosen === null) return;
+    if (catalogTarget !== null && (open.repo.toLowerCase() !== catalogTarget.repo.toLowerCase() || chosen !== catalogTarget.file)) return;
     const file = fileOf(open, chosen);
     if (file === null) return;
     // A file larger than the card and the system memory together starts only on the person's word.
@@ -394,7 +397,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder]);
+  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder, catalogTarget]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
   // it. A part that failed or was cancelled ends the run as any download ends.
@@ -462,7 +465,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         return;
       }
       say({ phase: 'adding' });
-      const outcome = await runAction({ action: 'register_model', draft });
+      const outcome = await runAction({ action: catalogTarget === null ? 'register_model' : 'register_backend_model', draft });
       if (!outcome.ok) {
         const holder = holderOf(outcome.result);
         const name = product?.catalog.models.find((model) => model.key === holder)?.display_name ?? holder;
@@ -472,7 +475,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
       say({ phase: 'added', key: draft.key, name: draft.display_name });
       onAdded?.({ key: draft.key, name: draft.display_name });
     },
-    [product, runtimes, run?.file, taken, runAction, say, onAdded, engine],
+    [product, runtimes, run?.file, taken, runAction, say, onAdded, engine, catalogTarget],
   );
 
   // A verified file ends the job with the row the library added, or with the words why it did not (a

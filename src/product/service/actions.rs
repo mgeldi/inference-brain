@@ -8,11 +8,14 @@
 //! An action that changes a catalog begins an `Operation` on the binding it is pinned to
 //! (`binding`): it reads the text it edits through the operation and writes through it, so one
 //! change reads and writes one file, and a service that moved meanwhile refuses the write.
+use self::Registration::Ordinary;
 use super::autostart::set_autostart;
+use super::diagnostics::export_action;
 use super::hf::discard::discard_download;
 use super::hf::download::{Request, download_model};
 use super::hf::search::search_models;
 use super::remove_files::OwnedFiles;
+use super::roles::set_role;
 use super::vision::Reach;
 use super::{CatalogBinding, ProductService, write_export};
 use crate::backend_kind::BackendKind;
@@ -21,6 +24,7 @@ use crate::product::jobs::JobHandle;
 use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::setup_fault::setup_fault;
+use crate::product::types::ProductAction::{RegisterBackendModel, RegisterModel};
 use crate::product::types::{ModelDraft, ProductAction};
 use crate::product::{Cause, ProductError, catalog, recipes, storage};
 use crate::sync::LockExt;
@@ -55,12 +59,10 @@ impl ProductService {
                 file,
                 expected_sha256,
                 add,
-            } => download_model(
-                self,
-                pin,
-                &Request::new(repo, file, expected_sha256, add),
-                job,
-            ),
+            } => {
+                let request = Request::new(repo, file, expected_sha256, add);
+                download_model(self, pin, &request, job)
+            }
             action @ ProductAction::DiscardDownload { .. } => discard_download(self, &action),
             ProductAction::PrepareModel { pair, runtime } => self.prepare(&pair, &runtime, job),
             ProductAction::FetchPrepareNeeds { pair } => self.fetch_needs(&pair, job),
@@ -71,7 +73,8 @@ impl ProductService {
             ProductAction::SaveCatalog { toml } => self.save_catalog_text(pin, &toml),
             ProductAction::SaveSettings { settings } => self.save_settings(pin, &settings),
             ProductAction::SavePreset { name, args } => self.save_preset(pin, &name, &args),
-            ProductAction::RegisterModel { draft } => self.register_model(pin, &draft, job),
+            RegisterModel { draft } => self.register_model(pin, &draft, job, Ordinary),
+            RegisterBackendModel { draft } => self.register_catalog_model(pin, &draft, job),
             ProductAction::EditModel { key, fields } => self.edit_model(pin, &key, &fields),
             ProductAction::ApplyProfileEdits(request) => self.apply_profile_edits(pin, &request),
             ProductAction::SetModelEngine { key, runtime } => self.set_engine(pin, &key, &runtime),
@@ -86,7 +89,7 @@ impl ProductService {
             ProductAction::ArchiveModels { keys } => self.archive_models(pin, &keys),
             ProductAction::UnarchiveModel { key } => self.unarchive_model(pin, &key),
             ProductAction::SetRole { name, model, mode } => {
-                super::roles::set_role(self, pin, &name, &model, mode.as_deref())
+                set_role(self, pin, &name, &model, mode.as_deref())
             }
             ProductAction::ClearRole { name } => super::roles::clear_role(self, pin, &name),
             ProductAction::AdoptRuntime { registration } => self.adopt_runtime(pin, registration),
@@ -99,9 +102,7 @@ impl ProductService {
             ProductAction::RemoveCredential { name } => remove_credential(&name),
             ProductAction::SetAutostart { enabled } => self.set_autostart_action(enabled),
             ProductAction::ExportCatalog { destination } => self.export_catalog(&destination),
-            action @ ProductAction::ExportDiagnostics { .. } => {
-                super::diagnostics::export_action(self, action)
-            }
+            action @ ProductAction::ExportDiagnostics { .. } => export_action(self, action),
             ProductAction::Control { command } => self.control_action(command, job),
         }
     }
@@ -174,31 +175,58 @@ impl ProductService {
         Ok((json!({"saved": true}), format!("Preset `{name}` saved")))
     }
 
+    fn register_catalog_model(
+        &self,
+        pin: &CatalogBinding,
+        draft: &ModelDraft,
+        job: &JobHandle,
+    ) -> ActionResult {
+        let runtime = self
+            .snapshot()
+            .runtimes
+            .into_iter()
+            .find(|runtime| runtime.id == draft.runtime_id)
+            .ok_or_else(|| ProductError::RuntimeNotInstalled {
+                id: draft.runtime_id.clone(),
+            })?;
+        if runtime.backend != draft.backend {
+            return Err(crate::product::CatalogError::WrongBackend {
+                runtime: runtime.id,
+                actual: runtime.backend,
+                requested: draft.backend.clone(),
+            }
+            .into());
+        }
+        self.register_model(pin, draft, job, Registration::BackendCatalog)
+    }
+
     fn register_model(
         &self,
         pin: &CatalogBinding,
         draft: &ModelDraft,
         job: &JobHandle,
+        scope: Registration,
     ) -> ActionResult {
         // A folder that holds one GGUF model is that file to a GGUF engine, and no model to a
         // folder engine: never a card of an engine that cannot read it.
         let draft = &crate::product::folder_model::with_folder_model(draft.clone())?;
         // A file named like a GGUF that is none, or not a whole one, is no model: refused here, in
         // words, and never a card that is "ready" and fails only once it stopped the model that ran.
-        if draft.model_ref.is_none()
+        let local = draft.model_ref.is_none() || matches!(scope, Registration::BackendCatalog);
+        if local
             && let Some((path, fault)) = crate::product::file_fault::artifact_fault(&draft.artifact)
         {
             return Err(crate::product::file_fault::refusal(path, fault));
         }
         self.require_runtime(&draft.runtime_id)?;
-        if draft.model_ref.is_none() && !draft.artifact.exists() {
+        if local && !draft.artifact.exists() {
             return Err(ProductError::ArtifactMissing {
                 path: draft.artifact.clone(),
             });
         }
         // A file another card runs is refused before anything is prepared for it: a preparation
         // would leave its folder for a card that is never made (build B acceptance, PolyStrata).
-        refuse_taken_file(&self.begin(pin)?.text()?, draft)?;
+        scope.check(&self.begin(pin)?.text()?, draft)?;
         // A PolyStrata GGUF gets the tokenizer folder its engine needs, before the catalog is
         // opened: the tool reads the file for seconds, and no catalog edit waits for it.
         let draft = &self.with_poly_tokenizer(draft, job)?;
@@ -210,7 +238,7 @@ impl ProductService {
             return Err(refused);
         }
         let mut operation = self.begin(pin)?;
-        refuse_taken_file(&operation.text()?, draft)?;
+        scope.check(&operation.text()?, draft)?;
         // The row says what the file says it is: its quantisation is in its header, and the name
         // and the repository of a file the library ships are the library's.
         let draft = with_library_name(with_file_quant(draft.clone()));
@@ -341,54 +369,90 @@ fn remove_credential(name: &str) -> ActionResult {
 pub(super) fn registered_artifact(text: &str, key: &str) -> Option<PathBuf> {
     let root = text.parse::<toml::Table>().ok()?;
     let model_dir = root.get("settings")?.get("model_dir")?.as_str()?;
-    let file = root
+    let row = root
         .get("models")?
         .as_array()?
         .iter()
-        .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))?
-        .get("file")?
-        .as_str()?;
-    if file.trim().is_empty() {
+        .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))?;
+    row_artifact(model_dir, row)
+}
+
+fn row_artifact(model_dir: &str, row: &toml::Value) -> Option<PathBuf> {
+    let file = row.get("file")?.as_str()?;
+    (!file.trim().is_empty()).then(|| Path::new(model_dir).join(file))
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Registration {
+    Ordinary,
+    BackendCatalog,
+}
+
+impl Registration {
+    pub(super) fn check(self, text: &str, draft: &ModelDraft) -> Result<(), ProductError> {
+        let root = text
+            .parse::<toml::Table>()
+            .map_err(crate::product::CatalogError::Parse)?;
+        let backend = match self {
+            Self::Ordinary => None,
+            Self::BackendCatalog => {
+                let key_of = |row: &toml::Value| {
+                    row.get("key").and_then(toml::Value::as_str) == Some(draft.key.as_str())
+                };
+                let mut rows = root
+                    .get("models")
+                    .and_then(toml::Value::as_array)
+                    .into_iter()
+                    .flatten();
+                if rows.any(key_of) {
+                    return Err(crate::product::CatalogError::ModelKeyInUse {
+                        key: draft.key.clone(),
+                    }
+                    .into());
+                }
+                Some(draft.backend.as_str())
+            }
+        };
+        if let Some(key) = matching_holder(&root, &draft.artifact, &draft.key, backend) {
+            return Err(ProductError::ModelFileTaken {
+                path: draft.artifact.clone(),
+                key,
+            });
+        }
+        Ok(())
+    }
+}
+
+/// Removal checks every engine so a shared weights file survives while another card needs it.
+pub(super) fn holder_of_file(text: &str, artifact: &Path, key: &str) -> Option<String> {
+    matching_holder(&text.parse().ok()?, artifact, key, None)
+}
+
+fn matching_holder(
+    root: &toml::Table,
+    artifact: &Path,
+    key: &str,
+    backend: Option<&str>,
+) -> Option<String> {
+    if artifact.as_os_str().is_empty() {
         return None;
     }
-    let artifact = PathBuf::from(file);
-    Some(if artifact.is_absolute() {
-        artifact
-    } else {
-        PathBuf::from(model_dir).join(artifact)
-    })
-}
-
-/// The same file a second time gave a second card (`…-2`) with no word: refused, whether the
-/// draft names where the file came from (`model_ref`, a Hugging Face download added as it is) or
-/// not (a file on this PC). A reference with no file here, a model the engine fetches, holds none.
-pub(super) fn refuse_taken_file(text: &str, draft: &ModelDraft) -> Result<(), ProductError> {
-    match holder_of_file(text, &draft.artifact, &draft.key) {
-        Some(key) => Err(ProductError::ModelFileTaken {
-            path: draft.artifact.clone(),
-            key,
-        }),
-        None => Ok(()),
-    }
-}
-
-/// The key of the card, other than `key`, whose model is the file `artifact`: a row that is not
-/// archived and names that file, relative to `model_dir` or absolute, the same file by its real
-/// path. `None` when no other card holds it, and for a catalog this cannot read.
-pub(super) fn holder_of_file(text: &str, artifact: &Path, key: &str) -> Option<String> {
-    let root = text.parse::<toml::Table>().ok()?;
+    let model_dir = root.get("settings")?.get("model_dir")?.as_str()?;
     let rows = root.get("models")?.as_array()?;
     let wanted = crate::platform::fs::canonical_path(artifact).ok()?;
-    rows.iter()
-        .filter(|row| row.get("archive").is_none())
-        .filter_map(|row| row.get("key").and_then(toml::Value::as_str))
-        .filter(|other| *other != key)
-        .find(|other| {
-            registered_artifact(text, other)
-                .and_then(|path| crate::platform::fs::canonical_path(&path).ok())
-                .is_some_and(|path| path == wanted)
-        })
-        .map(str::to_owned)
+    rows.iter().find_map(|row| {
+        let other = row.get("key")?.as_str()?;
+        if other == key
+            || row.get("archive").is_some()
+            || backend.is_some_and(|family| {
+                catalog::kind_of(row).is_some_and(|kind| kind.as_str() != family)
+            })
+        {
+            return None;
+        }
+        let path = row_artifact(model_dir, row)?;
+        (crate::platform::fs::canonical_path(&path).ok()? == wanted).then(|| other.to_owned())
+    })
 }
 
 /// The libraries of the PC as the plan of `backend` reads them: `read` scans them for llama.cpp,

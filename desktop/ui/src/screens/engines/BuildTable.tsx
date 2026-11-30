@@ -1,5 +1,9 @@
 // The table of engines: families as groups, the builds of each beneath. A real table: a header row,
 // a group row per family (`th scope="rowgroup"`) and a row per build.
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router';
+import { engineModelsPath } from '../../app/routes';
+import { Icon } from '../../components/ui/Icon';
 import { Fragment } from 'react';
 
 import type { JobSnapshot } from '../../api';
@@ -72,7 +76,13 @@ export function BuildTable({ overview, selected, jobOf, ...handlers }: BuildTabl
                   </th>
                   {/* One cell per column that can go: a cell that spans a column that is not there makes the table a column wider. */}
                   <th aria-hidden="true" className={cn(GROUP_CELL, !showRunsOn && 'hidden', RUNS_ON_HIDING)} />
-                  <th aria-hidden="true" colSpan={2} className={GROUP_CELL} />
+                  <td colSpan={2} className={cn(GROUP_CELL, 'text-right')}>
+                    <Link to={engineModelsPath(family.def.backends[0] ?? family.def.id)}
+                      aria-label={t('engines.catalog.title', { engine: name })}
+                      className="inline-flex min-h-6 items-center gap-1 rounded-sm font-medium text-fg-2 hover:text-fg hover:underline">
+                      {t('nav.models')} <Icon icon={ArrowRight} size={14} />
+                    </Link>
+                  </td>
                 </tr>
                 {family.rows.map((row) => (
                   <EngineRow

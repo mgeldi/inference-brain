@@ -22,6 +22,14 @@ pub enum CatalogError {
     Identifier(#[from] IdentError),
     #[error("context length must be greater than zero")]
     ZeroContext,
+    #[error("runtime `{runtime}` belongs to {actual}; this model requires {requested}")]
+    WrongBackend {
+        runtime: String,
+        actual: String,
+        requested: String,
+    },
+    #[error("model key `{key}` is already registered")]
+    ModelKeyInUse { key: String },
     #[error("model `{key}` is not registered")]
     ModelNotRegistered { key: String },
     #[error("model `{key}` is not a TOML table")]

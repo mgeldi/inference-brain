@@ -99,3 +99,66 @@ fn a_taken_file_is_refused_before_its_polystrata_tokenizer_is_prepared() {
         .any(|entry| entry.file_name().to_string_lossy().contains("prepared"));
     assert!(!prepared, "no preparation folder was made");
 }
+
+#[test]
+fn a_backend_catalog_registration_shares_the_weights_and_removal_preserves_them() {
+    let temp = TempDir::new("register-backend-catalog");
+    let paths = ProductPaths::from_root(temp.join("app"));
+    let file = paths.models.join("shared.gguf");
+    let service =
+        ProductService::open_with_validator(paths, "unused".into(), Arc::new(AcceptAll)).unwrap();
+    let job = service
+        .inner
+        .jobs
+        .create("engine catalog", temp.join("job.log"));
+    for engine in ["llama-cpp", "freetoken"] {
+        let program = temp.write(format!("bin/{engine}"), "fixture");
+        service
+            .run_action(adopted(engine, program, None), &job)
+            .unwrap();
+    }
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(
+        &file,
+        crate::testkit::Gguf::new()
+            .string("general.architecture", "llama")
+            .bytes(),
+    )
+    .unwrap();
+    service
+        .run_action(
+            ProductAction::RegisterModel {
+                draft: draft("original", "llama-cpp", file.clone()),
+            },
+            &job,
+        )
+        .unwrap();
+    service
+        .run_action(
+            ProductAction::RegisterBackendModel {
+                draft: draft("second", "freetoken", file.clone()),
+            },
+            &job,
+        )
+        .unwrap();
+    let refusal = service
+        .run_action(
+            ProductAction::RegisterBackendModel {
+                draft: draft("another", "freetoken", file.clone()),
+            },
+            &job,
+        )
+        .unwrap_err();
+    assert!(matches!(refusal, ProductError::ModelFileTaken { key, .. } if key == "second"));
+    service
+        .run_action(
+            ProductAction::RemoveModel {
+                key: "second".into(),
+                delete_artifact: true,
+            },
+            &job,
+        )
+        .unwrap();
+    assert!(file.is_file());
+    assert!(service.catalog_text().unwrap().contains("original"));
+}

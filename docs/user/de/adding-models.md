@@ -3,6 +3,12 @@
 Auf einem PC können viele Modelle liegen. Eines läuft auf einmal; eine App wechselt, indem sie ein
 anderes nennt ([Modelle laufen lassen](running-models.md)).
 
+Unter **Modelle → Nach Engine durchsuchen** wählst du eine Engine und öffnest ihren Modellkatalog.
+
+## Nach Engine auswählen
+
+Weißt du bereits, welche Engine du verwenden möchtest, öffne **Engines** und wähle bei ihr **„Modelle“**. Dort findest du die veröffentlichten Modelle und Quantisierungen sowie deine bereits hinzugefügten Karten für genau diese Engine. Siehe [Modelle einer Engine](engines.md#modelle-einer-engine).
+
 ## Ein Modell, das die App empfiehlt
 
 1. **Modelle** öffnen. Unter der eigenen Liste zeigt „Passend für diesen PC“ die empfohlenen Modelle

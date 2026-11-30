@@ -19,7 +19,7 @@ import { FolderPage } from './FolderPage';
 import { OfferButton, OfferSummary } from './Offer';
 import { TokenField } from './TokenField';
 import { useFocusOnMount } from './useFocusOnMount';
-import type { HuggingFace } from './useHuggingFace';
+import type { HuggingFace, Target } from './useHuggingFace';
 import { bytesText, nameOf, popularity } from './words';
 
 function SectionTitle({ children, id }: { readonly children: string; readonly id?: string }) {
@@ -146,17 +146,19 @@ function Gated({ hf }: { readonly hf: HuggingFace }) {
 }
 
 interface RepoDetailProps {
+  readonly catalogTarget?: Target | null;
   readonly repo: RepoHit;
   readonly hf: HuggingFace;
   /** Where the download button goes: under the files (the wizard), or somewhere else (the sheet's footer). */
   readonly offer: 'inline' | 'elsewhere';
 }
 
-export function RepoDetail({ repo, hf, offer }: RepoDetailProps) {
+export function RepoDetail({ repo, hf, offer, catalogTarget = null }: RepoDetailProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const heading = useFocusOnMount<HTMLHeadingElement>();
   // The shell refused the press. A folder's page shows it with its button, which stays in view; a file's below its list.
+  const fixedFile = catalogTarget === null ? null : modelFiles(repo).find((file) => file.path === catalogTarget.file);
   const notStarted =
     hf.startWords === null ? null : (
       <div role="alert">
@@ -165,11 +167,11 @@ export function RepoDetail({ repo, hf, offer }: RepoDetailProps) {
     );
   return (
     <div className="grid gap-5">
-      <div>
+      {catalogTarget === null && <div>
         <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={hf.closeRepo} className="-ml-2.5">
           {t('hf.detail.back')}
         </Button>
-      </div>
+      </div>}
       <header className="grid gap-1">
         <h3 ref={heading} tabIndex={-1} className="m-0 text-lg font-semibold outline-none [overflow-wrap:anywhere]">
           {nameOf(repo)}
@@ -180,7 +182,13 @@ export function RepoDetail({ repo, hf, offer }: RepoDetailProps) {
       </header>
       <Licence repo={repo} />
       {repo.gated ? <Gated hf={hf} /> : null}
-      {isModelFolder(repo) ? <FolderPage repo={repo} hf={hf} pinned={offer === 'elsewhere'} notice={notStarted} /> : <Files repo={repo} hf={hf} />}
+      {isModelFolder(repo) ? <FolderPage repo={repo} hf={hf} pinned={offer === 'elsewhere'} notice={notStarted} /> : catalogTarget === null ? <Files repo={repo} hf={hf} /> : (
+        <section className="grid gap-1">
+          <SectionTitle id="hf-files">{t('hf.files.title')}</SectionTitle>
+          <p className="m-0 break-all font-mono text-code">{fixedFile ? fixedFile.path : t('hf.catalogUnavailable', { file: catalogTarget.file })}</p>
+          {fixedFile && <span className="text-xs text-fg-2">{bytesText(fixedFile.bytes, i18n)}</span>}
+        </section>
+      )}
       {isModelFolder(repo) ? null : notStarted}
       {offer === 'inline' && !isModelFolder(repo) ? (
         <div className="grid gap-2.5 border-t border-line pt-4">

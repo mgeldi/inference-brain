@@ -5,6 +5,7 @@
 // from the product snapshot, which engines run from the dashboard, and, when the daemon has them,
 // the engine facts (tested, broken, pinned, offers). Nothing here works on a file itself.
 import { Cpu } from 'lucide-react';
+import { useLocation } from 'react-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { InstallPlan, JobSnapshot } from '../../api';
@@ -81,6 +82,9 @@ export function EnginesScreen() {
   // A build installed beside another of the same version (a switch) changes the folder, not the version.
   const watch = useMemo(() => (product?.runtimes ?? []).map((runtime) => `${runtime.id}@${runtime.version}@${runtime.program}`).join(' '), [product?.runtimes]);
   const { facts, reload, available, loaded, readAtMs } = useFacts(api, watch);
+  const location = useLocation();
+  const requested: unknown = location.state;
+  const requestedBackend = typeof requested === 'object' && requested !== null && 'backend' in requested && typeof requested.backend === 'string' ? requested.backend : null;
   const [selected, setSelected] = useState<string | null>(null);
   /** A write of the offers setting and the read of the facts that follows it: the card says it is looking. */
   const [checking, setChecking] = useState(false);
@@ -96,7 +100,7 @@ export function EnginesScreen() {
   // by their key, and the window answers with the name it knows.
   const modelNames = useMemo(() => displayNames(dashboard), [dashboard]);
   const builds = useMemo(() => rows.filter((row): row is Build => row.kind === 'build' && !row.incompatibleGpu), [rows]);
-  const shown = useMemo(() => rows.find((row) => row.key === selected) ?? (overview === null ? null : firstToShow(overview)), [rows, selected, overview]);
+  const shown = useMemo(() => rows.find((row) => row.key === selected) ?? rows.find((row) => (row.kind === 'build' ? row.runtime.backend : row.backend) === requestedBackend) ?? (overview === null ? null : firstToShow(overview)), [rows, selected, requestedBackend, overview]);
   const nameOf = useCallback((id: Row['family']) => familyName(i18n, id), [i18n]);
 
   // What the Versions card says of the switch: the engines it applies to and what the feed found,

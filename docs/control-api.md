@@ -300,6 +300,12 @@ next start; nothing is stopped or restarted by the action. The finished job's `r
 a failed job carries `error_code` `models_kept` (no row could move, with the same `kept` list),
 `no_models` or `same_runtime`, beside its words.
 
+The engine model catalog can add a second card for an existing weights file using
+`{"action": "register_backend_model", "draft": ...}`. Its draft has the same fields as
+`register_model`. The new card needs a free key. An active card of the same backend already
+using the file is reported as `model_file_taken`. Each backend prepares the file in its usual
+way. Removing or archiving one card preserves weights still used by another.
+
 Installing an engine is a product job too (`ProductAction`): `{"action": "find_install_plan", "backend":
 ..., "variant": ...}` looks up the tested plan, `{"action": "install_runtime", "plan": ...}` runs the plan it
 returned, and neither loads a model.

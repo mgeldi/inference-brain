@@ -1,6 +1,7 @@
-// Check the two desktop release pickers against Hub metadata without fetching model weights.
+// Check the engine catalogs and release pickers against Hub metadata without fetching model weights.
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
+import { backendCatalog } from '../src/screens/engines/backendCatalog.ts';
 import { RELEASE_GROUPS } from '../src/screens/huggingface/releaseModels.ts';
 import { VLLM_RELEASES } from '../src/screens/models/vllmReleases.ts';
 
@@ -14,9 +15,23 @@ const Listing = z.object({
 });
 
 const strataPins = new Set(readFileSync(new URL('../../../assets/strata-inkling-models.txt', import.meta.url), 'utf8').trim().split(/\r?\n/u));
-const models = RELEASE_GROUPS.flatMap((group) => group.models.map((model) => ({ ...model, backend: group.backend })));
-const references = new Set<string>(VLLM_RELEASES.map((release) => release.value));
+const backends = new Set([...RELEASE_GROUPS.map((group) => group.backend), 'edge0', 'vllm']);
+const entries = [...backends].flatMap((backend) => ['linux', 'windows'].flatMap((os) =>
+  backendCatalog(backend, os).map((entry) => ({ ...entry.target, backend, reference: entry.route === 'vllm' }))));
+const models = entries.filter((entry) => !entry.reference);
+const references = new Set([...VLLM_RELEASES.map((release) => release.value), ...entries.filter((entry) => entry.reference).map((entry) => entry.repo)]);
 const repositories = new Set([...models.map((model) => model.repo), ...references]);
+
+function checkShards(first: string, files: z.output<typeof Listing>['siblings']): void {
+  const suffix = /-00001-of-(\d{5})(\.(?:gguf|safetensors))$/iu;
+  const match = suffix.exec(first);
+  if (!match) return;
+  for (let part = 2; part <= Number(match[1]); part++) {
+    const name = first.replace(suffix, '-' + String(part).padStart(5, '0') + '-of-$1$2');
+    if (!files.some((file) => file.rfilename === name && file.lfs)) throw new Error('missing shard or digest: ' + name);
+  }
+}
+
 for (const repo of repositories) {
   try {
     const response = await fetch('https://huggingface.co/api/models/' + repo + '?blobs=true', { signal: AbortSignal.timeout(30_000) });
@@ -33,7 +48,8 @@ for (const repo of repositories) {
       if (asset === undefined) {
         throw new Error('missing file, size or SHA-256: ' + model.file);
       }
-      if (model.backend === 'strata' && !strataPins.has([model.file, asset.size, asset.sha256].join(' '))) {
+      checkShards(model.file, listing.siblings);
+      if (model.backend === 'strata' && model.file.startsWith('Inkling-2-Mini-') && !strataPins.has([model.file, asset.size, asset.sha256].join(' '))) {
         throw new Error('the published file differs from the Inkling engine pin: ' + model.file);
       }
     }

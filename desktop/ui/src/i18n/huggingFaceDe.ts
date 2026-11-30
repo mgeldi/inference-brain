@@ -37,6 +37,8 @@ export const hfDe: Catalog['hf'] = {
     failedNone: 'Das Token wurde nicht gespeichert. Details stehen in den Logs.',
   },
   searching: 'Hugging Face wird durchsucht',
+  addExistingFile: 'Vorhandene Datei hinzufügen',
+  catalogUnavailable: 'Die Katalogdatei ist nicht verfügbar: {file}',
   cancelled: 'Die Suche wurde abgebrochen.',
   idle: {
     title: 'Noch nichts gesucht',

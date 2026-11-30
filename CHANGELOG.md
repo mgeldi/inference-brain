@@ -6,6 +6,9 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
+- **Models → Browse by engine** opens a catalog for one backend. It lists that engine’s model
+  cards and lets you select a recommended pack or another supported quant. A file already
+  used by another engine can be registered for this backend without downloading it again.
 - Engine installation and updates now offer llama.cpp b12774, Basalt 0.6.0,
   PolyStrata 0.2.20-poly.6, vLLM 0.34.0 and FreeToken 0.2.3 (the Windows port is a beta).
   Strata release 0.2.23 supplies Control 0.1.70 and the Qwen CUDA engine, version 0.1.69

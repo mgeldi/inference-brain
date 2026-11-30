@@ -63,6 +63,50 @@
     {
       "prefix": "http://json-schema.org/draft-04/schema#",
       "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
+    },
+    {
+      "prefix": "https://github.com/jesdga95/basalt/blob/v0.6.0",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.23/docs/MODELS.md",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.6",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/Neroued/ninfer/blob/22c225b6017d228ed21c9bf1464d3d9ff24b46de/README.md#get-weights",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/natpate/ninfer-windows/blob/v0.9.1/README.md",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/FlashML-org/FreeToken/blob/v0.2.3/docs/models.md",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/vllm-project/vllm/blob/v0.34.0/docs/models/supported_models.md",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/ggml-org/llama.cpp/blob/b12774/README.md#quick-start",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/Edge0-AI/Edge0/blob/v0.3.2/docs/models/edge0-145b.md",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://github.com/Edge0-AI/Edge0/blob/v0.3.1/docs/models/edge0-145b.md",
+      "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     }
   ],
   "forbiddenStrings": [

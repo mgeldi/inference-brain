@@ -1224,7 +1224,9 @@ fn action_label(action: &ProductAction) -> String {
             "Save configuration".into()
         }
         ProductAction::SavePreset { name, .. } => format!("Save preset {name}"),
-        ProductAction::RegisterModel { draft } => format!("Register model {}", draft.key),
+        ProductAction::RegisterModel { draft } | ProductAction::RegisterBackendModel { draft } => {
+            format!("Register model {}", draft.key)
+        }
         ProductAction::EditModel { key, .. } => format!("Edit model {key}"),
         ProductAction::ApplyProfileEdits(request) => {
             format!("Apply profile edits {}", request.key)

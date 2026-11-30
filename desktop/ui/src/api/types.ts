@@ -249,7 +249,7 @@ export type ProductAction =
   | { readonly action: 'save_catalog'; readonly toml: string }
   | { readonly action: 'save_settings'; readonly settings: JsonValue }
   | { readonly action: 'save_preset'; readonly name: string; readonly args: readonly string[] }
-  | { readonly action: 'register_model'; readonly draft: ModelDraft }
+  | { readonly action: 'register_model' | 'register_backend_model'; readonly draft: ModelDraft }
   | { readonly action: 'edit_model'; readonly key: string; readonly fields: JsonValue }
   /**
    * `ProductAction::ApplyProfileEdits`: typed knob edits applied through the catalog's

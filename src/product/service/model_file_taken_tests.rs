@@ -2,7 +2,7 @@
 //! is read for a row that names the same file, relative to `model_dir` or absolute, by its real
 //! path, and an archived card does not hold its file.
 
-use super::actions::{holder_of_file, refuse_taken_file};
+use super::actions::{Registration, holder_of_file};
 use crate::testkit::TempDir;
 
 fn catalog(model_dir: &std::path::Path, rows: &str) -> String {
@@ -48,16 +48,33 @@ fn a_download_added_as_it_is_is_refused_like_a_file_on_this_pc() {
         context: 32768,
         fields: serde_json::Value::Null,
     };
-    let refusal = refuse_taken_file(&text, &draft).unwrap_err();
+    let refusal = Registration::Ordinary.check(&text, &draft).unwrap_err();
     assert!(
         matches!(refusal, crate::product::ProductError::ModelFileTaken { ref key, .. } if key == "gpt-oss-20b-mxfp4")
+    );
+    let poly = crate::product::types::ModelDraft {
+        backend: "polystrata".into(),
+        ..draft.clone()
+    };
+    assert!(Registration::BackendCatalog.check(&text, &poly).is_ok());
+    assert!(Registration::BackendCatalog.check(&text, &draft).is_err());
+    assert!(
+        Registration::BackendCatalog
+            .check(
+                &text,
+                &crate::product::types::ModelDraft {
+                    key: "gpt-oss-20b-mxfp4".into(),
+                    ..poly
+                }
+            )
+            .is_err()
     );
     // A hub id with no file here holds nothing.
     let fetched = crate::product::types::ModelDraft {
         artifact: temp.join("models/missing"),
         ..draft
     };
-    assert!(refuse_taken_file(&text, &fetched).is_ok());
+    assert!(Registration::Ordinary.check(&text, &fetched).is_ok());
 }
 
 #[test]

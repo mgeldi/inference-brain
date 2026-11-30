@@ -1049,6 +1049,10 @@ pub enum ProductAction {
     RegisterModel {
         draft: ModelDraft,
     },
+    /// Add a new backend-specific card, reusing weights held by a different engine.
+    RegisterBackendModel {
+        draft: ModelDraft,
+    },
     EditModel {
         key: String,
         fields: Value,

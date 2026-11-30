@@ -29,6 +29,20 @@ builds with:
 A click on a row shows its details on the right: version, origin ("Installed by Inference Brain",
 "Adopted"), the program, the model files it reads, and "Project page".
 
+## Models for one engine
+
+Open **Engines** and choose **“Models”** in the engine’s group. Choosing it beside Basalt opens **“Models for Basalt”**. You can browse the catalog before installing the engine.
+
+- **“Added models”** lists your cards for this engine. Choose a model name to open its usual management page. Cards marked **“Archived”** or **“Unavailable”** stay in the list so you can find their recovery options.
+- **“Model catalog”** shows the files and quantizations available for this engine. Look for **“Upstream recommendation”** to find a model or quant the engine’s developers recommend. **“Upstream option”**, **“Community build”** and **“Inference Brain selection”** identify the other sources. Select the source label to open its reference. For example, Basalt’s Gemma 4 12B IT FP8 release uses `Gemma-4-12B-it-F8.basalt`.
+- Choose **“Add model”** beside the edition you want. For a downloadable file, the app opens its Hugging Face listing with the file and engine selected. Review the size and licence, then choose **“Download”**. vLLM entries open the registration form with the model ID filled in. The first start downloads the weights. For a shared setup recipe, **“Review setup”** opens the wizard with that model and engine selected. Review its plan before starting the setup.
+
+When the runtime is missing or needs an update, a notice above the catalog links to that engine’s management page. For Basalt, choose **“Manage Basalt”** to install, adopt or update it. Entries marked **“Review setup”** use the wizard’s hardware and disk checks.
+
+For Strata’s Qwen3.8 Flash Next, the catalog identifies the supported IQ3_S split by its first shard. Strata’s Qwen3.6 and Ornith models use upstream’s own setup. Prebuilt multi-file Qwen NVFP4 and Orca packs also need manual setup. Strata’s Hy4 SQ-64, SQ-96 and SQ-128 packs require a separate engine and Engram data. Basalt’s Hy4 NVFP4 pack contains those weights in its own format.
+
+A model can have separate cards for two engines. An Inkling 2 Mini GGUF added to llama.cpp can still be added to Strata. Choose **“Add existing file”** to use the same local file. Each card keeps its own engine and setup. The model file stays on disk while another card uses it. For other compatible files and model folders, see [adding your own models](adding-models.md).
+
 ## Install an engine
 
 1. Click the engine in the list. The panel on the right says "… is not installed".
@@ -153,6 +167,4 @@ of the engines it installed. Tested versions stay pinned; an offer is never inst
 
 ## When an engine has no model on offer
 
-"No model on offer" means Inference Brain has no model it can download for that engine on this PC
-(PolyStrata, NInfer and Basalt, for example). You add one by hand under "Models" with "Add model":
-see [adding models](adding-models.md).
+The setup recommendations depend on this PC’s hardware. You can still open the engine’s **“Models”** catalog to inspect its published files, or [add a compatible local model](adding-models.md).

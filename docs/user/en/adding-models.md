@@ -3,6 +3,12 @@
 You can have many models on this PC. One runs at a time; an app switches by naming another one
 ([running models](running-models.md)).
 
+Open **Models → Browse by engine** and choose an engine to see its model catalog.
+
+## Choose by engine
+
+When you already know which engine you want, start at **Engines → Models** in its group. Its catalog shows the published models and quants alongside the cards you have already added for that engine. See [Models for one engine](engines.md#models-for-one-engine).
+
 ## A model the app recommends
 
 1. Open **Models**. Below your list, "Suitable for this PC" shows the recommended models and tested

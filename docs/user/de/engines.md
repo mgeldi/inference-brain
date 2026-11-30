@@ -32,6 +32,20 @@ die Builds jeder Engine mit:
 Ein Klick auf eine Zeile zeigt rechts ihre Details: Version, Herkunft („Von Inference Brain
 installiert“, „Übernommen“), das Programm, die Modelldateien, die sie liest, und „Projektseite“.
 
+## Modelle einer Engine
+
+Öffne **Engines** und wähle bei der gewünschten Engine **„Modelle“**. Bei Basalt öffnet sich dann **„Modelle für Basalt“**. Du kannst ihn schon vor der Installation der Engine durchsehen.
+
+- Unter **„Hinzugefügte Modelle“** stehen deine Modellkarten für diese Engine. Ein Klick auf den Modellnamen öffnet die gewohnte Modellseite. Auch Karten mit **„Archiviert“** oder **„Nicht verfügbar“** bleiben erreichbar. Auf ihrer Modellseite findest du die Möglichkeiten zur Wiederherstellung.
+- Im **„Modellkatalog“** findest du die verfügbaren Dateien und Quantisierungen für diese Engine. **„Empfehlung des Anbieters“** kennzeichnet die Modelle oder Varianten, die der Engine-Anbieter empfiehlt. Weitere Einträge sind als **„Option des Anbieters“**, **„Community-Build“** oder **„Auswahl von Inference Brain“** gekennzeichnet. Ein Klick auf diese Kennzeichnung öffnet die Quelle. Basalt verwendet für Gemma 4 12B IT in FP8 die Datei `Gemma-4-12B-it-F8.basalt`.
+- Wähle bei der gewünschten Variante **„Modell hinzufügen“**. Bei einem Modelldownload öffnet die App den Hugging-Face-Eintrag mit der passenden Datei und Engine. Prüfe Größe und Lizenz und wähle **„Herunterladen“**. Bei vLLM ist die Modell-ID im Formular bereits eingetragen. Die Gewichte werden beim ersten Start heruntergeladen. Ist ein Einrichtungsrezept verfügbar, öffnet **„Einrichtung prüfen“** den Assistenten mit diesem Modell und dieser Engine. Dort kannst du die Schritte prüfen, bevor du die Einrichtung startest.
+
+Fehlt die Engine oder ist ein Update nötig, führt der Hinweis über dem Katalog zur passenden Engine. Wähle bei Basalt **„Basalt verwalten“**, um die Engine zu installieren, zu übernehmen oder zu aktualisieren. Bei **„Einrichtung prüfen“** berücksichtigt der Assistent die Hardware und den freien Speicherplatz.
+
+Bei Qwen3.8 Flash Next für Strata erkennst du die unterstützte IQ3_S-Variante an der ersten Datei des geteilten Modells. Für Stratas Qwen3.6 und Ornith benötigst du die Einrichtung des Herstellers. Vorgefertigte mehrteilige Qwen-NVFP4- und Orca-Packs werden ebenfalls von Hand eingerichtet. Stratas Hy4-Packs SQ-64, SQ-96 und SQ-128 benötigen eine separate Engine und Engram-Daten. Basalts Hy4 in NVFP4 enthält diese Gewichte in seinem eigenen Format.
+
+Dasselbe Modell kann für zwei Engines eigene Karten haben. Hast du das Inkling-2-Mini-GGUF bereits für llama.cpp hinzugefügt, kannst du es auch für Strata einrichten. Wähle **„Vorhandene Datei hinzufügen“**, um die Datei weiterzuverwenden. Jede Karte behält ihre eigene Engine und Konfiguration. Solange eine weitere Karte die Modelldatei verwendet, bleibt sie auf dem PC. Weitere kompatible Dateien und Modellordner lassen sich [von Hand hinzufügen](adding-models.md).
+
 ## Eine Engine installieren
 
 1. Die Engine in der Liste anklicken. Rechts steht „… ist nicht installiert“.
@@ -162,6 +176,4 @@ angepinnt; ein Angebot wird nie von selbst installiert.
 
 ## Wenn eine Engine kein Modell im Angebot hat
 
-„Kein Modell im Angebot“ heißt: Für diese Engine hat Inference Brain auf diesem PC kein Modell zum
-Herunterladen (zum Beispiel PolyStrata, NInfer und Basalt). Ein Modell dafür wird unter „Modelle“ mit „Modell
-hinzufügen“ selbst eingetragen: siehe [Modelle hinzufügen](adding-models.md).
+Die Einrichtungsvorschläge hängen von der Hardware dieses PCs ab. Über **„Modelle“** bei der Engine kannst du trotzdem ihre veröffentlichten Dateien ansehen oder [ein passendes lokales Modell hinzufügen](adding-models.md).

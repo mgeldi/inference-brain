@@ -66,6 +66,11 @@ const EnginesScreen = lazy(async () => {
   return { default: module.EnginesScreen };
 });
 
+const EngineModelsScreen = lazy(async () => {
+  const module = await import('../screens/engines/EngineModelsScreen');
+  return { default: module.EngineModelsScreen };
+});
+
 /** Roles is the same case: the role table, its model pickers and the usage figures load when the page
  * is first opened (budget: `tools/audit-config.json`). */
 const RolesScreen = lazy(async () => {
@@ -142,6 +147,7 @@ function Routing() {
             }
           />
           <Route path="roles" element={<Suspense fallback={null}><RolesScreen /></Suspense>} />
+          <Route path="engines/:backend/models" element={<Suspense fallback={null}><EngineModelsScreen /></Suspense>} />
           <Route path="engines" element={<Suspense fallback={null}><EnginesScreen /></Suspense>} />
           <Route path="activity" element={<Activity />} />
           <Route

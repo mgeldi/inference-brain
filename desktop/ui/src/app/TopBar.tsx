@@ -6,7 +6,7 @@ import { Icon } from '../components/ui/Icon';
 import { PlainPill } from '../components/ui/Tag';
 import { SLASH_SEPARATOR } from '../lib/symbols';
 import { useI18n } from '../i18n/react';
-import { MODELS, MODEL_DETAIL, pageOf } from './routes';
+import { ENGINES, ENGINE_MODELS, MODELS, MODEL_DETAIL, pageOf } from './routes';
 import { useAppState } from './AppContext';
 
 /** Whether this build shows sample data (the fixture build draws the "Sample data" pill). */
@@ -25,24 +25,24 @@ function Crumbs() {
   const { pathname } = useLocation();
   const page = pageOf(pathname);
   const modelName = useModelName();
-  const nested = page === MODEL_DETAIL;
+  const parent = page === MODEL_DETAIL ? MODELS : page === ENGINE_MODELS ? ENGINES : null;
   return (
     <ol className="m-0 flex min-w-0 list-none items-center gap-2 p-0 font-medium text-fg-2">
       <li className="flex flex-none items-center gap-2">
         <Icon icon={page.icon} />
-        {nested ? (
-          <Link to={MODELS.path} className="rounded-sm hover:text-fg max-[639px]:sr-only">
-            {dynamic(MODELS.title)}
+        {parent !== null ? (
+          <Link to={parent.path} className="rounded-sm hover:text-fg max-[639px]:sr-only">
+            {dynamic(parent.title)}
           </Link>
         ) : null}
       </li>
-      {nested ? (
+      {parent !== null ? (
         <li aria-hidden="true" className="flex-none text-fg-3 max-[639px]:hidden">
           {SLASH_SEPARATOR}
         </li>
       ) : null}
       <li aria-current="page" className="min-w-0 truncate font-medium text-fg">
-        {nested ? modelName : dynamic(page.title)}
+        {page === MODEL_DETAIL ? modelName : dynamic(page.title)}
       </li>
     </ol>
   );

@@ -37,6 +37,8 @@ export const hf = {
     failedNone: 'The token was not saved. Details are in the logs.',
   },
   searching: 'Searching Hugging Face',
+  addExistingFile: 'Add existing file',
+  catalogUnavailable: 'The catalog file is unavailable: {file}',
   cancelled: 'The search was cancelled.',
   idle: {
     title: 'Nothing searched yet',
