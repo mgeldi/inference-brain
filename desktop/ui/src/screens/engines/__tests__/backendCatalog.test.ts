@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { releaseChoices, releaseDefaults } from '../../huggingface/releaseModels';
 import { backendCatalog } from '../backendCatalog';
 
 describe('the model catalog of each installed engine', () => {
@@ -10,6 +11,28 @@ describe('the model catalog of each installed engine', () => {
     expect(list.find((entry) => entry.label.startsWith('ERNIE'))?.provenance).toBe('community');
     expect(list.some((entry) => entry.label === 'Hy4-Flash' && entry.quant === 'NVFP4')).toBe(true);
     expect(list.every((entry) => entry.target.file.endsWith('.basalt'))).toBe(true);
+  });
+
+  it('offers the published Inkling packs from both Basalt entry points with pack-specific settings', () => {
+    for (const os of ['linux', 'windows']) {
+      const list = backendCatalog('basalt', os);
+      const choices = releaseChoices(os, 'basalt');
+      for (const [repo, filename, version, provenance, kv] of [
+        ['jesdga/Inkling-2-Mini-Basalt', 'Inkling-2-Mini-NVFP4-MX8.basalt', '0.5.6', 'upstream-default', 'fp8'],
+        ['ykarout/Inkling-2-Mini-Uncensored-Basalt', 'Inkling-2-Mini-Uncensored-NVFP4-MX8-DFlash2.basalt', '0.6.0', 'community', 'int8'],
+        ['nathaninline/Inkling-2-Mini-NVFP4-Basalt', 'Inkling-2-Mini-NVFP4.basalt', '0.6.0', 'community', 'fp8'],
+      ] as const) {
+        const entries = list.filter((entry) => entry.target.repo === repo && entry.target.file === filename);
+        expect(entries).toHaveLength(1);
+        expect(entries[0]?.provenance).toBe(provenance);
+        const choice = choices.find((item) => item.repo === repo && item.file === filename);
+        expect(choice?.compatibleSince).toBe(version);
+        expect(entries[0]?.target.release).toEqual(choice);
+        expect(releaseDefaults('basalt', repo.toLowerCase(), filename)).toMatchObject({
+          context: 8192, fields: { kv, args: ['--kv', kv, '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
+        });
+      }
+    }
   });
 
   it('uses the same artifact with the engine chosen by the user', () => {

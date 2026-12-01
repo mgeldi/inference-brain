@@ -192,6 +192,7 @@ export const hf = {
   },
   download: {
     what: 'Contacts huggingface.co. Added once the checksum matches.',
+    basaltVersion: 'Listed as compatible with Basalt {version} or later.',
     strataInklingSetup: 'First use with managed Strata also downloads the Inkling text engine (444–663 MB) and tokenizer data (26 MB).',
     strataUnknown: 'Hugging Face states no architecture for this model. Whether Strata runs it shows only once the file is here; if not, it is not added and can be used with llama.cpp.',
     button: 'Download',

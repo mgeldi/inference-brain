@@ -473,10 +473,14 @@ fn a_maker_record_that_lists_an_engine_its_source_does_not_name_says_so_in_its_n
 }
 
 #[test]
-fn an_engine_record_says_the_feature_is_experimental_because_the_page_repeats_it() {
+fn an_engine_extension_says_the_feature_is_experimental_because_the_page_repeats_it() {
     let mut seen = 0;
     for family in table().families() {
-        for record in family.reach.iter().filter(|r| r.basis == Basis::Engine) {
+        for record in family
+            .reach
+            .iter()
+            .filter(|r| r.basis == Basis::Engine && r.method == Method::Yarn)
+        {
             seen += 1;
             assert!(
                 record

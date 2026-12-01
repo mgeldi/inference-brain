@@ -561,6 +561,13 @@ Inkling 2 Mini, Gemma 4 and ERNIE-5.5-Flash Preview. The three Gemma IT packs (1
 The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
 [Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/index.md)
 
+The official Inkling 2 Mini MX8 pack runs on Basalt 0.5.6 and later. The Uncensored MX8 pack
+by ykarout includes a DFlash2 drafter and requires 0.6.0 or later. The latter file declares
+1,048,576 positions. Basalt's Inkling guide gives a default of 8,192 and describes how KV memory
+grows as the prompt fills. The configured window and the prompt that fits on a particular GPU
+are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/inkling2.md#memory)
+and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
+
 Basalt 0.6 uses `--max-context` as the per-request limit, including with several slots.
 Its default `--kv-pool` uses shared KV memory for a model that supports it (Inkling 2 Mini).
 `--no-kv-pool` allocates a full context for each slot. An explicit split or replicated typed
@@ -623,9 +630,9 @@ raises it), which is what a llama.cpp or Edge0 launch is given.
 Memory is judged as Strata's is, over the parts a row states (`launcher/fit/pack.rs`): the expert
 cache `--expert-cache auto` sizes, the KV cells `--kv-resident` keeps on the card, and the reserve.
 What the card does not hold of the experts goes to system RAM and falls back to a file mapping when
-the RAM is short, so nothing is refused for the RAM a row asks for. The pack's own parts are unknown
-here: `.basalt` is no GGUF and Inference Brain reads nothing inside it, so a Basalt row's verdict
-reads `unknown` and the model screen says as much. What the file cannot be asked about is judged
+the RAM is short, so nothing is refused for the RAM a row asks for. The editor reads the native context length from a v2 pack's metadata. A hardware-fit verdict
+also needs the memory sizes of the individual components. Where those are unknown, the model
+screen reports an unknown fit. What the file cannot be asked about is judged
 where the engine is installed instead: the recipe refuses a PC whose cards hold no NVIDIA card of
 compute capability 12.0 paired with an R580-or-newer driver. The managed Windows and Linux
 archives also require Blackwell for a peer GPU

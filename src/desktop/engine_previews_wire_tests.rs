@@ -87,7 +87,7 @@ fn rows() -> Vec<Row> {
             )],
         },
         Row {
-            // The one pack file of Basalt: nothing beside it, and no header this product reads.
+            // A Basalt row whose synthetic pack has no v2 metadata.
             kind: BackendKind::Basalt,
             file: "Basalt-27B.basalt",
             context: 8_192,
@@ -255,8 +255,7 @@ fn a_model_that_states_its_length_in_its_header_bounds_the_memory() {
     assert_eq!(ceiling(BackendKind::Vllm), 40_960);
     assert_eq!(ceiling(BackendKind::FreeToken), 40_960);
     assert_eq!(ceiling(BackendKind::Edge0), 262_144);
-    // A `.basalt` pack holds its own metadata in a form no code of ours reads: the page has no
-    // length the file states, only the row's, so the memory control is bounded by nothing.
+    // The synthetic Basalt artifact has no readable metadata, so its ceiling stays unknown.
     assert_eq!(ceiling(BackendKind::Basalt), Value::Null);
 }
 

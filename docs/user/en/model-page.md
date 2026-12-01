@@ -16,6 +16,8 @@ The model's name, its state ("Not loaded", or the state it runs in, "with … me
   when you changed something.
 - **Unload**: stops the model and frees the graphics card.
 
+For a recognized Basalt pack, the file card shows the compatible Basalt version from the catalog. The memory estimate describes whether the selected settings fit this PC.
+
 ## Memory (context)
 
 "Memory" is how much text the model keeps in view at once: the conversation and any files you send.
@@ -42,8 +44,9 @@ further where an extended memory is on offer (below): the GGUF of a llama.cpp, S
 model, the `config.json` of a vLLM or FreeToken folder, the skeleton of an Edge0 folder (262,144
 tokens for Edge0 145B, "256K", with nothing longer on offer); where the file states none,
 the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
-accepts. A `.basalt` file states none here: the app reads nothing inside it, so the slider has no
-length of the file to stop at. The slider shows tokens per request. In Basalt 0.6, 128K gives each request a limit of 131,072 tokens even when several requests run at once. Older Basalt versions divide the launch context across slots by default. The editor allows up to
+accepts. For Basalt v2 packs, the slider reads the context length from the pack itself. Inkling 2 Mini
+Uncensored offers **1M** (1,048,576 tokens) on its model page, including for previously added
+files. Selecting 1M uses the model's native context and needs no YaRN settings. The slider shows tokens per request. In Basalt 0.6, 128K gives each request a limit of 131,072 tokens even when several requests run at once. Older Basalt versions divide the launch context across slots by default. The editor allows up to
 1,048,576 tokens per request. The pack, its RoPE settings and available memory determine which
 length can run. A request longer than its slot allows receives HTTP 400 with the limit.
 A page of an engine that offers no memory setting would say "This engine does not offer

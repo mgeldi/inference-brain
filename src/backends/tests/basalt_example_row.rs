@@ -57,15 +57,18 @@ fn basalt_06_packs_render_their_native_cache_and_image_settings() {
     let mut config = parse_config(EXAMPLE).unwrap();
     config.settings.model_dir = root.join("models");
     isolate_cache_dirs(&mut config, &root);
-    for (key, image) in [
-        ("gemma4-12b", false),
-        ("gemma4-26b-a4b", true),
-        ("gemma4-31b", true),
-        ("ernie55-flash", false),
+    for (key, kv, image) in [
+        ("gemma4-12b", "fp8", false),
+        ("gemma4-26b-a4b", "fp8", true),
+        ("gemma4-31b", "fp8", true),
+        ("ernie55-flash", "fp8", false),
+        ("inkling2-mini-mx8", "fp8", true),
+        ("inkling2-mini-uncensored", "int8", true),
+        ("inkling2-mini-nvfp4", "fp8", true),
     ] {
         let command = build_command(&config, &request(key, "balanced", None, &[])).unwrap();
         assert_eq!(command.backend, crate::backend_kind::BackendKind::Basalt);
-        assert_eq!(last_stated_value(&command.args, "--kv"), Some("fp8"));
+        assert_eq!(last_stated_value(&command.args, "--kv"), Some(kv));
         assert_eq!(
             last_stated_value(&command.args, "--vision"),
             image.then_some("dynamic")

@@ -238,7 +238,9 @@ impl Row {
         let (mut catalog, _) = Catalog::read(source, model_key)?;
         let text = catalog.prepared_text()?;
         let baseline = preview_plan(&catalog.config, &catalog.row)?;
-        let facts = gguf_artifact(&baseline).and_then(|path| model_header::tensor_facts(&path));
+        let facts = gguf_artifact(&baseline)
+            .and_then(|path| model_header::tensor_facts(&path))
+            .or_else(|| model_header::basalt_facts(&baseline));
         Ok(Self {
             key: model_key.to_owned(),
             path: source.catalog().to_path_buf(),

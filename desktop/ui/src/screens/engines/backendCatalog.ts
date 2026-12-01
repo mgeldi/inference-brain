@@ -1,6 +1,7 @@
 // Model files described by the pinned engine releases. A target opens a verified Hub listing;
 // an existing setup pair identifies the preparation or whole-folder workflow where available.
 import { VLLM_RELEASES } from '../models/vllmReleases.ts';
+import { basaltInklingPacks } from '../huggingface/basaltInkling.ts';
 import { releaseChoices, type ReleaseChoice } from '../huggingface/releaseModels.ts';
 
 export type CatalogProvenance = 'upstream-default' | 'upstream-option' | 'community' | 'project';
@@ -66,8 +67,10 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
       files: [file('QUASAR NVFP4', 'Qwen3.8-27B-QUASAR-NVFP4.basalt', 'upstream-default', 'qwen38-27b-basalt')] },
     { label: 'Hy4-Flash', repo: 'jesdga/Hy4-flash-Basalt', source: basalt + '/docs/models/hy4-flash.md',
       files: [file('NVFP4', 'Hy4-flash-NVFP4.basalt', 'upstream-default')] },
-    { label: 'Inkling 2 Mini', repo: 'jesdga/Inkling-2-Mini-Basalt', source: basalt + '/docs/models/inkling2.md',
-      files: [file('NVFP4-MX8', 'Inkling-2-Mini-NVFP4-MX8.basalt', 'upstream-default')] },
+    ...basaltInklingPacks.map((pack) => ({
+      label: pack.label, repo: pack.repo, source: pack.source,
+      files: [file(pack.quant, pack.file, pack.provenance)],
+    })),
     { label: 'Gemma 4 12B IT', repo: 'jesdga/Gemma-4-Basalt', source: basalt + '/docs/models/gemma4.md',
       files: [file('FP8', 'Gemma-4-12B-it-F8.basalt', 'upstream-default')] },
     { label: 'Gemma 4 26B A4B IT', repo: 'jesdga/Gemma-4-Basalt', source: basalt + '/docs/models/gemma4.md',

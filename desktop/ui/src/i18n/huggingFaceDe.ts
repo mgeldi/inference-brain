@@ -192,6 +192,7 @@ export const hfDe: Catalog['hf'] = {
   },
   download: {
     what: 'Verbindet mit huggingface.co. Wird hinzugefügt, sobald die Prüfsumme stimmt.',
+    basaltVersion: 'Im Katalog als kompatibel mit Basalt ab {version} geführt.',
     strataInklingSetup: 'Beim ersten Hinzufügen lädt die verwaltete Strata-Installation zusätzlich die Inkling-Engine für Textchat (444–663 MB) und Tokenizer-Daten (26 MB).',
     strataUnknown: 'Hugging Face nennt für dieses Modell keine Architektur. Ob Strata es ausführen kann, zeigt erst die geladene Datei; sonst wird sie nicht hinzugefügt und lässt sich mit llama.cpp nutzen.',
     button: 'Herunterladen',

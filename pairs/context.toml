@@ -401,4 +401,26 @@ basis = "maker"
 source = "https://github.com/jesdga95/basalt/blob/v0.4.1/docs/models/qwen38-27b.md"
 quote = "Context: `--max-context`, default 8,192, up to the model's 262,144; past it with `--rope-scaling yarn --rope-scale F`"
 checked = "2026-11-18"
-note = "Read in the docs of the v0.4.1 release archive. The pack's architecture id is `qwen35` (the release's word for the dense Qwen3.5, 3.6 and 3.8 models); the row matches this family by its repository alone, and the pack states nothing a product header reads. Past 262,144 the release allows its own rope pair, and its precision document records a YaRN x2 passphrase run over 500,573 tokens but names no ceiling: no record with a maximum extends it on Basalt."
+note = "Read in the docs of the v0.4.1 release archive. The pack's architecture id is `qwen35` (the release's word for the dense Qwen3.5, 3.6 and 3.8 models); the v2 pack records the native length in its metadata. Past 262,144 the release allows its own rope pair, and its precision document records a YaRN x2 passphrase run over 500,573 tokens but names no ceiling: no record with a maximum extends it on Basalt."
+
+[[family]]
+id = "inkling-2-mini-basalt"
+label = "Inkling 2 Mini"
+trained_context = 1048576
+architecture = "inkling2"
+repos = [
+    "jesdga/Inkling-2-Mini-Basalt",
+    "ykarout/Inkling-2-Mini-Uncensored-Basalt",
+    "nathaninline/Inkling-2-Mini-NVFP4-Basalt",
+]
+names = ["Inkling 2 Mini", "Inkling 2 Mini Uncensored (DFlash 2)"]
+
+[[family.reach]]
+method = "native"
+max_context = 1048576
+engines = ["basalt"]
+basis = "engine"
+source = "https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/inkling2.md"
+quote = "Context: `--max-context` from 1,024 to 1,048,576, default 8,192."
+checked = "2026-12-01"
+note = "The engine documents this range for Inkling 2 Mini. The pack's own metadata must agree for a match, including for the Uncensored derivative."

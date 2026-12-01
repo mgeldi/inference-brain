@@ -1,11 +1,14 @@
 // Released chat models with a published artifact the engine can load. Selecting one opens the
 // live Hub listing, where the product reads the current file size, checksum, and licence.
+import { basaltInklingPacks } from './basaltInkling.ts';
 import type { ModelDraft, RuntimeRegistration } from '../../api/types';
 
 export interface ReleaseModel {
   readonly label: string;
   readonly repo: string;
   readonly file: string;
+  /** Earliest supported runtime recorded for this artifact. */
+  readonly compatibleSince?: string;
   readonly defaults?: Pick<ModelDraft, 'context' | 'fields'>;
 }
 
@@ -19,12 +22,12 @@ interface ReleaseGroup {
 }
 
 // These are the launch settings of the published Basalt packs in examples/basalt.models.toml.
-function basaltDefaults(vision: boolean): Pick<ModelDraft, 'context' | 'fields'> {
+function basaltDefaults(vision: boolean, kv = 'fp8'): Pick<ModelDraft, 'context' | 'fields'> {
   return {
     context: 8192,
     fields: {
-      kv: 'fp8',
-      args: vision ? ['--kv', 'fp8', '--vision', 'dynamic'] : ['--kv', 'fp8'],
+      kv,
+      args: vision ? ['--kv', kv, '--vision', 'dynamic'] : ['--kv', kv],
       capabilities: vision ? ['reasoning', 'vision'] : ['reasoning'],
     },
   };
@@ -34,6 +37,10 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
   {
     backend: 'basalt', name: 'Basalt', version: '0.6.0',
     models: [
+      ...basaltInklingPacks.map((pack) => ({
+        label: pack.label + ' · ' + pack.quant, repo: pack.repo, file: pack.file,
+        compatibleSince: pack.compatibleSince, defaults: basaltDefaults(true, pack.kv),
+      })),
       { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', defaults: basaltDefaults(false) },
       { label: 'Gemma 4 26B A4B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', defaults: basaltDefaults(true) },
       { label: 'Gemma 4 31B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-31B-it-NVFP4-F8.basalt', defaults: basaltDefaults(true) },
@@ -87,8 +94,6 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
 ];
 
 export interface ReleaseChoice extends ReleaseModel {
-  /** Earlier runtime qualified for this exact artifact. */
-  readonly compatibleSince?: string;
   readonly backend: string;
   readonly version: string;
   readonly group: string;
@@ -130,5 +135,5 @@ export function releaseRuntimes(runtimes: readonly RuntimeRegistration[], choice
 /** Apply a pack's settings only to the matching backend and published repository/file pair. */
 export function releaseDefaults(backend: string, repo: string | undefined, file: string) {
   const group = RELEASE_GROUPS.find((candidate) => candidate.backend === backend);
-  return group?.models.find((model) => model.repo === repo && model.file === file)?.defaults;
+  return group?.models.find((model) => model.repo.toLowerCase() === repo?.toLowerCase() && model.file === file)?.defaults;
 }

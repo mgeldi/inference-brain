@@ -134,7 +134,7 @@ pub(crate) const BASALT_ARTIFACTS: ArtifactArguments = ArtifactArguments {
 /// (`docs/configuration/index.md`, the `model` row), and no word of the pack names a per-layer
 /// embedding table, so `ple_io` is `None`.
 ///
-/// `.basalt` is no GGUF and its sections are not read by Inference Brain, so the parts of the file
+/// `.basalt` packs carry context metadata, but the weight sections are not weighed, so the parts
 /// are unknown and every row's verdict reads `unknown`, as for a row whose artifact the fit cannot
 /// weigh. The card the file cannot be asked about is refused by the install recipe
 /// (`product::recipes::basalt`), and this profile names its maker.
@@ -527,7 +527,7 @@ mod tests {
 
     /// The memory is the row's `context`, which the adapter writes as `--max-context`; the figure
     /// is bounded by the largest document (`docs/models/deepseek41.md`: "1,024 to 1,048,576"),
-    /// since a `.basalt` pack states its own maximum in a form nobody reads here.
+    /// the model page can narrow that range using the pack’s native context.
     #[test]
     fn the_memory_is_the_rows_context_within_the_largest_documented_ceiling() {
         let memory = knob("ceiling");

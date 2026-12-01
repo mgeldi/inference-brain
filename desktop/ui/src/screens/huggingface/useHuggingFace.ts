@@ -27,6 +27,7 @@ import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../
 import { folderSetupOf, setupUnderway } from '../../app/setupUnderway';
 import { folderOfferOf, runningFolderSetup } from './folder';
 import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { basaltPackRelease } from './basaltPackRelease';
 import { releaseRuntimes, type ReleaseChoice } from './releaseModels';
 import { useHubToken, type HubToken } from './useHubToken';
 
@@ -112,6 +113,7 @@ export interface HuggingFace {
   /** An engine is installed to register a file with. */
   readonly hasEngine: boolean;
   readonly missingRelease?: string | null;
+  readonly basaltVersion?: string | null;
   /** The selected release's engine or the wizard's engine. Without either, use a compatible installed runtime. */
   readonly engine: string | null;
   readonly run: Run | null;
@@ -159,7 +161,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   const product = useAppState((state) => state.product);
   const jobs = useAppState((state) => state.product?.jobs);
   const [query, setQuery] = useState('');
-  const [release, setRelease] = useState<ReleaseChoice | null>(null);
+  const [requestedRelease, setRelease] = useState<ReleaseChoice | null>(null);
   const [search, setSearch] = useState<SearchState>({ phase: 'idle' });
   /**
    * A cancel of the search that is in flight, held until its job is settled. The panel keeps its
@@ -205,7 +207,11 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
 
   const hits = search.phase === 'done' ? search.hits : null;
   const open = useMemo(() => (hits === null || openId === null ? null : repoOf(hits, openId)), [hits, openId]);
-  const engine = wizardEngine ?? release?.backend ?? null;
+  const engine = wizardEngine ?? requestedRelease?.backend ?? null;
+  const pack = useMemo(() => basaltPackRelease(open?.repo, chosen, engine, product?.hardware.os),
+    [open?.repo, chosen, engine, product?.hardware.os]);
+  const release = pack ?? requestedRelease;
+  const basaltVersion = pack?.compatibleSince ?? pack?.version ?? null;
   const runtimes = useMemo(() => release === null ? product?.runtimes ?? [] : releaseRuntimes(product?.runtimes ?? [], release), [product?.runtimes, release]);
   const hasEngine = chosen === null ? runtimes.length > 0 : runtimeOf(chosen, {
     runtimes, support: product?.support ?? [], engine,
@@ -458,8 +464,8 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
 
   // The person adds a file the library did not (or could not) add: the draft of `register_model`.
   const register = useCallback(
-    async (finished: Pick<DownloadResult, 'path' | 'repo'>): Promise<void> => {
-      const draft = registerDraft({ path: finished.path, file: run?.file ?? '', repo: finished.repo, runtimes, support: product?.support ?? [], taken, engine });
+    async (finished: Pick<DownloadResult, 'path' | 'repo' | 'file'>): Promise<void> => {
+      const draft = registerDraft({ path: finished.path, file: finished.file, repo: finished.repo, runtimes, support: product?.support ?? [], taken, engine });
       if (draft === null) {
         say({ phase: 'failed', words: '' });
         return;
@@ -475,7 +481,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
       say({ phase: 'added', key: draft.key, name: draft.display_name });
       onAdded?.({ key: draft.key, name: draft.display_name });
     },
-    [product, runtimes, run?.file, taken, runAction, say, onAdded, engine, catalogTarget],
+    [product, runtimes, taken, runAction, say, onAdded, engine, catalogTarget],
   );
 
   // A verified file ends the job with the row the library added, or with the words why it did not (a
@@ -511,7 +517,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
 
   const addExisting = useCallback(
     (path: string): void => {
-      if (run !== null) void register({ path, repo: run.repo });
+      if (run !== null) void register({ path, repo: run.repo, file: run.file });
     },
     [run, register],
   );
@@ -548,7 +554,8 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     largeConfirmed,
     confirmLarge: setLargeConfirmed,
     hasEngine,
-    missingRelease: hasEngine ? null : release?.group ?? null,
+    missingRelease: hasEngine ? null : basaltVersion === null ? release?.group ?? null : 'Basalt ' + basaltVersion,
+    basaltVersion,
     engine,
     run,
     active,

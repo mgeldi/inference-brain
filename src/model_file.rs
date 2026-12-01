@@ -18,6 +18,7 @@
 //!
 //! A leaf of the layer graph (L0): it names no other module of the crate.
 
+pub(crate) mod basalt;
 pub(crate) mod chat_template;
 pub(crate) mod directory_weights;
 pub(crate) mod gguf;

@@ -107,6 +107,18 @@
     {
       "prefix": "https://github.com/Edge0-AI/Edge0/blob/v0.3.1/docs/models/edge0-145b.md",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
+    },
+    {
+      "prefix": "https://huggingface.co/jesdga/Inkling-2-Mini-Basalt/blob/9a5ef396a53796613dac88d671324d4d987e349c/README.md",
+      "reason": "Pinned Inkling model card opened by the catalog source link"
+    },
+    {
+      "prefix": "https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt/blob/520be7e287f52ca33282d540cd667fffeb16003f/README.md",
+      "reason": "Pinned Inkling model card opened by the catalog source link"
+    },
+    {
+      "prefix": "https://huggingface.co/nathaninline/Inkling-2-Mini-NVFP4-Basalt/blob/362d4b0db92b8f934cf0d0e317f4cb2180c035f2/README.md",
+      "reason": "Pinned Inkling model card opened by the catalog source link"
     }
   ],
   "forbiddenStrings": [

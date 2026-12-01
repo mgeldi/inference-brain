@@ -7,7 +7,8 @@
 // rule and the size rules are the library's (`src/product/service/hf/`) and it enforces them again
 // whatever the window does; the window only says them first, in words, and does not offer a
 // download it knows will be refused.
-import { releaseDefaults } from './releaseModels';
+import { releaseDefaults, releaseRuntimes } from './releaseModels';
+import { basaltPackRelease } from './basaltPackRelease';
 import strataInklingPins from '../../../../../assets/strata-inkling-models.txt?raw';
 import freeTokenArchitectures from '../../../../../assets/freetoken-gguf-architectures.txt?raw';
 import type { FolderFit, HubFile, ModelFolder, RepoHit, SearchHits } from '../../api/huggingface';
@@ -348,6 +349,12 @@ export interface AddInput {
   readonly taken: ReadonlySet<string>;
 }
 
+// A resumed download can register without the search panel or its filtered list of runtimes.
+function artifactRuntimes(input: AddInput | RegisterInput): readonly RuntimeRegistration[] {
+  const pack = basaltPackRelease(input.repo, input.file ?? null, input.engine ?? null, undefined);
+  return pack === null ? input.runtimes : releaseRuntimes(input.runtimes, pack);
+}
+
 /**
  * The row a download asks the library to add once the file is in place (`DownloadAdd`): the file's own
  * name, an engine that reads it, the default memory, and a key no row has now. `null` when no engine is
@@ -355,7 +362,7 @@ export interface AddInput {
  */
 export function addDraft(input: AddInput): DownloadAdd | null {
   const name = nameFrom(input.file);
-  const runtimeId = runtimeOf(input.file, input);
+  const runtimeId = runtimeOf(input.file, { ...input, runtimes: artifactRuntimes(input) });
   const draft = draftOf({ path: input.file, name, runtimeId, context: DEFAULT_CONTEXT }, input.runtimes, input.taken);
   if (draft === null) return null;
   const defaults = releaseDefaults(draft.backend, input.repo, input.file);
@@ -365,7 +372,7 @@ export function addDraft(input: AddInput): DownloadAdd | null {
 /** The draft of `register_model` for a downloaded file: its own name, this repository, in place. */
 export function registerDraft(input: RegisterInput): ModelDraft | null {
   const name = nameFrom(input.path);
-  const runtimeId = runtimeOf(input.path, input);
+  const runtimeId = runtimeOf(input.path, { ...input, runtimes: artifactRuntimes(input) });
   const form = { path: input.path, name, runtimeId, context: DEFAULT_CONTEXT };
   const draft = draftOf(form, input.runtimes, input.taken);
   return draft === null ? null : { ...draft, model_ref: input.repo, ...releaseDefaults(draft.backend, input.repo, input.file ?? '') };

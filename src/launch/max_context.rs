@@ -56,6 +56,22 @@ pub(crate) struct RopeWords<'a> {
 /// scaling that is not `none`. `None` for a file that states no length, for an artifact that is
 /// not a GGUF, and for a launch the caller read no file for.
 pub(crate) fn of_plan(plan: &LaunchPlan, facts: &GgufFacts) -> Option<ModelCeiling> {
+    // Basalt accepts the raw YaRN pair for the two Qwen3.8 architectures. A saved
+    // profile with it can still select its extended context after reading the native pack.
+    if plan.built().backend == crate::backend_kind::BackendKind::Basalt
+        && matches!(facts.architecture.as_deref(), Some("qwen35" | "qwen4exp"))
+    {
+        let args = &plan.command().args;
+        let scaling = crate::args::last_stated_value(args, "--rope-scaling");
+        return of_words(
+            RopeWords {
+                scaling: scaling.filter(|value| *value == "yarn"),
+                scale: crate::args::last_stated_value(args, "--rope-scale"),
+                ..RopeWords::default()
+            },
+            facts,
+        );
+    }
     let stated = |field: &str| plan.command_states(Knob::Rope, field);
     of_words(
         RopeWords {

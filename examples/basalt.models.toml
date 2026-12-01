@@ -133,3 +133,54 @@ backend_kind = "basalt"
 backend_runtime = "basalt"
 hint = "Basalt 0.6.0 release pack."
 args = ["--kv", "fp8"]
+
+[[models]]
+key = "inkling2-mini-mx8"
+model_ref = "jesdga/Inkling-2-Mini-Basalt"
+display_name = "Inkling 2 Mini NVFP4-MX8"
+file = "Inkling-2-Mini-NVFP4-MX8.basalt"
+alias = "inkling2-mini-mx8"
+hint = "Upstream MX8 pack for Basalt 0.5.6 or later."
+purpose = "general"
+context = 8192
+quant = "NVFP4-MX8"
+kv = "fp8"
+capabilities = ["reasoning", "vision"]
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+args = ["--kv", "fp8", "--vision", "dynamic"]
+
+[[models]]
+key = "inkling2-mini-uncensored"
+model_ref = "ykarout/Inkling-2-Mini-Uncensored-Basalt"
+display_name = "Inkling 2 Mini Uncensored NVFP4-MX8 DFlash 2"
+file = "Inkling-2-Mini-Uncensored-NVFP4-MX8-DFlash2.basalt"
+alias = "inkling2-mini-uncensored"
+hint = "Community MX8 pack with an embedded DFlash 2 drafter for Basalt 0.6.0 or later."
+purpose = "general"
+context = 8192
+quant = "NVFP4-MX8"
+kv = "int8"
+capabilities = ["reasoning", "vision"]
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+args = ["--kv", "int8", "--vision", "dynamic"]
+
+[[models]]
+key = "inkling2-mini-nvfp4"
+model_ref = "nathaninline/Inkling-2-Mini-NVFP4-Basalt"
+display_name = "Inkling 2 Mini NVFP4"
+file = "Inkling-2-Mini-NVFP4.basalt"
+alias = "inkling2-mini-nvfp4"
+hint = "Community pack with all routed experts in NVFP4."
+purpose = "general"
+context = 8192
+quant = "NVFP4"
+kv = "fp8"
+capabilities = ["reasoning", "vision"]
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+args = ["--kv", "fp8", "--vision", "dynamic"]

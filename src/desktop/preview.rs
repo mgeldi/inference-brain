@@ -924,7 +924,7 @@ struct Built<'a> {
     /// is the file's bounded key/value table (and the tensor names only for a launch that asks for
     /// an MTP head).
     facts: Option<GgufFacts>,
-    /// The header of a model folder (`config.json`, the skeleton of an Edge0 folder) when the
+    /// The header of a model folder or native pack when the
     /// launch names no GGUF: the length the model was trained at, and nothing the estimate reads.
     header: Option<GgufFacts>,
     stated: Stated,
@@ -1063,8 +1063,15 @@ pub fn profile_preview_edited(
     let before = preview_plan(&catalog.config, &catalog.row).ok();
     let mut plan = preview_plan(&after, row)?;
     let facts = plan.judge_and_read_model_file();
-    // A model folder states its length in its own header, which sizes no cache here.
-    let header = facts.is_none().then(|| read_metadata(&plan)).flatten();
+    // Model folders and native Basalt packs also state a length in their own metadata.
+    let header = facts
+        .is_none()
+        .then(|| {
+            super::model_header::basalt_facts(&plan)
+                .map(|facts| (*facts).clone())
+                .or_else(|| read_metadata(&plan))
+        })
+        .flatten();
     let stated = Stated::of(&after, row)?;
     let projector = preview_reader::counted(reader, &plan);
     Ok(assemble(&Built {

@@ -18,6 +18,8 @@ Gedächtnis“) und:
   **Speichern und starten**, wenn etwas geändert wurde.
 - **Entladen**: stoppt das Modell und gibt die Grafikkarte frei.
 
+Bei einem erkannten Basalt-Pack zeigt die Dateikarte die kompatible Basalt-Version aus dem Katalog. Die Speicherschätzung gibt an, ob die gewählten Einstellungen auf diesen PC passen.
+
 ## Gedächtnis (Kontext)
 
 Das „Gedächtnis“ ist, wie viel Text das Modell auf einmal im Blick hat: das Gespräch plus Dateien.
@@ -47,9 +49,9 @@ Modells selbst nennt, oder weiter, wo ein erweitertes Gedächtnis angeboten wird
 GGUF-Datei eines Modells von llama.cpp, Strata oder PolyStrata, die `config.json` eines Ordners für
 vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens bei Edge0 145B, „256K“, ohne
 dass etwas Längeres angeboten wird). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
-**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Eine `.basalt`-Datei nennt
-hier keine Länge: Aus ihr liest die App nichts, darum hat der Regler keine Länge der Datei, bei der er
-endet. Der Regler zeigt Tokens pro Anfrage. Unter Basalt 0.6 gilt die gewählte Grenze für jede einzelne Anfrage. Bei 128K sind das auch für mehrere gleichzeitige Anfragen jeweils 131.072 Tokens. Ältere Basalt-Versionen teilen den Startwert standardmäßig auf die Slots auf. Im Editor sind bis zu 1.048.576 Tokens
+**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Bei Basalt-v2-Packs liest die App die Kontextlänge direkt aus der Datei. Für Inkling 2 Mini
+Uncensored bietet der Regler **1M** (1.048.576 Tokens) auch dann an, wenn du das Pack bereits
+hinzugefügt hast. Diese Stufe nutzt den nativen Kontext ohne YaRN. Der Regler zeigt Tokens pro Anfrage. Unter Basalt 0.6 gilt die gewählte Grenze für jede einzelne Anfrage. Bei 128K sind das auch für mehrere gleichzeitige Anfragen jeweils 131.072 Tokens. Ältere Basalt-Versionen teilen den Startwert standardmäßig auf die Slots auf. Im Editor sind bis zu 1.048.576 Tokens
 pro Anfrage einstellbar. Welche Länge tatsächlich läuft, hängt vom Pack, seinen RoPE-Einstellungen
 und dem verfügbaren Speicher ab. Überschreitet eine Anfrage ihr Slotlimit, antwortet die Engine mit HTTP 400 und nennt
 das Limit. Bietet eine Engine das

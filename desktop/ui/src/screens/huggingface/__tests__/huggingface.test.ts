@@ -6,6 +6,7 @@ import { loadScenario } from '../../../api/fixtureData';
 import { CORRUPT_REPO, GATED_REPO, HubFixture, NO_LICENCE_REPO, searchHits, type HubHost } from '../../../api/fixtureHuggingFace';
 import { createI18n } from '../../../i18n';
 import {
+  addDraft,
   blockOf,
   cardOfFile,
   endingOf,
@@ -74,6 +75,27 @@ function job(change: Partial<JobSnapshot>): JobSnapshot {
     ...change,
   };
 }
+
+describe('a Basalt pack opened directly from the Hub', () => {
+  it('requires the DFlash 2 reader for both download and registration retry', async () => {
+    const template = must((await machine()).runtimes[0]);
+    const old = { ...template, id: 'older', backend: 'basalt', version: '0.5.6' };
+    const compatible = { ...old, id: 'current', version: '0.6.0' };
+    const input = {
+      repo: 'ykarout/Inkling-2-Mini-Uncensored-Basalt',
+      file: 'Inkling-2-Mini-Uncensored-NVFP4-MX8-DFlash2.basalt',
+      support: [{ backend: 'basalt', model_formats: ['basalt_pack'] }],
+      taken: new Set<string>(),
+      runtimes: [old],
+    };
+    expect(addDraft(input)).toBeNull();
+    expect(registerDraft({ ...input, path: '/models/local-copy.basalt' })).toBeNull();
+    expect(addDraft({ ...input, runtimes: [old, compatible] })?.runtime_id).toBe('current');
+    expect(addDraft({ ...input, repo: input.repo.toLowerCase(), runtimes: [compatible] })?.fields).toMatchObject({ kv: 'int8' });
+    expect(addDraft({ ...input, repo: 'somebody/another-pack' })?.runtime_id).toBe('older');
+    expect(addDraft({ ...input, file: 'another-pack.basalt' })?.runtime_id).toBe('older');
+  });
+});
 
 describe('Strata native model selection', () => {
   it('accepts the released Strata Mini files by checksum and keeps Inkling Small available on llama.cpp alone', async () => {

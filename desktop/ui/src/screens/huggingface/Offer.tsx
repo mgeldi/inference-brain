@@ -49,6 +49,7 @@ export function OfferSummary({ hf, id }: { readonly hf: HuggingFace; readonly id
         {warn ? <Icon icon={TriangleAlert} size={14} className="mt-0.5 text-warn" /> : null}
         <span className="min-w-0">{reason ?? (offer.large ? t('hf.large.warning') : unknown ? t('hf.download.strataUnknown') : t('hf.download.what'))}</span>
       </p>
+      {reason === null && hf.basaltVersion != null ? <p className="m-0 text-xs text-fg-2">{t('hf.download.basaltVersion', { version: hf.basaltVersion })}</p> : null}
       {reason === null && offer.inkling ? <p className="m-0 text-xs text-fg-2">{t('hf.download.strataInklingSetup')}</p> : null}
       {reason === null && offer.large ? (
         <Checkbox

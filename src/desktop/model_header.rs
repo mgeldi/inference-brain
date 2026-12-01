@@ -146,3 +146,15 @@ pub(crate) fn tensor_facts(path: &Path) -> Option<Arc<GgufFacts>> {
         file_facts::read_artifact_at(path, Want::TensorWeights)
     })
 }
+
+/// Context metadata of a native Basalt pack, shared by the main preview and option prices.
+pub(super) fn basalt_facts(plan: &crate::launch::plan::LaunchPlan) -> Option<Arc<GgufFacts>> {
+    if plan.built().backend != crate::backend_kind::BackendKind::Basalt {
+        return None;
+    }
+    let path = Path::new(plan.facts().model_artifact.as_deref()?);
+    if !path.extension()?.eq_ignore_ascii_case("basalt") || !path.is_file() {
+        return None;
+    }
+    MEMO.facts_of(path, crate::model_file::basalt::facts_of)
+}
