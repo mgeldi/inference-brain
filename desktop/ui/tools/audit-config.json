@@ -65,7 +65,7 @@
       "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
     },
     {
-      "prefix": "https://github.com/jesdga95/basalt/blob/v0.6.0",
+      "prefix": "https://github.com/jesdga95/basalt/blob/v0.6.2",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {

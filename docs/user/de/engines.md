@@ -158,7 +158,7 @@ und unter Windows die zugehörige Beta-Version. Unter Linux benötigt FreeToken 
 3.13 und vLLM Python 3.11 bis 3.14. Eine vorhandene Installation behält ihre Version, bis du
 „Aktualisieren“ drückst. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
-Basalt installiert die App in der Version 0.6.0, unter Linux wie unter Windows, aus dem Archiv der
+Basalt installiert die App in der Version 0.6.2, unter Linux wie unter Windows, aus dem Archiv der
 Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC. Das Archiv enthält weder eine
 Python-Umgebung noch CUDA-Bibliotheken, deshalb bringt die Installation das Python mit, unter dem
 der Server läuft, seinen PDF-Leser und die CUDA-13-Laufzeitbibliotheken: unter Windows die DLLs neben

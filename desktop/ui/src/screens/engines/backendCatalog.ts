@@ -32,9 +32,10 @@ interface ModelFiles {
   readonly windowsOnly?: boolean;
   readonly route?: BackendCatalogEntry['route'];
   readonly windowsSource?: string;
+  readonly compatibleSince?: string;
 }
 
-const basalt = 'https://github.com/jesdga95/basalt/blob/v0.6.0';
+const basalt = 'https://github.com/jesdga95/basalt/blob/v0.6.2';
 const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.23/docs/MODELS.md';
 const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.6';
 const ninfer = 'https://github.com/Neroued/ninfer/blob/22c225b6017d228ed21c9bf1464d3d9ff24b46de/README.md#get-weights';
@@ -54,18 +55,20 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
   ],
   basalt: [
     {
-      label: 'Qwen3.8 Flash-Next', repo: 'jesdga/Qwen3.8-Flash-Next-Basalt', source: basalt + '/docs/models/qwen38-flash-next.md',
+      label: 'Qwen3.8 Flash-Next', repo: 'jesdga/Qwen3.8-Flash-Next-Basalt', source: basalt + '/docs/models/qwen38-flash-next.md', compatibleSince: '0.6.0',
       files: [
         file('NVFP4-DQ6_K', 'Qwen3.8-FN-NVFP4-DQ6_K.basalt', 'upstream-default', 'qwen38-flash-next-basalt'),
         ...['NVFP4-DQ8', 'Q8_0', 'UD-IQ1_M', 'UD-IQ1_S', 'UD-IQ2_XS', 'UD-IQ3_XXS', 'UD-IQ4_XS', 'UD-Q4_K_XL', 'UD-Q5_K_XL', 'UD-Q6_K_XL']
           .map((q) => file(q, `Qwen3.8-FN-${q}.basalt`)),
       ],
     },
-    { label: 'DeepSeek V4.1 Flash 1017', repo: 'jesdga/DeepSeek-V4.1-Flash-1017-Basalt', source: basalt + '/docs/models/deepseek41.md',
+    { label: 'DeepSeek V4.1 Flash 1017', repo: 'jesdga/DeepSeek-V4.1-Flash-1017-Basalt', source: basalt + '/docs/models/deepseek41.md', compatibleSince: '0.6.0',
       files: ['UD-IQ1_M', 'UD-IQ2_XXS', 'NVFP4'].map((q, index) => file(q, `DeepSeek-V4.1-Flash-1017-${q}.basalt`, index === 0 ? 'upstream-default' : 'upstream-option')) },
+    { label: 'Qwen3.6-35B-A3B', repo: 'jesdga/Qwen3.6-35B-A3B-Basalt', source: basalt + '/docs/models/qwen36-35b-a3b.md',
+      files: [file('NVFP4', 'Qwen3.6-35B-A3B-NVFP4.basalt', 'upstream-default')] },
     { label: 'Qwen3.8 27B', repo: 'jesdga/Qwen3.8-27B-Basalt', source: basalt + '/docs/models/qwen38-27b.md',
       files: [file('QUASAR NVFP4', 'Qwen3.8-27B-QUASAR-NVFP4.basalt', 'upstream-default', 'qwen38-27b-basalt')] },
-    { label: 'Hy4-Flash', repo: 'jesdga/Hy4-flash-Basalt', source: basalt + '/docs/models/hy4-flash.md',
+    { label: 'Hy4-Flash', repo: 'jesdga/Hy4-flash-Basalt', source: basalt + '/docs/models/hy4-flash.md', compatibleSince: '0.6.0',
       files: [file('NVFP4', 'Hy4-flash-NVFP4.basalt', 'upstream-default')] },
     ...basaltInklingPacks.map((pack) => ({
       label: pack.label, repo: pack.repo, source: pack.source,
@@ -238,7 +241,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
 };
 
 const versions: Readonly<Record<string, readonly [string, string, string?]>> = {
-  basalt: ['Basalt', '0.6.0'], strata: ['Strata', '0.1.69', '0.1.70'],
+  basalt: ['Basalt', '0.6.2'], strata: ['Strata', '0.1.69', '0.1.70'],
   polystrata: ['PolyStrata', '0.2.20-poly.6'], ninfer: ['NInfer', '22c225b', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
   vllm: ['vLLM', '0.34.0'], freetoken: ['FreeToken', '0.2.3', '0.2.3+g5d1655d72'], 'llama-cpp': ['llama.cpp', 'b12774'],
 };
@@ -274,6 +277,7 @@ export function backendCatalog(backend: string, os: string | undefined): Backend
       ...(artifact.pairId === undefined ? {} : { pairId: artifact.pairId }),
       target: { repo: model.repo, file: artifact.file, release: releases.find((r) => r.repo === model.repo && r.file === artifact.file)
         ?? { backend, group: name + ' ' + version, version, label: model.label, repo: model.repo, file: artifact.file,
+          ...(model.compatibleSince ? { compatibleSince: model.compatibleSince } : {}),
           ...(artifact.pairId && qualifiedPairs[artifact.pairId] ? { compatibleSince: qualifiedPairs[artifact.pairId] } : {}) } },
     })),
   );

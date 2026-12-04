@@ -150,7 +150,7 @@ FreeToken uses version 0.2.3 on Linux and the matching Windows beta build. On Li
 needs Python 3.10 to 3.13 and vLLM needs Python 3.11 to 3.14. An existing installation keeps
 its version until you press "Update". Use "Roll back" to return to the previous build.
 
-Basalt's version 0.6.0 is the one the app installs, on Linux and on Windows, from the release
+Basalt's version 0.6.2 is the one the app installs, on Linux and on Windows, from the release
 archive of its makers; it is never built on this PC. The archive holds neither a Python
 environment nor CUDA libraries, so the install brings the Python the server runs under, its PDF reader,
 and the CUDA 13 runtime libraries: the DLLs beside the program on Windows, and on Linux the three

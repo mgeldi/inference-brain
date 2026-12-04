@@ -1215,18 +1215,19 @@ lets the start go on. See the [upstream cache contract](https://github.com/Flash
 
 ## Basalt on Linux and Windows with an NVIDIA Blackwell card
 
-The installer pins **Basalt 0.6.0** on Linux and Windows x86-64 and downloads the release
+The installer pins **Basalt 0.6.2** on Linux and Windows x86-64 and downloads the release
 archive, the Python interpreter, the CUDA 13 runtime libraries and the PDF reader. Both
-Basalt archives were checked against the release digests.
-[Basalt 0.6.0 release and assets](https://github.com/jesdga95/basalt/releases/tag/v0.6.0)
+Basalt archives were checked against the release digests. The Linux archive requires glibc 2.38
+and libstdc++ with `GLIBCXX_3.4.32` or later.
+[Basalt 0.6.2 release and assets](https://github.com/jesdga95/basalt/releases/tag/v0.6.2)
 
 | System | Artifact | SHA-256 | Download |
 | --- | --- | --- | ---: |
-| Linux x86-64 | `basalt-v0.6.0-linux-x64.tar.gz` | `e80111049e09a9598959f0e51eb3096f06a4944ad5f1de6c90763b96478917fb` | 77,114,009 B |
+| Linux x86-64 | `basalt-v0.6.2-linux-x64.tar.gz` | `38bf309e4285b467b678baa8163281decb8a411e3da6b33e52019fc113e40af6` | 97,057,844 B |
 | Linux x86-64 | NVIDIA CUDA runtime wheel `nvidia_cuda_runtime-13.5.37` | `df2b79a8852f10d1fef8c848489c49eebb5754051bf870202a862831412b179d` | 2,504,024 B |
 | Linux x86-64 | NVIDIA cuBLAS wheel `nvidia_cublas-13.5.1.27` | `db3a1f0c8bc24945a4d195ba199d83f27e650ffdfc0c32e6b8362c314f14d553` | 407,748,877 B |
 | Linux x86-64 | Strata Control 0.1.70, only `python/` | [Linux Control digest](#strata-on-linux-with-an-nvidia-card) | 94,828,716 B |
-| Windows x64 | `basalt-v0.6.0-windows-x64.zip` | `73fdf4115fc74a3271b5afbc4b29b84c2455e414db86bd04ea22c175702641d3` | 75,080,191 B |
+| Windows x64 | `basalt-v0.6.2-windows-x64.zip` | `e45980cdf510930a87d23b555529834fd3aaebc4120b9d1661c141bb91742dc7` | 94,944,908 B |
 | Windows x64 | CUDA 13.5 runtime DLLs | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` | 426,314,199 B |
 | Windows x64 | Strata Control 0.1.70, only `python/` | [Windows Control digest](#strata-on-windows-with-an-nvidia-card) | 68,055,221 B |
 | Both | `pypdf-7.0.1-py3-none-any.whl` | `6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b` | 416,136 B |
@@ -1259,7 +1260,7 @@ were built with that option disabled. For CUDA 13.0.2, upstream specifies Linux 
 driver's first two components against 580.95 on Linux and 580.0 on Windows. The compatible
 GPU and driver must belong to the same card. A confirmed GPU mismatch disables install and
 adoption in Engines. Unknown hardware and older drivers have separate errors.
-[Basalt platform requirements](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/platforms.md)
+[Basalt platform requirements](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/platforms.md)
 
 **The CUDA 13 runtime libraries.** `bin/basalt` is linked against `libcudart.so.13`, `libcublas.so.13`
 and `libcublasLt.so.13` on Linux and against the three DLLs on Windows. On Windows the plan unpacks

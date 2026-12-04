@@ -521,7 +521,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("strata", Some("0.1.69".to_owned())),
             ("polystrata", Some("0.2.20-poly.6".to_owned())),
             ("edge0", Some("0.3.2".to_owned())),
-            ("basalt", Some("0.6.0".to_owned())),
+            ("basalt", Some("0.6.2".to_owned())),
         ]
     );
     assert_eq!(
@@ -534,7 +534,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("strata", Some("0.1.70".to_owned())),
             ("polystrata", Some("0.2.20-poly.6".to_owned())),
             ("edge0", Some("0.3.1".to_owned())),
-            ("basalt", Some("0.6.0".to_owned())),
+            ("basalt", Some("0.6.2".to_owned())),
         ]
     );
     assert!(

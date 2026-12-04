@@ -548,24 +548,24 @@ owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0
 
 ### Basalt models
 
-A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.6.0
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.6.2
 and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
 the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
 chat template and weights, plus any drafter and vision projector the pack was built with.
 The server reads them from the file. Upstream provides an offline converter for v1 packs.
-[Basalt 0.6.0 file format](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/model-file.md)
+[Basalt 0.6.2 file format](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/model-file.md)
 
 The measured pairs use Qwen3.8 packs. The release also reads DeepSeek-V4.1-Flash, Hy4-flash,
-Inkling 2 Mini, Gemma 4 and ERNIE-5.5-Flash Preview. The three Gemma IT packs (12B, 26B A4B and
+Inkling 2 Mini, Gemma 4, ERNIE-5.5-Flash Preview, Qwen3.6-35B-A3B and GLM-5.3-Flash. The three Gemma IT packs (12B, 26B A4B and
 31B) and ERNIE have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
 The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
-[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/index.md)
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/models/index.md)
 
 The official Inkling 2 Mini MX8 pack runs on Basalt 0.5.6 and later. The Uncensored MX8 pack
 by ykarout includes a DFlash2 drafter and requires 0.6.0 or later. The latter file declares
 1,048,576 positions. Basalt's Inkling guide gives a default of 8,192 and describes how KV memory
 grows as the prompt fills. The configured window and the prompt that fits on a particular GPU
-are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/inkling2.md#memory)
+are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/models/inkling2.md#memory)
 and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
 
 Basalt 0.6 uses `--max-context` as the per-request limit, including with several slots.
@@ -1912,7 +1912,7 @@ the same kind the engine with the better place in the engine ranking stays.
   0.2.0, and the two Basalt packs on Linux with Basalt 0.4.1). The Basalt measurements cover one cold
   decode run per pack at almost empty context on an RTX 5090 with 91 GiB of RAM, at 232 tokens/s
   for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12774`, Strata 0.1.69 on Linux and 0.1.70 on Windows, Edge0
-  0.3.2 on Linux and 0.3.1 on Windows and Basalt 0.6.0. The ranking shows when a measurement was taken on another build.
+  0.3.2 on Linux and 0.3.1 on Windows and Basalt 0.6.2. The ranking shows when a measurement was taken on another build.
   **A pack of an engine's own format is never
   estimated**: it states neither the bytes a token reads nor a cache, so its speed is a measurement
   of a rig of this PC's class or nothing, and a pack placed on a PC no figure speaks for is listed

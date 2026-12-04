@@ -122,14 +122,14 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     let urls = parts(&plan);
     assert_eq!(
         urls[0],
-        "https://github.com/jesdga95/basalt/releases/download/v0.6.0/basalt-v0.6.0-linux-x64.tar.gz",
+        "https://github.com/jesdga95/basalt/releases/download/v0.6.2/basalt-v0.6.2-linux-x64.tar.gz",
         "the release the brief pins"
     );
-    let release = part(&plan, "basalt-v0.6.0-linux-x64.tar.gz");
-    assert_eq!(release.bytes, Some(77_114_009));
+    let release = part(&plan, "basalt-v0.6.2-linux-x64.tar.gz");
+    assert_eq!(release.bytes, Some(97_057_844));
     assert_eq!(
         release.sha256,
-        "e80111049e09a9598959f0e51eb3096f06a4944ad5f1de6c90763b96478917fb"
+        "38bf309e4285b467b678baa8163281decb8a411e3da6b33e52019fc113e40af6"
     );
     assert_eq!(
         urls.len(),
@@ -174,7 +174,7 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     );
     assert!(
         plan.known_download_bytes
-            .is_some_and(|bytes| bytes > 77_114_009 + 20_000_000),
+            .is_some_and(|bytes| bytes > 97_057_844 + 20_000_000),
         "{} bytes",
         plan.known_download_bytes.unwrap_or_default()
     );
@@ -336,12 +336,12 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
     let release = &parts[0];
     assert_eq!(
         release.url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.6.0/basalt-v0.6.0-windows-x64.zip"
+        "https://github.com/jesdga95/basalt/releases/download/v0.6.2/basalt-v0.6.2-windows-x64.zip"
     );
-    assert_eq!(release.bytes, Some(75_080_191));
+    assert_eq!(release.bytes, Some(94_944_908));
     assert_eq!(
         release.sha256,
-        "73fdf4115fc74a3271b5afbc4b29b84c2455e414db86bd04ea22c175702641d3"
+        "e45980cdf510930a87d23b555529834fd3aaebc4120b9d1661c141bb91742dc7"
     );
     let beside_the_program = parts
         .iter()

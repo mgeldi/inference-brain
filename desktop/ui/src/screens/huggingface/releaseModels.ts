@@ -35,16 +35,17 @@ function basaltDefaults(vision: boolean, kv = 'fp8'): Pick<ModelDraft, 'context'
 
 export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
   {
-    backend: 'basalt', name: 'Basalt', version: '0.6.0',
+    backend: 'basalt', name: 'Basalt', version: '0.6.2',
     models: [
       ...basaltInklingPacks.map((pack) => ({
         label: pack.label + ' · ' + pack.quant, repo: pack.repo, file: pack.file,
         compatibleSince: pack.compatibleSince, defaults: basaltDefaults(true, pack.kv),
       })),
-      { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', defaults: basaltDefaults(false) },
-      { label: 'Gemma 4 26B A4B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', defaults: basaltDefaults(true) },
-      { label: 'Gemma 4 31B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-31B-it-NVFP4-F8.basalt', defaults: basaltDefaults(true) },
-      { label: 'ERNIE 5.5 Flash Preview · MXFP4', repo: 'florian862-art/ERNIE-5.5-Flash-Preview-Basalt', file: 'ERNIE-5.5-Flash-Preview-MXFP4.basalt', defaults: basaltDefaults(false) },
+      { label: 'Qwen3.6-35B-A3B · NVFP4', repo: 'jesdga/Qwen3.6-35B-A3B-Basalt', file: 'Qwen3.6-35B-A3B-NVFP4.basalt', compatibleSince: '0.6.1', defaults: basaltDefaults(true, 'int8') },
+      { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(false) },
+      { label: 'Gemma 4 26B A4B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(true) },
+      { label: 'Gemma 4 31B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-31B-it-NVFP4-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(true) },
+      { label: 'ERNIE 5.5 Flash Preview · MXFP4', repo: 'florian862-art/ERNIE-5.5-Flash-Preview-Basalt', file: 'ERNIE-5.5-Flash-Preview-MXFP4.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(false) },
     ],
   },
   {
