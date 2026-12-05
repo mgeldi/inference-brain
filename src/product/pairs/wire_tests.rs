@@ -396,11 +396,13 @@ fn the_document_states_the_shapes_the_window_reads() {
         json!({ "bytes": 668_227_264_u64, "on": false, "here": false, "cost": { "kind": "disk_short" } })
     );
     // A pair that reads no images states none.
-    assert!(
-        wire["card24"]["lists"][0]["alternatives"][1]
-            .get("vision")
-            .is_none()
-    );
+    let text_only = wire["card24"]["lists"][0]["alternatives"]
+        .as_array()
+        .expect("alternatives")
+        .iter()
+        .find(|pair| pair["id"] == "gpt-oss-20b")
+        .expect("a text-only alternative");
+    assert!(text_only.get("vision").is_none());
     assert_eq!(top["reference_mbit"], 100);
     // An absent optional is a null, and a flag that is off is not written.
     assert_eq!(top["already_here"], Value::Null);

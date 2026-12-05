@@ -568,7 +568,10 @@ impl RepoInfo {
     fn folder_files(&self) -> Vec<HubFile> {
         self.siblings
             .iter()
-            .filter(|sibling| is_folder_file(&sibling.rfilename))
+            .filter(|sibling| {
+                is_folder_file(&sibling.rfilename)
+                    || sibling.rfilename == crate::backends::strata_qwen4::MTP_FILE
+            })
             .filter_map(Sibling::as_hub_file)
             .collect()
     }
@@ -736,7 +739,11 @@ fn role_of(name: &str) -> FileRole {
 /// `tokenizer`.
 fn is_helper(lower: &str) -> bool {
     let file = lower.rsplit('/').next().unwrap_or(lower);
-    file.starts_with("dspark-")
+    file.ends_with("-lora.gguf")
+        || file == "adapter_model.gguf"
+        || file.starts_with("qwen4-35b-a3b-ple-")
+        || file.starts_with("ple-qwen4-")
+        || file.starts_with("dspark-")
         || file.starts_with("dflash2-")
         || file_words(lower).any(|word| is_draft_word(word) || word == "tokenizer")
 }

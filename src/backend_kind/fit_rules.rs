@@ -146,9 +146,11 @@ pub(crate) struct ShareRule {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct StreamRule {
     /// The knob fields that move weights off the card or size a cache on it: an offload
-    /// strategy, a cache of expert slots, a memory ratio, the PLE backend. Stated, the row is
+    /// strategy, a cache of expert slots or a memory ratio. Stated, the row is
     /// placed by a rule nobody has sourced: `unknown`.
     pub(crate) placement: &'static [KnobField],
+    /// The PLE table can be priced separately for an artifact with a known table layout.
+    pub(crate) ple_backend: KnobField,
     /// Options no source documents for this engine (`--device`): stated, the launch's placement
     /// is unreadable.
     pub(crate) unsourced: &'static [&'static str],
@@ -340,7 +342,7 @@ const SHARE_VLLM: ShareRule = ShareRule {
     ],
 };
 
-/// FreeToken (0.2.3 knob table): `--gpu <index>` selects the device; the knob rows
+/// FreeToken (0.2.4 knob table): `--gpu <index>` selects the device; the knob rows
 /// `--moe-strategy auto|fused|offload|cpu|hybrid`, `--moe-cache-size` ("expert slots in GPU
 /// memory"), `--memory-ratio` and `--ple-backend pinned|disk` move weights off the card or size
 /// what stays there, and no source here says by how much. `--device` is in no knob table, no
@@ -350,8 +352,8 @@ const STREAM_FREETOKEN: StreamRule = StreamRule {
         KnobField::new(Knob::Placement, "moe_strategy"),
         KnobField::new(Knob::Placement, "moe_cache_size"),
         KnobField::new(Knob::Placement, "memory_ratio"),
-        KnobField::new(Knob::Placement, "ple_backend"),
     ],
+    ple_backend: KnobField::new(Knob::Placement, "ple_backend"),
     unsourced: &["--device"],
 };
 

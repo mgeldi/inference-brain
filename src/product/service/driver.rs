@@ -83,8 +83,11 @@ impl ProductService {
     /// and the memory (context) it asks.
     pub(crate) fn resolve_pair(&self, request: &PairSetupRequest) -> Result<Resolved, SetupError> {
         let offers = self.inner.rankings.offers(&self.inner.paths.root);
-        let engines = engines_of(&self.ranked_snapshot());
-        validate_setup(request, &offers, &engines)
+        let snapshot = self.ranked_snapshot();
+        let engines = engines_of(&snapshot);
+        let mut resolved = validate_setup(request, &offers, &engines)?;
+        resolved.select_companions(&snapshot.hardware);
+        Ok(resolved)
     }
 
     /// Registers the model file the setup found in the models folder as a row that replaces none: the

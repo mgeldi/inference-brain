@@ -61,7 +61,7 @@ describe('the intro of the side panel of an engine that is not installed', () =>
   });
 
   it('says it beside an engine of the person’s own as well', async () => {
-    const row = { ...(await missing('ninfer', 'linux')), beside: true, pinned: '22c225b' };
+    const row = { ...(await missing('ninfer', 'linux')), beside: true, pinned: '22fefbb' };
     expect(panel(row, 'en')).toContain('Beside your own');
     expect(panel(row, 'en')).toContain('downloads the source of the tested version, builds it on this PC and looks after it');
     expect(panel(row, 'de')).toContain('lädt den Quellcode der getesteten Version herunter, baut ihn auf diesem PC und kümmert sich um sie');

@@ -416,3 +416,22 @@ fn a_download_that_leaves_less_than_the_margin_is_short_of_disk() {
     // Nothing to download never fills a disk.
     assert!(!judge::disk_short(0, Some(0)));
 }
+
+#[test]
+fn qwen4_maps_the_ple_in_system_memory_on_both_gpu_placements() {
+    let q4 = shipped_offer("qwen4-35b-a3b-q4-k-m");
+    let q8 = shipped_offer("qwen4-35b-a3b-q8-0");
+    let table = q4.header.table_bytes.expect("the PLE");
+    for (offer, card) in [(q4, 32), (q8, 48)] {
+        let placed = judge::place(offer, &pools(Some(card), 32)).expect("the layers fit");
+        assert_eq!(placed.kind, PlacementKind::Card);
+        assert_eq!(placed.ram_mib, Some(table.div_ceil(MIB)));
+        assert_eq!(judge::place(offer, &pools(Some(card), 8)), None);
+    }
+    let split = judge::place(q4, &pools(Some(12), 64)).expect("the experts fit in RAM");
+    assert_eq!(split.kind, PlacementKind::ExpertsInMemory);
+    assert_eq!(
+        split.ram_mib,
+        Some(q4.expert_bytes().expect("routed experts") / MIB + table.div_ceil(MIB))
+    );
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { releaseChoices, releaseDefaults } from '../../huggingface/releaseModels';
-import { backendCatalog } from '../backendCatalog';
+import { backendCatalog, preferredQuant } from '../backendCatalog';
 
 describe('the model catalog of each installed engine', () => {
   it('keeps the maker’s defaults distinct from alternatives and community packs', () => {
@@ -35,6 +35,24 @@ describe('the model catalog of each installed engine', () => {
     }
   });
 
+  it('routes native Qwen4 packs through their complete setup and scopes each published format', () => {
+    const choices = (backend: string, os = 'linux') => backendCatalog(backend, os)
+      .filter((entry) => entry.label === 'Qwen4-35B-A3B');
+    expect(choices('strata').map(({ quant, route, pairId }) => [quant, route, pairId])).toEqual([
+      ['Compact', 'pair', 'qwen4-strata-compact'], ['Balanced', 'pair', 'qwen4-strata-balanced'],
+      ['Ultra', 'pair', 'qwen4-strata-ultra'],
+    ]);
+    expect(choices('llama-cpp').map((entry) => entry.quant)).toEqual(['Q4_K_M', 'Q8_0']);
+    expect(choices('polystrata').filter((entry) => entry.provenance === 'upstream-default')
+      .map((entry) => entry.quant)).toEqual(['UD-Q4_K_XL']);
+    const tiers = choices('polystrata');
+    expect([16, 20, 24, 32, 64].map((gb) => preferredQuant(tiers, gb * 1e9)?.quant))
+      .toEqual(['UD-IQ2_XS', 'UD-Q2_K_XL', 'UD-Q3_K_XL', 'UD-Q4_K_XL', 'UD-Q4_K_XL']);
+    expect(choices('ninfer', 'windows')).toHaveLength(0);
+    expect(choices('ninfer')[0]?.target.release.defaults?.context).toBe(262144);
+    for (const backend of ['vllm', 'basalt', 'edge0']) expect(choices(backend)).toHaveLength(0);
+  });
+
   it('uses the same artifact with the engine chosen by the user', () => {
     const path = 'Inkling-2-Mini-UD-Q4_K_XL.gguf';
     for (const backend of ['llama-cpp', 'strata', 'polystrata']) {
@@ -45,6 +63,15 @@ describe('the model catalog of each installed engine', () => {
     const strata = backendCatalog('strata', 'linux');
     expect(strata.find((entry) => entry.quant === 'SQ-20 v2')?.provenance).toBe('upstream-default');
     expect(strata.some((entry) => entry.label === 'Qwen3.8 Flash-Next' && entry.quant === 'UD-IQ1_S')).toBe(false);
+  });
+
+  it('keeps pre-Qwen4 Strata files available on each previous managed engine', () => {
+    for (const [os, previous] of [['linux', '0.1.69'], ['windows', '0.1.70']] as const) {
+      const entries = backendCatalog('strata', os);
+      expect(entries.find((entry) => entry.quant === 'SQ-20 v2')?.target.release.compatibleSince).toBe(previous);
+      expect(entries.find((entry) => entry.label === 'Qwen3.8 Flash-Next Coder')?.target.release.compatibleSince).toBe(previous);
+      expect(entries.find((entry) => entry.label === 'Qwen4-35B-A3B')?.target.release.compatibleSince).toBe('0.1.73');
+    }
   });
 
   it('offers only working setup routes on the selected platform', () => {

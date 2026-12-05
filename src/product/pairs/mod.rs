@@ -61,6 +61,7 @@ mod reach;
 mod setup;
 mod shipped;
 mod speed;
+pub(crate) mod strata_ple;
 mod types;
 mod upgrade;
 mod usage;
@@ -280,10 +281,12 @@ fn recommend_on(
     let machine = Machine::of(&snapshot.hardware);
     let loaded = library.read(&snapshot.paths.root.join(DATA_DIR));
     let engines = engines_of(snapshot);
-    let offers = shipped::candidates()
+    let selected: Vec<_> = shipped::candidates()
         .iter()
         .chain(&loaded.offers)
-        .collect::<Vec<&Offer>>();
+        .map(|offer| strata_ple::for_machine(offer, &machine))
+        .collect();
+    let offers: Vec<&Offer> = selected.iter().map(AsRef::as_ref).collect();
     let mut evidence = recipes
         .read(&snapshot.paths.root.join(RECIPES_DIR))
         .evidence;

@@ -55,7 +55,8 @@ pub(crate) const KV_WINDOW_TOKENS: u32 = 32_768;
 /// the first family, in the file's order, that the first of these keys names and whose guards
 /// hold: the row's repository is one of its `repos`; else a base model the file names
 /// (`general.base_model.<n>.repo_url`) is; else a name (`general.base_model.<n>.name`,
-/// `general.name`) is one of its `names`. The guards: the file's `context_length` is the length
+/// `general.name`) is one of its `names`; else the Qwen4 35B-A3B tokenizer and decoder geometry
+/// identify that family. The guards: the file's `context_length` is the length
 /// the family's files state, and the architecture agrees when both say one.
 /// `general.architecture` alone never matches.
 pub(crate) fn family_of<'t>(
@@ -78,7 +79,8 @@ pub(crate) fn family_of<'t>(
             .chain(facts.name.iter())
             .any(|name| listed(&family.names, name))
     };
-    let keys: [&dyn Fn(&Family) -> bool; 3] = [&by_repo, &by_base, &by_name];
+    let by_geometry = |family: &Family| family.id == "qwen4-35b-a3b" && facts.is_qwen4_35b_a3b();
+    let keys: [&dyn Fn(&Family) -> bool; 4] = [&by_repo, &by_base, &by_name, &by_geometry];
     keys.iter().find_map(|key| {
         table
             .families()

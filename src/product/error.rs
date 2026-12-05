@@ -283,7 +283,7 @@ pub enum ProductError {
     #[error(
         "Strata cannot run this model ({}): {}; add the file to llama.cpp, which reads GGUF files as they are",
         if architecture.is_empty() { "its architecture is not stated" } else { architecture.as_str() },
-        if *reason == "own_path" { "Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet" } else { "this Strata integration supports Inkling 2 Mini and Qwen3.8 Flash Next models" }
+        if *reason == "own_path" { "Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet" } else if *reason == "qwen4_gguf" { "choose a native Qwen4 Compact, Balanced or Ultra .strata pack in the model library" } else { "this Strata integration supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models" }
     )]
     StrataCannotRun {
         reason: &'static str,

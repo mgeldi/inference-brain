@@ -310,27 +310,27 @@ pub(super) const IDENTITY_GOLDENS: &[(&str, IdentityGolden)] = &[
     (
         "polystrata defaults",
         IdentityGolden {
-            cache_identity: "91eed64009d7dea0",
-            profile_id: "11373978678567c92d2e6b5ca75be925",
+            cache_identity: "fc8455f38006cafd",
+            profile_id: "50572eb9e4d411bb4d3973570f4dfb86",
             profile_label: "polystrata · ctx 131072",
             params: r#"{"context":"131072"}"#,
             parallel_slots: None,
             slot_context: None,
             offloads_weights: false,
-            script_digest: Some("3847a4f4eb1334fb"),
+            script_digest: Some("8dd683d0ec29968c"),
         },
     ),
     (
         "polystrata options at every level",
         IdentityGolden {
-            cache_identity: "8fd22cfa6650991b",
-            profile_id: "f76eb3f5215deb9b0a92c98f7fe07e4e",
+            cache_identity: "eb40781349f75315",
+            profile_id: "c4031231099d73c4a544ae2b910846f5",
             profile_label: "polystrata · ctx 131072",
             params: r#"{"context":"131072","threads":"8","temperature":"0.5"}"#,
             parallel_slots: None,
             slot_context: None,
             offloads_weights: false,
-            script_digest: Some("3847a4f4eb1334fb"),
+            script_digest: Some("8dd683d0ec29968c"),
         },
     ),
 ];
@@ -473,18 +473,17 @@ fn adapter_script_digests_of_strata_and_polystrata_are_pinned() {
     assert_eq!(scripted, 5, "three Strata and two PolyStrata commands");
 }
 
-/// T-029 changes the Strata adapter and no PolyStrata argument: the PolyStrata goldens are the
-/// values taken before it, written out here so that re-pinning the table cannot move them.
+/// The Qwen4-aware embedded PolyStrata adapter has its own cache and history identities.
 #[test]
-fn polystrata_goldens_are_unchanged_by_t029() {
+fn polystrata_goldens_pin_the_qwen4_aware_adapter() {
     let before = [
         (
             "polystrata defaults",
-            ("91eed64009d7dea0", "11373978678567c92d2e6b5ca75be925"),
+            ("fc8455f38006cafd", "50572eb9e4d411bb4d3973570f4dfb86"),
         ),
         (
             "polystrata options at every level",
-            ("8fd22cfa6650991b", "f76eb3f5215deb9b0a92c98f7fe07e4e"),
+            ("eb40781349f75315", "c4031231099d73c4a544ae2b910846f5"),
         ),
     ];
     for (name, (cache_identity, profile_id)) in before {
@@ -494,6 +493,6 @@ fn polystrata_goldens_are_unchanged_by_t029() {
             .unwrap();
         assert_eq!(golden.cache_identity, cache_identity, "{name}");
         assert_eq!(golden.profile_id, profile_id, "{name}");
-        assert_eq!(golden.script_digest, Some("3847a4f4eb1334fb"), "{name}");
+        assert_eq!(golden.script_digest, Some("8dd683d0ec29968c"), "{name}");
     }
 }

@@ -545,6 +545,21 @@ fn a_repository_of_draft_models_alone_offers_them_as_models() {
 }
 
 #[test]
+fn a_community_lora_and_its_merged_model_are_distinct_downloads() {
+    let files = listing(&json!({ "siblings": [
+        sibling("lora/Custom-LoRA.gguf", 1), sibling("Custom-LoRA-Merged-Q4_K_M.gguf", 100),
+    ]}));
+    assert_eq!(
+        files.file("lora/Custom-LoRA.gguf").unwrap().role,
+        FileRole::Helper
+    );
+    assert_eq!(
+        files.file("Custom-LoRA-Merged-Q4_K_M.gguf").unwrap().role,
+        FileRole::Model
+    );
+}
+
+#[test]
 fn an_eagle_head_is_a_helper_and_never_a_quant_of_the_model() {
     // Ggml-org/gpt-oss-20b-GGUF lists two EAGLE3 draft heads beside the model, and the
     // picker offered them as "Q8_0" and "BF16" versions of gpt-oss 20B.

@@ -133,9 +133,26 @@ fn a_backend_catalog_registration_shares_the_weights_and_removal_preserves_them(
             &job,
         )
         .unwrap();
+    let refusal = service
+        .run_action(
+            ProductAction::RegisterBackendModel {
+                reviewed_shards: vec!["0".repeat(64)],
+                draft: draft("wrong-release", "freetoken", file.clone()),
+            },
+            &job,
+        )
+        .expect_err("weights with a different digest cannot reuse this release");
+    assert!(matches!(
+        refusal,
+        ProductError::HuggingFace(hf::HfError::ExistingFileDiffers { .. })
+    ));
+    let digest = crate::product::archive::digest_of(std::fs::File::open(&file).unwrap(), || false)
+        .unwrap()
+        .unwrap();
     service
         .run_action(
             ProductAction::RegisterBackendModel {
+                reviewed_shards: vec![digest],
                 draft: draft("second", "freetoken", file.clone()),
             },
             &job,
@@ -144,6 +161,7 @@ fn a_backend_catalog_registration_shares_the_weights_and_removal_preserves_them(
     let refusal = service
         .run_action(
             ProductAction::RegisterBackendModel {
+                reviewed_shards: Vec::new(),
                 draft: draft("another", "freetoken", file.clone()),
             },
             &job,

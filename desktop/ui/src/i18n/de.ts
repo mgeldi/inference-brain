@@ -294,7 +294,7 @@ export const de: Catalog = {
       folderIncomplete: 'Startet so nicht: kein vollständiger Modellordner für {engine}',
       folderMissing: 'Startet so nicht: Im Modellordner für {engine} fehlt {member}',
       freetokenArchitecture: 'FreeToken kann die GGUF-Architektur {architecture} nicht lesen.',
-      strataCannotRun: 'Startet nicht: Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture})',
+      strataCannotRun: 'Startet nicht: Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture})',
       strataOwnPath: 'Startet nicht: Strata führt Qwen3.6-35B-A3B nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet',
       withWays: '{reason}. {ways}',
       remote: 'Läuft auf einem anderen Rechner',
@@ -510,14 +510,16 @@ export const de: Catalog = {
       folderGguf: 'Dieser Ordner enthält die GGUF-Modelldatei „{file}“, die die gewählte Engine nicht lesen kann. Jetzt ist die Datei mit einer Engine für GGUF-Dateien gewählt: Noch einmal „Modell hinzufügen“ drücken, um sie hinzuzufügen.',
       unsound: {
         empty: 'Diese Datei ist leer. Sie ist kein Modell. Es wurde nichts hinzugefügt.',
+        adapter_only: 'Diese GGUF-Datei enthält einen Adapter. Wähle die vollständigen Modellgewichte aus, um das Modell hinzuzufügen.',
         not_gguf: 'Diese Datei ist kein GGUF-Modell, sie heißt nur so. Es wurde nichts hinzugefügt.',
         unreadable: 'Diese GGUF-Datei ist beschädigt: Ihr Kopf lässt sich nicht lesen. Es wurde nichts hinzugefügt.',
         truncated: 'Diese GGUF-Datei ist unvollständig: Sie endet vor ihren Daten. Bitte erneut herunterladen oder kopieren. Es wurde nichts hinzugefügt.',
       },
       openCard: 'Diese Karte öffnen',
       strata: {
+        qwen4_gguf: 'Wähle llama.cpp für eine einzelne Qwen4-GGUF-Datei. Strata unterstützt zweiteilige Qwen4-GGUFs mit separater PLE-Datei sowie die nativen Pakete Compact, Balanced und Ultra.',
         own_path: 'Strata führt Qwen3.6-35B-A3B nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet. Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
-        architecture: 'Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture}). Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
+        architecture: 'Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture}). Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
       },
     },
   },
@@ -1355,8 +1357,8 @@ export const de: Catalog = {
       strataWindowsDriverOlder: 'Eine NVIDIA-Grafikkarte mit Treiber 576.02 oder neuer.',
       strataSystem:
         'Ein halbwegs aktuelles Linux, zum Beispiel Ubuntu 22.04 oder neuer. Das wird geprüft, bevor etwas heruntergeladen wird.',
-      strataDiskNewer: 'Etwa 1,2 GiB Speicherplatz nach der Installation, 1,7 GiB während der Installation.',
-      strataDiskOlder: 'Etwa 1,5 GiB Speicherplatz nach der Installation, 2,2 GiB während der Installation.',
+      strataDiskNewer: 'Etwa 1,2 GiB Speicherplatz nach der Installation, 1,8 GiB während der Installation.',
+      strataDiskOlder: 'Etwa 1,6 GiB Speicherplatz nach der Installation, 2,4 GiB während der Installation.',
       strataSelfContained:
         'Strata bringt sein eigenes Python mit. Es braucht keinen Compiler, kein CUDA-Toolkit und keine Administratorrechte, und es wird kein Modell heruntergeladen oder gestartet.',
       polystrataInstaller:

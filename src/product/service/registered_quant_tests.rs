@@ -167,3 +167,48 @@ fn registering_a_file_writes_its_quant_into_the_catalog_row() {
     assert!(catalog.contains("quant = \"Q5_K_M\""), "{catalog}");
     assert!(!catalog.contains("unspecified"), "{catalog}");
 }
+
+#[test]
+fn a_renamed_qwen4_derivative_keeps_its_identity_and_its_own_sampling() {
+    use crate::product::registered_reasoning::with_file_defaults;
+
+    let temp = TempDir::new("renamed-gguf");
+    let header = Gguf::new()
+        .string("general.architecture", "qwen4exp")
+        .string("tokenizer.ggml.pre", "qwen4")
+        .string(
+            "tokenizer.chat_template",
+            "{% if enable_thinking %}<think>{% endif %}",
+        )
+        .number("qwen4exp.embedding_length", 2048)
+        .number("qwen4exp.block_count", 41)
+        .number("qwen4exp.nextn_predict_layers", 1)
+        .number("qwen4exp.expert_count", 256);
+    let path = temp.write("custom-name.gguf", header.bytes());
+    let mut renamed = draft(path.clone(), json!({"args": ["--threads", "4"]}));
+    renamed.model_ref = Some("example-org/Custom-Finetune".to_owned());
+    let added = with_file_defaults(renamed.clone()).unwrap();
+    assert_eq!(added.model_ref, renamed.model_ref);
+    assert_eq!(added.fields["capabilities"], json!(["reasoning"]));
+    assert_eq!(
+        added.fields["args"],
+        json!(["--threads", "4", "--min-p", "0"])
+    );
+    for fields in [
+        json!({"args": ["--min-p=0.1"]}),
+        json!({"profile": {"sampling": {"min_p": "0.1"}}}),
+        json!({"profile": {"sampling": {"preset": "qwen-coding"}}}),
+    ] {
+        let added = with_file_defaults(draft(path.clone(), fields.clone())).unwrap();
+        assert_eq!(added.fields.get("args"), fields.get("args"));
+    }
+    let custom = header.entry("general.sampling.min_p", 6, 0.1_f32.to_le_bytes().to_vec());
+    let path = temp.write("publisher-default.gguf", custom.bytes());
+    assert!(
+        with_file_defaults(draft(path, json!({})))
+            .unwrap()
+            .fields
+            .get("args")
+            .is_none()
+    );
+}

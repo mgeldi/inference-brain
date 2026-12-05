@@ -115,6 +115,7 @@ fn weights_file() -> String {
 fn plain_offer(repo: &str, licence: &str, weights: &str) -> Offer {
     let name = repo.rsplit('/').next().unwrap_or(repo);
     Offer {
+        min_engine_version: None,
         id: name.to_ascii_lowercase(),
         label: name.to_owned(),
         summary: String::new(),

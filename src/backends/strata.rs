@@ -100,6 +100,11 @@ fn build_command(
     model: &ModelConfig,
     typed: &TypedRow,
 ) -> Result<LaunchCommand, LaunchError> {
+    if super::strata_qwen4::local_pack(&config.settings.model_dir.join(&model.file))
+        || super::strata_qwen4::gguf_row(&model.args)
+    {
+        return super::strata_qwen4::command(config, request, model, typed);
+    }
     if super::strata_inkling::row(&model.args) {
         return super::strata_inkling::command(config, request, model, typed);
     }
@@ -480,6 +485,158 @@ mod tests {
             assert_eq!(env[name], "1", "{name}");
         }
         assert_eq!(env["STRATA_PREFILL_AUTO_MAX"], "16384");
+    }
+
+    #[test]
+    fn qwen4_native_pack_launch_uses_its_shape_program_and_sibling_lookup_table() {
+        let mut f = Fixture::new();
+        let model = f.model_mut();
+        model.file = "Qwen4-35B-A3B-Compact.strata".into();
+        model.args.clear();
+        model.context = 131_072;
+        let c = build_command(&f.config, &f.request).unwrap();
+        let component = f
+            .root
+            .join("runtime")
+            .join(super::super::strata_qwen4::DIRECTORY);
+        for (flag, expected) in [
+            (
+                "--engine-exe",
+                super::super::strata_qwen4::program(&component),
+            ),
+            ("--tokenizer", component.join("tokenizer")),
+            (
+                "--ple-gguf",
+                f.root.join("models/Qwen4-35B-A3B-PLE-Q4.gguf"),
+            ),
+        ] {
+            assert!(
+                c.args
+                    .windows(2)
+                    .any(|p| p[0] == flag && Path::new(&p[1]) == expected),
+                "{flag}"
+            );
+        }
+        let table = "Qwen4-35B-A3B-PLE-Q8_0.gguf";
+        f.model_mut().args = vec!["--ple-file".into(), table.into()];
+        let with_table = build_command(&f.config, &f.request).unwrap();
+        assert!(
+            with_table
+                .args
+                .windows(2)
+                .any(|p| p[0] == "--ple-gguf"
+                    && Path::new(&p[1]) == f.root.join("models").join(table))
+        );
+        assert!(!c.args.iter().any(|arg| arg == "--pack"));
+        f.request.extra_args = vec!["--slots".into(), "2".into()];
+        assert!(build_command(&f.config, &f.request).is_err());
+    }
+
+    #[test]
+    fn qwen4_derivatives_render_their_published_work_directory_and_distinct_cache_identity() {
+        use crate::backends::builds::EngineBuilds;
+        use crate::launch::plan::{LaunchPlan, LaunchRole};
+        let mut f = Fixture::new();
+        f.model_mut().file = "fine-00001-of-00002.gguf".into();
+        f.model_mut().context = 1_048_576;
+        let mut previous = None;
+        for digest in ["1".repeat(64), "2".repeat(64)] {
+            let work = f
+                .root
+                .join("models/fine.prepared")
+                .join(format!("qwen4-0.1.75-{digest}"));
+            f.model_mut().args = vec![
+                super::super::strata_qwen4::GGUF_FLAG.into(),
+                work.display().to_string(),
+            ];
+            let plan = LaunchPlan::resolve(
+                &f.config,
+                &EngineBuilds::static_only(),
+                &f.request,
+                LaunchRole::Preview,
+            )
+            .unwrap();
+            let paths = [
+                ("--pack", work.join("pack")),
+                ("--qwen4-trunk", work.join("trunk.gguf")),
+                ("--expert-profile", work.join("expert-profile.bin")),
+                ("--ple-gguf", f.root.join("models/fine-00002-of-00002.gguf")),
+            ];
+            for (name, path) in paths {
+                assert!(
+                    plan.command()
+                        .args
+                        .windows(2)
+                        .any(|p| p[0] == name && Path::new(&p[1]) == path)
+                );
+            }
+            assert_ne!(previous.as_ref(), Some(&plan.cache_identity()));
+            previous = Some(plan.cache_identity());
+        }
+    }
+
+    #[test]
+    fn qwen4_plan_validates_native_artifacts_and_declines_disk_session_exports() {
+        use crate::backend_kind::capabilities::DISABLES_PROMPT_CACHE;
+        use crate::backends::builds::EngineBuilds;
+        use crate::launch::plan::{LaunchPlan, LaunchRole};
+        use crate::launch::projector::ProjectorBytes;
+        use crate::launcher::preflight::{MemoryFacts, PreflightVerdict};
+        let mut f = Fixture::new();
+        let qwen = super::super::strata_qwen4::DIRECTORY;
+        let name = "Qwen4-35B-A3B-Compact.strata";
+        let table = "Qwen4-35B-A3B-PLE-Q4.gguf";
+        f.model_mut().file = name.into();
+        f.model_mut().args = vec!["--ple-file".into(), table.into()];
+        f.model_mut().context = 524_288;
+        for file in [name, table, super::super::strata_qwen4::MTP_FILE] {
+            f.root.write(format!("models/{file}"), b"fixture");
+        }
+        let component = f.root.join("runtime").join(qwen);
+        for member in crate::backend_kind::artifacts::STRATA_TOKENIZER_FILES {
+            f.root
+                .write(component.join("tokenizer").join(member), b"fixture");
+        }
+        // Copying the harmless synthetic engine preserves its executable mode.
+        std::fs::copy(
+            f.root.join("runtime/engine/strata"),
+            super::super::strata_qwen4::program(&component),
+        )
+        .unwrap();
+        for role in [LaunchRole::Preview, LaunchRole::Primary] {
+            let plan =
+                LaunchPlan::resolve(&f.config, &EngineBuilds::static_only(), &f.request, role)
+                    .unwrap();
+            plan.check(&f.config).unwrap();
+            assert_eq!(plan.admission().hard_limit, Some(1));
+            assert!(plan.admission().disables.contains(&DISABLES_PROMPT_CACHE));
+            assert!(!plan.supports_conversations());
+            let memory = MemoryFacts {
+                vram_total_mib: Some(12_288),
+                vram_free_mib: Some(11_500),
+                ram_total_mib: Some(32_768),
+                ..Default::default()
+            };
+            assert_eq!(
+                plan.preflight(Some(11_489_329_152), ProjectorBytes::Absent, &memory)
+                    .verdict,
+                PreflightVerdict::Unknown
+            );
+        }
+        std::fs::remove_file(f.root.join("models").join(table)).unwrap();
+        let plan = LaunchPlan::resolve(
+            &f.config,
+            &EngineBuilds::static_only(),
+            &f.request,
+            LaunchRole::Primary,
+        )
+        .unwrap();
+        assert!(
+            plan.check(&f.config)
+                .unwrap_err()
+                .to_string()
+                .contains(table)
+        );
     }
 
     #[test]

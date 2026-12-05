@@ -1,7 +1,7 @@
 //! Native Strata on Windows: the pinned Control ZIP and CUDA engine archive, with the DLLs
 //! beside the engine. Validation checks only the runtime. Model preparation belongs to setup.
 
-use super::{Archive, IMPORT_LINE, RELEASE_TAG, WINDOWS_VERSION, part, variant_for};
+use super::{Archive, ENGINE_TAG, IMPORT_LINE, RELEASE_TAG, WINDOWS_VERSION, part, variant_for};
 use crate::product::DriverVersion;
 use crate::product::recipes::{PcFacts, RecipeError, StrataVariant, notes};
 use crate::product::types::{
@@ -11,21 +11,21 @@ use std::path::PathBuf;
 
 const CONTROL: Archive = Archive {
     tag: RELEASE_TAG,
-    name: "strata-control-0.1.70-windows-x86_64.zip",
-    sha256: "e820f85237464d8dcfbec3d65d39765a5b378a5f7de9067774c4d22781f6ed5a",
-    bytes: 68_055_221,
+    name: "strata-control-0.1.75.0-windows-x86_64.zip",
+    sha256: "5cb7fcb867f56db78270b020a4fb3d8930136a409e28a42063ba752b0f38fa52",
+    bytes: 63_507_393,
 };
 const CUDA13: Archive = Archive {
-    tag: RELEASE_TAG,
-    name: "strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz",
-    sha256: "b8a45d1c495af4ff37fe7a1db530646214ffee80a99145aefd856f2d9cfd6757",
-    bytes: 494_708_298,
+    tag: ENGINE_TAG,
+    name: "strata-engine-0.1.73-windows-x86_64-cuda-cuda13.tar.gz",
+    sha256: "565f9ef08481ea807edc19f9ea6f9b30356758089c0eb2bf6265e84c3379b186",
+    bytes: 513_439_435,
 };
 const CUDA12: Archive = Archive {
-    tag: RELEASE_TAG,
-    name: "strata-engine-0.1.70-windows-x86_64-cuda-cuda12.tar.gz",
-    sha256: "3219710d577bd8a5d7227be101c53b3b596f6aeb8eb97a8e52f56e350ece549d",
-    bytes: 754_380_159,
+    tag: ENGINE_TAG,
+    name: "strata-engine-0.1.73-windows-x86_64-cuda-cuda12.tar.gz",
+    sha256: "0283ac99a37ba8e8bae245d0a7a2934aac5358c604b42ef97fa8825261280944",
+    bytes: 754_508_931,
 };
 const CUDA12_DRIVER: DriverVersion = DriverVersion::new(576, 2);
 const PYTHON: &str = "python/python.exe";

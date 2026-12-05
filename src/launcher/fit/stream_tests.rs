@@ -244,3 +244,60 @@ fn a_freetoken_gpu_row_judged_on_a_machine_that_reports_less_verdicts_unknown() 
         "no card read: the block rule has no total to add to the host's memory"
     );
 }
+
+#[test]
+fn qwen_gguf_ple_stays_off_the_card_and_only_pinned_tables_need_host_ram() {
+    use crate::model_file::gguf::{self, Want};
+    use crate::testkit::Gguf;
+
+    let temp = TempDir::new("freetoken-qwen-ple");
+    let key = "freetoken-bare";
+    let paths = [
+        temp.write(
+            "custom-00001-of-00002.gguf",
+            Gguf::new()
+                .string("general.architecture", "qwen4exp")
+                .string("tokenizer.ggml.pre", "qwen4")
+                .number("qwen4exp.embedding_length", 2048)
+                .number("qwen4exp.expert_count", 256)
+                .number("qwen4exp.block_count", 40)
+                .tensor("blk.0.ffn_gate_exps.weight", &[1024], 1, 0)
+                .tensor("output.weight", &[20 * 1024 * MIB / 2], 1, 0)
+                .bytes(),
+        ),
+        temp.write(
+            "custom-00002-of-00002.gguf",
+            Gguf::new()
+                .tensor("per_layer_token_embd.weight", &[12 * 1024 * MIB / 2], 1, 0)
+                .bytes(),
+        ),
+    ];
+    let shards = paths.map(|path| gguf::read(&path, Want::TensorWeights).unwrap());
+    let weights = gguf::weights_of_shards(&shards).unwrap();
+    let mut machine = roomy();
+    machine.ram_total_mib = Some(8 * 1024);
+    for (policy, ram, verdict) in [
+        (None, 0, FitVerdict::Gpu),
+        (Some("disk"), 0, FitVerdict::Gpu),
+        (Some("pinned"), 12 * 1024, FitVerdict::DoesNotFit),
+    ] {
+        let args = policy.map(|word| ["--ple-backend", word]);
+        let config = catalog(
+            &temp,
+            key,
+            args.as_ref().map_or(&[], |args| args.as_slice()),
+        );
+        let facts = tests::facts(&tests::plan(&config, key), None, Some(weights));
+        let placed =
+            super::launch_figures(BackendKind::FreeToken, Some(weights.total()), false, &facts);
+        let split = placed.split.unwrap();
+        assert_eq!(
+            (split.weights_gpu_mib, split.weights_ram_mib),
+            (Some(20 * 1024), Some(ram))
+        );
+        assert_eq!(
+            super::rules::verdict(placed.rule.unwrap(), &split, &machine),
+            verdict
+        );
+    }
+}

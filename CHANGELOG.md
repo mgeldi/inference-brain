@@ -6,14 +6,17 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
+- Added Qwen4-35B-A3B setup recommendations for llama.cpp and Strata. The model
+  catalog also includes Qwen4 choices for PolyStrata, FreeToken and Linux NInfer.
+
 - **Models → Browse by engine** opens a catalog for one backend. It lists that engine’s model
   cards and lets you select a recommended pack or another supported quant. A file already
   used by another engine can be registered for this backend without downloading it again.
-- Engine installation and updates now offer llama.cpp b12774, Basalt 0.6.2,
-  PolyStrata 0.2.20-poly.6, vLLM 0.34.0 and FreeToken 0.2.3 (the Windows port is a beta).
-  Strata release 0.2.23 supplies Control 0.1.70 and the Qwen CUDA engine, version 0.1.69
-  on Linux and 0.1.70 on Windows. Edge0 uses 0.3.2 on Linux and 0.3.1 on Windows.
-  Linux NInfer builds revision `22c225b`. Windows NInfer uses port 0.9.1.
+- Engine installation and updates now offer llama.cpp b12977, Basalt 0.6.2,
+  PolyStrata 0.2.20-poly.10, vLLM 0.34.0 and FreeToken 0.2.4 (the Windows port is a beta).
+  Strata release 0.2.28 supplies Control 0.1.75.0, the base CUDA engine 0.1.73 and
+  the Qwen4 shape engine 0.1.74 on Linux and Windows. Edge0 uses 0.3.2 on Linux and 0.3.1 on Windows.
+  Linux NInfer builds revision `22fefbb`. Windows NInfer uses port 0.9.1.
 - **Models → Add model → Hugging Face** lists released chat models by engine. Choosing a model
   opens its repository and file for review before downloading. The Basalt choices include Qwen3.6-35B-A3B NVFP4,
   all three Gemma 4 IT packs and ERNIE 5.5 Flash Preview. vLLM can register a supported model by

@@ -301,7 +301,11 @@ impl RowView {
     /// Inkling uses a different native vision artifact from the Qwen GGUF projector.
     pub(crate) fn switch(&self) -> Option<VisionSwitch> {
         let kind = self.kind?;
-        if kind == BackendKind::Strata && crate::backends::strata_inkling::row(&self.args) {
+        if kind == BackendKind::Strata
+            && (crate::backends::strata_inkling::row(&self.args)
+                || crate::backends::strata_qwen4::local_pack(&self.file)
+                || crate::backends::strata_qwen4::gguf_row(&self.args))
+        {
             return Some(VisionSwitch::None);
         }
         Some(kind.capabilities().vision)

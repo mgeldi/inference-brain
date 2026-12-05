@@ -44,7 +44,7 @@ pub(crate) struct PythonLock {
     pub(crate) distribution: &'static str,
     /// The exact version of the distribution.
     pub(crate) version: &'static str,
-    /// The requirement the lock was resolved from (`freetoken[accel]==0.2.3`).
+    /// The requirement the lock was resolved from (`freetoken[accel]==0.2.4`).
     pub(crate) requirement: &'static str,
     /// The platform the lock is for (`linux-x86_64`).
     pub(crate) platform: &'static str,

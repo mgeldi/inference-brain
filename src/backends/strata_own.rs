@@ -64,6 +64,8 @@ pub(crate) struct PackForm {
 pub(crate) enum OwnRefusal {
     /// Qwen3.6-35B-A3B: upstream's own path, which this adapter does not build.
     OwnPath,
+    /// A Qwen4 GGUF needs the dedicated q4_lite geometry.
+    Qwen4,
     /// An architecture the engine does not run.
     Architecture,
 }
@@ -73,6 +75,7 @@ impl OwnRefusal {
     pub(crate) fn code(self) -> &'static str {
         match self {
             Self::OwnPath => "own_path",
+            Self::Qwen4 => "qwen4_gguf",
             Self::Architecture => "architecture",
         }
     }
@@ -82,6 +85,7 @@ impl OwnRefusal {
 pub(crate) fn own_form(file: &Path, facts: &GgufFacts) -> OwnForm {
     match facts.architecture.as_deref() {
         Some("inkling2_loop") if super::strata_inkling::pin(file).is_some() => OwnForm::Inkling,
+        Some(PACK_ARCHITECTURE) if qwen4_gguf(file, facts) => OwnForm::Refused(OwnRefusal::Qwen4),
         Some(PACK_ARCHITECTURE) => OwnForm::Pack(PackForm {
             compat_bf16: !gsq_rco(file),
             coder: facts.expert_count == Some(CODER_EXPERTS),
@@ -89,6 +93,21 @@ pub(crate) fn own_form(file: &Path, facts: &GgufFacts) -> OwnForm {
         Some(OWN_PATH_ARCHITECTURE) => OwnForm::Refused(OwnRefusal::OwnPath),
         _ => OwnForm::Refused(OwnRefusal::Architecture),
     }
+}
+
+/// Qwen4's trunk and optional in-file MTP layer share the qwen4exp architecture name with Flash Next.
+fn qwen4_gguf(file: &Path, facts: &GgufFacts) -> bool {
+    (facts.embedding_length == Some(2_048) && matches!(facts.block_count, Some(40 | 41)))
+        || file
+            .file_name()
+            .and_then(|name| name.to_str())
+            .into_iter()
+            .chain(facts.name.as_deref())
+            .any(|name| {
+                name.to_ascii_lowercase()
+                    .replace([' ', '_'], "-")
+                    .contains("qwen4-35b-a3b")
+            })
 }
 
 /// Whether the file is one of ISTA-DASLab's GSQ-RCO builds (Qwen3.8 Flash Next, Swift 1.5, the
@@ -213,6 +232,24 @@ mod tests {
                 compat_bf16: false,
                 coder: true
             })
+        );
+    }
+
+    #[test]
+    fn qwen4_lite_gguf_never_selects_the_coder_pack_tool() {
+        let shape = GgufFacts {
+            embedding_length: Some(2048),
+            block_count: Some(41),
+            ..facts("qwen4exp", 256)
+        };
+        let expected = OwnForm::Refused(OwnRefusal::Qwen4);
+        assert_eq!(own_form(Path::new("renamed.gguf"), &shape), expected);
+        assert_eq!(
+            own_form(
+                Path::new("Qwen4-35B-A3B-Q4_K_M.gguf"),
+                &facts("qwen4exp", 256)
+            ),
+            expected
         );
     }
 

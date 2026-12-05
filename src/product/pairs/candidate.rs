@@ -26,6 +26,7 @@ pub(crate) struct Candidate {
     #[serde(default)]
     pub(crate) summary_de: String,
     pub(crate) backend: String,
+    pub(crate) min_engine_version: Option<String>,
     pub(crate) quality: String,
     pub(crate) purposes: Vec<String>,
     /// The memory (context) offered, in tokens.

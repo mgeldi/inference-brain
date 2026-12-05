@@ -42,7 +42,7 @@ function part(url: string, bytes: number, dest: string, include: string[] = []) 
 }
 
 const GGML = part('https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d', 37_513_049, '');
-const CONTROL = { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz', 94_828_716, 'strata-python', ['python']), strip_components: 0 };
+const CONTROL = { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-linux-x86_64.tar.gz', 96_526_237, 'strata-python', ['python']), strip_components: 0 };
 
 /** The compilers that produce wrong answers for the newest cards (nvcc 13.2.0 to 13.2.85). */
 const REFUSED = { from: '13.2.0', below: '13.2.86' };
@@ -56,7 +56,7 @@ const RECIPES = {
       part('https://codeload.github.com/Edge0-AI/Edge0/tar.gz/64d30fd497b8d28602b4ec1870fcaee7d42c9375', 38_567_152, '', ['edge0-infer', 'edge0-strata', 'LICENSE', 'NOTICE']),
       { ...GGML, dest: 'edge0-strata/third_party/llama.cpp' },
       CONTROL,
-      { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-hip-rx6000.tar.gz', 191_892_270, 'strata-reader', ['strata-vision']), strip_components: 0 },
+      { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-hip-rx6000.tar.gz', 191_964_205, 'strata-reader', ['strata-vision']), strip_components: 0 },
     ],
     needs: NEEDS,
     steps: [
@@ -71,7 +71,7 @@ const RECIPES = {
   },
   ninfer: {
     label: 'NInfer',
-    parts: [part('https://codeload.github.com/Neroued/ninfer/tar.gz/22c225b6017d228ed21c9bf1464d3d9ff24b46de', 14_036_646, '')],
+    parts: [part('https://codeload.github.com/Neroued/ninfer/tar.gz/22fefbb3784a7416c15b3995a0c1365311b95777', 14_331_902, '')],
     needs: {
       cmake: '3.28',
       cuda: '13.1',

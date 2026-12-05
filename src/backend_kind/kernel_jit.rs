@@ -98,6 +98,7 @@ impl KernelFamily {
 const FREETOKEN_CACHE: KernelCache = KernelCache {
     site_packages: "Lib/site-packages",
     pins: &[
+        "freetoken-0.2.4+g86eea7515.dist-info",
         "freetoken-0.2.3+g5d1655d72.dist-info",
         "freetoken-0.2.2+g9866a699f.dist-info",
     ],

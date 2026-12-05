@@ -1,7 +1,7 @@
 //! What a model file's chat template says of the model — whether it thinks, whether it names an
 //! image — read from the file at a path.
 //!
-//! `thinks_in_file` and [`metadata_of`] are the whole read: a name that is a GGUF is parsed for its
+//! [`metadata_of`] is the whole read: a name that is a GGUF is parsed for its
 //! key/value table and no further (the tensor tables and the weights are never opened), and the
 //! answer is [`crate::model_file::gguf::GgufFacts::thinks`] (or `reads_images`) of what was read —
 //! `Some(true)` for a template that speaks of thinking (or names an image part), and for thinking
@@ -16,12 +16,6 @@
 
 use super::gguf::{self, GgufFacts, Want};
 use std::path::Path;
-
-/// Whether the chat template of the GGUF at `path` asks the model to think: `None` when the file
-/// cannot be read, is no GGUF, states no template, or states one the reader will not keep.
-pub(crate) fn thinks_in_file(path: &Path) -> Option<bool> {
-    metadata_of(path).and_then(|facts| facts.thinks())
-}
 
 /// The key/value table of the GGUF at `path`: `None` for a name that is no GGUF and for a file
 /// that cannot be read. The door for a caller that reads several facts of one header.

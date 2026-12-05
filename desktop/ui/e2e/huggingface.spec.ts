@@ -106,7 +106,7 @@ test.describe('add a model, from Hugging Face', () => {
     await expect.poll(() => sentOf(page, 'download_model')).toMatchObject([{
       repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF',
       file: 'Domyn-Edge-SFT.Q4_K_M.gguf',
-      add: { backend: 'llama-cpp', runtime_id: 'llama-cpp-b12774' },
+      add: { backend: 'llama-cpp', runtime_id: 'llama-cpp-b12977' },
     }]);
   });
 

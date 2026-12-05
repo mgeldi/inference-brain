@@ -88,7 +88,7 @@ without "Remove …"; the setup does not offer such a card as a choice:
 - "Does not start like this: Strata needs the model prepared. …": a Strata card without its pack,
   for example from an older version. **"Finish setup"** on the card prepares it (a few seconds for the
   GSQ-RCO files); then it starts.
-- "Does not start: Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model (…)":
+- "Does not start: Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model (…)":
   Strata cannot run the file at all (a gpt-oss file an older version let through, for example).
   **"Add with llama.cpp"** makes it a model of llama.cpp, or **"Remove …"** takes the card away.
   Where llama.cpp is not installed yet the card offers **"Set up llama.cpp"**, which opens Engines;

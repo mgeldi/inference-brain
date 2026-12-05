@@ -39,11 +39,11 @@ describe('pinned_version_is_the_default_and_newer_is_opt_in', () => {
   it('shows no update while the offers are off, and an untested one as an offer when they are on', async () => {
     const off = await scene('ready');
     expect(off.view.offersEnabled).toBe(false);
-    expect(build(off.view, 'llama-cpp-b12774').update).toBeNull();
+    expect(build(off.view, 'llama-cpp-b12977').update).toBeNull();
     expect(off.view.updates).toBe(0);
 
     const on = await scene('ready', 'linux', true);
-    const update = build(on.view, 'llama-cpp-b12774').update;
+    const update = build(on.view, 'llama-cpp-b12977').update;
     expect(update?.kind).toBe('offer');
     expect(update?.version).toBe('b6912');
     expect(on.view.updates).toBe(1);
@@ -60,10 +60,10 @@ describe('pinned_version_is_the_default_and_newer_is_opt_in', () => {
     const { product, dashboard, facts } = await scene('ready', 'linux', true);
     const older = {
       ...product,
-      runtimes: product.runtimes.map((runtime) => (runtime.id === 'llama-cpp-b12774' ? { ...runtime, version: 'b6700' } : runtime)),
+      runtimes: product.runtimes.map((runtime) => (runtime.id === 'llama-cpp-b12977' ? { ...runtime, version: 'b6700' } : runtime)),
     };
     const view = overview({ product: older, dashboard, facts });
-    expect(build(view, 'llama-cpp-b12774').update).toEqual({ kind: 'pinned', version: 'b12774' });
+    expect(build(view, 'llama-cpp-b12977').update).toEqual({ kind: 'pinned', version: 'b12977' });
   });
 });
 
@@ -71,7 +71,7 @@ describe('untested_build_is_labelled_in_words_not_only_colour', () => {
   it('reads an untested build as untested, and the others as tested', async () => {
     const { view } = await scene('ready');
     expect(build(view, 'llama-cpp-mtp-fix').verification).toBe('untested');
-    expect(build(view, 'llama-cpp-b12774').verification).toBe('tested');
+    expect(build(view, 'llama-cpp-b12977').verification).toBe('tested');
     expect(primaryOf(build(view, 'llama-cpp-mtp-fix'), 'linux', false)).toEqual({ kind: 'test', reason: 'engines.reason.test' });
   });
 });
@@ -100,7 +100,7 @@ describe('what the screen can say without facts', () => {
       },
     };
     const view = overview({ product, dashboard: lost, facts: null });
-    const broken = build(view, 'llama-cpp-b12774');
+    const broken = build(view, 'llama-cpp-b12977');
     expect(broken.status).toBe('broken');
     expect(broken.health).toMatchObject({ state: 'broken', code: 'program_missing', subject: '/opt/engines/server' });
     expect(view.needRepair).toBe(1);
@@ -130,9 +130,9 @@ describe('the groups and their rows', () => {
 
   it('counts the models of a build, and marks the ones that run', async () => {
     const { view } = await scene('ready');
-    expect(build(view, 'llama-cpp-b12774').models).toBe(3);
+    expect(build(view, 'llama-cpp-b12977').models).toBe(3);
     expect(build(view, 'strata-0.1.57').status).toBe('running');
-    expect(build(view, 'llama-cpp-b12774').status).toBe('idle');
+    expect(build(view, 'llama-cpp-b12977').status).toBe('idle');
     expect(build(view, 'freetoken-0.4.1').status).toBe('running');
     expect(build(view, 'llama-cpp-tq-0.3.1').status).toBe('idle');
     // UI8 adds two llama.cpp builds to the fixture: the configured fork (ready) and one whose
@@ -189,11 +189,11 @@ describe('no_speed_reporting_reason_is_shown_for_vllm', () => {
   it('reads what each kind declares from the product snapshot, whether it runs or not, with or without facts', async () => {
     const { product, dashboard, facts, view } = await scene('notel');
     expect(build(view, 'vllm-0.34.0').telemetry).toMatchObject({ state: 'gap', code: 'not_read' });
-    expect(build(view, 'llama-cpp-b12774').telemetry).toEqual({ state: 'reported' });
+    expect(build(view, 'llama-cpp-b12977').telemetry).toEqual({ state: 'reported' });
 
     const bare = overview({ product, dashboard, facts: null });
     expect(build(bare, 'vllm-0.34.0').telemetry).toMatchObject({ state: 'gap', code: 'not_read' });
-    expect(build(bare, 'llama-cpp-b12774').telemetry).toEqual({ state: 'reported' });
+    expect(build(bare, 'llama-cpp-b12977').telemetry).toEqual({ state: 'reported' });
     expect(facts.backends.every((entry) => !('request_telemetry' in entry))).toBe(true);
 
     // vLLM reports no speed whether or not a model of it is loaded, or any build of it is there: the declaration is the kind's.
@@ -206,7 +206,7 @@ describe('no_speed_reporting_reason_is_shown_for_vllm', () => {
     const unsaid: ProductSnapshot = { ...product, support: product.support.map((entry) => ({ ...entry, request_telemetry: null })) };
     const view = overview({ product: unsaid, dashboard, facts: null });
     expect(build(view, 'vllm-0.34.0').telemetry).toMatchObject({ state: 'gap', code: 'not_read' });
-    expect(build(view, 'llama-cpp-b12774').telemetry).toEqual({ state: 'unknown' });
+    expect(build(view, 'llama-cpp-b12977').telemetry).toEqual({ state: 'unknown' });
   });
 
   it('says it in the catalog words of both languages, and falls back to the daemon for a code it does not know', () => {
@@ -229,13 +229,13 @@ describe('the actions of a row', () => {
     const gsq = build(view, 'ninfer-0.7.0-gsq');
     expect(primaryOf(gsq, 'linux', false)).toEqual({ kind: 'repair', reason: null });
     expect(repairByReinstall(gsq)).toBe(false); // adopted, and the cause is a missing requirement
-    expect(primaryOf(build(view, 'llama-cpp-b12774'), 'linux', true)).toEqual({ kind: 'cancel', reason: null });
+    expect(primaryOf(build(view, 'llama-cpp-b12977'), 'linux', true)).toEqual({ kind: 'cancel', reason: null });
     expect(primaryOf(build(view, 'ninfer-0.7.0'), 'linux', false)).toBeNull();
   });
 
   it('allows a roll back only for a managed build with an earlier version, and a removal only when no model uses it', async () => {
     const { view } = await scene('ready');
-    expect(menuOf(build(view, 'llama-cpp-b12774'))).toEqual({ rollback: 'ready', managed: true, inUseBy: 3, configured: false });
+    expect(menuOf(build(view, 'llama-cpp-b12977'))).toEqual({ rollback: 'ready', managed: true, inUseBy: 3, configured: false });
     expect(menuOf(build(view, 'llama-cpp-tq-0.3.1'))).toEqual({ rollback: 'none', managed: true, inUseBy: 0, configured: false });
     expect(menuOf(build(view, 'llama-cpp-mtp-fix'))).toEqual({ rollback: 'adopted', managed: false, inUseBy: 0, configured: false });
   });

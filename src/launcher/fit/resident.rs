@@ -50,7 +50,14 @@ pub(crate) fn split(launch: &ResidentSplit<'_>) -> Option<FitSplitDto> {
             // hold, and the share the engine moves onto the card is no figure the daemon has.
             (None, weights_mib)
         } else {
-            (Some(weights_mib), 0)
+            let host = facts.host_table_bytes(weights);
+            let in_ram =
+                if facts.stream_ple() == Some(crate::backend_kind::fit_rules::PleIo::Direct) {
+                    0
+                } else {
+                    host / BYTES_PER_MIB
+                };
+            (Some((weights - host) / BYTES_PER_MIB), in_ram)
         };
         FitSplitDto {
             weights_gpu_mib,

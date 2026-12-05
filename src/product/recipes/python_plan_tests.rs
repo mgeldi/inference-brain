@@ -50,7 +50,7 @@ fn a_plan_is_named_by_the_engine_and_its_version_like_every_other_build() {
     // bracketed note ("(isolated Python environment)") used to become that name.
     let tmp = TempDir::new("python-plan-label");
     let interpreter = tmp.write("python3.12", b"x");
-    for (backend, label) in [("freetoken", "FreeToken 0.2.3"), ("vllm", "vLLM 0.34.0")] {
+    for (backend, label) in [("freetoken", "FreeToken 0.2.4"), ("vllm", "vLLM 0.34.0")] {
         let plan = plan(backend, interpreter.to_str().unwrap()).unwrap();
         assert_eq!(plan.label, label, "{backend}");
         assert!(!plan.label.contains('('), "{backend}: {}", plan.label);
@@ -62,7 +62,7 @@ fn the_pins_are_versions_that_exist_on_the_package_index() {
     // Checked against the index when the lock was written (`scripts/generate-python-locks.py`,
     // which resolves the pin and fails when it does not exist); this pins the values so a change
     // of either needs a deliberate edit of both.
-    assert_eq!(python_lock::pinned_version("freetoken"), Some("0.2.3"));
+    assert_eq!(python_lock::pinned_version("freetoken"), Some("0.2.4"));
     assert_eq!(python_lock::pinned_version("vllm"), Some("0.34.0"));
 }
 

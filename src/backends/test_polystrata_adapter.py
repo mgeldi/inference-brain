@@ -49,6 +49,21 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(shared, {})
         self.assertNotIn("sampling", cfg)
 
+    def test_qwen4_extracted_tokenizer_selects_model_card_sampling_and_native_effort(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tokenizer").mkdir()
+            (root / "tokenizer/tokenizer.json").write_text('{"pre": "qwen4"}', encoding="utf-8")
+            for effort in ("none", "low", "high", "xhigh"):
+                a, options = adapter.parser().parse_known_args(arguments(root, "--reasoning-effort", effort))
+                cfg, shared = adapter.configuration(a, options)
+                self.assertEqual(cfg["arch"], "qwen4exp")
+                self.assertEqual(cfg["reasoning_effort"], effort)
+                self.assertNotIn("sampling", cfg)
+                self.assertNotIn("reasoning_effort", shared)
+            (root / "tokenizer/tokenizer.json").write_text('{"pre": "qwen35"}', encoding="utf-8")
+            self.assertNotIn("arch", adapter.configuration(a, options)[0])
+
     def test_sampling_and_shared_settings_are_written_and_xhigh_maps_to_high(self):
         a, engine_options = self.parse(
             "--temperature", "0.7", "--top-k", "20", "--reasoning-effort", "xhigh",

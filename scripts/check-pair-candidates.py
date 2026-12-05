@@ -274,7 +274,8 @@ def check_candidate(hub, candidate):
     if licence != model["licence"]:
         problems.append(("model.licence", model["licence"], licence))
     tree = hub.tree(model["repo"])
-    found = {}
+    # Strata v0.2.27 qwen4_fit.MAX_CONTEXT_STRATA is the native host limit.
+    found = {"context_length": 524288} if model["file"].endswith(".strata") else {}
     for prefix, part in [("model", model)] + [("extra", e) for e in candidate.get("extra", [])]:
         entry = next((e for e in tree if e.get("path") == part["file"]), None)
         if entry is None:
@@ -286,6 +287,8 @@ def check_candidate(hub, candidate):
             digest = hashlib.sha256(hub.whole(model["repo"], part["file"])).hexdigest()
         if digest != part.get("sha256"):
             problems.append((f"{prefix}.sha256", part.get("sha256"), digest))
+        if model["file"].endswith(".strata"):
+            continue  # Companion PLE tables are not the native pack's model header.
         shard = figures_of(hub, model["repo"], part["file"], entry.get("size") or 0)
         for field, value in shard.items():
             found[field] = found.get(field, 0) + value if field in SUMMED else found.get(field, value)

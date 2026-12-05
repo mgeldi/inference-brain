@@ -110,6 +110,14 @@ pub(crate) fn verdict(rule: ResolvedRule, split: &FitSplitDto, memory: &MemoryFa
         ResolvedRule::AutoFit => resident::auto_fit_verdict(split, memory),
         ResolvedRule::Pack(figures) => pack::verdict(figures, memory),
         ResolvedRule::Share(figures) => share::verdict(figures, memory),
+        ResolvedRule::Stream(_)
+            if split
+                .weights_ram_mib
+                .zip(memory.ram_total_mib)
+                .is_some_and(|(pinned, ram)| pinned > ram) =>
+        {
+            FitVerdict::DoesNotFit
+        }
         ResolvedRule::Stream(_) => resident::verdict(split, memory),
     }
 }

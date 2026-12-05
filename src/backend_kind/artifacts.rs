@@ -271,7 +271,9 @@ pub(crate) const STRATA: ArtifactArguments = ArtifactArguments {
             ..file(&["--vision-exe"], "Strata vision encoder")
         },
         file(&["--mmproj"], "vision projector"),
-        file(&["--ple-file"], "Strata n-gram table"),
+        file(&["--ple-file", "--ple-gguf"], "Strata n-gram table"),
+        file(&["--qwen4-mtp"], "Qwen4 draft layer"),
+        file(&["--qwen4-trunk"], "Qwen4 prepared GGUF trunk"),
         file(&["--embd-file"], "Strata token embedding"),
         file(&["--ple-shard"], "Strata n-gram GGUF shard"),
         directory(&["--pack"], "Strata pack", STRATA_PACK_FILES),

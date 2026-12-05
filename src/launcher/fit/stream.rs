@@ -6,16 +6,11 @@
 //! nothing about where the weights stand. Where they stand is the row's placement knobs, and the
 //! engine's own knob table (0.2.3) declares an offloading mixture-of-experts engine:
 //!
-//! - `--moe-strategy auto|fused|offload|cpu|hybrid`, `--moe-cache-size` ("expert slots in GPU
-//!   memory"), `--memory-ratio` and `--ple-backend pinned|disk`.
-//!
-//! No source in this repository says what share of the model each of them leaves on the card, so
-//! a row that states **any** of them is placed by a rule nobody has sourced and is `unknown`;
-//! a row that states none is a resident launch: the weights of the directory on the card, the
-//! resident rule, the preflight's block rule on the weights first. A CUDA engine that names no
-//! device runs on the first, so a row without `--gpu` is judged on the card as well. There is no
-//! CPU row: `--device` is in no knob table, no adapter and no document of this repository, and a
-//! row that carries it is `unknown`.
+//! - `--moe-strategy`, `--moe-cache-size` and `--memory-ratio` leave the expert placement unknown.
+//! - For a Qwen4-35B-A3B GGUF whose shards identify its PLE bytes, FreeToken reads the table from
+//!   disk by default. With `--ple-backend pinned` the host must also hold it. Both choices
+//!   exclude the table from device weights. Other model formats with an explicit placement
+//!   option retain their unknown split.
 //!
 //! A directory artifact states its cache dimensions in its `config.json` (`model_file::hf_config`);
 //! where it states too little, the cache of a FreeToken row is the
@@ -31,5 +26,5 @@ use crate::backend_kind::fit_rules::StreamFigures;
 /// — `fit::launch_figures` applies the preflight's 1 MiB floor once, for every rule — so a stub
 /// artifact states no weight to place.
 pub(crate) fn figures(facts: &LaunchFacts) -> Option<StreamFigures> {
-    facts.flags.on_the_card.then_some(StreamFigures)
+    (facts.flags.on_the_card || facts.stream_ple().is_some()).then_some(StreamFigures)
 }

@@ -41,7 +41,9 @@
 #
 # Matching. A row belongs to a family by its hub repository (`[models.source].repo`, else
 # `model_ref`), else by a base model its file names (`general.base_model.<n>.repo_url`), else by a
-# name (`general.base_model.<n>.name`, `general.name`) in `names`. The file must agree on its
+# name (`general.base_model.<n>.name`, `general.name`) in `names`. A renamed Qwen4 35B-A3B file
+# can also match its qwen4 pre-tokenizer and 40-layer trunk with 256 experts and width 2048.
+# The file must agree on its
 # `<arch>.context_length` (`header_context`, else `trained_context`) and on `general.architecture`
 # when both state one: the architecture alone matches nothing (Swift 1.5 and Edge0 145B are both
 # `qwen4exp`, and only Swift's family extends). A model in no family ends at the length its file
@@ -424,3 +426,40 @@ source = "https://github.com/jesdga95/basalt/blob/v0.6.0/docs/models/inkling2.md
 quote = "Context: `--max-context` from 1,024 to 1,048,576, default 8,192."
 checked = "2026-12-01"
 note = "The engine documents this range for Inkling 2 Mini. The pack's own metadata must agree for a match, including for the Uncensored derivative."
+
+[[family]]
+id = "qwen4-35b-a3b"
+label = "Qwen4 35B-A3B"
+trained_context = 1048576
+architecture = "qwen4exp"
+repos = ["Qwen/Qwen4-35B-A3B", "ggml-org/Qwen4-35B-A3B-GGUF", "unsloth/Qwen4-35B-A3B-GGUF"]
+names = ["Qwen4-35B-A3B", "Qwen4 35B-A3B"]
+candidates = ["qwen4-35b-a3b-q4-k-m", "qwen4-35b-a3b-q8-0"]
+
+[[family.reach]]
+method = "native"
+max_context = 1048576
+engines = ["llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
+quote = '"max_position_embeddings": 1048576'
+checked = "2026-12-05"
+note = "The native limit is also present in the GGUF metadata. No rope scaling is needed."
+
+[[family]]
+id = "qwen4-35b-a3b-strata"
+label = "Qwen4 35B-A3B Strata packs"
+trained_context = 524288
+repos = ["strata-engine/Qwen4-35B-A3B-Strata"]
+names = ["Qwen4-35B-A3B-Compact", "Qwen4-35B-A3B-Balanced", "Qwen4-35B-A3B-Ultra"]
+candidates = ["qwen4-strata-compact", "qwen4-strata-balanced", "qwen4-strata-ultra"]
+
+[[family.reach]]
+method = "native"
+max_context = 524288
+engines = ["strata"]
+basis = "engine"
+source = "https://github.com/Niko1221/Strata/blob/v0.2.27/terminal/strata_control/qwen4_fit.py"
+quote = "CONTEXTS_STRATA = [c for c in CONTEXTS if c <= 524288]"
+checked = "2026-12-05"
+note = "Strata limits the Compact, Balanced and Ultra native packs to 524,288 tokens. The original model and the engine's supported GGUF builds reach 1,048,576."

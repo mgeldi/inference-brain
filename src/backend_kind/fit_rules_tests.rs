@@ -312,7 +312,12 @@ fn the_stream_rule_reads_gpu_as_an_index_and_the_placement_knobs_as_the_row_of_i
             field.field
         );
     }
-    let mut named: Vec<_> = stream.placement.iter().map(|field| field.field).collect();
+    let mut named: Vec<_> = stream
+        .placement
+        .iter()
+        .chain([&stream.ple_backend])
+        .map(|field| field.field)
+        .collect();
     named.sort_unstable();
     assert_eq!(
         named,

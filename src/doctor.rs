@@ -431,14 +431,7 @@ fn preflight_note(
 ) -> Option<String> {
     let machine = machine?;
     let files = plan.judgeable_artifacts(config)?;
-    let line = plan
-        .preflight_shaped(
-            Some(files.weights_bytes),
-            files.projector,
-            files.shape,
-            &machine(),
-        )
-        .report()?;
+    let line = plan.preflight_files(Some(&files), &machine()).report()?;
     Some(format!(
         "{line} (judged against the whole card and all the RAM, not what is free now)"
     ))

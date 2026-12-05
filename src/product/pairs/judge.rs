@@ -217,7 +217,9 @@ fn resident_parts(
 ) -> EstimateParts {
     EstimateInput {
         kind: offer.backend,
-        weights_bytes: offer.total_bytes(),
+        weights_bytes: offer
+            .total_bytes()
+            .map(|bytes| bytes.saturating_sub(offer.host_table_bytes())),
         offloads_weights: false,
         weights_on_the_card: true,
         tokens: u64::from(tokens),
@@ -295,12 +297,23 @@ fn on_card(
     card: u64,
     projector: ProjectorBytes,
 ) -> Option<Placement> {
+    let host_mib = offer.host_table_bytes().div_ceil(MIB);
+    if host_mib > pools.ram_budget().unwrap_or(0) {
+        return None;
+    }
     let memory = memory_of(card, pools.ram_mib);
     ladder(offer).find_map(|context| {
         let parts = resident_parts(offer, kv, context, projector);
         let split = resident::resident_split(&parts);
-        (resident::verdict(&split, &memory) == FitVerdict::Gpu)
-            .then(|| placement(PlacementKind::Card, offer, context, parts.total_mib, None))
+        (resident::verdict(&split, &memory) == FitVerdict::Gpu).then(|| {
+            placement(
+                PlacementKind::Card,
+                offer,
+                context,
+                parts.total_mib,
+                (host_mib > 0).then_some(host_mib),
+            )
+        })
     })
 }
 
@@ -319,11 +332,11 @@ fn with_experts(
     let size = offer.total_bytes()?;
     let (card_budget, ram_budget) = (pools.card_budget()?, pools.ram_budget()?);
     let memory = memory_of(card, pools.ram_mib);
-    let expert_mib = offer.expert_bytes()? / MIB;
+    let host_weights_mib = offer.expert_bytes()? / MIB + offer.host_table_bytes().div_ceil(MIB);
     let ram = pools.ram_mib?;
     let in_memory = match offer.floor {
         Some(floor) => meets(floor, card, ram) || low_ram_applies(offer, pools),
-        None => expert_mib <= ram_budget && memory.exceeded_by(size / MIB).is_none(),
+        None => host_weights_mib <= ram_budget && memory.exceeded_by(size / MIB).is_none(),
     };
     ladder(offer).find_map(|context| {
         let card_part = card_part(experts, kv, context) + reader_mib(projector);
@@ -331,7 +344,7 @@ fn with_experts(
             let on_card =
                 prepared_card_mib(offer, pools, card, context, projector).unwrap_or(card_part);
             let in_ram = prepared_ram_mib(offer, pools, card, context, projector)
-                .unwrap_or_else(|| expert_mib.saturating_add(engine_host_mib(offer)));
+                .unwrap_or_else(|| host_weights_mib.saturating_add(engine_host_mib(offer)));
             let low_ram = low_ram_applies(offer, pools);
             // In the low-RAM mode the engine holds what the RAM can spare and reads the rest from
             // the SSD (the sentence `low_ram` stands for): no figure above the RAM's budget.

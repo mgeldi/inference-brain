@@ -52,11 +52,12 @@ mod prepared;
 mod verify;
 
 use super::judge::PROCESSOR_GPU_LAYERS;
+use super::offer::Offer;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
 use super::setup::{Resolved, SetupDoor, SetupError};
 use super::types::PlacementKind;
 use super::vision::{self, ImagesNow};
-use super::world::row_of;
+use super::world::matching_row;
 use crate::config::schema_v2::takes_profile;
 use crate::product::engine_recommendation::version_numbers;
 use crate::product::jobs::JobHandle;
@@ -381,12 +382,12 @@ impl Chain<'_> {
         self.begin(SetupPart::Engine)?;
         let facts = self.door.facts();
         let backend = self.resolved.engine();
-        if let Some(runtime) = installed(&facts, backend) {
+        if let Some(runtime) = installed(&facts, &self.resolved.offer) {
             self.progress.engine_version = Some(runtime.version.clone());
             self.skip(SetupPart::Engine, SkipBecause::AlreadyInstalled);
             return Ok(runtime.id.clone());
         }
-        let made = match recorded(&facts, backend) {
+        let made = match recorded(&facts, &self.resolved.offer) {
             Some(registration) => self.adopt(registration.clone())?,
             None => self.install(backend)?,
         };
@@ -437,7 +438,13 @@ impl Chain<'_> {
     fn model_row(&mut self, runtime: &str) -> Result<Ready, ProductError> {
         let facts = self.door.facts();
         let offer = &self.resolved.offer;
-        if let Some(key) = row_of(&facts.catalog.models, offer) {
+        let usable_rows = facts.catalog.models.iter().filter(|row| {
+            offer.min_engine_version.is_none()
+                || facts.runtimes.iter().any(|registered| {
+                    registered.id == row.runtime_id && offer.accepts_version(&registered.version)
+                })
+        });
+        if let Some(key) = matching_row(usable_rows, offer) {
             let row = (facts.catalog.models.iter()).find(|row| row.key == key);
             if let Some(row) = row.filter(|row| super::upgrade::behind(row, offer)) {
                 return self.upgrade_prepared(runtime, row.clone());
@@ -452,7 +459,7 @@ impl Chain<'_> {
                 OLD_CATALOG_WORDS.to_owned(),
             ));
         }
-        if offer.prepares() || offer.is_folder() {
+        if offer.prepares() || offer.is_folder() || !offer.extra.is_empty() {
             return self.prepared_model(runtime);
         }
         let target = model_target(&facts.paths, &offer.repo, &offer.file).map_err(|error| {
@@ -645,25 +652,21 @@ fn is_defined(facts: &ProductSnapshot, runtime: &RuntimeRegistration) -> bool {
 }
 
 /// The engine of `backend` the catalog that is there defines: used as it is, whoever made it.
-fn installed<'a>(facts: &'a ProductSnapshot, backend: &str) -> Option<&'a RuntimeRegistration> {
-    best(
-        facts
-            .runtimes
-            .iter()
-            .filter(|runtime| runtime.backend == backend && is_defined(facts, runtime)),
-    )
+fn installed<'a>(facts: &'a ProductSnapshot, offer: &Offer) -> Option<&'a RuntimeRegistration> {
+    best(facts.runtimes.iter().filter(|runtime| {
+        runtime.backend == offer.backend.as_str()
+            && offer.accepts_version(&runtime.version)
+            && is_defined(facts, runtime)
+    }))
 }
 
 /// An engine of `backend` that is registered although the catalog does not define it (the catalog is
 /// missing, or was made without it): its registration is asked for again exactly as it is held, which
 /// writes its block and changes nothing about what it is (`ProductService::adopt_runtime`).
-fn recorded<'a>(facts: &'a ProductSnapshot, backend: &str) -> Option<&'a RuntimeRegistration> {
-    best(
-        facts
-            .runtimes
-            .iter()
-            .filter(|runtime| runtime.backend == backend),
-    )
+fn recorded<'a>(facts: &'a ProductSnapshot, offer: &Offer) -> Option<&'a RuntimeRegistration> {
+    best(facts.runtimes.iter().filter(|runtime| {
+        runtime.backend == offer.backend.as_str() && offer.accepts_version(&runtime.version)
+    }))
 }
 
 fn version_of(facts: &ProductSnapshot, runtime: &str) -> Option<String> {

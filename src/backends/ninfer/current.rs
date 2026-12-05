@@ -29,6 +29,15 @@ pub(super) fn byte_capacity(program: &Path) -> bool {
     })
 }
 
+/// The upstream byte-pool CLI can place a model's PLE table on the host or read it from disk.
+pub(crate) fn may_place_ple_off_card(args: &[String]) -> bool {
+    crate::launch::argv::has_option(args, "--context-capacity")
+        && matches!(
+            crate::args::last_stated_value(args, "--ple-placement"),
+            None | Some("auto" | "host" | "disk")
+        )
+}
+
 /// Translate the options whose units or names changed. A token budget cannot be converted to
 /// bytes without the engine's model- and deployment-specific memory plan.
 pub(super) fn adapt(
@@ -107,4 +116,30 @@ fn translated_value(flag: &str, value: String) -> Result<[String; 2], LaunchErro
         _ => (flag, value),
     };
     Ok([name.to_owned(), value])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::may_place_ple_off_card;
+
+    #[test]
+    fn the_current_default_and_explicit_host_capable_ple_policies_allow_offload() {
+        for (command, expected) in [
+            ("--context-capacity auto --ple-placement auto", true),
+            ("--context-capacity=8GiB --ple-placement host", true),
+            ("--context-capacity auto --ple-placement=disk", true),
+            (
+                "--context-capacity auto --ple-placement auto --ple-placement=device",
+                false,
+            ),
+            ("--context-capacity auto", true),
+            ("--kv-capacity auto --ple-placement host", false),
+        ] {
+            let args = command
+                .split_whitespace()
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            assert_eq!(may_place_ple_off_card(&args), expected, "{command}");
+        }
+    }
 }

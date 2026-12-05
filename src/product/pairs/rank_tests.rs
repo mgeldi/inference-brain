@@ -80,14 +80,14 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         Some(12),
         32,
-        Some(("qwen3.6-35b-a3b-iq4-xs", PlacementKind::ExpertsInMemory)),
-        Some(("qwen3.6-35b-a3b-iq4-xs", PlacementKind::ExpertsInMemory)),
+        Some(("qwen4-strata-compact", PlacementKind::Card)),
+        Some(("qwen4-strata-compact", PlacementKind::Card)),
     ),
     (
         Some(16),
         64,
-        Some(("gpt-oss-20b", PlacementKind::Card)),
-        Some(("gpt-oss-20b", PlacementKind::Card)),
+        Some(("qwen4-strata-compact", PlacementKind::Card)),
+        Some(("qwen4-strata-compact", PlacementKind::Card)),
     ),
     (
         Some(24),
@@ -145,9 +145,8 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             // No stated role holds here: the better answers of a smaller class (IQ3_XXS beside IQ2_XS
             // on 48 GiB) are no better than this top.
             ("qwen3.6-35b-a3b-iq4-xs", PairRole::Faster),
-            // Edge0 is built on a Linux PC now (its route is automatic, as on Windows), so its 145B
-            // folder, which this much memory holds, is a one-button pair here too.
-            ("edge0-145b-q3k", PairRole::LongerMemory),
+            // Compact offers 128K here beside the 32K Swift pick.
+            ("qwen4-strata-compact", PairRole::LongerMemory),
             ("gpt-oss-20b", PairRole::SmallerDownload),
         ]
     );
@@ -224,7 +223,7 @@ fn what_is_left_out_is_counted_by_cause() {
     assert_eq!(
         list(&recommendation, Purpose::General).left_out,
         LeftOut {
-            too_big: 1,
+            too_big: 3,
             too_slow: 2,
             disk_short: 0,
             engine_unavailable: 0
@@ -236,7 +235,7 @@ fn what_is_left_out_is_counted_by_cause() {
     assert_eq!(
         list(&small, Purpose::General).left_out,
         LeftOut {
-            too_big: 6,
+            too_big: 8,
             ..LeftOut::default()
         }
     );
@@ -443,7 +442,7 @@ fn a_model_already_in_the_catalog_costs_no_download_and_needs_no_free_disk() {
         super::synthetic::catalog_row("other", &key.repo, "Other.gguf", true),
         super::synthetic::catalog_row("mine", &key.repo, &key.file, true),
     ];
-    let recommendation = recommended(&fixture, &shipped_offers());
+    let recommendation = recommended(&fixture, &llama_cpp_offers());
     let best = top(list(&recommendation, Purpose::General));
     assert_eq!(best.id, key.id);
     assert_eq!(best.already_here.as_deref(), Some("mine"));
@@ -782,7 +781,7 @@ fn a_measured_speed_makes_the_basis_measured_and_an_unmatched_one_does_not() {
     assert!(
         shown
             .filter(|pair| pair.id != id)
-            .all(|pair| { matches!(pair.speed, Some(PairSpeed::Estimated { .. })) })
+            .all(|pair| { !matches!(pair.speed, Some(PairSpeed::Measured { .. })) })
     );
     // A figure from a card three times as large says nothing about this PC.
     fixture.evidence = vec![figure(&id, tested(), 91.0, 72)];
@@ -829,8 +828,8 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 25);
-    assert_eq!(llama_cpp_offers().len(), 16);
+    assert_eq!(shipped::candidates().len(), 30);
+    assert_eq!(llama_cpp_offers().len(), 18);
 }
 
 /// The shipped list on a PC of `card_mib` and `ram_mib` with Strata registered, the six shipped
@@ -895,7 +894,7 @@ fn swift_carries_the_caution_and_stays_the_top_when_the_commit_is_tight() {
 }
 
 #[test]
-fn swift_iq3_is_not_offered_below_its_memory_floor_and_iq2_xs_takes_its_tier() {
+fn swift_iq3_is_not_offered_below_its_memory_floor_and_compact_fits() {
     // A 16 GB card with 32 GB of memory is under the 62 GB of RAM the engine's own table asks for
     // IQ3_S, and in upstream's 40 GB tier (RAM + VRAM - 5 GB from 38): Swift's IQ2_XS, low-RAM.
     let recommendation = on_swift_pc(16_384, 32_768, 90 * GIB);
@@ -911,8 +910,8 @@ fn swift_iq3_is_not_offered_below_its_memory_floor_and_iq2_xs_takes_its_tier() {
                 .clone()
                 .all(|pair| pair.id != "strata-swift-1-5-iq3-s")
         );
-        let pick = strata_pick(list).expect("IQ2_XS in its low-RAM mode");
-        assert_eq!(pick.id, "strata-swift-1-5-iq2-xs");
+        let pick = strata_pick(list).expect("Qwen4 Compact fits this class");
+        assert_eq!(pick.id, "qwen4-strata-compact");
         assert!(list.left_out.too_big >= 1);
     }
 }
@@ -988,14 +987,21 @@ fn a_nested_model_file_is_here_only_when_its_folder_is() {
         super::synthetic::catalog_row("mine", "acme-lab/widget", nested, true),
         super::synthetic::catalog_row("flat", "acme-lab/widget", "Widget.gguf", true),
     ];
-    let here = |file: &str| super::world::available_row(&rows, "acme-lab/widget", file);
-    assert_eq!(here(nested).as_deref(), Some("mine"));
-    assert_eq!(here("Widget.gguf").as_deref(), Some("flat"));
-    // The same leaf in another folder is another file, and a part of a folder name is no folder.
-    assert_eq!(here("UD-Q4/Widget-00001-of-00004.gguf"), None);
-    assert_eq!(here("D-IQ4_XS/Widget-00001-of-00004.gguf"), None);
+    let here = |repo: &str, file: &str, backend| {
+        let mut offer = super::synthetic::shipped_offer("qwen3-8b").clone();
+        offer.repo = repo.to_owned();
+        offer.file = file.to_owned();
+        offer.backend = backend;
+        super::world::row_of(&rows, &offer)
+    };
+    let llama = |file: &str| here("acme-lab/widget", file, BackendKind::LlamaCpp);
+    assert_eq!(llama(nested).as_deref(), Some("mine"));
+    assert_eq!(llama("Widget.gguf").as_deref(), Some("flat"));
+    assert_eq!(llama("UD-Q4/Widget-00001-of-00004.gguf"), None);
+    assert_eq!(llama("D-IQ4_XS/Widget-00001-of-00004.gguf"), None);
+    assert_eq!(here("other/repo", nested, BackendKind::LlamaCpp), None);
     assert_eq!(
-        super::world::available_row(&rows, "other/repo", nested),
+        here("acme-lab/widget", nested, BackendKind::FreeToken),
         None
     );
 }

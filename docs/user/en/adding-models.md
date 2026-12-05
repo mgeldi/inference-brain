@@ -35,6 +35,8 @@ When you already know which engine you want, start at **Engines → Models** in 
    checksum Hugging Face publishes, moves it into the models folder and adds it to your models. You
    can close the panel; the download goes on.
 
+For a reviewed community build, the catalog compares the published SHA-256 of every weight shard with the version checked for the selected engine. If the publisher replaces a shard, the panel identifies the change. During download, the app verifies the bytes of each shard, including a file already present in the download folder.
+
 A repository that lists a picture reader (a projector file) carries the tag **"Images"**, in the
 results and when it is open. After the download one line says what became of the picture reader:
 "Reads images: the picture reader was fetched with it." (images are on), "Images are off: the
@@ -153,13 +155,13 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | Engine | What you can add |
 | --- | --- |
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
-| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.6 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
-| Strata | Qwen3.8 Flash Next GGUFs are prepared into packs. For Inkling 2 Mini choose a released SQ-10, SQ-15 or SQv2-20 .strata pack, or the GSQ-RCO IQ3_S or Unsloth UD-Q4_K_XL GGUF. On the first Inkling add, managed Strata downloads its separate native engine (444–663 MB, depending on the system and CUDA variant) and tokenizer data (26 MB). This integration runs text chat with drafting off. Strata’s upstream setup supports the separate vision shard and optional DFlash 2 drafter. |
+| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.10 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| Strata | Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer. Qwen3.8 Flash Next GGUFs are prepared into packs. For Inkling 2 Mini choose a released SQ-10, SQ-15 or SQv2-20 .strata pack, or the GSQ-RCO IQ3_S or Unsloth UD-Q4_K_XL GGUF. On the first Inkling add, managed Strata downloads its separate native engine (444–663 MB, depending on the system and CUDA variant) and tokenizer data (26 MB). This integration runs text chat with drafting off. Strata’s upstream setup supports the separate vision shard and optional DFlash 2 drafter. |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
 | Basalt | One `.basalt` pack. The official Inkling 2 Mini MX8 pack requires Basalt 0.5.6 or later. The Uncensored MX8 pack by ykarout requires 0.6.0 for its embedded DFlash2 drafter. Basalt 0.6.1 adds the official Qwen3.6-35B-A3B NVFP4 pack. Basalt 0.6 also reads Gemma 4 IT 12B, 26B A4B and 31B, and ERNIE 5.5 Flash Preview. The 26B A4B and 31B packs include vision. The 12B and ERNIE packs are text-only. ERNIE downloads about 167 GB and upstream recommends 192 GB of system RAM with a 16–32 GB GPU. |
-| NInfer | A version 3 `.ninfer` artifact. The Linux RTX 5090 build adds Inkling-2-Mini, distributed as `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. |
+| NInfer | A version 3 `.ninfer` artifact. The Linux RTX 5090 build accepts compatible Qwen4 v3 conversions and fine-tunes. Select the local `.ninfer` file. DFlash2 and vision require their corresponding components in that artifact. The build also supports Inkling-2-Mini, distributed as `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. |
 | vLLM | A Hugging Face model folder with its config, tokenizer and weights. vLLM 0.34 adds chat models including Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 and ZAYA1. Check each model’s hardware requirements. |
-| FreeToken | An FTW or Hugging Face model folder, or a supported GGUF model file. The setup wizard offers both file and folder selection. Gemma 4 E2B and E4B support text in 0.2.3. Flint and Ripple-65B Preview also have GGUF loaders. For DeepSeek V4.1 Flash, the Engram weights must be embedded in the GGUF or its shard series. A separate Engram file is not loaded by FreeToken 0.2.3. |
+| FreeToken | An FTW or Hugging Face model folder, or a supported GGUF model file. The setup wizard offers both file and folder selection. Gemma 4 E2B and E4B support text in 0.2.3. Flint and Ripple-65B Preview also have GGUF loaders. For DeepSeek V4.1 Flash, the Engram weights must be embedded in the GGUF or its shard series. A separate Engram file is not loaded by FreeToken 0.2.4. |
 
 With vLLM 0.34 or later installed, open **Models → Add model → On this PC** and choose a release under **“vLLM 0.34 models”**. This registers its Hugging Face model ID. vLLM downloads the weights on the first start. Choose **“Use a local file or folder”** for weights already on your PC.
 

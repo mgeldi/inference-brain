@@ -1052,6 +1052,9 @@ pub enum ProductAction {
     /// Add a new backend-specific card, reusing weights held by a different engine.
     RegisterBackendModel {
         draft: ModelDraft,
+        /// Optional expected SHA-256 values in shard order for a reviewed catalog choice.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        reviewed_shards: Vec<String>,
     },
     EditModel {
         key: String,

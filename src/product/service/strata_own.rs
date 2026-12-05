@@ -63,6 +63,18 @@ impl ProductService {
         job: &JobHandle,
         verified: Option<&str>,
     ) -> Result<ModelDraft, ProductError> {
+        if crate::backends::strata_qwen4::local_pack(&draft.artifact) {
+            if draft.backend != "strata" {
+                return Err(ProductError::EngineCannotReadModel {
+                    runtime: draft.runtime_id.clone(),
+                    backend: draft.backend.clone(),
+                    format: "strata_pack",
+                });
+            }
+            super::strata_qwen4::verify_local(draft, verified, job)?;
+            self.qwen4_prepare(&draft.runtime_id, &draft.artifact, job)?;
+            return Ok(draft.clone());
+        }
         if draft
             .artifact
             .extension()
@@ -77,6 +89,9 @@ impl ProductService {
             return Ok(draft.clone());
         }
         let read = read_model(&draft.artifact)?;
+        if read.facts.is_qwen4_35b_a3b() && read.facts.nextn_predict_layers == Some(1) {
+            return self.qwen4_gguf_draft(draft, verified, job);
+        }
         let form = match strata_own::own_form(&draft.artifact, &read.facts) {
             OwnForm::Inkling => return self.inkling_draft(draft, job, verified),
             OwnForm::Pack(form) => form,

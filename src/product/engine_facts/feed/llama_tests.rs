@@ -701,12 +701,12 @@ fn a_document_whose_build_is_not_a_build_number_reads_as_nothing() {
 fn the_pinned_build_is_not_offered_over_the_build_that_is_installed() {
     let temp = TempDir::new("llama-feed-pin");
     let root = paths(&temp);
-    let installed = managed(&temp, "b12774", "b12774-cuda-13.5", "libggml-cuda.so");
+    let installed = managed(&temp, "b12977", "b12977-cuda-13.5", "libggml-cuda.so");
     let feed = feed(&temp);
-    // Today's real state: the newest stable release v1.1.0 stands for b12774, the pin.
+    // Today's real state: the newest stable release v1.1.1 stands for b12977, the pin.
     write_document(
         &root,
-        "b12774",
+        "b12977",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(
@@ -736,7 +736,7 @@ fn a_build_at_the_pin_is_not_offered_over_an_older_installed_one() {
     let installed = managed(&temp, "b11000", "b11000-cuda-13.4", "libggml-cuda.so");
     write_document(
         &root,
-        "b12774",
+        "b12977",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(

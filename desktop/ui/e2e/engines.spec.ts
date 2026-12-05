@@ -156,7 +156,7 @@ test.describe('a 720 x 450 window at 2x (a 1440 x 900 window at 200 % zoom)', ()
 test.describe('pinned_version_is_the_default_and_newer_is_opt_in', () => {
   test('the offers are off until they are turned on, and nothing is installed by an offer', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
-    const upstream = row(page, 'llama-cpp-b12774');
+    const upstream = row(page, 'llama-cpp-b12977');
     await expect(offers(page, 'en')).not.toBeChecked();
     await expect(upstream).toContainText('Tested, pinned');
     await expect(upstream).not.toContainText('newer, untested');
@@ -185,7 +185,7 @@ test.describe('pinned_version_is_the_default_and_newer_is_opt_in', () => {
   test('an update that is confirmed installs the version, keeps the old one for a roll back, and says so', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     await offers(page, 'en').click();
-    const upstream = row(page, 'llama-cpp-b12774');
+    const upstream = row(page, 'llama-cpp-b12977');
     await upstream.getByRole('button', { name: 'Update', exact: true }).click();
     await dialog(page).getByRole('button', { name: 'Update', exact: true }).click();
     await expect(upstream).toContainText('Downloading');
@@ -193,7 +193,7 @@ test.describe('pinned_version_is_the_default_and_newer_is_opt_in', () => {
     await expect(toasts(page)).toContainText('llama.cpp b6912 is installed', { timeout: 10_000 });
     await expect(upstream).toContainText('b6912');
     await upstream.getByRole('button', { name: /More actions/ }).click();
-    await expect(page.getByRole('menuitem', { name: 'Roll back to b12774' })).toBeEnabled();
+    await expect(page.getByRole('menuitem', { name: 'Roll back to b12977' })).toBeEnabled();
   });
 });
 
@@ -228,10 +228,10 @@ test.describe('install_job_shows_progress_and_can_be_cancelled', () => {
     await settled(page);
     await page.screenshot({ path: shotPath('engines', 'engines', 'windows-polystrata-install') });
     await polystrata.getByRole('button', { name: 'Install', exact: true }).click();
-    await expect(dialog(page)).toContainText('Install PolyStrata 0.2.20-poly.6');
+    await expect(dialog(page)).toContainText('Install PolyStrata 0.2.20-poly.10');
     await dialog(page).getByRole('button', { name: 'Install', exact: true }).click();
     await expect(toasts(page)).toContainText('PolyStrata', { timeout: 12_000 });
-    await expect(row(page, 'polystrata-0.2.20-poly.6')).toBeVisible();
+    await expect(row(page, 'polystrata-0.2.20-poly.10')).toBeVisible();
     await expect(row(page, 'missing:strata')).toBeVisible();
     await row(page, 'missing:ninfer').getByRole('button', { name: 'Install', exact: true }).click();
     await expect(dialog(page)).toContainText('Install NInfer 0.9.1');
@@ -408,7 +408,7 @@ test.describe('no_speed_reporting_reason_is_shown_for_vllm', () => {
       await expect(vllm.getByTitle(lang === 'en' ? /does not read this engine/ : /Gezählt werden nur die Anfragen/)).toHaveCount(1);
       await expect(vllm).toContainText(short);
       // An engine that does report speed says nothing of the kind.
-      await expect(row(page, 'llama-cpp-b12774')).not.toContainText(lang === 'en' ? 'Reports no speed' : 'Meldet kein Tempo');
+      await expect(row(page, 'llama-cpp-b12977')).not.toContainText(lang === 'en' ? 'Reports no speed' : 'Meldet kein Tempo');
       await vllm.getByRole('button').first().click();
       const whole = lang === 'en' ? "does not read this engine's request figures yet" : 'liest die Anfragezahlen dieser Engine noch nicht';
       await expect(page.getByRole('main')).toContainText(whole);
@@ -482,16 +482,16 @@ test.describe('action_labels_do_not_truncate_in_de', () => {
 test.describe('the other actions', () => {
   test('rolling back goes through the product action and tells the version it is back to', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
-    await row(page, 'llama-cpp-b12774').getByRole('button', { name: /More actions/ }).click();
+    await row(page, 'llama-cpp-b12977').getByRole('button', { name: /More actions/ }).click();
     await page.getByRole('menuitem', { name: 'Roll back to b6702' }).click();
     await expect(toasts(page)).toContainText('llama.cpp is back to b6702');
-    await expect(row(page, 'llama-cpp-b12774')).toContainText('b6702');
+    await expect(row(page, 'llama-cpp-b12977')).toContainText('b6702');
     expect(await calls(page)).toContain('dispatch rollback_runtime');
   });
 
   test('a build a model runs on cannot be removed, and says why in the menu', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
-    await row(page, 'llama-cpp-b12774').getByRole('button', { name: /More actions/ }).click();
+    await row(page, 'llama-cpp-b12977').getByRole('button', { name: /More actions/ }).click();
     const remove = page.getByRole('menuitem', { name: /Remove…/ });
     await expect(remove).toHaveAttribute('aria-disabled', 'true');
     await expect(remove).toContainText('3 models use it');
@@ -528,7 +528,7 @@ test.describe('the other actions', () => {
     await expect(offers(page, 'en')).toBeDisabled();
     await expect(page.getByText('That check is not part of this version.')).toBeVisible();
     // Without the daemon's reading, a build is not called tested, and nothing is offered.
-    await expect(row(page, 'llama-cpp-b12774')).toContainText('Installed by Inference Brain');
+    await expect(row(page, 'llama-cpp-b12977')).toContainText('Installed by Inference Brain');
     await expect(row(page, 'llama-cpp-mtp-fix')).toContainText('Adopted, not changed');
     await expect(page.getByText('Tested, pinned')).toHaveCount(0);
     await expect(page.getByText(/update(s)? available/)).toHaveCount(0);

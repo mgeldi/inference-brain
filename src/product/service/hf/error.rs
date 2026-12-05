@@ -254,6 +254,8 @@ pub enum HfError {
         .path.display()
     )]
     TargetExists { path: PathBuf },
+    #[error("the path {} already exists and does not hold the file with the requested checksum; nothing was overwritten", .path.display())]
+    ExistingFileDiffers { path: PathBuf },
     /// The name was taken between the look at it and the move: the atomic guard of `publish_new`
     /// says so. The bytes that arrived and verified stay in staging, and the message says where.
     #[error(

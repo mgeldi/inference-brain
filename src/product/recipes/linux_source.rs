@@ -24,7 +24,7 @@
 //!   part unpacks it (`edge0::READER_LINUX`) and the outputs publish it as
 //!   `edge0-strata/build/strata-vision`; building it from Edge0's `tools/vision` would compile
 //!   llama.cpp's `mtmd` with the PC's compiler, which nobody has run.
-//! - **NInfer `22c225b`**: the RTX 5090 server, its shared libraries and the upstream CLI
+//! - **NInfer `22fefbb`**: the RTX 5090 server, its shared libraries and the upstream CLI
 //!   schema the adapter uses to identify its byte-based pool. The build needs the development
 //!   packages of FFmpeg, libjpeg, hwloc, liburing and libcurl.
 //!
@@ -57,7 +57,7 @@ pub(super) const EDGE0_VERSION: &str = "0.3.2";
 
 /// The NInfer commit the recipe builds, as the seven characters an adopted checkout reads as
 /// (`engine_version::files`), so an adopted and a managed NInfer name the same line.
-pub(super) const NINFER_VERSION: &str = "22c225b";
+pub(super) const NINFER_VERSION: &str = "22fefbb";
 
 /// The oldest driver of a CUDA 13 build, the floor of Strata's CUDA 13 engine. That an engine built
 /// with a newer 13.x toolkit runs on it rests on CUDA's minor-version compatibility.
@@ -88,14 +88,14 @@ const EDGE0_SOURCE: Zip = Zip {
 };
 /// NInfer at the commit named by [`NINFER_VERSION`].
 const NINFER_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/Neroued/ninfer/tar.gz/22c225b6017d228ed21c9bf1464d3d9ff24b46de",
-    sha256: "b72905e581e4e9eae8184082bf79cdb934f943382a141e7412a5e083fc0c553f",
-    bytes: 14_036_646,
+    url: "https://codeload.github.com/Neroued/ninfer/tar.gz/22fefbb3784a7416c15b3995a0c1365311b95777",
+    sha256: "6d08ba5e86227ccc61dc7413100c1e7f9bfa754bac1a0ae8e5c35cab9f0cd109",
+    bytes: 14_331_902,
 };
 
 /// Where the Python of the Control bundle is unpacked in the build folder of both Strata engines.
 const PYTHON_DIR: &str = "strata-python";
-/// Where the CPU picture reader of Strata 0.1.69 is unpacked in the build folder of Edge0
+/// Where the CPU picture reader of Strata 0.1.73 is unpacked in the build folder of Edge0
 /// (`edge0::READER_LINUX`): nothing is compiled for it, and the output step moves it into place.
 const READER_DIR: &str = "strata-reader";
 

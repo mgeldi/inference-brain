@@ -56,6 +56,10 @@ pub(crate) struct PlanFlags {
     /// ([`WeightPlacement::AutoFit`]): the engine fills the card first and lowers the layers it
     /// puts there only as far as it must.
     pub(crate) auto_fit: bool,
+    /// The plan lets the resident engine place the GGUF's PLE outside device memory.
+    pub(crate) host_ple: bool,
+    /// FreeToken reads a Qwen PLE table from disk by default, or pins it in RAM.
+    pub(crate) stream_ple: Option<PleIo>,
     /// The launch stands on the card its `--gpu` names (the first where it names none) and
     /// nothing in the row moves weights.
     pub(crate) on_the_card: bool,
@@ -69,20 +73,43 @@ impl PlanFlags {
     pub(crate) fn of_plan(plan: &LaunchPlan) -> Self {
         match plan.spec().caps.fit {
             FitRule::Resident => Self {
+                host_ple: match plan.built().backend {
+                    crate::backend_kind::BackendKind::LlamaCpp => {
+                        !argv::has_option(&plan.built().args, "-ot")
+                            && !argv::has_option(&plan.built().args, "--override-tensor")
+                    }
+                    crate::backend_kind::BackendKind::NInfer => {
+                        crate::backends::ninfer::may_place_ple_off_card(&plan.built().args)
+                    }
+                    _ => false,
+                },
                 auto_fit: weight_placement(plan.built().backend, &plan.built().args)
                     == WeightPlacement::AutoFit,
                 ..Self::default()
             },
             FitRule::Pack(pack) => Self::of_pack(plan, pack),
             FitRule::Share(share) => Self::of_share(plan, share),
-            FitRule::Stream(stream) => Self {
-                on_the_card: stands_on_the_card(plan, stream),
-                ..Self::default()
-            },
+            FitRule::Stream(stream) => Self::of_stream(plan, stream),
             FitRule::Folder(rule) => Self {
                 folder: folder::read(rule, &plan.built().args),
                 ..Self::default()
             },
+        }
+    }
+
+    fn of_stream(plan: &LaunchPlan, stream: StreamRule) -> Self {
+        if !stands_on_the_card(plan, stream) {
+            return Self::default();
+        }
+        let ple = stated_knob(plan, &stream.ple_backend);
+        Self {
+            on_the_card: ple.is_none(),
+            stream_ple: match ple {
+                None | Some("disk") => Some(PleIo::Direct),
+                Some("pinned") => Some(PleIo::Ram),
+                _ => None,
+            },
+            ..Self::default()
         }
     }
 

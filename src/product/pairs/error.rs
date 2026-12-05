@@ -22,6 +22,10 @@ pub(crate) enum PairsError {
     },
     #[error("{name}: schema = {found}, but this build reads schema 1")]
     Schema { name: String, found: u32 },
+    #[error(
+        "{name}: a split GGUF must pin shard 1 in model and all following shards in extra, in order"
+    )]
+    IncompleteShards { name: String },
     #[error("{name}: has no candidate")]
     NoCandidate { name: String },
     #[error("{name}: is larger than {max} bytes")]

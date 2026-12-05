@@ -26,7 +26,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(offers(page, 'en')).not.toBeChecked();
     await expect(page.getByText('That check is not part of this version.')).toBeVisible();
     // The other facts are still told: how far builds are tested, what needs repair, the pinned version.
-    await expect(row(page, 'llama-cpp-b12774')).toContainText('Tested, pinned');
+    await expect(row(page, 'llama-cpp-b12977')).toContainText('Tested, pinned');
     await expect(row(page, 'llama-cpp-mtp-fix')).toContainText('Untested');
     await expect(row(page, 'ninfer-0.7.0-gsq')).toContainText('CUDA toolkit 13.0 is missing');
     await expect(page.getByText(/b\d+ newer, untested/)).toHaveCount(0);

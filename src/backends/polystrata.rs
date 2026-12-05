@@ -1,4 +1,4 @@
-//! PolyStrata's `strata-poly` engine: single-file MoE models behind Strata's HTTP server. The
+//! PolyStrata's `strata-poly` engine: GGUF MoE models behind Strata's HTTP server. The
 //! server, `/health`, `/metrics` and `/unload` are Strata's, so the capabilities mirror
 //! `Strata`; what differs is the launch shape (a run config naming the engine instead of a
 //! pack), the engine options, and the artifacts. The policy is the row's typed knobs, then its

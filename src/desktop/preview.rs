@@ -1067,7 +1067,7 @@ pub fn profile_preview_edited(
     let header = facts
         .is_none()
         .then(|| {
-            super::model_header::basalt_facts(&plan)
+            super::model_header::native_facts(&plan)
                 .map(|facts| (*facts).clone())
                 .or_else(|| read_metadata(&plan))
         })
@@ -1170,11 +1170,17 @@ fn estimate_counting(
     let (facts, projector) = counted;
     let weights = weights_on_disk(after, row);
     let shape = facts.and_then(KvShape::of);
-    let figures = plan.estimate_facts(projector).with_shape(shape).parts(
-        plan.built().backend,
-        weights,
-        plan.facts().offloads_weights,
-    );
+    let mut launch = plan.estimate_facts(projector).with_shape(shape);
+    if launch.flags.host_ple
+        && let Some(path) = row.local_artifact(&after.settings.model_dir)
+    {
+        let qwen4 = facts.is_some_and(|facts| facts.architecture.as_deref() == Some("qwen4exp"));
+        if qwen4 {
+            launch = launch.with_weights(super::preview_fit::weights_of(&path, facts));
+        }
+        launch.native_table_bytes = crate::model_file::ninfer::ple_bytes(&path);
+    }
+    let figures = launch.parts(plan.built().backend, weights, plan.facts().offloads_weights);
     let named = figures
         .weights_mib
         .unwrap_or(0)

@@ -185,14 +185,17 @@ export const hf = {
   block: {
     noEngine: 'No engine is set up yet, so a downloaded file could not be added. Set one up first under Engines.',
     noLicence: 'No licence is recorded on the model page, so it is not downloaded.',
+    changedBuild: 'The publisher has changed the model files. Compatibility for this revision still needs verification.',
     noChecksum: 'Hugging Face publishes no checksum for this file, so it could not be checked and is not downloaded.',
+    strataQwen4Pack: 'Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer.',
     strataInklingFile: 'This Strata component reads the released Inkling 2 Mini SQ-10, SQ-15, SQv2-20, GSQ-RCO IQ3_S and Unsloth UD-Q4_K_XL files.',
-    strataOther: 'Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; Hugging Face says this is another model ({architecture}). It is not downloaded: with llama.cpp as the engine it can be loaded.',
+    strataOther: 'Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; Hugging Face says this is another model ({architecture}). It is not downloaded: with llama.cpp as the engine it can be loaded.',
     strataOwnPath: 'Strata runs Qwen3.6-35B-A3B ({architecture}) only through its own setup, which Inference Brain does not offer yet. It is not downloaded: with llama.cpp as the engine it can be loaded.',
   },
   download: {
     what: 'Contacts huggingface.co. Added once the checksum matches.',
     basaltVersion: 'Listed as compatible with Basalt {version} or later.',
+    matchedBuild: 'All published weight checksums match the community build reviewed for this engine.',
     strataInklingSetup: 'First use with managed Strata also downloads the Inkling text engine (444–663 MB) and tokenizer data (26 MB).',
     strataUnknown: 'Hugging Face states no architecture for this model. Whether Strata runs it shows only once the file is here; if not, it is not added and can be used with llama.cpp.',
     button: 'Download',

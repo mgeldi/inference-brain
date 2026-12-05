@@ -4,6 +4,8 @@ Inference Brain can unload an unused model while keeping its inference endpoint
 reachable. Hibernation is opt-in. Initial preferences are disabled, with a
 ten-minute idle timeout, four saved conversations, and a 64 GiB archive limit.
 
+The native Qwen4 Strata component reuses a prompt prefix in memory during a session. Its 0.1.74 server protocol has no disk session save or restore command. These packs follow the configured policy for an engine without conversation snapshots.
+
 ## Enable deliberately
 
 The tray's **Sleep and memory** menu (the window's section of the same name) controls idle unload, timeout, retained

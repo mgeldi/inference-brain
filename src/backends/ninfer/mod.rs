@@ -35,6 +35,7 @@ use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest, SERVER_INT_MAX};
 
 mod current;
+pub(crate) use current::may_place_ple_off_card;
 pub(crate) mod request_log;
 #[cfg(test)]
 mod request_log_reuse_tests;

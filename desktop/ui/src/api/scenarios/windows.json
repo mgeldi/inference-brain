@@ -9184,7 +9184,7 @@
      "key": "qwen3-5-2b-q4-k-m",
      "display_name": "Qwen3.5-2B-Q4_K_M",
      "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b12774",
+     "runtime_id": "llama-cpp-b12977",
      "artifact": "C:\\Users\\user\\models\\unsloth\\Qwen3.5-2B-GGUF\\Qwen3.5-2B-Q4_K_M.gguf",
      "model_ref": null,
      "context": 4096,
@@ -9200,14 +9200,14 @@
   },
   "runtimes": [
    {
-    "id": "llama-cpp-b12774",
+    "id": "llama-cpp-b12977",
     "backend": "llama-cpp",
-    "label": "llama.cpp (b12774)",
-    "version": "b12774",
-    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12774\\bin\\server.exe",
-    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12774",
+    "label": "llama.cpp (b12977)",
+    "version": "b12977",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12977\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b12977",
     "ownership": "managed",
-    "source": "archive:llama-cpp/b12774",
+    "source": "archive:llama-cpp/b12977",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
     "previous": [
      {

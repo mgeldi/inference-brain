@@ -23,6 +23,7 @@ use crate::platform::fs::Mode;
 use crate::product::jobs::JobHandle;
 use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
+use crate::product::registered_reasoning::with_file_defaults;
 use crate::product::setup_fault::setup_fault;
 use crate::product::types::ProductAction::{RegisterBackendModel, RegisterModel};
 use crate::product::types::{ModelDraft, ProductAction};
@@ -74,7 +75,10 @@ impl ProductService {
             ProductAction::SaveSettings { settings } => self.save_settings(pin, &settings),
             ProductAction::SavePreset { name, args } => self.save_preset(pin, &name, &args),
             RegisterModel { draft } => self.register_model(pin, &draft, job, Ordinary),
-            RegisterBackendModel { draft } => self.register_catalog_model(pin, &draft, job),
+            RegisterBackendModel {
+                draft,
+                reviewed_shards,
+            } => self.register_catalog_model(pin, &draft, &reviewed_shards, job),
             ProductAction::EditModel { key, fields } => self.edit_model(pin, &key, &fields),
             ProductAction::ApplyProfileEdits(request) => self.apply_profile_edits(pin, &request),
             ProductAction::SetModelEngine { key, runtime } => self.set_engine(pin, &key, &runtime),
@@ -179,6 +183,7 @@ impl ProductService {
         &self,
         pin: &CatalogBinding,
         draft: &ModelDraft,
+        reviewed_shards: &[String],
         job: &JobHandle,
     ) -> ActionResult {
         let runtime = self
@@ -197,6 +202,7 @@ impl ProductService {
             }
             .into());
         }
+        super::hf::verify_reviewed_shards(&draft.artifact, reviewed_shards, job)?;
         self.register_model(pin, draft, job, Registration::BackendCatalog)
     }
 
@@ -241,7 +247,7 @@ impl ProductService {
         scope.check(&operation.text()?, draft)?;
         // The row says what the file says it is: its quantisation is in its header, and the name
         // and the repository of a file the library ships are the library's.
-        let draft = with_library_name(with_file_quant(draft.clone()));
+        let draft = with_library_name(with_file_defaults(with_file_quant(draft.clone()))?);
         let candidate = catalog::upsert_model(&operation.text()?, &draft)?;
         operation.save(&candidate)?;
         drop(operation);

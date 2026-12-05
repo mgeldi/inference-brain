@@ -25,9 +25,11 @@ pub(crate) mod gguf;
 pub(crate) mod gguf_layers;
 pub(crate) mod gguf_weights;
 pub(crate) mod hf_config;
+pub(crate) mod ninfer;
 pub(crate) mod parameters;
 pub(crate) mod quant;
 pub(crate) mod soundness;
+pub(crate) mod strata_qwen4;
 
 #[cfg(test)]
 mod gguf_base_model_tests;

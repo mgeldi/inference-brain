@@ -30,7 +30,7 @@ function offerOf(hf: HuggingFace): Offer | null {
   // A model folder has no file to pick: its one button, and the sentence above it, are the folder page's own (`FolderPage`).
   if (open === null || isModelFolder(open)) return null;
   const file = hf.chosen === null ? null : fileOf(open, hf.chosen);
-  return { repo: open, inkling: (hf.engine === 'strata' || file?.path.endsWith('.strata') === true) && strataInklingFile(file), block: blockOf(open, file, hf.hasEngine, hf.engine), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };
+  return { repo: open, inkling: (hf.engine === 'strata' || file?.path.endsWith('.strata') === true) && strataInklingFile(file), block: blockOf(open, file, hf.hasEngine, hf.engine, hf.review), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };
 }
 
 /** The sentence beside the button: why it is off, or what pressing it does; for a file larger than
@@ -49,6 +49,7 @@ export function OfferSummary({ hf, id }: { readonly hf: HuggingFace; readonly id
         {warn ? <Icon icon={TriangleAlert} size={14} className="mt-0.5 text-warn" /> : null}
         <span className="min-w-0">{reason ?? (offer.large ? t('hf.large.warning') : unknown ? t('hf.download.strataUnknown') : t('hf.download.what'))}</span>
       </p>
+      {reason === null && hf.review === 'matched' ? <p className="m-0 text-xs text-fg-2">{t('hf.download.matchedBuild')}</p> : null}
       {reason === null && hf.basaltVersion != null ? <p className="m-0 text-xs text-fg-2">{t('hf.download.basaltVersion', { version: hf.basaltVersion })}</p> : null}
       {reason === null && offer.inkling ? <p className="m-0 text-xs text-fg-2">{t('hf.download.strataInklingSetup')}</p> : null}
       {reason === null && offer.large ? (

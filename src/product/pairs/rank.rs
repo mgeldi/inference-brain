@@ -86,6 +86,7 @@ struct Scored {
     score: f64,
     context: u32,
     short_disk: bool,
+    catalog_setup: bool,
     /// The maintainer's `legacy` standing.
     legacy: bool,
     /// Whether the pair's `leads` lets it be the overall top here (`Curation::may_lead`).
@@ -95,10 +96,10 @@ struct Scored {
 }
 
 impl Scored {
-    /// The highest class (card, then memory) in which a statement gives the pair `role` here.
-    fn class(&self, role: CuratedRole) -> Option<(u64, u64)> {
+    /// Prefer a maintainer statement, then the largest applicable class (card, then RAM).
+    fn class(&self, role: CuratedRole) -> Option<(bool, u64, u64)> {
         let of_role = self.stated.iter().filter(|c| c.role == role);
-        of_role.map(|c| (c.card_mib, c.ram_mib)).max()
+        of_role.map(|c| (c.maintainer, c.card_mib, c.ram_mib)).max()
     }
 
     /// Whether the pair ranks as without a caution: it has none, or a `balanced` statement for this
@@ -313,7 +314,13 @@ fn judge_all(world: &World<'_>, one_button: &[(usize, &Offer)], left_out: &mut L
 /// Where `offer` runs, how fast, and what it scores; `None` when it fits nowhere.
 fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     let placement = judge::place(offer, &world.pools)?;
-    let rate = speed::speed_of(offer, &placement, world)?;
+    let rate = speed::speed_of(offer, &placement, world);
+    // Native Strata tiers have publisher hardware recommendations, but no speed
+    // estimate. Keep the hardware fit without displaying a speed or claiming a speed lead.
+    if rate.is_none() && !offer.is_strata_pack() {
+        return None;
+    }
+    let tps = rate.as_ref().map_or(0.0, |rate| rate.tokens_per_second);
     let context = placement.context;
     let cautions = judge::cautions(offer, &placement, &world.pools);
     let measured = measured_here(world, offer, &placement);
@@ -322,7 +329,7 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
         world,
         offer,
         SetupRoute::OneButton,
-        Some((placement, rate.shown)),
+        Some((placement, rate.map(|rate| rate.shown))),
     );
     pair.cautions = cautions;
     vision::settle(world, offer, &mut pair);
@@ -334,14 +341,16 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
         (false, false) => PickBasis::Estimated,
     };
     Some(Scored {
+        catalog_setup: offer.is_strata_pack()
+            || (offer.format() == ModelFormat::Gguf && !offer.extra.is_empty()),
         legacy: offer.curation.standing == Standing::Legacy,
         may_lead: offer.curation.may_lead(measured || !stated.is_empty()),
         stated,
-        score: score_of(offer.quality, rate.tokens_per_second, context),
+        score: score_of(offer.quality, tps, context),
         short_disk: judge::disk_short(pair.download_bytes, world.free_disk_bytes),
         pair,
         index,
-        tps: rate.tokens_per_second,
+        tps,
         context,
     })
 }
@@ -361,7 +370,7 @@ fn pair_of(
     world: &World<'_>,
     offer: &Offer,
     setup: SetupRoute,
-    judged: Option<(Placement, PairSpeed)>,
+    judged: Option<(Placement, Option<PairSpeed>)>,
 ) -> Pair {
     let engine = world.engine(offer.backend);
     let already_here = world.already_here(offer);
@@ -408,7 +417,7 @@ fn pair_of(
         quality: offer.quality,
         purposes: offer.purposes.clone(),
         placement,
-        speed,
+        speed: speed.flatten(),
         download_bytes,
         prepare_bytes,
         found_bytes,
@@ -479,7 +488,7 @@ fn trim_slow(fits: Vec<Scored>, left_out: &mut LeftOut) -> Vec<Scored> {
     let count = fits.len();
     let (quick, slow): (Vec<_>, Vec<_>) = fits
         .into_iter()
-        .partition(|scored| scored.tps >= TOO_SLOW_TPS);
+        .partition(|scored| scored.pair.speed.is_none() || scored.tps >= TOO_SLOW_TPS);
     let kept = if quick.is_empty() {
         slow.into_iter()
             .max_by(|left, right| {
@@ -585,7 +594,9 @@ fn plays(role: PairRole, top: &Scored, other: &Scored) -> bool {
     let near = points(other.pair.quality) + 1 >= points(top.pair.quality);
     match role {
         PairRole::BetterAnswers => other.pair.quality > top.pair.quality,
-        PairRole::Faster => other.tps >= FASTER_FACTOR * top.tps && near,
+        PairRole::Faster => {
+            top.pair.speed.is_some() && other.tps >= FASTER_FACTOR * top.tps && near
+        }
         PairRole::LongerMemory => other.context > top.context && near,
         PairRole::SmallerDownload => {
             other.pair.download_bytes.saturating_mul(2) <= top.pair.download_bytes && near

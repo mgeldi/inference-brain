@@ -69,15 +69,15 @@
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.23/docs/MODELS.md",
+      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.28/docs/MODELS.md",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.6",
+      "prefix": "https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.10",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/Neroued/ninfer/blob/22c225b6017d228ed21c9bf1464d3d9ff24b46de/README.md#get-weights",
+      "prefix": "https://github.com/Neroued/ninfer/blob/22fefbb3784a7416c15b3995a0c1365311b95777/README.md#get-weights",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
@@ -85,11 +85,11 @@
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0",
+      "prefix": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/FlashML-org/FreeToken/blob/v0.2.3/docs/models.md",
+      "prefix": "https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
@@ -97,7 +97,7 @@
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/ggml-org/llama.cpp/blob/b12774/README.md#quick-start",
+      "prefix": "https://github.com/ggml-org/llama.cpp/blob/b12977/README.md#quick-start",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
@@ -119,6 +119,26 @@
     {
       "prefix": "https://huggingface.co/nathaninline/Inkling-2-Mini-NVFP4-Basalt/blob/362d4b0db92b8f934cf0d0e317f4cb2180c035f2/README.md",
       "reason": "Pinned Inkling model card opened by the catalog source link"
+    },
+    {
+      "prefix": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF",
+      "reason": "Publisher documentation opened from the Qwen4 model catalog on click"
+    },
+    {
+      "prefix": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#pick-your-pack",
+      "reason": "Publisher documentation opened from the Qwen4 model catalog on click"
+    },
+    {
+      "prefix": "https://github.com/Neroued/ninfer/blob/22fefbb3784a7416c15b3995a0c1365311b95777/examples/configs/rtx5090-qwen4-35b-a3b.toml",
+      "reason": "Publisher documentation opened from the Qwen4 model catalog on click"
+    },
+    {
+      "prefix": "https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/blob/81a0b3d826fcfb27cdc3a04ee91df94218a451d7/README.md",
+      "reason": "Pinned publisher model card for the reviewed community weights, opened on click"
+    },
+    {
+      "prefix": "https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md",
+      "reason": "Pinned publisher model card for the reviewed community weights, opened on click"
     }
   ],
   "forbiddenStrings": [

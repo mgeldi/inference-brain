@@ -9,10 +9,13 @@ use super::types::{Purpose, PurposeList};
 use std::collections::HashSet;
 
 const SWIFT: &str = "strata-swift-1-5-iq3-s";
+const COMPACT: &str = "qwen4-strata-compact";
+const BALANCED: &str = "qwen4-strata-balanced";
+const ULTRA: &str = "qwen4-strata-ultra";
 const XS: &str = "qwen3.6-35b-a3b-iq4-xs";
 
 /// (card GiB, RAM GiB, the top for general use, the top for coding), by the machine's nominal sizes.
-const TOPS: [(u64, u64, &str, &str); 17] = [
+const TOPS: [(u64, u64, &str, &str); 18] = [
     (0, 8, "qwen3.5-4b", "qwen3.5-4b"),
     (0, 16, "qwen3.5-4b", "qwen3.5-4b"),
     (0, 32, XS, XS),
@@ -20,14 +23,15 @@ const TOPS: [(u64, u64, &str, &str); 17] = [
     (8, 16, "gpt-oss-20b", "gpt-oss-20b"),
     (8, 32, XS, XS),
     (12, 16, "gpt-oss-20b", "gpt-oss-20b"),
-    (12, 32, XS, XS),
+    (12, 32, COMPACT, COMPACT),
     (16, 16, "gpt-oss-20b", "gpt-oss-20b"),
-    (16, 32, "gpt-oss-20b", "gpt-oss-20b"),
-    (16, 64, "gpt-oss-20b", "gpt-oss-20b"),
-    (16, 128, "gpt-oss-120b", "gpt-oss-120b"),
-    (24, 32, "gpt-oss-20b", "gpt-oss-20b"),
+    (16, 32, COMPACT, COMPACT),
+    (16, 64, COMPACT, COMPACT),
+    (16, 128, COMPACT, COMPACT),
+    (24, 32, BALANCED, BALANCED),
     (24, 64, SWIFT, SWIFT),
     (24, 128, SWIFT, SWIFT),
+    (32, 32, ULTRA, ULTRA),
     (32, 64, SWIFT, SWIFT),
     (32, 80, SWIFT, SWIFT),
 ];

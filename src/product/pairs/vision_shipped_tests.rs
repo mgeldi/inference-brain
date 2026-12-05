@@ -1,5 +1,5 @@
 //! The picture readers the build ships (`[candidate.projector]` of `pairs/candidates.toml`): the
-//! eleven pins as the hub lists them, the row of each candidate finds its pin, and what the judge says of
+//! pins as the hub lists them, the row of each candidate finds its pin, and what the judge says of
 //! them on the classes of card the pairs are offered on. The facts are the hub's of 2026-11-15,
 //! checked by `scripts/check-pair-candidates.py`.
 
@@ -14,7 +14,21 @@ use std::path::Path;
 /// The pins: candidate, the repository the reader is fetched from, its file, its size and the first
 /// eight digits of its SHA-256. Edge0 145B's is a file of its own folder (revision a19f88cc of
 /// `Edge0/Edge0-145B-q3k`), the very file the Strata pair of the same base model pins.
-const PINS: [(&str, &str, &str, u64, &str); 11] = [
+const PINS: [(&str, &str, &str, u64, &str); 13] = [
+    (
+        "qwen4-35b-a3b-q4-k-m",
+        "ggml-org/Qwen4-35B-A3B-GGUF",
+        "mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+        614_194_208,
+        "a9a7a9f7",
+    ),
+    (
+        "qwen4-35b-a3b-q8-0",
+        "ggml-org/Qwen4-35B-A3B-GGUF",
+        "mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+        614_194_208,
+        "a9a7a9f7",
+    ),
     (
         "strata-swift-1-5-iq3-s",
         "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
@@ -99,7 +113,7 @@ fn offer(id: &str) -> &'static Offer {
 }
 
 #[test]
-fn eleven_candidates_pin_the_picture_reader_the_hub_lists_and_no_other_does() {
+fn the_candidates_pin_the_picture_reader_the_hub_lists_and_no_other_does() {
     for (id, repo, file, bytes, digest) in PINS {
         let reader = offer(id).reader().expect(id);
         assert_eq!(

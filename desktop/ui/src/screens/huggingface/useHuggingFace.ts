@@ -28,7 +28,7 @@ import { folderSetupOf, setupUnderway } from '../../app/setupUnderway';
 import { folderOfferOf, runningFolderSetup } from './folder';
 import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { basaltPackRelease } from './basaltPackRelease';
-import { releaseRuntimes, type ReleaseChoice } from './releaseModels';
+import { artifactReview, reviewedRelease, releaseRuntimes, type ReleaseChoice } from './releaseModels';
 import { useHubToken, type HubToken } from './useHubToken';
 
 /** What the person sees of a search. */
@@ -112,6 +112,7 @@ export interface HuggingFace {
   readonly confirmLarge: (confirmed: boolean) => void;
   /** An engine is installed to register a file with. */
   readonly hasEngine: boolean;
+  readonly review?: 'matched' | 'changed' | null;
   readonly missingRelease?: string | null;
   readonly basaltVersion?: string | null;
   /** The selected release's engine or the wizard's engine. Without either, use a compatible installed runtime. */
@@ -210,7 +211,10 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   const engine = wizardEngine ?? requestedRelease?.backend ?? null;
   const pack = useMemo(() => basaltPackRelease(open?.repo, chosen, engine, product?.hardware.os),
     [open?.repo, chosen, engine, product?.hardware.os]);
-  const release = pack ?? requestedRelease;
+  const knownCommunityBuild = useMemo(() => reviewedRelease(open?.repo, chosen, engine, product?.runtimes ?? [], product?.hardware.os),
+    [product?.hardware.os, product?.runtimes, engine, open?.repo, chosen]);
+  const release = knownCommunityBuild ?? pack ?? requestedRelease;
+  const review = artifactReview(release, open?.repo, open && chosen ? fileOf(open, chosen) : null);
   const basaltVersion = pack?.compatibleSince ?? pack?.version ?? null;
   const runtimes = useMemo(() => release === null ? product?.runtimes ?? [] : releaseRuntimes(product?.runtimes ?? [], release), [product?.runtimes, release]);
   const hasEngine = chosen === null ? runtimes.length > 0 : runtimeOf(chosen, {
@@ -384,7 +388,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     const { repo } = open;
     // The row the download adds when the file is in place: this panel said it would, and says so again.
     // A file the chosen engine cannot run is not downloaded (Strata, by the hub's architecture).
-    if (blockOf(open, file, hasEngine, engine) !== null) return;
+    if (blockOf(open, file, hasEngine, engine, review) !== null) return;
     const add = addDraft({ repo, file: file.path, runtimes, support: product?.support ?? [], taken, engine });
     if (add === null) return;
     // One file, or every part of a split model with the first one (and the row) last.
@@ -403,7 +407,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder, catalogTarget]);
+  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder, catalogTarget, review]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
   // it. A part that failed or was cancelled ends the run as any download ends.
@@ -471,7 +475,10 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         return;
       }
       say({ phase: 'adding' });
-      const outcome = await runAction({ action: catalogTarget === null ? 'register_model' : 'register_backend_model', draft });
+      const reviewed = reviewedRelease(finished.repo, finished.file, draft.backend, runtimes)?.reviewedShards;
+      const outcome = await runAction(catalogTarget !== null || reviewed
+        ? { action: 'register_backend_model', draft, ...(reviewed ? { reviewed_shards: reviewed } : {}) }
+        : { action: 'register_model', draft });
       if (!outcome.ok) {
         const holder = holderOf(outcome.result);
         const name = product?.catalog.models.find((model) => model.key === holder)?.display_name ?? holder;
@@ -554,6 +561,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     largeConfirmed,
     confirmLarge: setLargeConfirmed,
     hasEngine,
+    review,
     missingRelease: hasEngine ? null : basaltVersion === null ? release?.group ?? null : 'Basalt ' + basaltVersion,
     basaltVersion,
     engine,

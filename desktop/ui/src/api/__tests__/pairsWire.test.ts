@@ -136,7 +136,10 @@ describe('every key and every value the shell writes for the pairs', () => {
     const library = same(PairRecommendationSchema.parse(written));
     const mine = same(fixturePairs('card32'));
     const both = Object.keys(mine).filter((key) => key in library);
-    expect(both.length).toBeGreaterThanOrEqual(6);
+    expect(both).toEqual(expect.arrayContaining([
+      'general/gpt-oss-20b', 'coding/gpt-oss-20b',
+      'general/qwen3.6-35b-a3b-iq4-xs', 'coding/qwen3.6-35b-a3b-iq4-xs',
+    ]));
     for (const key of both) expect(mine[key], key).toEqual(library[key]);
   });
 });
@@ -235,7 +238,7 @@ describe('the lists of the fixture', () => {
     const here = withPairs(ready.product, '');
     expect(here.pairs.lists[0]?.top?.engine_installed).toBe('0.1.57');
     expect(here.pairs.lists[0]?.top?.engine_installed).toBe(ready.product.runtimes.find((runtime) => runtime.backend === 'strata')?.version);
-    expect(here.pairs.lists[0]?.by_engine?.find((group) => group.backend === 'llama-cpp')?.top.engine_installed).toBe('b12774');
+    expect(here.pairs.lists[0]?.by_engine?.find((group) => group.backend === 'llama-cpp')?.top.engine_installed).toBe('b12977');
     const empty = await loadScenario('empty');
     expect(withPairs(empty.product, '').pairs.lists[0]?.top?.engine_installed).toBeNull();
   });

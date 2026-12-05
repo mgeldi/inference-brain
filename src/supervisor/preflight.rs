@@ -23,10 +23,8 @@
 
 use super::{EventKind, EventSeverity, EventSubject, Supervisor, SupervisorError};
 use crate::launch::LaunchRequest;
-use crate::launch::kv_shape::KvShape;
 use crate::launch::plan::LaunchPlan;
-use crate::launch::projector::ProjectorBytes;
-use crate::launcher::preflight::{MemoryFacts, OVERRODE_TAIL, PreflightVerdict};
+use crate::launcher::preflight::{JudgedFiles, MemoryFacts, OVERRODE_TAIL, PreflightVerdict};
 use crate::platform::host::GpuProbe;
 use crate::protocol::preflight::PreflightFacts;
 use crate::sync::LockExt;
@@ -44,9 +42,7 @@ pub(crate) enum PreflightAsk {
     /// `overridden`.
     Check {
         memory: Box<MemoryFacts>,
-        weights_bytes: u64,
-        projector: ProjectorBytes,
-        shape: Option<KvShape>,
+        files: JudgedFiles,
         overridden: bool,
     },
 }
@@ -75,9 +71,7 @@ pub(crate) fn ask_for_switch(
     };
     PreflightAsk::Check {
         memory: Box::new(MemoryFacts::sample(&*gpu, outgoing)),
-        weights_bytes: files.weights_bytes,
-        projector: files.projector,
-        shape: files.shape,
+        files,
         overridden,
     }
 }
@@ -104,15 +98,13 @@ impl Supervisor {
     ) -> Result<Option<PreflightFinding>, SupervisorError> {
         let PreflightAsk::Check {
             memory,
-            weights_bytes,
-            projector,
-            shape,
+            files,
             overridden,
         } = ask
         else {
             return Ok(None);
         };
-        let preflight = plan.preflight_shaped(Some(*weights_bytes), *projector, *shape, memory);
+        let preflight = plan.preflight_files(Some(files), memory);
         // The verdict decides a refusal, on its own and before any figure is read: a launch whose
         // weights cannot fit is refused here, whatever the host reported of the free memory. The
         // figures ride the refusal, they are not its condition.
@@ -126,7 +118,7 @@ impl Supervisor {
                 model: preflight.model.clone(),
                 weights_mib,
                 machine_mib,
-                facts: Box::new(preflight.facts(memory, *weights_bytes)),
+                facts: Box::new(preflight.facts(memory, files.weights_bytes)),
             });
         }
         // The line is what says that this verdict has a finding: a launch that fits, or is not
@@ -134,7 +126,7 @@ impl Supervisor {
         let Some(report) = preflight.report() else {
             return Ok(None);
         };
-        let facts = preflight.facts(memory, *weights_bytes);
+        let facts = preflight.facts(memory, files.weights_bytes);
         // What the line says is true whatever the start then does: the request overrode it.
         let line = if preflight.blocks() {
             format!("{report}{OVERRODE_TAIL}")

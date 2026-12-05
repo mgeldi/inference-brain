@@ -99,7 +99,7 @@ zur Auswahl an:
 - „Startet so nicht: Strata braucht das Modell vorbereitet. …“: eine Strata-Karte ohne ihr Pack,
   etwa aus einer älteren Version. **„Einrichtung abschließen“** auf der Karte bereitet es vor (bei
   den GSQ-RCO-Dateien einige Sekunden); danach startet sie.
-- „Startet nicht: Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell
+- „Startet nicht: Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell
   (…)“: Strata kann die Datei gar nicht ausführen (etwa eine gpt-oss-Datei, die eine ältere Version
   zuließ). **„Mit llama.cpp hinzufügen“** macht sie zu einem Modell von llama.cpp, oder
   **„Entfernen …“** nimmt die Karte weg. Ist llama.cpp noch nicht installiert, steht dort

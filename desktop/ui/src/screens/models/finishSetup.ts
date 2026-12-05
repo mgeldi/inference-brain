@@ -42,7 +42,7 @@ export function finishFailureOf(result: unknown, words: string): FinishFailure {
 }
 
 /** Why Strata cannot run a file it was given (`strata_cannot_run`): its own path or another architecture. */
-export type StrataRefusal = 'own_path' | 'architecture';
+export type StrataRefusal = 'own_path' | 'qwen4_gguf' | 'architecture';
 
 /** The refusal of a failed add whose engine is Strata, from the job's result; `null` for every other end. */
 export function strataRefusalOf(result: unknown): { readonly reason: StrataRefusal; readonly architecture: string } | null {
@@ -50,6 +50,6 @@ export function strataRefusalOf(result: unknown): { readonly reason: StrataRefus
   if (Reflect.get(result, 'error_code') !== 'strata_cannot_run') return null;
   const reason: unknown = Reflect.get(result, 'reason');
   const architecture: unknown = Reflect.get(result, 'architecture');
-  if (reason !== 'own_path' && reason !== 'architecture') return null;
+  if (reason !== 'own_path' && reason !== 'qwen4_gguf' && reason !== 'architecture') return null;
   return { reason, architecture: typeof architecture === 'string' && architecture !== '' ? architecture : '?' };
 }

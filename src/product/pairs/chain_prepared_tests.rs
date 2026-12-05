@@ -469,3 +469,78 @@ fn steps_that_made_draft_layers_restart_a_model_whose_line_lacks_them() {
         );
     }
 }
+
+#[test]
+fn a_split_llama_gguf_verifies_each_shard_before_registering_the_first_with_placement() {
+    let temp = TempDir::new("pairs-chain-split-gguf");
+    let mut snapshot = facts(&temp);
+    snapshot
+        .runtimes
+        .push(runtime("llama-cpp", "b12977", RuntimeOwnership::Managed));
+    snapshot.catalog.toml = catalog_text(&["llama-cpp"]);
+    let offer = super::synthetic::shipped_offer("qwen4-35b-a3b-q4-k-m");
+    let mut resolved = Resolved {
+        offer: offer.clone(),
+        placement: PlacementKind::ExpertsInMemory,
+        context: 32768,
+        size_bytes: offer.size_bytes.expect("first shard's size"),
+        sha256: offer.sha256.clone().expect("first shard's digest"),
+    };
+    resolved.offer.projector = None;
+    let replies = (0..4).map(|_| Reply::done(json!({}))).collect();
+    let door = Scripted::new(snapshot, replies);
+    let (result, _) = drive(&door, &resolved);
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(
+        door.names(),
+        [
+            "download_model",
+            "download_model",
+            "download_model",
+            "control"
+        ]
+    );
+    let pins = std::iter::once((&offer.file, &resolved.sha256))
+        .chain(offer.extra.iter().map(|extra| (&extra.file, &extra.sha256)));
+    for (action, (path, digest)) in door.queued().iter().zip(pins) {
+        assert!(matches!(action, ProductAction::DownloadModel {
+            file, expected_sha256, add: None, ..
+        } if file == path && expected_sha256 == digest));
+    }
+    let drafts = door.registered();
+    assert_eq!(drafts.len(), 1);
+    assert!(drafts[0].artifact.ends_with(&offer.file));
+    assert_eq!(
+        drafts[0].fields,
+        super::chain::fields_of(resolved.placement)
+    );
+}
+
+#[test]
+fn qwen4_native_pair_installs_its_shape_before_writing_the_selected_lookup_table() {
+    let tmp = TempDir::new("pairs-qwen4-shape");
+    let mut resolved = prepared();
+    resolved.offer.file = "Qwen4-35B-A3B-Balanced.strata".into();
+    resolved.offer.extra[0].file = "Qwen4-35B-A3B-PLE-Q8_0.gguf".into();
+    resolved.offer.prepare.clear();
+    resolved.offer.row_args.clear();
+    let door = Scripted::new(
+        with_engine(&tmp),
+        replies(vec![Reply::done(json!({})), Reply::done(json!({}))]),
+    );
+    let (result, _) = drive(&door, &resolved);
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(
+        door.names(),
+        [
+            "download_model",
+            "download_model",
+            "prepare_model",
+            "control"
+        ]
+    );
+    assert_eq!(
+        door.registered()[0].fields["args"],
+        json!(["--ple-file", "Qwen4-35B-A3B-PLE-Q8_0.gguf"])
+    );
+}

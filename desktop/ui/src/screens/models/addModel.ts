@@ -199,7 +199,7 @@ export function freeTokenRefusalOf(result: unknown): string | null {
 }
 
 /** The faults of a file named like a GGUF that is none, or not a whole one (`model_file::soundness`). */
-export const FILE_FAULTS = ['empty', 'not_gguf', 'unreadable', 'truncated'] as const;
+export const FILE_FAULTS = ['empty', 'not_gguf', 'unreadable', 'truncated', 'adapter_only'] as const;
 export type FileFault = (typeof FILE_FAULTS)[number];
 
 /**

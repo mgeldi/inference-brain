@@ -188,3 +188,36 @@ fn a_gated_repo_without_a_token_says_so() {
         "{paths:?}"
     );
 }
+
+#[test]
+fn native_qwen4_setup_can_fetch_its_sidecars_without_offering_them_as_models() {
+    let (body, digest) = weights(64);
+    let mut info = repo_info(&digest, 64, Some("apache-2.0"), false);
+    let pack = "Qwen4-35B-A3B-Compact.strata";
+    let ple = "Qwen4-35B-A3B-PLE-Q4.gguf";
+    let mtp = crate::backends::strata_qwen4::MTP_FILE;
+    let lora = "lora/Qwen4-35B-A3B-Uncensored-Heretic-LoRA.gguf";
+    let side_table = "ple-Qwen4-35B-A3B-Uncensored-Q4_0.gguf";
+    info["siblings"] = json!([pack, ple, mtp, lora, side_table].map(|file| json!({
+        "rfilename": file, "size": 64, "lfs": { "size": 64, "sha256": digest }
+    })));
+    let hub = FakeHub::start(vec![(REPO, info)], json!([]), Serving::Whole(body));
+    let files = RepoFiles::list(&hub_at(hub.port()), REPO).expect("native pack listing");
+    for name in [pack, ple, mtp] {
+        assert_eq!(
+            files.checksum_or(name, None).expect("published hash"),
+            digest
+        );
+    }
+    assert_eq!(
+        files.file(pack).unwrap().role,
+        super::files::FileRole::Model
+    );
+    for sidecar in [ple, lora, side_table] {
+        assert_eq!(
+            files.file(sidecar).unwrap().role,
+            super::files::FileRole::Helper
+        );
+    }
+    assert!(!files.files.iter().any(|entry| entry.path == mtp));
+}

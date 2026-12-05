@@ -51,7 +51,7 @@ impl Chain<'_> {
             self.span.0 += size;
         }
         self.span = (0, None);
-        if offer.prepares() {
+        if offer.prepares() || offer.is_strata_pack() {
             let pair = offer.id.clone();
             let action = ProductAction::PrepareModel {
                 pair,
@@ -179,6 +179,26 @@ impl Chain<'_> {
                     json!({ "args": args })
                 };
                 (folder.to_path_buf(), fields)
+            }
+            _ if offer.is_strata_pack() => {
+                let table = offer
+                    .extra
+                    .iter()
+                    .find(|extra| extra.file.ends_with(".gguf"))
+                    .ok_or_else(|| {
+                        self.fail(
+                            part,
+                            FailBecause::Prepare,
+                            "The Qwen4 pack requires a PLE table".into(),
+                        )
+                    })?;
+                (
+                    model,
+                    json!({"capabilities": ["reasoning"], "args":["--ple-file",table.file]}),
+                )
+            }
+            _ if !offer.prepares() && offer.row_args.is_empty() => {
+                (model, fields_of(resolved.placement))
             }
             _ => {
                 let pools = Pools::of(&Machine::of(&facts.hardware));

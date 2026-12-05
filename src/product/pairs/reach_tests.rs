@@ -603,3 +603,48 @@ fn a_family_that_extends_on_one_engine_says_so_on_every_engine_that_has_none() {
         assert!(reach.family.expect("matched").extends, "{kind:?}");
     }
 }
+
+#[test]
+fn a_qwen4_derivative_matches_by_geometry_without_a_known_repo_or_name() {
+    let model = GgufFacts {
+        architecture: Some("qwen4exp".into()),
+        context_length: Some(1_048_576),
+        pre_tokenizer: Some("qwen4".into()),
+        embedding_length: Some(2048),
+        expert_count: Some(256),
+        block_count: Some(40),
+        name: Some("A Community Finetune".into()),
+        ..GgufFacts::default()
+    };
+    let family = |facts: &GgufFacts| {
+        family_of(table(), facts, Some("example/custom")).map(|f| f.id.as_str())
+    };
+    assert_eq!(family(&model), Some("qwen4-35b-a3b"));
+    let embedded_mtp = GgufFacts {
+        block_count: Some(41),
+        nextn_predict_layers: Some(1),
+        ..model.clone()
+    };
+    assert_eq!(family(&embedded_mtp), Some("qwen4-35b-a3b"));
+    assert_eq!(
+        family(&GgufFacts {
+            expert_count: Some(512),
+            ..model.clone()
+        }),
+        None
+    );
+    assert_eq!(
+        family(&GgufFacts {
+            pre_tokenizer: Some("qwen35".into()),
+            ..model.clone()
+        }),
+        None
+    );
+    assert_eq!(
+        family(&GgufFacts {
+            context_length: Some(32_768),
+            ..model
+        }),
+        None
+    );
+}

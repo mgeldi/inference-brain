@@ -77,6 +77,7 @@ pub(super) use claim::Downloads;
 /// The free space a download leaves on its disk, which the pair recommendation keeps too.
 pub(crate) use download::{
     SPACE_MARGIN_BYTES, is_folder_file, is_repo_path, model_target, staged_part,
+    verify_reviewed_shards,
 };
 pub use error::HfError;
 pub(super) use register::write_numbered;

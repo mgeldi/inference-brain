@@ -8,7 +8,7 @@ use super::fake_hub_tests::{
     COMMIT, FakeHub, Fixture, REPO, Serving, alt_weights, repo_info, staged_parts, weights,
 };
 use crate::product::types::{JobStage, JobStatus};
-use crate::product::{ProductAction, ProductPaths};
+use crate::product::{ProductAction, ProductError, ProductPaths};
 use crate::testkit::{PATIENCE, wait_until};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -564,6 +564,10 @@ fn an_existing_target_is_not_overwritten() {
     let error = download(&fixture, REPO, FILE, &digest)
         .expect_err("a name that is taken is not the caller's to replace");
 
+    assert!(matches!(
+        error,
+        ProductError::HuggingFace(super::HfError::ExistingFileDiffers { .. })
+    ));
     let words = error.to_string();
     assert!(words.contains("already exists"), "{words}");
     assert!(words.contains("nothing was overwritten"), "{words}");

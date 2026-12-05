@@ -295,7 +295,7 @@ export const en = {
       folderIncomplete: 'Does not start like this: no complete model folder for {engine}',
       folderMissing: 'Does not start like this: the model folder for {engine} lacks {member}',
       freetokenArchitecture: 'FreeToken cannot read GGUF architecture {architecture}.',
-      strataCannotRun: 'Does not start: Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture})',
+      strataCannotRun: 'Does not start: Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture})',
       strataOwnPath: 'Does not start: Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet',
       withWays: '{reason}. {ways}',
       remote: 'Runs on another machine',
@@ -512,14 +512,16 @@ export const en = {
       // A file named like a GGUF that is none, or not a whole one (`model_file_unsound`).
       unsound: {
         empty: 'This file is empty. It is not a model. Nothing was added.',
+        adapter_only: 'This GGUF contains an adapter. Choose the full model weights to add a model.',
         not_gguf: 'This file is not a GGUF model, only named like one. Nothing was added.',
         unreadable: 'This GGUF file is damaged: its header cannot be read. Nothing was added.',
         truncated: 'This GGUF file is incomplete: it ends before its data. Download or copy it again. Nothing was added.',
       },
       openCard: 'Open that card',
       strata: {
+        qwen4_gguf: 'For a single-file Qwen4 GGUF, choose llama.cpp. Strata accepts two-shard Qwen4 GGUFs with a separate PLE shard and the native Compact, Balanced and Ultra packs.',
         own_path: 'Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet. Add the file with llama.cpp; nothing was added.',
-        architecture: 'Strata supports Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
+        architecture: 'Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
       },
     },
   },
@@ -1357,8 +1359,8 @@ export const en = {
       strataDriverOlder: 'An NVIDIA graphics card with driver 575.51 or newer.',
       strataWindowsDriverOlder: 'An NVIDIA graphics card with driver 576.02 or newer.',
       strataSystem: 'A reasonably recent Linux, such as Ubuntu 22.04 or newer. This is checked before anything is downloaded.',
-      strataDiskNewer: 'About 1.2 GiB of disk space once installed, 1.7 GiB while it installs.',
-      strataDiskOlder: 'About 1.5 GiB of disk space once installed, 2.2 GiB while it installs.',
+      strataDiskNewer: 'About 1.2 GiB of disk space once installed, 1.8 GiB while it installs.',
+      strataDiskOlder: 'About 1.6 GiB of disk space once installed, 2.4 GiB while it installs.',
       strataSelfContained:
         'Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.',
       polystrataInstaller:

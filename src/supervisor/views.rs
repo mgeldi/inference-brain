@@ -399,8 +399,9 @@ impl Supervisor {
             model: self.primary.model.clone(),
             preset: self.current_preset.clone(),
             draft_layers: self.primary.is_running()
-                && (self.primary.launch.as_ref())
-                    .is_some_and(|command| has_option(&command.args, "--mtp")),
+                && (self.primary.launch.as_ref()).is_some_and(|command| {
+                    has_option(&command.args, "--mtp") || has_option(&command.args, "--qwen4-mtp")
+                }),
             port: self.current_public_port().map(Port::get),
             backend_port: self.primary.backend_port.map(Port::get),
             hibernation: self.sleep.status(),
@@ -737,10 +738,13 @@ impl Supervisor {
             model.backend_kind(),
             figures.bytes,
             facts.offloads_weights,
-            &LaunchFacts::of_row(plan.as_ref().ok(), model.context, projector)
-                .with_shape(figures.shape)
-                .with_weights(figures.weights)
-                .with_draft_head(draft_head),
+            &LaunchFacts {
+                native_table_bytes: figures.native_table_bytes,
+                ..LaunchFacts::of_row(plan.as_ref().ok(), model.context, projector)
+                    .with_shape(figures.shape)
+                    .with_weights(figures.weights)
+                    .with_draft_head(draft_head)
+            },
         )
     }
 

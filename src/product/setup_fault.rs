@@ -46,6 +46,18 @@ pub(crate) fn setup_fault(
     key: &str,
 ) -> Option<ProductError> {
     let kind = backend.parse::<BackendKind>().ok()?;
+    if kind == BackendKind::Strata && crate::backends::strata_qwen4::local_pack(artifact) {
+        let table = qwen4_table(artifact, fields);
+        return (!table.is_file()).then(|| ProductError::ModelMemberMissing {
+            message: format!(
+                "The Qwen4 pack requires the lookup table {}",
+                table.display()
+            ),
+            member: table
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned()),
+        });
+    }
     let unprepared = unprepared(kind, fields);
     unprepared
         .as_ref()
@@ -56,15 +68,35 @@ pub(crate) fn setup_fault(
         .or_else(|| not_weights(kind, artifact))
 }
 
+/// The table selected when this pack was registered. A manual row may leave it to the adapter.
+pub(crate) fn qwen4_table(pack: &Path, fields: &Value) -> PathBuf {
+    let args = fields
+        .get("args")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    crate::backends::strata_qwen4::table_from_args(pack, &args)
+}
+
 fn unprepared(kind: BackendKind, fields: &Value) -> Option<ProductError> {
-    let inkling = fields
+    let shape_component = fields
         .get("args")
         .and_then(Value::as_array)
         .is_some_and(|args| {
-            args.iter()
-                .any(|v| v.as_str() == Some(crate::backends::strata_inkling::FLAG))
+            args.iter().any(|v| {
+                matches!(
+                    v.as_str(),
+                    Some(
+                        crate::backends::strata_inkling::FLAG
+                            | crate::backends::strata_qwen4::GGUF_FLAG
+                    )
+                )
+            })
         });
-    if kind == BackendKind::Strata && inkling {
+    if kind == BackendKind::Strata && shape_component {
         return None;
     }
     let flag = kind.prepared_row_flag()?;
@@ -99,7 +131,7 @@ fn strata_cannot_run(kind: BackendKind, artifact: &Path) -> Option<ProductError>
     }
 }
 
-/// FreeToken 0.2.3's GGUF registry, shared with the hub chooser. HF and FTW folders use their
+/// FreeToken 0.2.4's GGUF registry, shared with the hub chooser. HF and FTW folders use their
 /// own loaders. A repository may omit the architecture, so the downloaded header decides.
 pub(crate) fn freetoken_gguf_fault(kind: BackendKind, artifact: &Path) -> Option<ProductError> {
     if kind != BackendKind::FreeToken || !gguf::named_gguf(artifact) || !artifact.is_file() {

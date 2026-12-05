@@ -78,14 +78,14 @@ fn as_json(ranking: &EngineRanking) -> Value {
 fn wire() -> Value {
     let linux = ProductPlatform::Linux;
     let before = [
-        measured(BackendKind::Strata, "0.1.69", 100.0),
+        measured(BackendKind::Strata, "0.1.73", 100.0),
         measured(BackendKind::LlamaCpp, installed(), 60.0),
     ];
     let mut after = before.to_vec();
     after.push(measured(BackendKind::LlamaCpp, "b12000", 130.0));
     // Only a newer build of llama.cpp than the one the product installs was measured.
     let unmatched = [
-        measured(BackendKind::Strata, "0.1.69", 100.0),
+        measured(BackendKind::Strata, "0.1.73", 100.0),
         measured(BackendKind::LlamaCpp, "b12000", 130.0),
     ];
     let declared = recommend(&fixture_machine(), &support_matrix_for(&linux), &[], &[]);
@@ -149,7 +149,7 @@ fn the_document_covers_what_the_window_must_read() {
     );
     assert_eq!(
         first("nvidia_linux_strata_measured_faster")["reasons"][0],
-        json!({ "code": "measured_fastest", "build": "0.1.69", "tokens_per_second": 100.0 })
+        json!({ "code": "measured_fastest", "build": "0.1.73", "tokens_per_second": 100.0 })
     );
     // A measurement of a build the person does not get says so.
     assert_eq!(

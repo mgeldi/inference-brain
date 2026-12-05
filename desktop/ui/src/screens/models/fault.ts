@@ -68,6 +68,7 @@ function reasonOf(fault: CardFault, engine: string, i18n: I18n): string {
     case 'freetoken':
       return i18n.t('models.fit.freetokenArchitecture', { architecture: fault.architecture });
     case 'strata':
+      if (fault.reason === 'qwen4_gguf') return i18n.t('models.addSheet.strata.qwen4_gguf');
       return fault.reason === 'own_path'
         ? i18n.t('models.fit.strataOwnPath')
         : i18n.t('models.fit.strataCannotRun', { architecture: fault.architecture });

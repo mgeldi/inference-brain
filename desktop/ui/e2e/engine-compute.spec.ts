@@ -18,7 +18,7 @@ async function openEngines(page: Page, lang: 'en' | 'de'): Promise<void> {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(`/?scenario=ready&facts=cpubuild&lang=${lang}&theme=dark#/engines`);
   await ready(page);
-  await expect(row(page, 'llama-cpp-b12774')).toBeVisible();
+  await expect(row(page, 'llama-cpp-b12977')).toBeVisible();
 }
 
 test.describe('the Engines screen', () => {
@@ -26,7 +26,7 @@ test.describe('the Engines screen', () => {
     const seen = await watch(page, baseURL ?? '');
     await page.setViewportSize({ width: 1440, height: 900 });
     await openEngines(page, 'en');
-    const llama = row(page, 'llama-cpp-b12774');
+    const llama = row(page, 'llama-cpp-b12977');
     await expect(llama.locator('[data-compute="processor"]')).toHaveText('Runs on the processor here');
     await expect(llama.locator('[data-compute="processor"]')).toHaveAttribute('title', /processor build, so the graphics card of this PC is not used/);
     await expect(llama.getByRole('button', { name: 'Switch to the CUDA build' })).toBeVisible();
@@ -50,7 +50,7 @@ test.describe('the Engines screen', () => {
   test('in German', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openEngines(page, 'de');
-    const llama = row(page, 'llama-cpp-b12774');
+    const llama = row(page, 'llama-cpp-b12977');
     await expect(llama.locator('[data-compute="processor"]')).toHaveText('Läuft hier auf dem Prozessor');
     await expect(llama.getByRole('button', { name: 'Auf die CUDA-Variante wechseln' })).toBeVisible();
     await llama.locator('button[title]').first().click();
@@ -61,7 +61,7 @@ test.describe('the Engines screen', () => {
 
   test('the switch looks up exactly that build, installs it beside the old one and keeps the old one', async ({ page }) => {
     await openEngines(page, 'en');
-    const llama = row(page, 'llama-cpp-b12774');
+    const llama = row(page, 'llama-cpp-b12977');
     await llama.getByRole('button', { name: 'Switch to the CUDA build' }).click();
     await expect(dialog(page)).toContainText('Switch llama.cpp to the CUDA build');
     await expect(dialog(page).locator('[data-plan-build="cuda"]')).toContainText('CUDA for this PC’s NVIDIA graphics card');
@@ -79,7 +79,7 @@ test.describe('the Engines screen', () => {
     await expect(llama.getByRole('button', { name: /Switch to/ })).toHaveCount(0);
     // The build that ran on the processor is a roll back away.
     await llama.getByRole('button', { name: /More actions/ }).click();
-    await expect(page.getByRole('menuitem', { name: 'Roll back to b12774' })).toBeEnabled();
+    await expect(page.getByRole('menuitem', { name: 'Roll back to b12977' })).toBeEnabled();
   });
 });
 
@@ -125,7 +125,7 @@ async function openWizardWithProcessorBuild(page: Page, lang: 'en' | 'de'): Prom
 test.describe('after a roll back', () => {
   test('the offer is to go back to the build that was kept, not to install it again (which the product refuses)', async ({ page }) => {
     await openEngines(page, 'en');
-    const llama = row(page, 'llama-cpp-b12774');
+    const llama = row(page, 'llama-cpp-b12977');
     await llama.getByRole('button', { name: 'Switch to the CUDA build' }).click();
     await dialog(page).getByRole('button', { name: 'Switch', exact: true }).click();
     await expect(toasts(page)).toContainText('is installed', { timeout: 10_000 });
@@ -133,7 +133,7 @@ test.describe('after a roll back', () => {
 
     // The person rolls back to the processor build: the row is a processor build again.
     await llama.getByRole('button', { name: /More actions/ }).click();
-    await page.getByRole('menuitem', { name: 'Roll back to b12774' }).click();
+    await page.getByRole('menuitem', { name: 'Roll back to b12977' }).click();
     await expect(llama.locator('[data-compute="processor"]')).toHaveText('Runs on the processor here');
     // The CUDA build is the revision that was kept, so the button goes back to it: no plan dialog, no install.
     const back = llama.getByRole('button', { name: 'Roll back to the CUDA build' });
@@ -153,12 +153,12 @@ test.describe('after a roll back', () => {
 
   test('in German', async ({ page }) => {
     await openEngines(page, 'de');
-    const llama = row(page, 'llama-cpp-b12774');
+    const llama = row(page, 'llama-cpp-b12977');
     await llama.getByRole('button', { name: 'Auf die CUDA-Variante wechseln' }).click();
     await dialog(page).getByRole('button', { name: 'Wechseln', exact: true }).click();
     await expect(llama.locator('[data-compute]')).toHaveCount(0, { timeout: 10_000 });
     await llama.getByRole('button', { name: /Weitere Aktionen/ }).click();
-    await page.getByRole('menuitem', { name: 'Zurück auf b12774' }).click();
+    await page.getByRole('menuitem', { name: 'Zurück auf b12977' }).click();
     await expect(llama.getByRole('button', { name: 'Zurück auf die CUDA-Variante' })).toBeVisible();
     await settled(page);
     await page.screenshot({ path: shotPath('ob1a', 'engines-roll-back-offer', 'de') });

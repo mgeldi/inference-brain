@@ -72,12 +72,16 @@ impl LaunchPlan {
         let mut command = self.built().clone();
         let mut args = Arguments::take(&mut command);
         args.drop_staging_transport();
-        args.add_conversation_slot_path(spec, ctx);
+        if self.supports_session_files() {
+            args.add_conversation_slot_path(spec, ctx);
+        }
         if role == LaunchRole::Primary {
             args.enable_metrics(spec);
         }
         args.strip_slot_cache(spec, ctx);
-        args.add_stage_path(spec, ctx);
+        if self.supports_session_files() {
+            args.add_stage_path(spec, ctx);
+        }
         command.args = args.list;
         self.decorated(command, args.edits)
     }

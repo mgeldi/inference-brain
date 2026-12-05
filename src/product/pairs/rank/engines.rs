@@ -50,7 +50,19 @@ pub(super) fn engine_list(mut group: Vec<Scored>) -> Option<EngineList> {
         PairRole::Recommended
     };
     let backend = top.pair.backend;
-    let (top, alternatives) = lead(top, group, role);
+    // The engine catalog opens setup by pair id. Keep each fitting multi-file choice
+    // accessible there even when the general shortlist groups its tiers together.
+    let catalog: Vec<_> = group
+        .iter()
+        .filter(|s| s.catalog_setup)
+        .map(|s| s.pair.clone())
+        .collect();
+    let (top, mut alternatives) = lead(top, group, role);
+    for pair in catalog {
+        if !alternatives.iter().any(|other| other.id == pair.id) {
+            alternatives.push(pair);
+        }
+    }
     Some(EngineList {
         backend,
         top,

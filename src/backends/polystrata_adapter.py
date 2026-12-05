@@ -1,6 +1,6 @@
 """Inference Brain-owned PolyStrata HTTP launch adapter, embedded in the Rust binary.
 
-PolyStrata is a Strata derivative whose `strata-poly` engine runs single-file MoE models.
+PolyStrata is a Strata derivative whose `strata-poly` engine runs GGUF MoE models.
 Its server is Strata's server, started from a run config instead of a pack.
 Only the qualified, output-preserving policy is accepted: the Rust launcher validates every
 option, and this adapter writes the private run config and hands control to the installed
@@ -34,6 +34,16 @@ def parser():
     return ap
 
 
+def uses_qwen4_tokenizer(folder):
+    # The pre-tokenizer identifies Qwen4 even when the file or served name was changed.
+    # Older tokenizer folders may omit this metadata.
+    try:
+        metadata = json.loads((Path(folder) / "tokenizer.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return False
+    return isinstance(metadata, dict) and metadata.get("pre") == "qwen4"
+
+
 def configuration(a, engine_options):
     args = ["--model", a.model, "--max-context", str(a.max_context),
             "--expert-profile", a.expert_profile] + engine_options
@@ -41,13 +51,18 @@ def configuration(a, engine_options):
            "tokenizer": a.tokenizer, "model_name": a.served_model_name,
            "gpu": 0, "gpus_asked": True, "host": a.host, "port": a.port,
            "lib_dirs": [p for p in os.environ.get("LD_LIBRARY_PATH", "").split(os.pathsep) if p]}
+    qwen4 = uses_qwen4_tokenizer(a.tokenizer)
+    if qwen4:
+        cfg["arch"] = "qwen4exp"
     sampling = {name: getattr(a, name) for name in ("temperature", "top_p", "top_k", "min_p")
                 if getattr(a, name) is not None}
     if sampling:
         cfg["sampling"] = sampling
     shared = {}
-    if a.reasoning_effort is not None:
-        # The shared-settings vocabulary calls the engine's xhigh profile high.
+    if qwen4 and a.reasoning_effort is not None:
+        cfg["reasoning_effort"] = a.reasoning_effort
+    elif a.reasoning_effort is not None:
+        # The legacy shared-settings vocabulary calls the engine's xhigh profile high.
         shared["reasoning_effort"] = "high" if a.reasoning_effort == "xhigh" else a.reasoning_effort
     if a.default_max_tokens is not None:
         shared["max_tokens"] = a.default_max_tokens

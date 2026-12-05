@@ -185,14 +185,17 @@ export const hfDe: Catalog['hf'] = {
   block: {
     noEngine: 'Es ist noch keine Engine eingerichtet, eine geladene Datei ließe sich also nicht hinzufügen. Zuerst unter Engines eine einrichten.',
     noLicence: 'Auf der Modellseite ist keine Lizenz vermerkt, deshalb wird es nicht heruntergeladen.',
+    changedBuild: 'Der Herausgeber hat die Modelldateien geändert. Die Kompatibilität dieser Revision muss noch geprüft werden.',
     noChecksum: 'Hugging Face veröffentlicht für diese Datei keine Prüfsumme, sie ließe sich also nicht prüfen und wird nicht heruntergeladen.',
+    strataQwen4Pack: 'Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter.',
     strataInklingFile: 'Diese Strata-Komponente unterstützt die veröffentlichten Dateien für Inkling 2 Mini in SQ-10, SQ-15, SQv2-20, GSQ-RCO IQ3_S und Unsloth UD-Q4_K_XL.',
-    strataOther: 'Strata unterstützt Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; laut Hugging Face ist dies ein anderes Modell ({architecture}). Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
+    strataOther: 'Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; laut Hugging Face ist dies ein anderes Modell ({architecture}). Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
     strataOwnPath: 'Strata führt Qwen3.6-35B-A3B ({architecture}) nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet. Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
   },
   download: {
     what: 'Verbindet mit huggingface.co. Wird hinzugefügt, sobald die Prüfsumme stimmt.',
     basaltVersion: 'Im Katalog als kompatibel mit Basalt ab {version} geführt.',
+    matchedBuild: 'Alle veröffentlichten Prüfsummen der Gewichte stimmen mit der für diese Engine geprüften Community-Version überein.',
     strataInklingSetup: 'Beim ersten Hinzufügen lädt die verwaltete Strata-Installation zusätzlich die Inkling-Engine für Textchat (444–663 MB) und Tokenizer-Daten (26 MB).',
     strataUnknown: 'Hugging Face nennt für dieses Modell keine Architektur. Ob Strata es ausführen kann, zeigt erst die geladene Datei; sonst wird sie nicht hinzugefügt und lässt sich mit llama.cpp nutzen.',
     button: 'Herunterladen',

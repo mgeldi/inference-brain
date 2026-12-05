@@ -761,3 +761,64 @@ fn only_a_launch_that_keeps_its_weights_on_the_card_is_worth_measuring_for() {
     assert_eq!(weigh("vllm-test", &[], Some(64 * MIB)), None);
     assert_eq!(weigh("freetoken-test", &[], Some(64 * MIB)), None);
 }
+
+#[test]
+fn split_qwen4_table_counts_towards_host_memory_and_disk_size_but_not_device_weights() {
+    let temp = TempDir::new("resident-ple-split");
+    let first = "qwen4-00001-of-00002.gguf";
+    let second = "qwen4-00002-of-00002.gguf";
+    let mut config = catalog("llama-test", &["-ngl", "99", "-fit", "off"]);
+    config.settings.model_dir = temp.join("models");
+    let model = config
+        .models
+        .iter_mut()
+        .find(|row| row.key == "llama-test")
+        .unwrap();
+    model.file = first.to_owned();
+    for (name, tensor, mib) in [
+        (first, "output.weight", 4),
+        (second, "per_layer_token_embd.weight", 32),
+    ] {
+        let header = crate::testkit::Gguf::new()
+            .string("general.architecture", "qwen4exp")
+            .tensor(tensor, &[mib * MIB / 2], 1, 0)
+            .bytes();
+        let path = temp.write(format!("models/{name}"), &header);
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_len(4096 + mib * MIB)
+            .unwrap();
+    }
+    let plan = plan_in(&config, "llama-test");
+    let files = plan
+        .judgeable_artifacts(&config)
+        .expect("both shards are present");
+    assert_eq!(files.table_bytes, Some(32 * MIB));
+    assert_eq!(files.weights_bytes, 36 * MIB + 8192);
+    let (row, _, figures) = super::fit::tests::figures_of(&config, "llama-test");
+    assert_eq!(row.artifact_bytes, Some(files.weights_bytes));
+    let split = figures.split.expect("the on-disk weights split");
+    assert_eq!(
+        (split.weights_gpu_mib, split.weights_ram_mib),
+        (Some(4), Some(32))
+    );
+    let exact = machine(figures.estimate_mib.expect("device estimate"), 64);
+    assert_eq!(
+        plan.preflight_files(Some(&files), &exact).verdict,
+        PreflightVerdict::Fits
+    );
+    let tiny = MemoryFacts {
+        vram_total_mib: Some(5),
+        ram_total_mib: Some(10),
+        ..exact
+    };
+    assert!(matches!(
+        plan.preflight_files(Some(&files), &tiny).verdict,
+        PreflightVerdict::Block {
+            weights_mib: 36,
+            ..
+        }
+    ));
+}

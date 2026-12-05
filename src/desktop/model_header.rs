@@ -147,8 +147,24 @@ pub(crate) fn tensor_facts(path: &Path) -> Option<Arc<GgufFacts>> {
     })
 }
 
+/// Native Basalt packs carry metadata. For Strata's three published Qwen4 packs, the
+/// 524,288-token limit comes from the dedicated host. Both preview paths use the same cap.
+pub(super) fn native_facts(plan: &crate::launch::plan::LaunchPlan) -> Option<Arc<GgufFacts>> {
+    let path = Path::new(plan.facts().model_artifact.as_deref()?);
+    if plan.built().backend == crate::backend_kind::BackendKind::Strata
+        && crate::backends::strata_qwen4::local_pack(path)
+    {
+        return Some(Arc::new(GgufFacts {
+            context_length: Some(u64::from(crate::backends::strata_qwen4::MAX_CONTEXT)),
+            name: path.file_stem()?.to_str().map(str::to_owned),
+            ..GgufFacts::default()
+        }));
+    }
+    basalt_facts(plan)
+}
+
 /// Context metadata of a native Basalt pack, shared by the main preview and option prices.
-pub(super) fn basalt_facts(plan: &crate::launch::plan::LaunchPlan) -> Option<Arc<GgufFacts>> {
+fn basalt_facts(plan: &crate::launch::plan::LaunchPlan) -> Option<Arc<GgufFacts>> {
     if plan.built().backend != crate::backend_kind::BackendKind::Basalt {
         return None;
     }

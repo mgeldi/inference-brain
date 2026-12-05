@@ -1,4 +1,4 @@
-//! Strata's Linux recipe: the plan carries the digests of the v0.2.23 feed for the build the PC
+//! Strata's Linux recipe: the plan carries the digests of the v0.2.28 feed for the build the PC
 //! runs, the choice follows the cards, and every refusal comes with words. The digests below are
 //! written out here a second time, from the release's `SHA256SUMS.txt`, so that a typo in the
 //! recipe fails a test instead of an install.
@@ -8,12 +8,12 @@ use crate::product::recipes::{TestPc, find_on, support_matrix_for, tested_versio
 use crate::product::{ComputeCap, HardwareInventory};
 use std::path::Path;
 
-const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz";
-const CONTROL_SHA: &str = "f38d85bd5bd19393808e2bd0c7867e34c4fed968065371d77f37c11c451eeb6a";
-const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-cuda-cuda13.tar.gz";
-const CUDA13_SHA: &str = "85e2cb1f1624269eeb42c21b2693400ee898625bccb5be994ff101d3474f083f";
-const CUDA12_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-cuda-cuda12.tar.gz";
-const CUDA12_SHA: &str = "80aecfc14d93bc1678b8e1a14c0e2e92f0bbf99998b9929825cb2a7bf0670e1b";
+const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-linux-x86_64.tar.gz";
+const CONTROL_SHA: &str = "8be92728bffae583e0be9fe3ca597b5d586477bbec80005b845c8b6b204bd9cc";
+const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz";
+const CUDA13_SHA: &str = "cb26b74a4e62b0f820e600e3dad0d30d33bb69f8de0f2ad3916f9c882cee41a2";
+const CUDA12_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda12.tar.gz";
+const CUDA12_SHA: &str = "cd273b6d354f6e0cc96fe71fde543b5b18e484b7e407b964c2151d6b76de9676";
 
 fn card(name: &str, driver: Option<&str>, capability: Option<(u8, u8)>) -> GpuDevice {
     GpuDevice {
@@ -81,29 +81,29 @@ fn the_plan_of_a_cuda13_pc_pins_the_control_bundle_and_the_cuda13_engine_by_dige
             (
                 CONTROL_URL.to_owned(),
                 CONTROL_SHA.to_owned(),
-                Some(94_828_716),
+                Some(96_526_237),
                 PathBuf::new()
             ),
             (
                 CUDA13_URL.to_owned(),
                 CUDA13_SHA.to_owned(),
-                Some(593_430_761),
+                Some(612_551_028),
                 PathBuf::from("engine")
             ),
         ]
     );
-    assert_eq!(plan.known_download_bytes, Some(94_828_716 + 593_430_761));
+    assert_eq!(plan.known_download_bytes, Some(96_526_237 + 612_551_028));
     assert_eq!(
         (
             plan.id.as_str(),
             plan.backend.as_str(),
             plan.version.as_str()
         ),
-        ("strata", "strata", "0.1.69")
+        ("strata", "strata", "0.1.73")
     );
-    assert_eq!(plan.label, "Strata 0.1.69 (cuda13)");
+    assert_eq!(plan.label, "Strata 0.1.73 (cuda13)");
     assert_eq!(plan.variant.as_deref(), Some("cuda13"));
-    assert_eq!(plan.folder(), "0.1.69-cuda13");
+    assert_eq!(plan.folder(), "0.1.73-cuda13");
     assert_eq!(plan.platform, ProductPlatform::Linux);
     assert_eq!(plan.architecture, "x86_64");
     assert!(
@@ -122,20 +122,20 @@ fn the_plan_of_a_cuda12_pc_swaps_only_the_engine() {
             (
                 CONTROL_URL.to_owned(),
                 CONTROL_SHA.to_owned(),
-                Some(94_828_716),
+                Some(96_526_237),
                 PathBuf::new()
             ),
             (
                 CUDA12_URL.to_owned(),
                 CUDA12_SHA.to_owned(),
-                Some(782_729_076),
+                Some(822_941_039),
                 PathBuf::from("engine")
             ),
         ]
     );
-    assert_eq!(plan.known_download_bytes, Some(94_828_716 + 782_729_076));
-    assert_eq!(plan.label, "Strata 0.1.69 (cuda12)");
-    assert_eq!(plan.folder(), "0.1.69-cuda12");
+    assert_eq!(plan.known_download_bytes, Some(96_526_237 + 822_941_039));
+    assert_eq!(plan.label, "Strata 0.1.73 (cuda12)");
+    assert_eq!(plan.folder(), "0.1.73-cuda12");
     assert_eq!(
         plan.requirements[0],
         "An NVIDIA graphics card with driver 575.51 or newer."
@@ -214,7 +214,7 @@ fn the_requirements_say_in_plain_words_what_the_pc_needs_and_what_the_install_ta
         [
             "An NVIDIA graphics card with driver 580.65 or newer.",
             "A reasonably recent Linux, such as Ubuntu 22.04 or newer. This is checked before anything is downloaded.",
-            "About 1.2 GiB of disk space once installed, 1.7 GiB while it installs.",
+            "About 1.2 GiB of disk space once installed, 1.8 GiB while it installs.",
             "Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.",
         ]
     );
@@ -225,7 +225,7 @@ fn the_requirements_say_in_plain_words_what_the_pc_needs_and_what_the_install_ta
     );
     assert_eq!(
         older.requirements[2],
-        "About 1.5 GiB of disk space once installed, 2.2 GiB while it installs."
+        "About 1.6 GiB of disk space once installed, 2.4 GiB while it installs."
     );
 }
 
@@ -234,10 +234,10 @@ fn the_disk_sentences_state_the_sizes_of_the_pinned_archives() {
     // The bytes the release's feed states for each archive once unpacked, and the size of the
     // downloads: the Control bundle is unpacked and its archive gone before the engine is fetched,
     // so the peak holds the unpacked Control, the engine's archive and the engine's files.
-    const CONTROL_INSTALLED: u64 = 326_547_796;
+    const CONTROL_INSTALLED: u64 = 340_004_460;
     for (sentence, engine_archive, engine_installed) in [
-        (notes::STRATA_DISK_NEWER, 593_430_761, 919_870_817),
-        (notes::STRATA_DISK_OLDER, 782_729_076, 1_252_266_884),
+        (notes::STRATA_DISK_NEWER, 612_551_028, 975_540_386),
+        (notes::STRATA_DISK_OLDER, 822_941_039, 1_366_356_637),
     ] {
         assert_eq!(
             sentence,
@@ -466,13 +466,13 @@ fn the_windows_recipe_chooses_the_driver_compatible_bundle_with_its_dlls() {
             "580.65",
             "cuda13",
             "engine/cublas64_13.dll",
-            68_055_221 + 494_708_298,
+            63_507_393 + 513_439_435,
         ),
         (
             "576.02",
             "cuda12",
             "engine/cudart64_12.dll",
-            68_055_221 + 754_380_159,
+            63_507_393 + 754_508_931,
         ),
     ] {
         let pc = pc(vec![card(

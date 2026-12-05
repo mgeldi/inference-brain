@@ -10,7 +10,7 @@
 //! owner-execute bit where the real archive has it. What is not: the interpreter is a script that
 //! answers `-I -c "import a, b"` by looking for the packages in the bundle's `site-packages`, so
 //! removing a package from the tree makes the import check fail, and the engine is a script that
-//! prints `strata 0.1.69` for `--version`.
+//! prints `strata 0.1.73` for `--version`.
 
 use super::archive_tests::{TarMember, file, gzip, symlink, tar_of};
 use crate::backend_kind::artifacts::STRATA_RUNTIME_FILES;
@@ -51,13 +51,13 @@ echo "Python 3.12.15"
 /// An engine that answers `--version` with its version, as the real one does without loading
 /// anything.
 pub(in crate::product) const ENGINE_OK: &str =
-    "#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.1.69\"\nexit 0\n";
+    "#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.1.73\"\nexit 0\n";
 
 /// An engine that cannot start, as one linked against a newer C++ runtime than the host has.
 pub(in crate::product) const ENGINE_BROKEN: &str =
     "#!/bin/sh\necho \"version GLIBCXX_3.4.30 not found\" >&2\nexit 1\n";
 
-const BUILD_JSON: &str = r#"{"version": "0.1.69", "source": "tools/packaging/build_cuda_linux.sh", "archs": "75;86;89;120", "cuda": "13.0", "portable": true, "vision_archs": "75;86;89;120"}"#;
+const BUILD_JSON: &str = r#"{"version": "0.1.73", "source": "tools/packaging/build_cuda_linux.sh", "archs": "75;86;89;120", "cuda": "13.0", "portable": true, "vision_archs": "75;86;89;120"}"#;
 
 const SYSTEM_LIBS: &str = "libc.so.6\nlibdl.so.2\nlibgcc_s.so.1\nlibm.so.6\nlibpthread.so.0\nlibrt.so.1\nlibstdc++.so.6\n";
 
@@ -71,7 +71,7 @@ pub(in crate::product) fn note(tag: &str) -> TarMember {
 
 /// The CLI wrapper of the synthetic Control bundle.
 pub(in crate::product) const CONTROL_STRATA: &[u8] =
-    b"#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.2.23 (build 0.1.70)\"\nexit 0\n";
+    b"#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.2.23 (build 0.1.73)\"\nexit 0\n";
 
 /// The members of the Control bundle (archive root = runtime root).
 pub(in crate::product) fn control_members() -> Members {

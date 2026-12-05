@@ -689,6 +689,121 @@ ssm_inner_size = 4096
 expert_count = 256
 expert_used_count = 8
 
+# GGML's three-shard releases at d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e. Shard 2 holds
+# the PLE table, an input tensor llama.cpp maps on the CPU. The first shard holds metadata.
+[[candidate]]
+id = "qwen4-35b-a3b-q4-k-m"
+min_engine_version = "b12977"
+label = "Qwen4 35B-A3B Q4_K_M"
+summary = "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory."
+summary_de = "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "ggml-org/Qwen4-35B-A3B-GGUF"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+file = "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"
+size_bytes = 10948032
+sha256 = "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+
+[candidate.projector]
+file = "mmproj-Qwen4-35B-A3B-Q8_0.gguf"
+size_bytes = 614194208
+sha256 = "a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491"
+
+[candidate.header]
+context_length = 1048576
+block_count = 40
+head_count = 16
+head_count_kv = 2
+key_length = 256
+value_length = 256
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096
+expert_count = 256
+expert_used_count = 8
+dense_bytes = 3247182336
+table_bytes = 11520258048
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf"
+size_bytes = 27989660224
+sha256 = "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"
+size_bytes = 4897230240
+sha256 = "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+
+[[candidate]]
+id = "qwen4-35b-a3b-q8-0"
+min_engine_version = "b12977"
+label = "Qwen4 35B-A3B Q8_0"
+summary = "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory."
+summary_de = "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher."
+backend = "llama-cpp"
+quality = "very_strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+# The checked Q8 trunk plus the runtime and a 32K cache fit this class with a desktop reserve.
+[[candidate.curated]]
+role = "quality"
+label = "estimated"
+card_mib = 46080
+ram_mib = 20480
+stated_on = "2026-12-05"
+
+[candidate.model]
+repo = "ggml-org/Qwen4-35B-A3B-GGUF"
+quant = "Q8_0"
+licence = "apache-2.0"
+file = "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf"
+size_bytes = 10948032
+sha256 = "b03df4acf9c15005f646f0fe5800e08f6612d8e91542037c5efec740752afe97"
+
+[candidate.projector]
+file = "mmproj-Qwen4-35B-A3B-Q8_0.gguf"
+size_bytes = 614194208
+sha256 = "a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491"
+
+[candidate.header]
+context_length = 1048576
+block_count = 40
+head_count = 16
+head_count_kv = 2
+key_length = 256
+value_length = 256
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096
+expert_count = 256
+expert_used_count = 8
+dense_bytes = 3247182336
+table_bytes = 11520258048
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf"
+size_bytes = 42619392576
+sha256 = "3c4409015f3c39342f41797094ba5d0789c4001c8cf5ad0162292f9737146ff7"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf"
+size_bytes = 6373625248
+sha256 = "1711040e2f336c3772a028c25efd184327278ee07461ae4f2e913da883f15a8d"
+
 [[candidate]]
 id = "strata-swift-1-5-iq3-s"
 label = "Swift 1.5 IQ3_S"
@@ -1624,3 +1739,202 @@ role = "balanced"
 card_mib = 31000
 ram_mib = 60000
 stated_on = "2026-11-18"
+
+# Native text packs, tokenizer and checksums from strata-engine/Qwen4-35B-A3B-Strata
+# at e41f3637798568c4e0f7844bf14c217bbbe0f69e. Physical GPU classes follow
+# Strata v0.2.27 terminal/strata_control/qwen4_fit.py. Q4 PLE stays in host RAM.
+
+[[candidate]]
+id = "qwen4-strata-compact"
+min_engine_version = "0.1.73"
+label = "Qwen4-35B-A3B Compact"
+summary = "Strata recommends Compact for 12 GB graphics cards. Setup selects the lookup table for your system memory."
+summary_de = "Strata empfiehlt Compact für Grafikkarten mit 12 GB. Die Einrichtung wählt die Nachschlagetabelle passend zum Arbeitsspeicher."
+backend = "strata"
+quality = "strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 131072
+min_context = 8192
+
+[[candidate.curated]]
+role = "balanced"
+label = "estimated"
+card_mib = 11776
+ram_mib = 20480
+stated_on = "2026-12-05"
+
+[candidate.header]
+context_length = 524288
+
+[candidate.floor]
+ram_mib = 20480
+memory_mib = 26624
+
+[candidate.model]
+repo = "strata-engine/Qwen4-35B-A3B-Strata"
+quant = "Compact"
+licence = "apache-2.0"
+file = "Qwen4-35B-A3B-Compact.strata"
+size_bytes = 11489329152
+sha256 = "57bd0ebba1813cbbc0677803fe63ea35a09bb6131273da765a8a2dde979a4829"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-PLE-Q4.gguf"
+size_bytes = 11520226288
+sha256 = "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-MTP.strata"
+size_bytes = 375226368
+sha256 = "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2"
+
+[[candidate.extra]]
+file = "tokenizer/tokenizer.json"
+size_bytes = 13305274
+sha256 = "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+
+[[candidate.extra]]
+file = "tokenizer/tokenizer_config.json"
+size_bytes = 8645
+sha256 = "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9"
+
+[[candidate.extra]]
+file = "tokenizer/chat_template.jinja"
+size_bytes = 11897
+sha256 = "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0"
+
+[[candidate.extra]]
+file = "tokenizer/generation_config.json"
+size_bytes = 201
+sha256 = "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc"
+
+[[candidate]]
+id = "qwen4-strata-balanced"
+min_engine_version = "0.1.73"
+label = "Qwen4-35B-A3B Balanced"
+summary = "Strata recommends Balanced for 24 GB graphics cards. Setup selects the lookup table for your system memory."
+summary_de = "Strata empfiehlt Balanced für Grafikkarten mit 24 GB. Die Einrichtung wählt die Nachschlagetabelle passend zum Arbeitsspeicher."
+backend = "strata"
+quality = "very_strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 131072
+min_context = 8192
+
+[[candidate.curated]]
+role = "balanced"
+label = "estimated"
+card_mib = 22528
+ram_mib = 20480
+stated_on = "2026-12-05"
+
+[candidate.header]
+context_length = 524288
+
+[candidate.floor]
+ram_mib = 20480
+memory_mib = 43008
+
+[candidate.model]
+repo = "strata-engine/Qwen4-35B-A3B-Strata"
+quant = "Balanced"
+licence = "apache-2.0"
+file = "Qwen4-35B-A3B-Balanced.strata"
+size_bytes = 22636199936
+sha256 = "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-PLE-Q4.gguf"
+size_bytes = 11520226288
+sha256 = "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-MTP.strata"
+size_bytes = 375226368
+sha256 = "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2"
+
+[[candidate.extra]]
+file = "tokenizer/tokenizer.json"
+size_bytes = 13305274
+sha256 = "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+
+[[candidate.extra]]
+file = "tokenizer/tokenizer_config.json"
+size_bytes = 8645
+sha256 = "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9"
+
+[[candidate.extra]]
+file = "tokenizer/chat_template.jinja"
+size_bytes = 11897
+sha256 = "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0"
+
+[[candidate.extra]]
+file = "tokenizer/generation_config.json"
+size_bytes = 201
+sha256 = "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc"
+
+[[candidate]]
+id = "qwen4-strata-ultra"
+min_engine_version = "0.1.73"
+label = "Qwen4-35B-A3B Ultra"
+summary = "Strata recommends Ultra for 32 GB graphics cards. Setup selects the lookup table for your system memory."
+summary_de = "Strata empfiehlt Ultra für Grafikkarten mit 32 GB. Die Einrichtung wählt die Nachschlagetabelle passend zum Arbeitsspeicher."
+backend = "strata"
+quality = "very_strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 131072
+min_context = 8192
+
+[[candidate.curated]]
+role = "balanced"
+label = "estimated"
+card_mib = 30720
+ram_mib = 20480
+stated_on = "2026-12-05"
+
+[candidate.header]
+context_length = 524288
+
+[candidate.floor]
+ram_mib = 20480
+memory_mib = 51200
+
+[candidate.model]
+repo = "strata-engine/Qwen4-35B-A3B-Strata"
+quant = "Ultra"
+licence = "apache-2.0"
+file = "Qwen4-35B-A3B-Ultra.strata"
+size_bytes = 28078309376
+sha256 = "63c6473c4e561457590e9b209ad6b0366011a60fdec12f6d74781e2bb2205438"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-PLE-Q4.gguf"
+size_bytes = 11520226288
+sha256 = "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60"
+
+[[candidate.extra]]
+file = "Qwen4-35B-A3B-MTP.strata"
+size_bytes = 375226368
+sha256 = "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2"
+
+[[candidate.extra]]
+file = "tokenizer/tokenizer.json"
+size_bytes = 13305274
+sha256 = "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+
+[[candidate.extra]]
+file = "tokenizer/tokenizer_config.json"
+size_bytes = 8645
+sha256 = "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9"
+
+[[candidate.extra]]
+file = "tokenizer/chat_template.jinja"
+size_bytes = 11897
+sha256 = "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0"
+
+[[candidate.extra]]
+file = "tokenizer/generation_config.json"
+size_bytes = 201
+sha256 = "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc"

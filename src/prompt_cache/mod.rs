@@ -273,7 +273,7 @@ fn prepare_directory(
 /// Whether the launch can export and restore one conversation: the backend declares it and
 /// the launch runs a single slot.
 fn conversation_supported(plan: &LaunchPlan) -> bool {
-    plan.spec().caps.conversation_cache && plan.facts().single_slot
+    plan.supports_conversations()
 }
 
 /// Whether the launch has no slot-save prompt cache: it states more than one slot, and its engine

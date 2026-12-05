@@ -1,6 +1,8 @@
 // Released chat models with a published artifact the engine can load. Selecting one opens the
 // live Hub listing, where the product reads the current file size, checksum, and licence.
+import { heretic, openUncensored } from './qwen4Community.ts';
 import { basaltInklingPacks } from './basaltInkling.ts';
+import type { HubFile } from '../../api/huggingface';
 import type { ModelDraft, RuntimeRegistration } from '../../api/types';
 
 export interface ReleaseModel {
@@ -9,6 +11,10 @@ export interface ReleaseModel {
   readonly file: string;
   /** Earliest supported runtime recorded for this artifact. */
   readonly compatibleSince?: string;
+  readonly windowsCompatibleSince?: string;
+  readonly source?: string;
+  /** Published SHA-256 of every weight shard checked for this community build, in file order. */
+  readonly reviewedShards?: readonly string[];
   readonly defaults?: Pick<ModelDraft, 'context' | 'fields'>;
 }
 
@@ -33,6 +39,18 @@ function basaltDefaults(vision: boolean, kv = 'fp8'): Pick<ModelDraft, 'context'
   };
 }
 
+// The previous managed release used different base engines on Linux and Windows.
+export const strata023 = { compatibleSince: '0.1.69', windowsCompatibleSince: '0.1.70' } as const;
+
+export const qwen4GgufQuants = ['Q4_K_M', 'Q8_0'] as const;
+export const qwen4PolyQuants = ['UD-IQ2_XS', 'UD-Q2_K_XL', 'UD-Q3_K_XL', 'UD-IQ4_XS', 'UD-Q4_K_XL', 'UD-Q6_K_XL', 'UD-Q8_K_XL'] as const;
+
+export function qwen4Shard(quant: string): string {
+  return quant.startsWith('UD-')
+    ? `${quant}/Qwen4-35B-A3B-${quant}-00001-of-00002.gguf`
+    : `Qwen4-35B-A3B-${quant}-00001-of-00003.gguf`;
+}
+
 export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
   {
     backend: 'basalt', name: 'Basalt', version: '0.6.2',
@@ -49,47 +67,70 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'llama-cpp', name: 'llama.cpp', version: 'b12774',
+    backend: 'llama-cpp', name: 'llama.cpp', version: 'b12977',
     models: [
-      { label: 'Domyn Edge 4B SFT', repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF', file: 'Domyn-Edge-SFT.Q4_K_M.gguf' },
-      { label: 'Hy4 Flash', repo: 'Xylolabs/Hy4-flash-GGUF', file: 'Hy4-flash-Q4_K_M-00001-of-00002.gguf' },
-      { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
-      { label: 'Inkling 2 Small', repo: 'unsloth/Inkling-2-Small-GGUF', file: 'UD-Q4_K_XL/Inkling-2-Small-UD-Q4_K_XL-00001-of-00009.gguf' },
-      { label: 'MiniMax M3.1 Flash', repo: 'unsloth/MiniMax-M3.1-Flash-GGUF', file: 'UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00001-of-00007.gguf' },
-      { label: 'Raon 1 Mini Preview', repo: 'KRAFTON/Raon-1-mini-preview-gguf', file: 'raon-1-mini-preview-Q4_K_M.gguf' },
-      { label: 'Ripple 65B Preview', repo: 'AtomicChat/Ripple-65B-Preview-GGUF', file: 'Ripple-65B-Preview-Q4_K_M.gguf' },
-      { label: 'ZAYA1 8B', repo: '1bit-MONSTER/ZAYA1-8B-GGUF', file: 'zaya1-8b-Q4_K_M.gguf' },
+      ...qwen4GgufQuants.map((quant) => ({
+        label: 'Qwen4-35B-A3B · ' + quant, repo: 'ggml-org/Qwen4-35B-A3B-GGUF',
+        file: qwen4Shard(quant), compatibleSince: 'b12977',
+      })),
+      { ...openUncensored, compatibleSince: 'b12977' },
+      { ...heretic, compatibleSince: 'b12977' },
+      { label: 'Domyn Edge 4B SFT', repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF', file: 'Domyn-Edge-SFT.Q4_K_M.gguf', compatibleSince: 'b12774' },
+      { label: 'Hy4 Flash', repo: 'Xylolabs/Hy4-flash-GGUF', file: 'Hy4-flash-Q4_K_M-00001-of-00002.gguf', compatibleSince: 'b12774' },
+      { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf', compatibleSince: 'b12774' },
+      { label: 'Inkling 2 Small', repo: 'unsloth/Inkling-2-Small-GGUF', file: 'UD-Q4_K_XL/Inkling-2-Small-UD-Q4_K_XL-00001-of-00009.gguf', compatibleSince: 'b12774' },
+      { label: 'MiniMax M3.1 Flash', repo: 'unsloth/MiniMax-M3.1-Flash-GGUF', file: 'UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00001-of-00007.gguf', compatibleSince: 'b12774' },
+      { label: 'Raon 1 Mini Preview', repo: 'KRAFTON/Raon-1-mini-preview-gguf', file: 'raon-1-mini-preview-Q4_K_M.gguf', compatibleSince: 'b12774' },
+      { label: 'Ripple 65B Preview', repo: 'AtomicChat/Ripple-65B-Preview-GGUF', file: 'Ripple-65B-Preview-Q4_K_M.gguf', compatibleSince: 'b12774' },
+      { label: 'ZAYA1 8B', repo: '1bit-MONSTER/ZAYA1-8B-GGUF', file: 'zaya1-8b-Q4_K_M.gguf', compatibleSince: 'b12774' },
     ],
   },
   {
-    backend: 'strata', name: 'Strata', version: '0.1.69', windowsVersion: '0.1.70',
+    backend: 'strata', name: 'Strata', version: '0.1.73',
     models: [
-      { label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
-      { label: 'Inkling 2 Mini · SQ-15', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-15.strata' },
-      { label: 'Inkling 2 Mini · SQ-20 v2', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQv2-20.strata' },
-      { label: 'Inkling 2 Mini · GSQ-RCO IQ3_S', repo: 'ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF', file: 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf' },
-      { label: 'Inkling 2 Mini · UD-Q4_K_XL', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
+      { ...heretic, compatibleSince: '0.1.73' },
+      { ...strata023, label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
+      { ...strata023, label: 'Inkling 2 Mini · SQ-15', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-15.strata' },
+      { ...strata023, label: 'Inkling 2 Mini · SQ-20 v2', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQv2-20.strata' },
+      { ...strata023, label: 'Inkling 2 Mini · GSQ-RCO IQ3_S', repo: 'ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF', file: 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf' },
+      { ...strata023, label: 'Inkling 2 Mini · UD-Q4_K_XL', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
     ],
   },
   {
-    backend: 'ninfer', name: 'NInfer', version: '22c225b', linuxOnly: true,
+    backend: 'ninfer', name: 'NInfer', version: '22fefbb', linuxOnly: true,
     models: [
-      { label: 'Inkling 2 Mini', repo: 'neroued/Inkling-2-Mini-NInfer', file: 'inkling2_mini.ninfer' },
+      { label: 'Qwen4-35B-A3B', repo: 'neroued/Qwen4-35B-A3B-NInfer', file: 'qwen4_35b_a3b.ninfer',
+        defaults: { context: 262144, fields: { capabilities: ['reasoning', 'vision'],
+          args: ['--memory-headroom', '1GiB', '--kv-dtype', 'fp8', '--linear-state-dtype', 'fp32',
+            '--ple-placement', 'auto', '--prefill-chunk', '4096', '--max-concurrency', '8', '--spec', 'dflash2',
+            '--draft-tokens', '7', '--proposal-head', 'full', '--vision', '--vision-memory-budget', '1GiB'] } } },
+      { label: 'Inkling 2 Mini', repo: 'neroued/Inkling-2-Mini-NInfer', file: 'inkling2_mini.ninfer', compatibleSince: '22c225b' },
     ],
   },
   {
-    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.6',
+    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.10',
     models: [
-      { label: 'Groot 19B A3B', repo: 'bartowski/GrootTeam_Groot-19B-A3B-261023-GGUF', file: 'GrootTeam_Groot-19B-A3B-261023-Q4_K_M.gguf' },
-      { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf' },
+      ...qwen4PolyQuants.map((quant) => ({
+        label: 'Qwen4-35B-A3B · ' + quant, repo: 'unsloth/Qwen4-35B-A3B-GGUF',
+        file: qwen4Shard(quant), compatibleSince: '0.2.20-poly.10',
+      })),
+      { ...heretic, compatibleSince: '0.2.20-poly.10' },
+      { label: 'Groot 19B A3B', repo: 'bartowski/GrootTeam_Groot-19B-A3B-261023-GGUF', file: 'GrootTeam_Groot-19B-A3B-261023-Q4_K_M.gguf', compatibleSince: '0.2.20-poly.6' },
+      { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf', compatibleSince: '0.2.20-poly.6' },
     ],
   },
   {
-    backend: 'freetoken', name: 'FreeToken', version: '0.2.3', windowsVersion: '0.2.3+g5d1655d72',
+    backend: 'freetoken', name: 'FreeToken', version: '0.2.4', windowsVersion: '0.2.4+g86eea7515',
     models: [
-      { label: 'Flint · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', file: 'flint-nvfp4.gguf' },
-      { label: 'Gemma 4 E2B IT', repo: 'unsloth/gemma-4-E2B-it-GGUF', file: 'gemma-4-E2B-it-Q4_K_M.gguf' },
-      { label: 'Gemma 4 E4B IT', repo: 'unsloth/gemma-4-E4B-it-GGUF', file: 'gemma-4-E4B-it-Q4_K_M.gguf' },
+      ...qwen4GgufQuants.map((quant) => ({
+        label: 'Qwen4-35B-A3B · ' + quant, repo: 'ggml-org/Qwen4-35B-A3B-GGUF',
+        file: qwen4Shard(quant), compatibleSince: '0.2.4',
+      })),
+      { ...openUncensored, compatibleSince: '0.2.4' },
+      { ...heretic, compatibleSince: '0.2.4' },
+      { label: 'Flint · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', file: 'flint-nvfp4.gguf', compatibleSince: '0.2.3' },
+      { label: 'Gemma 4 E2B IT', repo: 'unsloth/gemma-4-E2B-it-GGUF', file: 'gemma-4-E2B-it-Q4_K_M.gguf', compatibleSince: '0.2.3' },
+      { label: 'Gemma 4 E4B IT', repo: 'unsloth/gemma-4-E4B-it-GGUF', file: 'gemma-4-E4B-it-Q4_K_M.gguf', compatibleSince: '0.2.3' },
     ],
   },
 ];
@@ -103,8 +144,26 @@ export interface ReleaseChoice extends ReleaseModel {
 export function releaseChoices(os: string | undefined, engine: string | null): ReleaseChoice[] {
   return RELEASE_GROUPS.filter((group) => (!group.linuxOnly || os === 'linux') && (engine === null || group.backend === engine)).flatMap((group) => {
     const version = (os === 'windows' ? group.windowsVersion : undefined) ?? group.version;
-    return group.models.map((model) => ({ ...model, backend: group.backend, version, group: group.name + ' ' + version }));
+    return group.models.map((model) => ({ ...model, ...(os === 'windows' && model.windowsCompatibleSince ? { compatibleSince: model.windowsCompatibleSince } : {}), backend: group.backend, version, group: group.name + ' ' + version }));
   });
+}
+
+/** Prefer a reviewed engine that is already installed when an ordinary search has no engine selection. */
+export function reviewedRelease(repo: string | undefined, file: string | null, engine: string | null, runtimes: readonly RuntimeRegistration[], os?: string): ReleaseChoice | null {
+  if (!repo || !file) return null;
+  const choices = releaseChoices(os, engine).filter((choice) => choice.reviewedShards &&
+    choice.repo.toLowerCase() === repo.toLowerCase() && choice.file === file);
+  return choices.find((choice) => releaseRuntimes(runtimes, choice).length > 0) ?? choices[0] ?? null;
+}
+
+/** Match the live listing to the files reviewed for this model and engine. Downloads then
+ * verify the bytes against those same digests, including every part of a split model. */
+export function artifactReview(release: ReleaseChoice | null, repo: string | undefined, file: HubFile | null): 'matched' | 'changed' | null {
+  const expected = release?.reviewedShards;
+  if (!release || !expected || !file || release.repo.toLowerCase() !== repo?.toLowerCase() || release.file !== file.path) return null;
+  const actual = file.parts.length === 0 ? [file.sha256] : file.parts.map((part) => part.sha256);
+  return expected.length > 0 && expected.length === actual.length && expected.every((digest, i) => digest === actual[i])
+    ? 'matched' : 'changed';
 }
 
 /** Build numbers and stable semantic releases can be ordered. Source revisions only match by identity. */
@@ -129,7 +188,7 @@ function includesRelease(version: string, minimum: string): boolean {
 
 /** Prefer the release whose files were checked when another version is installed alongside it. */
 export function releaseRuntimes(runtimes: readonly RuntimeRegistration[], choice: ReleaseChoice): RuntimeRegistration[] {
-  const compatible = runtimes.filter((runtime) => runtime.backend === choice.backend && includesRelease(runtime.version, choice.compatibleSince ?? choice.version));
+  const compatible = runtimes.filter((runtime) => runtime.backend === choice.backend && (runtime.version === choice.version || includesRelease(runtime.version, choice.compatibleSince ?? choice.version)));
   return compatible.sort((a, b) => Number(b.version === choice.version) - Number(a.version === choice.version));
 }
 

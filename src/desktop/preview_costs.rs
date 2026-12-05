@@ -240,7 +240,7 @@ impl Row {
         let baseline = preview_plan(&catalog.config, &catalog.row)?;
         let facts = gguf_artifact(&baseline)
             .and_then(|path| model_header::tensor_facts(&path))
-            .or_else(|| model_header::basalt_facts(&baseline));
+            .or_else(|| model_header::native_facts(&baseline));
         Ok(Self {
             key: model_key.to_owned(),
             path: source.catalog().to_path_buf(),
@@ -536,7 +536,9 @@ fn price_resident(
     };
     let placement = weight_placement(plan.built().backend, parts.args);
     if placement != WeightPlacement::AutoFit || over == 0 {
-        return Priced::resident(parts.estimate, weights_mib, parts.draft);
+        let mut price = Priced::resident(parts.estimate, weights_mib, parts.draft);
+        price.weights_ram_mib = Some((file_bytes / BYTES_PER_MIB).saturating_sub(weights_mib));
+        return price;
     }
     let Some(layers) = parts
         .layers

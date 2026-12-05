@@ -276,3 +276,37 @@ fn a_row_shaped_like_a_hand_written_catalog_holds_at_few_memories_until_its_figu
         assert!(carried.contains(&"--vision"), "{carried:?}");
     }
 }
+
+#[test]
+fn qwen4_native_pack_slider_uses_the_engine_ceiling_and_refuses_extended_sizes() {
+    let rows = r#"
+[[models]]
+key = "compact"
+file = "Qwen4-35B-A3B-Compact.strata"
+alias = "compact"
+purpose = "test"
+context = 131072
+quant = "Compact"
+kv = "int8"
+backend = "strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "test"
+args = ["--ple-file", "Qwen4-35B-A3B-PLE-Q4.gguf"]
+"#;
+    let case = Case::with_rows(rows);
+    let p = case.try_preview("compact", &[memory(524_288)]).unwrap();
+    assert_eq!(p.max_context.as_ref().unwrap().tokens, 524_288);
+    let reach = p.context_reach.unwrap();
+    assert_eq!(reach.family.unwrap().id, "qwen4-35b-a3b-strata");
+    assert!(reach.extension.is_none());
+    assert!(case.try_preview("compact", &[memory(1_048_576)]).is_err());
+    let source =
+        super::preview::PreviewSource::new(&case.catalog, super::preview::MachineMemory::default());
+    assert_eq!(
+        super::preview_costs::profile_costs(&source, "compact", &[])
+            .unwrap()
+            .max_context,
+        p.max_context
+    );
+}

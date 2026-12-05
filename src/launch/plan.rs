@@ -158,12 +158,23 @@ pub(crate) struct PlanFacts {
 }
 
 impl PlanFacts {
+    /// The standalone Qwen4 host serves one in-memory session. Its protocol has no disk SAVE/RESTORE.
+    fn native_qwen4(&self, spec: &EngineSpec) -> bool {
+        spec.kind == crate::backend_kind::BackendKind::Strata
+            && self.model_artifact.as_deref().is_some_and(|file| {
+                crate::model_file::strata_qwen4::local_pack(std::path::Path::new(file))
+            })
+    }
+
     /// What the launch turns off: what its engine declares to turn off while several slots run
     /// (`ParallelSlotsCapability::disables`), when the launch states more than one slot
     /// ([`ModelSlots::is_several`]), and nothing for a launch that states none, one, or an auto
     /// spelling. The prompt cache, the plan's admission facts and the conversation gate all read
     /// this one answer, so the facts cannot say the cache is off while the daemon saves it.
     pub(crate) fn disabled(&self, spec: &EngineSpec) -> &'static [&'static str] {
+        if self.native_qwen4(spec) {
+            return &[crate::backend_kind::capabilities::DISABLES_PROMPT_CACHE];
+        }
         match spec.caps.parallel_slots {
             Some(capability) if self.slots.is_several() => capability.disables,
             _ => &[],
@@ -380,6 +391,14 @@ impl LaunchPlan {
         &self.facts
     }
 
+    pub(crate) fn supports_session_files(&self) -> bool {
+        !self.facts.native_qwen4(self.spec)
+    }
+
+    pub(crate) fn supports_conversations(&self) -> bool {
+        self.spec.caps.conversation_cache && self.facts.single_slot && self.supports_session_files()
+    }
+
     /// What a gateway admits requests against: see [`AdmissionFacts`].
     pub(crate) fn admission(&self) -> AdmissionFacts {
         let parallel = self.spec.caps.parallel_slots;
@@ -391,7 +410,11 @@ impl LaunchPlan {
             overload: parallel.map(|capability| capability.overload),
             pin: parallel.is_some_and(|capability| capability.pin),
             disables: self.facts.disabled(self.spec),
-            hard_limit: parallel.and_then(|capability| capability.max_slots),
+            hard_limit: if self.facts.native_qwen4(self.spec) {
+                Some(1)
+            } else {
+                parallel.and_then(|capability| capability.max_slots)
+            },
         }
     }
 

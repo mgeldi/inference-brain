@@ -1423,3 +1423,22 @@ fn a_failure_of_the_chain_is_a_product_error_with_the_words_of_the_part() {
     assert_eq!(error.to_string(), "no room");
     assert!(!error.is_cancelled());
 }
+
+#[test]
+fn setup_checks_the_runtime_build_before_downloading_new_weights() {
+    let temp = TempDir::new("pair-engine-minimum");
+    let mut resolved = tiny(PlacementKind::Card);
+    resolved.offer.min_engine_version = Some("b12977".to_owned());
+    for (installed, action) in [
+        ("b12774", "find_install_plan"),
+        ("unknown", "find_install_plan"),
+        ("b12977", "download_model"),
+    ] {
+        let door = Scripted::new(
+            with_engine(&temp, installed),
+            vec![Reply::fails("stop at the first job")],
+        );
+        assert!(drive(&door, &resolved).result.is_err());
+        assert_eq!(door.names(), [action], "{installed}");
+    }
+}

@@ -26,6 +26,7 @@ pub(crate) struct Offer {
     pub(crate) summary: String,
     pub(crate) summary_de: String,
     pub(crate) backend: BackendKind,
+    pub(crate) min_engine_version: Option<String>,
     pub(crate) quality: QualityTier,
     pub(crate) purposes: Vec<Purpose>,
     /// The memory (context) offered, in tokens.
@@ -69,6 +70,11 @@ pub(crate) fn is_folder_weights(file: &str) -> bool {
 /// The format of the candidate's primary file. A backend that accepts both GGUF and HF
 /// folders uses the usual folder setup when its candidate names a safetensors shard.
 pub(super) fn candidate_format(kind: BackendKind, file: &str) -> ModelFormat {
+    if kind == BackendKind::Strata
+        && crate::backends::strata_qwen4::main_pack(std::path::Path::new(file))
+    {
+        return ModelFormat::Own;
+    }
     let format = kind.capabilities().profile.models;
     if format == ModelFormat::Gguf
         && file.ends_with(".safetensors")
@@ -81,6 +87,16 @@ pub(super) fn candidate_format(kind: BackendKind, file: &str) -> ModelFormat {
 }
 
 impl Offer {
+    /// Whether the installed engine meets this release's minimum build.
+    pub(super) fn accepts_version(&self, installed: &str) -> bool {
+        use crate::product::engine_recommendation::version_numbers;
+        self.min_engine_version.as_deref().is_none_or(|minimum| {
+            version_numbers(installed)
+                .zip(version_numbers(minimum))
+                .is_some_and(|(have, need)| have.len() == need.len() && have >= need)
+        })
+    }
+
     /// Whether the candidate lists `purpose`.
     pub(crate) fn lists(&self, purpose: Purpose) -> bool {
         self.purposes.contains(&purpose)
@@ -110,7 +126,14 @@ impl Offer {
     /// size and a digest, so one button downloads it and writes the row that names it, as it does
     /// for a GGUF; `is_folder` is the other shape an engine of its own format takes.
     pub(crate) fn is_own_pack(&self) -> bool {
-        self.format() == ModelFormat::Own && self.file.ends_with(BASALT_PACK_SUFFIX)
+        self.format() == ModelFormat::Own
+            && (self.file.ends_with(BASALT_PACK_SUFFIX) || self.is_strata_pack())
+    }
+
+    /// The native Qwen4 pack and its required companion files.
+    pub(crate) fn is_strata_pack(&self) -> bool {
+        self.backend == BackendKind::Strata
+            && crate::backends::strata_qwen4::main_pack(std::path::Path::new(&self.file))
     }
 
     /// Whether the candidate states what one button needs from the hub: the size and the digest.
@@ -160,6 +183,14 @@ impl Offer {
             count: self.header.expert_count?,
             used: self.header.expert_used_count?,
         })
+    }
+
+    /// llama.cpp keeps the PLE input tensor on the CPU, also when the layers run on the GPU.
+    pub(crate) fn host_table_bytes(&self) -> u64 {
+        match self.backend {
+            BackendKind::LlamaCpp => self.header.table_bytes.unwrap_or(0),
+            _ => 0,
+        }
     }
 
     /// The bytes of the routed experts: every file less the dense part and the table (a per-layer

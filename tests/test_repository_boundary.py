@@ -285,6 +285,8 @@ class PairCandidateContentTests(unittest.TestCase):
                 if candidate["backend"] in self.FOLDER_ENGINES
                 else ".bin"
                 if candidate["backend"] in self.RELEASED_FOLDER_ENGINES
+                else ".strata"
+                if candidate["backend"] == "strata" and model["repo"] == "strata-engine/Qwen4-35B-A3B-Strata"
                 else ".basalt"
                 if candidate["backend"] in self.PACK_ENGINES
                 else ".gguf"

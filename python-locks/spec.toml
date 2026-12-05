@@ -18,7 +18,7 @@
 [engines.freetoken]
 # The released Linux wheels support CPython 3.10 through 3.13 on x86-64.
 distribution = "freetoken"
-version = "0.2.3"
+version = "0.2.4"
 extras = ["accel"]
 python = ">=3.10,<3.14"
 platforms = ["linux-x86_64"]
@@ -34,10 +34,10 @@ platforms = ["linux-x86_64"]
 # Native Windows wheels: reviewed uv pip compile inputs and complete hash lock.
 [windows.freetoken]
 distribution = "freetoken"
-version = "0.2.3+g5d1655d72"
+version = "0.2.4+g86eea7515"
 python = ">=3.12,<3.13"
-inputs_sha256 = "e60f83b51e443a451dc16a0fca5cfb0479087c71f92abf04077a3a4ba4ec6f33"
-requirements_sha256 = "f0833f9fa01ebf9dfbdffec0bfa04dab1eaec551e19e7f96f8149e18a0894898"
+inputs_sha256 = "b1932846cf8a394b4f78330ba1dbd07f6c8e7ce004b1b681ff8b6e18a94caaa4"
+requirements_sha256 = "81a495ded72613cb448c361d48b6049f40300cd7789ecaba4c94ebab9e47b47e"
 
 # Native Windows wheels: reviewed uv pip compile inputs and complete hash lock.
 #

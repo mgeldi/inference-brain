@@ -89,6 +89,15 @@ pub(crate) struct Resolved {
 }
 
 impl Resolved {
+    pub(crate) fn select_companions(&mut self, hardware: &crate::product::HardwareInventory) {
+        let machine = crate::product::engine_recommendation::Machine::of(hardware);
+        if let std::borrow::Cow::Owned(selected) =
+            super::strata_ple::for_machine(&self.offer, &machine)
+        {
+            self.offer = selected;
+        }
+    }
+
     /// The candidate's label (`Qwen3 8B`).
     pub(crate) fn label(&self) -> &str {
         &self.offer.label

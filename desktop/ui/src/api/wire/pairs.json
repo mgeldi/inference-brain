@@ -71,6 +71,56 @@
         },
         "alternatives": [
           {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "better_answers",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 32768,
+              "card_mib": 6431,
+              "ram_mib": 43637
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 49618160064,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3970,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "qwen3.5-4b",
             "label": "Qwen3.5 4B",
             "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -164,55 +214,6 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
-          },
-          {
-            "id": "mistral-small-3.2-24b",
-            "label": "Mistral Small 3.2 24B",
-            "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
-            "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
-            "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 14333915264,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 21674,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 15211969408,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 1217,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 18130,
-            "needs_ram_mib": 21297,
-            "basis": "estimated",
-            "vision": {
-              "bytes": 878054144,
-              "on": true,
-              "here": false
-            }
           }
         ],
         "by_engine": [
@@ -270,6 +271,56 @@
               }
             },
             "alternatives": [
+              {
+                "id": "qwen4-35b-a3b-q8-0",
+                "label": "Qwen4 35B-A3B Q8_0",
+                "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "better_answers",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+                "quant": "Q8_0",
+                "licence": "apache-2.0",
+                "size_bytes": 49003965856,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 32768,
+                  "card_mib": 6431,
+                  "ram_mib": 43637
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 49618160064,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 3970,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 40551,
+                "needs_ram_mib": 63971,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
               {
                 "id": "qwen3.5-4b",
                 "label": "Qwen3.5 4B",
@@ -366,52 +417,57 @@
                 "basis": "estimated"
               },
               {
-                "id": "mistral-small-3.2-24b",
-                "label": "Mistral Small 3.2 24B",
-                "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
-                "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
-                "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 14333915264,
+                "size_bytes": 32897838496,
                 "already_here": null,
                 "upgrade": null,
                 "quality": "strong",
                 "purposes": [
-                  "general"
+                  "general",
+                  "coding"
                 ],
                 "placement": {
                   "kind": "card",
-                  "context": 32768,
-                  "card_mib": 21674,
-                  "ram_mib": null
+                  "context": 16384,
+                  "lowered_from": 32768,
+                  "card_mib": 22817,
+                  "ram_mib": 10987
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 15211969408,
+                "download_bytes": 32897838496,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1217,
+                "download_seconds": 2632,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 18130,
-                "needs_ram_mib": 21297,
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 878054144,
-                  "on": true,
-                  "here": false
+                  "bytes": 614194208,
+                  "on": false,
+                  "here": false,
+                  "cost": {
+                    "kind": "no_room"
+                  }
                 }
               }
             ]
@@ -524,6 +580,56 @@
         },
         "alternatives": [
           {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "better_answers",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 32768,
+              "card_mib": 6431,
+              "ram_mib": 43637
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 49618160064,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3970,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "qwen3.5-4b",
             "label": "Qwen3.5 4B",
             "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -617,56 +723,6 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
-          },
-          {
-            "id": "qwen3.5-9b",
-            "label": "Qwen3.5 9B",
-            "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
-            "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "unsloth/Qwen3.5-9B-GGUF",
-            "file": "Qwen3.5-9B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 5680522464,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "good",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 9414,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 6598688544,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 528,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 8795,
-            "needs_ram_mib": 10843,
-            "basis": "estimated",
-            "vision": {
-              "bytes": 918166080,
-              "on": true,
-              "here": false
-            }
           }
         ],
         "by_engine": [
@@ -724,6 +780,56 @@
               }
             },
             "alternatives": [
+              {
+                "id": "qwen4-35b-a3b-q8-0",
+                "label": "Qwen4 35B-A3B Q8_0",
+                "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "better_answers",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+                "quant": "Q8_0",
+                "licence": "apache-2.0",
+                "size_bytes": 49003965856,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 32768,
+                  "card_mib": 6431,
+                  "ram_mib": 43637
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 49618160064,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 3970,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 40551,
+                "needs_ram_mib": 63971,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
               {
                 "id": "qwen3.5-4b",
                 "label": "Qwen3.5 4B",
@@ -820,53 +926,57 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.5-9b",
-                "label": "Qwen3.5 9B",
-                "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
-                "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-9B-GGUF",
-                "file": "Qwen3.5-9B-Q4_K_M.gguf",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 5680522464,
+                "size_bytes": 32897838496,
                 "already_here": null,
                 "upgrade": null,
-                "quality": "good",
+                "quality": "strong",
                 "purposes": [
                   "general",
                   "coding"
                 ],
                 "placement": {
                   "kind": "card",
-                  "context": 32768,
-                  "card_mib": 9414,
-                  "ram_mib": null
+                  "context": 16384,
+                  "lowered_from": 32768,
+                  "card_mib": 22817,
+                  "ram_mib": 10987
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 6598688544,
+                "download_bytes": 32897838496,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 528,
+                "download_seconds": 2632,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 8795,
-                "needs_ram_mib": 10843,
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 918166080,
-                  "on": true,
-                  "here": false
+                  "bytes": 614194208,
+                  "on": false,
+                  "here": false,
+                  "cost": {
+                    "kind": "no_room"
+                  }
                 }
               }
             ]
@@ -1343,7 +1453,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 6,
+          "too_big": 8,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -1597,6 +1707,90 @@
             },
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
             "basis": "estimated"
           }
         ]
@@ -1908,7 +2102,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 5,
+          "too_big": 7,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -2121,6 +2315,90 @@
             },
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
             "basis": "estimated"
           }
         ]
@@ -2459,7 +2737,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 7,
+          "too_big": 9,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -2756,6 +3034,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       },
@@ -2978,7 +3340,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 6,
+          "too_big": 8,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -3234,6 +3596,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       }
@@ -3400,24 +3846,24 @@
             "basis": "estimated"
           },
           {
-            "id": "qwen3.5-4b",
-            "label": "Qwen3.5 4B",
-            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.5-4B-GGUF",
-            "file": "Qwen3.5-4B-Q4_K_M.gguf",
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
             "quant": "Q4_K_M",
             "licence": "apache-2.0",
-            "size_bytes": 2740937888,
+            "size_bytes": 32897838496,
             "already_here": null,
             "upgrade": null,
-            "quality": "good",
+            "quality": "strong",
             "purposes": [
               "general",
               "coding"
@@ -3426,26 +3872,26 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 5352,
+              "ram_mib": 33684,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 3413361504,
+            "download_bytes": 33512032704,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 274,
+            "download_seconds": 2681,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 5991,
-            "needs_ram_mib": 8039,
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
             "basis": "estimated",
             "vision": {
-              "bytes": 672423616,
+              "bytes": 614194208,
               "on": true,
               "here": false
             }
@@ -3600,24 +4046,24 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.5-4b",
-                "label": "Qwen3.5 4B",
-                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-4B-GGUF",
-                "file": "Qwen3.5-4B-Q4_K_M.gguf",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 2740937888,
+                "size_bytes": 32897838496,
                 "already_here": null,
                 "upgrade": null,
-                "quality": "good",
+                "quality": "strong",
                 "purposes": [
                   "general",
                   "coding"
@@ -3626,26 +4072,77 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 5352,
+                  "ram_mib": 33684,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 3413361504,
+                "download_bytes": 33512032704,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 274,
+                "download_seconds": 2681,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 5991,
-                "needs_ram_mib": 8039,
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 672423616,
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "qwen4-35b-a3b-q8-0",
+                "label": "Qwen4 35B-A3B Q8_0",
+                "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+                "quant": "Q8_0",
+                "licence": "apache-2.0",
+                "size_bytes": 49003965856,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 49044,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "slow"
+                },
+                "download_bytes": 49618160064,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 3970,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 40551,
+                "needs_ram_mib": 63971,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
                   "on": true,
                   "here": false
                 }
@@ -3810,24 +4307,24 @@
             "basis": "estimated"
           },
           {
-            "id": "qwen3.5-4b",
-            "label": "Qwen3.5 4B",
-            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.5-4B-GGUF",
-            "file": "Qwen3.5-4B-Q4_K_M.gguf",
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
             "quant": "Q4_K_M",
             "licence": "apache-2.0",
-            "size_bytes": 2740937888,
+            "size_bytes": 32897838496,
             "already_here": null,
             "upgrade": null,
-            "quality": "good",
+            "quality": "strong",
             "purposes": [
               "general",
               "coding"
@@ -3836,26 +4333,26 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 5352,
+              "ram_mib": 33684,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 3413361504,
+            "download_bytes": 33512032704,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 274,
+            "download_seconds": 2681,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 5991,
-            "needs_ram_mib": 8039,
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
             "basis": "estimated",
             "vision": {
-              "bytes": 672423616,
+              "bytes": 614194208,
               "on": true,
               "here": false
             }
@@ -4010,24 +4507,24 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.5-4b",
-                "label": "Qwen3.5 4B",
-                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-4B-GGUF",
-                "file": "Qwen3.5-4B-Q4_K_M.gguf",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 2740937888,
+                "size_bytes": 32897838496,
                 "already_here": null,
                 "upgrade": null,
-                "quality": "good",
+                "quality": "strong",
                 "purposes": [
                   "general",
                   "coding"
@@ -4036,26 +4533,77 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 5352,
+                  "ram_mib": 33684,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 3413361504,
+                "download_bytes": 33512032704,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 274,
+                "download_seconds": 2681,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 5991,
-                "needs_ram_mib": 8039,
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 672423616,
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "qwen4-35b-a3b-q8-0",
+                "label": "Qwen4 35B-A3B Q8_0",
+                "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+                "quant": "Q8_0",
+                "licence": "apache-2.0",
+                "size_bytes": 49003965856,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 49044,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "slow"
+                },
+                "download_bytes": 49618160064,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 3970,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 40551,
+                "needs_ram_mib": 63971,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
                   "on": true,
                   "here": false
                 }
@@ -4639,7 +5187,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 7,
+          "too_big": 9,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -4936,6 +5484,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       },
@@ -5158,7 +5790,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 6,
+          "too_big": 8,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -5414,6 +6046,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       }
@@ -5438,7 +6154,7 @@
         "by_engine": [],
         "manual": [],
         "left_out": {
-          "too_big": 15,
+          "too_big": 17,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -6075,6 +6791,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       },
@@ -6085,7 +6885,7 @@
         "by_engine": [],
         "manual": [],
         "left_out": {
-          "too_big": 11,
+          "too_big": 13,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -6558,6 +7358,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       }
@@ -6895,7 +7779,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 7,
+          "too_big": 9,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -7192,6 +8076,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       },
@@ -7414,7 +8382,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 6,
+          "too_big": 8,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -7670,6 +8638,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       }
@@ -7859,7 +8911,7 @@
         ],
         "manual": [],
         "left_out": {
-          "too_big": 13,
+          "too_big": 15,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -8407,6 +9459,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       },
@@ -8417,7 +9553,7 @@
         "by_engine": [],
         "manual": [],
         "left_out": {
-          "too_big": 11,
+          "too_big": 13,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -8890,6 +10026,90 @@
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 32897838496,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2632,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 8192,
+              "card_mib": null,
+              "ram_mib": null
+            },
+            "speed": null,
+            "download_bytes": 49003965856,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3921,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated"
           }
         ]
       }
@@ -9193,6 +10413,56 @@
         },
         "alternatives": [
           {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "better_answers",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 32768,
+              "card_mib": 6431,
+              "ram_mib": 43637
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 49618160064,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3970,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "qwen3.5-4b",
             "label": "Qwen3.5 4B",
             "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -9286,55 +10556,6 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
-          },
-          {
-            "id": "mistral-small-3.2-24b",
-            "label": "Mistral Small 3.2 24B",
-            "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
-            "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
-            "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 14333915264,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 21674,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 15211969408,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 1217,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 18130,
-            "needs_ram_mib": 21297,
-            "basis": "estimated",
-            "vision": {
-              "bytes": 878054144,
-              "on": true,
-              "here": false
-            }
           }
         ],
         "by_engine": [
@@ -9392,6 +10613,56 @@
               }
             },
             "alternatives": [
+              {
+                "id": "qwen4-35b-a3b-q8-0",
+                "label": "Qwen4 35B-A3B Q8_0",
+                "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "better_answers",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+                "quant": "Q8_0",
+                "licence": "apache-2.0",
+                "size_bytes": 49003965856,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 32768,
+                  "card_mib": 6431,
+                  "ram_mib": 43637
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 49618160064,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 3970,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 40551,
+                "needs_ram_mib": 63971,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
               {
                 "id": "qwen3.5-4b",
                 "label": "Qwen3.5 4B",
@@ -9488,52 +10759,57 @@
                 "basis": "estimated"
               },
               {
-                "id": "mistral-small-3.2-24b",
-                "label": "Mistral Small 3.2 24B",
-                "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
-                "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
-                "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 14333915264,
+                "size_bytes": 32897838496,
                 "already_here": null,
                 "upgrade": null,
                 "quality": "strong",
                 "purposes": [
-                  "general"
+                  "general",
+                  "coding"
                 ],
                 "placement": {
                   "kind": "card",
-                  "context": 32768,
-                  "card_mib": 21674,
-                  "ram_mib": null
+                  "context": 16384,
+                  "lowered_from": 32768,
+                  "card_mib": 22817,
+                  "ram_mib": 10987
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 15211969408,
+                "download_bytes": 32897838496,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1217,
+                "download_seconds": 2632,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 18130,
-                "needs_ram_mib": 21297,
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 878054144,
-                  "on": true,
-                  "here": false
+                  "bytes": 614194208,
+                  "on": false,
+                  "here": false,
+                  "cost": {
+                    "kind": "no_room"
+                  }
                 }
               }
             ]
@@ -9684,6 +10960,56 @@
         },
         "alternatives": [
           {
+            "id": "qwen4-35b-a3b-q8-0",
+            "label": "Qwen4 35B-A3B Q8_0",
+            "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "better_answers",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+            "quant": "Q8_0",
+            "licence": "apache-2.0",
+            "size_bytes": 49003965856,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 32768,
+              "card_mib": 6431,
+              "ram_mib": 43637
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 49618160064,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 3970,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 40551,
+            "needs_ram_mib": 63971,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "qwen3.5-4b",
             "label": "Qwen3.5 4B",
             "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -9777,56 +11103,6 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
-          },
-          {
-            "id": "qwen3.5-9b",
-            "label": "Qwen3.5 9B",
-            "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
-            "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "unsloth/Qwen3.5-9B-GGUF",
-            "file": "Qwen3.5-9B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 5680522464,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "good",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 9414,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 6598688544,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 528,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 8795,
-            "needs_ram_mib": 10843,
-            "basis": "estimated",
-            "vision": {
-              "bytes": 918166080,
-              "on": true,
-              "here": false
-            }
           }
         ],
         "by_engine": [
@@ -9884,6 +11160,56 @@
               }
             },
             "alternatives": [
+              {
+                "id": "qwen4-35b-a3b-q8-0",
+                "label": "Qwen4 35B-A3B Q8_0",
+                "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "better_answers",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+                "quant": "Q8_0",
+                "licence": "apache-2.0",
+                "size_bytes": 49003965856,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 32768,
+                  "card_mib": 6431,
+                  "ram_mib": 43637
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 49618160064,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 3970,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 40551,
+                "needs_ram_mib": 63971,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
               {
                 "id": "qwen3.5-4b",
                 "label": "Qwen3.5 4B",
@@ -9980,53 +11306,57 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.5-9b",
-                "label": "Qwen3.5 9B",
-                "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
-                "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-9B-GGUF",
-                "file": "Qwen3.5-9B-Q4_K_M.gguf",
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 5680522464,
+                "size_bytes": 32897838496,
                 "already_here": null,
                 "upgrade": null,
-                "quality": "good",
+                "quality": "strong",
                 "purposes": [
                   "general",
                   "coding"
                 ],
                 "placement": {
                   "kind": "card",
-                  "context": 32768,
-                  "card_mib": 9414,
-                  "ram_mib": null
+                  "context": 16384,
+                  "lowered_from": 32768,
+                  "card_mib": 22817,
+                  "ram_mib": 10987
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 6598688544,
+                "download_bytes": 32897838496,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 528,
+                "download_seconds": 2632,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 8795,
-                "needs_ram_mib": 10843,
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 918166080,
-                  "on": true,
-                  "here": false
+                  "bytes": 614194208,
+                  "on": false,
+                  "here": false,
+                  "cost": {
+                    "kind": "no_room"
+                  }
                 }
               }
             ]
@@ -10177,124 +11507,69 @@
       {
         "purpose": "general",
         "top": {
-          "id": "qwen3.6-35b-a3b-iq4-xs",
-          "label": "Qwen3.6 35B-A3B IQ4_XS",
-          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+          "id": "qwen4-35b-a3b-q8-0",
+          "label": "Qwen4 35B-A3B Q8_0",
+          "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+          "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-          "quant": "UD-IQ4_XS",
+          "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+          "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+          "quant": "Q8_0",
           "licence": "apache-2.0",
-          "size_bytes": 17730509792,
+          "size_bytes": 49003965856,
           "already_here": null,
           "upgrade": null,
-          "quality": "strong",
+          "quality": "very_strong",
           "purposes": [
             "general",
             "coding"
           ],
           "placement": {
-            "kind": "card",
+            "kind": "experts_in_memory",
             "context": 32768,
-            "card_mib": 20516,
-            "ram_mib": null
+            "card_mib": 6431,
+            "ram_mib": 43637
           },
           "speed": {
             "kind": "measured",
-            "tokens_per_second": 91.5,
-            "build": "b12774",
+            "tokens_per_second": 64.0,
+            "build": "b99999",
+            "build_differs": true,
             "measured_on": "2026-10-12",
             "vram_mib": 24576,
             "gpu_count": 1,
             "ram_mib": 65536
           },
-          "download_bytes": 18629793472,
+          "download_bytes": 49618160064,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1491,
+          "download_seconds": 3970,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 20457,
-          "needs_ram_mib": 24206,
+          "needs_card_mib": 40551,
+          "needs_ram_mib": 63971,
           "basis": "measured",
           "vision": {
-            "bytes": 899283680,
+            "bytes": 614194208,
             "on": true,
             "here": false
           }
         },
         "alternatives": [
           {
-            "id": "qwen3.5-4b",
-            "label": "Qwen3.5 4B",
-            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
-            "role": "smaller_download",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "unsloth/Qwen3.5-4B-GGUF",
-            "file": "Qwen3.5-4B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 2740937888,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "good",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 6376,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "measured",
-              "tokens_per_second": 64.0,
-              "build": "b99999",
-              "build_differs": true,
-              "measured_on": "2026-10-12",
-              "vram_mib": 24576,
-              "gpu_count": 1,
-              "ram_mib": 65536
-            },
-            "download_bytes": 3413361504,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 274,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 5991,
-            "needs_ram_mib": 8039,
-            "basis": "measured",
-            "vision": {
-              "bytes": 672423616,
-              "on": true,
-              "here": false
-            }
-          },
-          {
             "id": "gpt-oss-20b",
             "label": "gpt-oss 20B",
             "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
             "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-            "role": "also_good",
+            "role": "faster",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
@@ -10335,6 +11610,61 @@
             "basis": "estimated"
           },
           {
+            "id": "qwen3.6-35b-a3b-iq4-xs",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
+            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "role": "smaller_download",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+            "quant": "UD-IQ4_XS",
+            "licence": "apache-2.0",
+            "size_bytes": 17730509792,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 20516,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "measured",
+              "tokens_per_second": 91.5,
+              "build": "b12977",
+              "measured_on": "2026-10-12",
+              "vram_mib": 24576,
+              "gpu_count": 1,
+              "ram_mib": 65536
+            },
+            "download_bytes": 18629793472,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 1491,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 20457,
+            "needs_ram_mib": 24206,
+            "basis": "measured",
+            "vision": {
+              "bytes": 899283680,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "mistral-small-3.2-24b",
             "label": "Mistral Small 3.2 24B",
             "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
@@ -10364,7 +11694,7 @@
             },
             "speed": {
               "kind": "estimated",
-              "class": "smooth"
+              "class": "fast"
             },
             "download_bytes": 15211969408,
             "prepare_bytes": 0,
@@ -10388,124 +11718,69 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "qwen3.6-35b-a3b-iq4-xs",
-              "label": "Qwen3.6 35B-A3B IQ4_XS",
-              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+              "id": "qwen4-35b-a3b-q8-0",
+              "label": "Qwen4 35B-A3B Q8_0",
+              "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+              "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-              "quant": "UD-IQ4_XS",
+              "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+              "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+              "quant": "Q8_0",
               "licence": "apache-2.0",
-              "size_bytes": 17730509792,
+              "size_bytes": 49003965856,
               "already_here": null,
               "upgrade": null,
-              "quality": "strong",
+              "quality": "very_strong",
               "purposes": [
                 "general",
                 "coding"
               ],
               "placement": {
-                "kind": "card",
+                "kind": "experts_in_memory",
                 "context": 32768,
-                "card_mib": 20516,
-                "ram_mib": null
+                "card_mib": 6431,
+                "ram_mib": 43637
               },
               "speed": {
                 "kind": "measured",
-                "tokens_per_second": 91.5,
-                "build": "b12774",
+                "tokens_per_second": 64.0,
+                "build": "b99999",
+                "build_differs": true,
                 "measured_on": "2026-10-12",
                 "vram_mib": 24576,
                 "gpu_count": 1,
                 "ram_mib": 65536
               },
-              "download_bytes": 18629793472,
+              "download_bytes": 49618160064,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1491,
+              "download_seconds": 3970,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 20457,
-              "needs_ram_mib": 24206,
+              "needs_card_mib": 40551,
+              "needs_ram_mib": 63971,
               "basis": "measured",
               "vision": {
-                "bytes": 899283680,
+                "bytes": 614194208,
                 "on": true,
                 "here": false
               }
             },
             "alternatives": [
               {
-                "id": "qwen3.5-4b",
-                "label": "Qwen3.5 4B",
-                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
-                "role": "smaller_download",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "unsloth/Qwen3.5-4B-GGUF",
-                "file": "Qwen3.5-4B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 2740937888,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "good",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 32768,
-                  "card_mib": 6376,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "measured",
-                  "tokens_per_second": 64.0,
-                  "build": "b99999",
-                  "build_differs": true,
-                  "measured_on": "2026-10-12",
-                  "vram_mib": 24576,
-                  "gpu_count": 1,
-                  "ram_mib": 65536
-                },
-                "download_bytes": 3413361504,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 274,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 5991,
-                "needs_ram_mib": 8039,
-                "basis": "measured",
-                "vision": {
-                  "bytes": 672423616,
-                  "on": true,
-                  "here": false
-                }
-              },
-              {
                 "id": "gpt-oss-20b",
                 "label": "gpt-oss 20B",
                 "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
                 "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-                "role": "also_good",
+                "role": "faster",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
@@ -10546,6 +11821,61 @@
                 "basis": "estimated"
               },
               {
+                "id": "qwen3.6-35b-a3b-iq4-xs",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
+                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "role": "smaller_download",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+                "quant": "UD-IQ4_XS",
+                "licence": "apache-2.0",
+                "size_bytes": 17730509792,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 20516,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "measured",
+                  "tokens_per_second": 91.5,
+                  "build": "b12977",
+                  "measured_on": "2026-10-12",
+                  "vram_mib": 24576,
+                  "gpu_count": 1,
+                  "ram_mib": 65536
+                },
+                "download_bytes": 18629793472,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 1491,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 20457,
+                "needs_ram_mib": 24206,
+                "basis": "measured",
+                "vision": {
+                  "bytes": 899283680,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
                 "id": "mistral-small-3.2-24b",
                 "label": "Mistral Small 3.2 24B",
                 "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
@@ -10575,7 +11905,7 @@
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "smooth"
+                  "class": "fast"
                 },
                 "download_bytes": 15211969408,
                 "prepare_bytes": 0,
@@ -10592,6 +11922,60 @@
                   "bytes": 878054144,
                   "on": true,
                   "here": false
+                }
+              },
+              {
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 32897838496,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 16384,
+                  "lowered_from": 32768,
+                  "card_mib": 22817,
+                  "ram_mib": 10987
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 32897838496,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 2632,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": false,
+                  "here": false,
+                  "cost": {
+                    "kind": "no_room"
+                  }
                 }
               }
             ]
@@ -10652,124 +12036,69 @@
       {
         "purpose": "coding",
         "top": {
-          "id": "qwen3.6-35b-a3b-iq4-xs",
-          "label": "Qwen3.6 35B-A3B IQ4_XS",
-          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+          "id": "qwen4-35b-a3b-q8-0",
+          "label": "Qwen4 35B-A3B Q8_0",
+          "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+          "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-          "quant": "UD-IQ4_XS",
+          "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+          "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+          "quant": "Q8_0",
           "licence": "apache-2.0",
-          "size_bytes": 17730509792,
+          "size_bytes": 49003965856,
           "already_here": null,
           "upgrade": null,
-          "quality": "strong",
+          "quality": "very_strong",
           "purposes": [
             "general",
             "coding"
           ],
           "placement": {
-            "kind": "card",
+            "kind": "experts_in_memory",
             "context": 32768,
-            "card_mib": 20516,
-            "ram_mib": null
+            "card_mib": 6431,
+            "ram_mib": 43637
           },
           "speed": {
             "kind": "measured",
-            "tokens_per_second": 91.5,
-            "build": "b12774",
+            "tokens_per_second": 64.0,
+            "build": "b99999",
+            "build_differs": true,
             "measured_on": "2026-10-12",
             "vram_mib": 24576,
             "gpu_count": 1,
             "ram_mib": 65536
           },
-          "download_bytes": 18629793472,
+          "download_bytes": 49618160064,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1491,
+          "download_seconds": 3970,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 20457,
-          "needs_ram_mib": 24206,
+          "needs_card_mib": 40551,
+          "needs_ram_mib": 63971,
           "basis": "measured",
           "vision": {
-            "bytes": 899283680,
+            "bytes": 614194208,
             "on": true,
             "here": false
           }
         },
         "alternatives": [
           {
-            "id": "qwen3.5-4b",
-            "label": "Qwen3.5 4B",
-            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
-            "role": "smaller_download",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "unsloth/Qwen3.5-4B-GGUF",
-            "file": "Qwen3.5-4B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 2740937888,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "good",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 6376,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "measured",
-              "tokens_per_second": 64.0,
-              "build": "b99999",
-              "build_differs": true,
-              "measured_on": "2026-10-12",
-              "vram_mib": 24576,
-              "gpu_count": 1,
-              "ram_mib": 65536
-            },
-            "download_bytes": 3413361504,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 274,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 5991,
-            "needs_ram_mib": 8039,
-            "basis": "measured",
-            "vision": {
-              "bytes": 672423616,
-              "on": true,
-              "here": false
-            }
-          },
-          {
             "id": "gpt-oss-20b",
             "label": "gpt-oss 20B",
             "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
             "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-            "role": "also_good",
+            "role": "faster",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
@@ -10810,21 +12139,76 @@
             "basis": "estimated"
           },
           {
-            "id": "qwen3.5-9b",
-            "label": "Qwen3.5 9B",
-            "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
-            "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+            "id": "qwen3.6-35b-a3b-iq4-xs",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
+            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "role": "smaller_download",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+            "quant": "UD-IQ4_XS",
+            "licence": "apache-2.0",
+            "size_bytes": 17730509792,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 20516,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "measured",
+              "tokens_per_second": 91.5,
+              "build": "b12977",
+              "measured_on": "2026-10-12",
+              "vram_mib": 24576,
+              "gpu_count": 1,
+              "ram_mib": 65536
+            },
+            "download_bytes": 18629793472,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 1491,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 20457,
+            "needs_ram_mib": 24206,
+            "basis": "measured",
+            "vision": {
+              "bytes": 899283680,
+              "on": true,
+              "here": false
+            }
+          },
+          {
+            "id": "qwen3.5-4b",
+            "label": "Qwen3.5 4B",
+            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.5-9B-GGUF",
-            "file": "Qwen3.5-9B-Q4_K_M.gguf",
+            "repo": "unsloth/Qwen3.5-4B-GGUF",
+            "file": "Qwen3.5-4B-Q4_K_M.gguf",
             "quant": "Q4_K_M",
             "licence": "apache-2.0",
-            "size_bytes": 5680522464,
+            "size_bytes": 2740937888,
             "already_here": null,
             "upgrade": null,
             "quality": "good",
@@ -10835,26 +12219,26 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 9414,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 6598688544,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 528,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 8795,
-            "needs_ram_mib": 10843,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated",
             "vision": {
-              "bytes": 918166080,
+              "bytes": 672423616,
               "on": true,
               "here": false
             }
@@ -10864,124 +12248,69 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "qwen3.6-35b-a3b-iq4-xs",
-              "label": "Qwen3.6 35B-A3B IQ4_XS",
-              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+              "id": "qwen4-35b-a3b-q8-0",
+              "label": "Qwen4 35B-A3B Q8_0",
+              "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
+              "summary_de": "Eine 8-Bit-Version für höhere Genauigkeit auf größeren Rechnern. Die Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-              "quant": "UD-IQ4_XS",
+              "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+              "file": "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+              "quant": "Q8_0",
               "licence": "apache-2.0",
-              "size_bytes": 17730509792,
+              "size_bytes": 49003965856,
               "already_here": null,
               "upgrade": null,
-              "quality": "strong",
+              "quality": "very_strong",
               "purposes": [
                 "general",
                 "coding"
               ],
               "placement": {
-                "kind": "card",
+                "kind": "experts_in_memory",
                 "context": 32768,
-                "card_mib": 20516,
-                "ram_mib": null
+                "card_mib": 6431,
+                "ram_mib": 43637
               },
               "speed": {
                 "kind": "measured",
-                "tokens_per_second": 91.5,
-                "build": "b12774",
+                "tokens_per_second": 64.0,
+                "build": "b99999",
+                "build_differs": true,
                 "measured_on": "2026-10-12",
                 "vram_mib": 24576,
                 "gpu_count": 1,
                 "ram_mib": 65536
               },
-              "download_bytes": 18629793472,
+              "download_bytes": 49618160064,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1491,
+              "download_seconds": 3970,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 20457,
-              "needs_ram_mib": 24206,
+              "needs_card_mib": 40551,
+              "needs_ram_mib": 63971,
               "basis": "measured",
               "vision": {
-                "bytes": 899283680,
+                "bytes": 614194208,
                 "on": true,
                 "here": false
               }
             },
             "alternatives": [
               {
-                "id": "qwen3.5-4b",
-                "label": "Qwen3.5 4B",
-                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
-                "role": "smaller_download",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "unsloth/Qwen3.5-4B-GGUF",
-                "file": "Qwen3.5-4B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 2740937888,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "good",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 32768,
-                  "card_mib": 6376,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "measured",
-                  "tokens_per_second": 64.0,
-                  "build": "b99999",
-                  "build_differs": true,
-                  "measured_on": "2026-10-12",
-                  "vram_mib": 24576,
-                  "gpu_count": 1,
-                  "ram_mib": 65536
-                },
-                "download_bytes": 3413361504,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 274,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 5991,
-                "needs_ram_mib": 8039,
-                "basis": "measured",
-                "vision": {
-                  "bytes": 672423616,
-                  "on": true,
-                  "here": false
-                }
-              },
-              {
                 "id": "gpt-oss-20b",
                 "label": "gpt-oss 20B",
                 "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
                 "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-                "role": "also_good",
+                "role": "faster",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
@@ -11022,21 +12351,76 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.5-9b",
-                "label": "Qwen3.5 9B",
-                "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
-                "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+                "id": "qwen3.6-35b-a3b-iq4-xs",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
+                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "role": "smaller_download",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+                "quant": "UD-IQ4_XS",
+                "licence": "apache-2.0",
+                "size_bytes": 17730509792,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 20516,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "measured",
+                  "tokens_per_second": 91.5,
+                  "build": "b12977",
+                  "measured_on": "2026-10-12",
+                  "vram_mib": 24576,
+                  "gpu_count": 1,
+                  "ram_mib": 65536
+                },
+                "download_bytes": 18629793472,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 1491,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 20457,
+                "needs_ram_mib": 24206,
+                "basis": "measured",
+                "vision": {
+                  "bytes": 899283680,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "qwen3.5-4b",
+                "label": "Qwen3.5 4B",
+                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-9B-GGUF",
-                "file": "Qwen3.5-9B-Q4_K_M.gguf",
+                "repo": "unsloth/Qwen3.5-4B-GGUF",
+                "file": "Qwen3.5-4B-Q4_K_M.gguf",
                 "quant": "Q4_K_M",
                 "licence": "apache-2.0",
-                "size_bytes": 5680522464,
+                "size_bytes": 2740937888,
                 "already_here": null,
                 "upgrade": null,
                 "quality": "good",
@@ -11047,28 +12431,82 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 9414,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 6598688544,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 528,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 8795,
-                "needs_ram_mib": 10843,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 918166080,
+                  "bytes": 672423616,
                   "on": true,
                   "here": false
+                }
+              },
+              {
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 32897838496,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 16384,
+                  "lowered_from": 32768,
+                  "card_mib": 22817,
+                  "ram_mib": 10987
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 32897838496,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 2632,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": false,
+                  "here": false,
+                  "cost": {
+                    "kind": "no_room"
+                  }
                 }
               }
             ]
@@ -11149,7 +12587,7 @@
         "left_out": {
           "too_big": 1,
           "too_slow": 0,
-          "disk_short": 14,
+          "disk_short": 16,
           "engine_unavailable": 0
         },
         "nothing": {
@@ -11212,7 +12650,7 @@
         "left_out": {
           "too_big": 1,
           "too_slow": 0,
-          "disk_short": 10,
+          "disk_short": 12,
           "engine_unavailable": 0
         },
         "nothing": {

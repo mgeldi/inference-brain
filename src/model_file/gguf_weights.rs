@@ -143,6 +143,8 @@ pub(crate) fn is_ple_table(name: &str) -> bool {
 /// The bytes of a model's weights, placed where the Strata engines place them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct WeightBytes {
+    /// Whether the entry metadata identifies the Qwen4 35B-A3B model geometry and tokenizer.
+    pub(crate) qwen4_35b: bool,
     /// The part every token runs through: the attention, the embeddings, the norms, the router
     /// and the shared expert. The card holds this.
     pub(crate) dense_bytes: u64,
@@ -176,6 +178,7 @@ impl WeightBytes {
     pub(crate) fn sum(shards: &[Self]) -> Option<Self> {
         shards.iter().try_fold(Self::default(), |total, shard| {
             Some(Self {
+                qwen4_35b: total.qwen4_35b || shard.qwen4_35b,
                 dense_bytes: total.dense_bytes.checked_add(shard.dense_bytes)?,
                 expert_bytes: total.expert_bytes.checked_add(shard.expert_bytes)?,
                 table_bytes: total.table_bytes.checked_add(shard.table_bytes)?,
@@ -349,12 +352,14 @@ mod tests {
                 dense_bytes: dense,
                 expert_bytes: 3 * expert,
                 table_bytes: 0,
+                qwen4_35b: false,
                 tensors: 4,
             },
             WeightBytes {
                 dense_bytes: 0,
                 expert_bytes: expert,
                 table_bytes: 0,
+                qwen4_35b: false,
                 tensors: 1,
             },
         ];

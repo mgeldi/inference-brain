@@ -49,7 +49,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 25);
+    assert_eq!(shipped_offers().len(), 30);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
     // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one); the
     // Basalt packs lead where backed and are the balanced picks of their classes (Flash-Next on a
@@ -72,6 +72,41 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                     ..Curation::default()
                 }
             ),
+            "qwen4-35b-a3b-q8-0" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: vec![Curated {
+                        role: CuratedRole::Quality,
+                        card_mib: 46_080,
+                        ram_mib: 20_480,
+                        stated_on: "2026-12-05".to_owned(),
+                        maintainer: false,
+                    }],
+                }
+            ),
+            "qwen4-strata-compact" | "qwen4-strata-balanced" | "qwen4-strata-ultra" => {
+                let card_mib = match offer.id.as_str() {
+                    "qwen4-strata-compact" => 11_776,
+                    "qwen4-strata-balanced" => 22_528,
+                    _ => 30_720,
+                };
+                assert_eq!(
+                    offer.curation,
+                    Curation {
+                        standing: Standing::Current,
+                        leads: Leads::WhereBacked,
+                        curated: vec![Curated {
+                            role: CuratedRole::Balanced,
+                            card_mib,
+                            ram_mib: 20_480,
+                            stated_on: "2026-12-05".to_owned(),
+                            maintainer: false,
+                        }],
+                    }
+                );
+            }
             "strata-swift-1-5-iq3-s" => assert_eq!(
                 offer.curation,
                 Curation {

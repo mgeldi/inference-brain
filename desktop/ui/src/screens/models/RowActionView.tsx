@@ -92,6 +92,7 @@ export function RowActionView({ item, action, busy, onLoad, onSetUp, onRemove }:
 /** The toast's description for each way a finish fails. */
 const FAILURE_WORDS = {
   own_path: 'models.addSheet.strata.own_path',
+  qwen4_gguf: 'models.addSheet.strata.qwen4_gguf',
   architecture: 'models.addSheet.strata.architecture',
   taken: 'models.finish.taken',
   words: 'models.finish.failedWords',

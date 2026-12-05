@@ -357,7 +357,7 @@ fn inkling_preflight_reads_the_registered_qwen_release_and_control_before_downlo
     let root = service.inner.paths.runtimes.join("strata/0.1.69-cuda13");
     runtime.runtime_dir = Some(root.clone());
     runtime.ownership = RuntimeOwnership::Managed;
-    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-control-0.1.70-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.22/strata-engine-0.1.69-linux-x86_64-cuda-cuda13.tar.gz".into());
+    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz".into());
     temp.write(root.join("setup.py"), "fixture");
     temp.write(root.join("tools/inkling_tokenizer.py"), "fixture");
     temp.write(root.join("serve/inkling_kind.py"), "fixture");
@@ -379,5 +379,87 @@ fn inkling_preflight_reads_the_registered_qwen_release_and_control_before_downlo
         !root
             .join(crate::backends::strata_inkling::DIRECTORY)
             .exists()
+    );
+}
+
+#[test]
+fn qwen4_custom_gguf_reuses_its_own_digest_and_ignores_the_model_filename() {
+    let t = TempDir::new("strata-qwen4-custom-draft");
+    let service = service_with(&t, registration(&t, "strata", t.join("never-started")));
+    let component = t
+        .join("runtime")
+        .join(crate::backends::strata_qwen4::DIRECTORY);
+    t.write(
+        crate::backends::strata_qwen4::program(&component),
+        b"fixture",
+    );
+    t.write(
+        crate::backends::strata_qwen4::gguf_program(&component),
+        b"fixture",
+    );
+    t.write("runtime/strata_control/qwen4_family.py", b"fixture");
+    let job = service.inner.jobs.create("add", t.join("job.log"));
+    let digest = "a".repeat(64);
+    let work = service
+        .inner
+        .paths
+        .models
+        .join("own.prepared")
+        .join(format!("qwen4-0.1.75-{digest}"));
+    for member in [
+        "trunk.gguf",
+        "expert-profile.bin",
+        "pack/dense.bin",
+        "pack/index.txt",
+        "pack/native_experts.txt",
+        "pack/tokenizer/tokenizer.json",
+        "pack/tokenizer/vocab.json",
+        "pack/tokenizer/merges.txt",
+        "pack/tokenizer/chat_template.jinja",
+        "pack/tokenizer/token_type.json",
+    ] {
+        t.write(work.join(member), b"fixture");
+    }
+    let draft = own_file(
+        &t,
+        "strata",
+        "edited-00001-of-00002.gguf",
+        "qwen4exp",
+        &json!(["--temperature", "0.7"]),
+    );
+    let first = Gguf::new()
+        .string("general.architecture", "qwen4exp")
+        .string("tokenizer.ggml.pre", "qwen4")
+        .number("qwen4exp.embedding_length", 2048)
+        .number("qwen4exp.block_count", 41)
+        .number("qwen4exp.expert_count", 256)
+        .number("qwen4exp.nextn_predict_layers", 1);
+    t.write(&draft.artifact, first.bytes());
+    assert!(matches!(
+        service.with_strata_verified(&draft, &job, Some(&digest)),
+        Err(ProductError::ArtifactMissing { .. })
+    ));
+    t.write(
+        "edited-00002-of-00002.gguf",
+        Gguf::new()
+            .tensor("per_layer_token_embd.weight", &[4, 4], 0, 0)
+            .tail(vec![0; 128])
+            .bytes(),
+    );
+    let registered = service
+        .with_strata_verified(&draft, &job, Some(&digest))
+        .unwrap();
+    assert_eq!(
+        registered.fields["args"],
+        json!(["--temperature", "0.7", "--qwen4-gguf", work])
+    );
+    assert!(
+        crate::product::setup_fault::setup_fault(
+            "strata",
+            &registered.fields,
+            &registered.artifact,
+            &registered.key
+        )
+        .is_none()
     );
 }

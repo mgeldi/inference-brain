@@ -7,7 +7,7 @@
 // rule and the size rules are the library's (`src/product/service/hf/`) and it enforces them again
 // whatever the window does; the window only says them first, in words, and does not offer a
 // download it knows will be refused.
-import { releaseDefaults, releaseRuntimes } from './releaseModels';
+import { releaseDefaults, releaseRuntimes, reviewedRelease } from './releaseModels';
 import { basaltPackRelease } from './basaltPackRelease';
 import strataInklingPins from '../../../../../assets/strata-inkling-models.txt?raw';
 import freeTokenArchitectures from '../../../../../assets/freetoken-gguf-architectures.txt?raw';
@@ -117,14 +117,17 @@ export function strataInklingFile(file: HubFile | null): boolean {
 }
 
 const FREETOKEN_GGUF = new Set(freeTokenArchitectures.trim().split(/\r?\n/));
-export type Block = 'freetokenArchitecture' | 'noEngine' | 'noLicence' | 'noChecksum' | 'strataOther' | 'strataOwnPath' | 'strataInklingFile';
+export type Block = 'changedBuild' | 'freetokenArchitecture' | 'noEngine' | 'noLicence' | 'noChecksum' | 'strataOther' | 'strataOwnPath' | 'strataInklingFile' | 'strataQwen4Pack' | 'strataQwen4Gguf';
 
 export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
   freetokenArchitecture: 'models.fit.freetokenArchitecture',
   noEngine: 'hf.block.noEngine',
   noLicence: 'hf.block.noLicence',
   noChecksum: 'hf.block.noChecksum',
+  changedBuild: 'hf.block.changedBuild',
   strataInklingFile: 'hf.block.strataInklingFile',
+  strataQwen4Pack: 'hf.block.strataQwen4Pack',
+  strataQwen4Gguf: 'models.addSheet.strata.qwen4_gguf',
   strataOther: 'hf.block.strataOther',
   strataOwnPath: 'hf.block.strataOwnPath',
 };
@@ -141,7 +144,9 @@ const STRATA_OWN_PATH = 'qwen35moe';
  * (`strataUnknown` says so then).
  */
 export function strataBlockOf(repo: RepoHit, engine: string | null): Block | null {
-  if (engine !== 'strata' || repo.architecture === null) return null;
+  if (engine !== 'strata') return null;
+  if (/qwen4-35b-a3b/i.test(repo.repo)) return repo.repo.toLowerCase().endsWith('-strata') ? 'strataQwen4Pack' : 'strataQwen4Gguf';
+  if (repo.architecture === null) return null;
   if (repo.architecture === 'inkling2_loop') return null;
   if (repo.architecture === STRATA_ARCHITECTURE) return null;
   return repo.architecture === STRATA_OWN_PATH ? 'strataOwnPath' : 'strataOther';
@@ -158,10 +163,19 @@ export function strataUnknown(repo: RepoHit, engine: string | null): boolean {
  * installed to register the file with afterwards. A gated repository is not a block: whether a
  * token that was given access is stored is the keyring's to say, and the refusal arrives in words.
  */
-export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean, engine: string | null = null): Block | null {
+export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean, engine: string | null = null, review?: 'matched' | 'changed' | null): Block | null {
   if (repo.licence === null || repo.licence.trim() === '') return 'noLicence';
   if (file !== null && (file.sha256 === null || file.sha256 === '')) return 'noChecksum';
+  if (file !== null && /^Qwen4-35B-A3B-(Compact|Balanced|Ultra)\.strata$/i.test(leaf(file.path))) return 'strataQwen4Pack';
   if (!hasEngine) return 'noEngine';
+  if (review === 'changed') return 'changedBuild';
+  // The Hub can report metadata from another file (e.g. a LoRA in the same repository).
+  // Reviewed hashes identify the selected model itself on this engine.
+  if (review === 'matched') return null;
+  if (engine === 'strata' && file !== null && /qwen4-35b-a3b/i.test(`${repo.repo}/${file.path}`)) {
+    if (file.parts.length === 2 && /-00001-of-00002\.gguf$/i.test(file.path) && repo.architecture === STRATA_ARCHITECTURE) return null;
+    if (file.path.endsWith('.gguf')) return 'strataQwen4Gguf';
+  }
   if (engine === 'freetoken' && repo.architecture && !FREETOKEN_GGUF.has(repo.architecture)) return 'freetokenArchitecture';
   if (engine === 'strata' && file !== null && (repo.architecture?.startsWith('inkling2') || /inkling|\.strata$/i.test(file.path))) {
     return strataInklingFile(file) ? null : 'strataInklingFile';
@@ -351,7 +365,8 @@ export interface AddInput {
 
 // A resumed download can register without the search panel or its filtered list of runtimes.
 function artifactRuntimes(input: AddInput | RegisterInput): readonly RuntimeRegistration[] {
-  const pack = basaltPackRelease(input.repo, input.file ?? null, input.engine ?? null, undefined);
+  const pack = reviewedRelease(input.repo, input.file ?? null, input.engine ?? null, input.runtimes)
+    ?? basaltPackRelease(input.repo, input.file ?? null, input.engine ?? null, undefined);
   return pack === null ? input.runtimes : releaseRuntimes(input.runtimes, pack);
 }
 
@@ -361,7 +376,7 @@ function artifactRuntimes(input: AddInput | RegisterInput): readonly RuntimeRegi
  * installed to write the row with; the panel does not offer a download it could not add.
  */
 export function addDraft(input: AddInput): DownloadAdd | null {
-  const name = nameFrom(input.file);
+  const name = reviewedRelease(input.repo, input.file, input.engine ?? null, input.runtimes)?.label ?? nameFrom(input.file);
   const runtimeId = runtimeOf(input.file, { ...input, runtimes: artifactRuntimes(input) });
   const draft = draftOf({ path: input.file, name, runtimeId, context: DEFAULT_CONTEXT }, input.runtimes, input.taken);
   if (draft === null) return null;
@@ -371,7 +386,7 @@ export function addDraft(input: AddInput): DownloadAdd | null {
 
 /** The draft of `register_model` for a downloaded file: its own name, this repository, in place. */
 export function registerDraft(input: RegisterInput): ModelDraft | null {
-  const name = nameFrom(input.path);
+  const name = reviewedRelease(input.repo, input.file ?? null, input.engine ?? null, input.runtimes)?.label ?? nameFrom(input.path);
   const runtimeId = runtimeOf(input.path, { ...input, runtimes: artifactRuntimes(input) });
   const form = { path: input.path, name, runtimeId, context: DEFAULT_CONTEXT };
   const draft = draftOf(form, input.runtimes, input.taken);

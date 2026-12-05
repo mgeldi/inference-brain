@@ -44,3 +44,16 @@ fn a_whole_model_has_no_fault_and_each_kind_of_bad_file_has_its_own() {
     );
     assert_eq!(fault_of(&temp.join("not-there.gguf")), None);
 }
+
+#[test]
+fn a_renamed_lora_adapter_is_not_a_standalone_model() {
+    let temp = TempDir::new("gguf-adapter-kind");
+    let adapter = Gguf::new()
+        .string("general.architecture", "qwen4exp")
+        .string("general.type", "adapter")
+        .string("adapter.type", "lora");
+    assert_eq!(
+        fault_of(&temp.write("my-model.gguf", adapter.bytes())),
+        Some(FileFault::AdapterOnly)
+    );
+}

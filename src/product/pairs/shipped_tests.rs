@@ -1,5 +1,5 @@
 //! The candidates and measurements the build ships: the embedded file loads and validates, holds
-//! the twenty-five candidates the briefs and the engine work have gathered — the llama.cpp list,
+//! the curated model and engine pairs — the llama.cpp list,
 //! the Strata and Edge0 entries and the two Basalt packs — and each of them is what one button
 //! needs.
 
@@ -11,7 +11,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 25] = [
+const IDS: [&str; 30] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -30,6 +30,8 @@ const IDS: [&str; 25] = [
     "qwen3.5-9b",
     "qwen3.6-35b-a3b",
     "qwen3.6-35b-a3b-iq4-xs",
+    "qwen4-35b-a3b-q4-k-m",
+    "qwen4-35b-a3b-q8-0",
     "strata-swift-1-5-iq3-s",
     "strata-swift-1-5-iq3-xxs",
     "strata-swift-1-5-iq2-xs",
@@ -37,6 +39,9 @@ const IDS: [&str; 25] = [
     "edge0-145b-q3k",
     "qwen38-27b-basalt",
     "qwen38-flash-next-basalt",
+    "qwen4-strata-compact",
+    "qwen4-strata-balanced",
+    "qwen4-strata-ultra",
 ];
 
 #[test]
@@ -48,7 +53,7 @@ fn the_embedded_file_parses_and_validates() {
 }
 
 #[test]
-fn it_holds_the_eleven_candidates_in_order_with_one_per_model_and_engine() {
+fn it_holds_the_candidates_in_order_with_one_per_model_and_engine() {
     let ids = candidates()
         .iter()
         .map(|offer| offer.id.as_str())
@@ -82,7 +87,9 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         let swift = offer.id.starts_with("strata-swift-");
         let edge0 = offer.backend == BackendKind::Edge0;
         let basalt = offer.backend == BackendKind::Basalt;
-        let (backend, licence) = if strata {
+        let (backend, licence) = if offer.is_strata_pack() {
+            (BackendKind::Strata, "apache-2.0")
+        } else if strata {
             (BackendKind::Strata, "other")
         } else if edge0 {
             // The Edge0 Community Model License beside the Qwen licence of the base model.
@@ -108,7 +115,11 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         assert!(offer.id != "qwen38-27b-basalt" || says("Apache-2.0"));
         assert!(offer.id != "qwen38-flash-next-basalt" || says("NVIDIA"));
         // Edge0 offers 128K, measured on a 32 GB card at no cost in speed; every other candidate 32K.
-        let context = if edge0 { 131_072 } else { 32_768 };
+        let context = if edge0 || offer.is_strata_pack() {
+            131_072
+        } else {
+            32_768
+        };
         assert_eq!(offer.context, context, "{}", offer.id);
         assert!(offer.min_context <= offer.context, "{}", offer.id);
         assert!(!offer.summary.is_empty() && !offer.summary_de.is_empty());
@@ -157,6 +168,8 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "gpt-oss-120b",
             "qwen3.6-35b-a3b",
             "qwen3.6-35b-a3b-iq4-xs",
+            "qwen4-35b-a3b-q4-k-m",
+            "qwen4-35b-a3b-q8-0",
             "strata-swift-1-5-iq3-s",
             "strata-swift-1-5-iq3-xxs",
             "strata-swift-1-5-iq2-xs",

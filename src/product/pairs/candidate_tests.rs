@@ -795,13 +795,31 @@ fn a_refusal_for_a_log_names_the_field_and_never_repeats_a_private_value() {
 
 #[test]
 fn a_candidate_may_offer_a_model_file_in_a_folder_of_the_repository() {
-    let text = base().replacen(
-        "Example-Q4_K_M.gguf",
-        "UD-IQ4_XS/Example-A-00001-of-00004.gguf",
-        1,
-    );
+    let text = base().replacen("Example-Q4_K_M.gguf", "UD-IQ4_XS/Example-A.gguf", 1);
     let offers = check::parse("c.toml", &text).expect("a folder is fine");
-    assert_eq!(offers[0].file, "UD-IQ4_XS/Example-A-00001-of-00004.gguf");
+    assert_eq!(offers[0].file, "UD-IQ4_XS/Example-A.gguf");
     let bad = base().replacen("Example-Q4_K_M.gguf", "UD/../Example-A.gguf", 1);
     assert!(refusal(&bad).contains("model.file"));
+}
+
+#[test]
+fn a_split_gguf_requires_the_following_shards_in_order() {
+    let text = base().replace("Example-Q4_K_M.gguf", "model-00001-of-00003.gguf");
+    assert!(matches!(
+        check::parse("c.toml", &text),
+        Err(PairsError::IncompleteShards { .. })
+    ));
+    let next = |index: u8| {
+        format!(
+            "\n[[candidate.extra]]\nfile = \"model-{index:05}-of-00003.gguf\"\nsize_bytes = 16\nsha256 = \"{}\"\n",
+            "a".repeat(64)
+        )
+    };
+    let complete = format!("{text}{}{}", next(2), next(3));
+    assert!(check::parse("c.toml", &complete).is_ok());
+    let repeated = format!("{text}{}{}", next(2), next(2));
+    assert!(matches!(
+        check::parse("c.toml", &repeated),
+        Err(PairsError::IncompleteShards { .. })
+    ));
 }

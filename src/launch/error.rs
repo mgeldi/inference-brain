@@ -139,6 +139,8 @@ pub(crate) enum LaunchError {
     ZeroContext { family: &'static str },
     #[error("Strata Inkling cannot run {}: choose one of the released Inkling 2 Mini files", .path.display())]
     StrataInklingFile { path: PathBuf },
+    #[error("Strata Qwen4 GGUF requires the first of two shards and an absolute prepared folder")]
+    StrataQwen4Layout,
     #[error("Strata options `--ple-file` and `--embd-file` must be given together")]
     PleWithoutEmbedding,
     #[error("Strata option `--ple-shard` cannot be combined with separate PLE and embedding files")]

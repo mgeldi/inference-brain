@@ -55,7 +55,6 @@ use crate::backend_kind::artifacts;
 use crate::launch::kv_shape::KvShape;
 use crate::model_file::directory_weights;
 use crate::model_file::gguf;
-use crate::model_file::gguf::Want;
 use crate::model_file::gguf_weights::WeightBytes;
 use crate::model_file::hf_config;
 use crate::model_file::parameters::{self, ParameterCount};
@@ -147,6 +146,7 @@ pub(super) struct ArtifactFigures {
     /// `None` where the tensor-info table was not read (the same cases) and where any tensor of
     /// it costs no figure.
     pub(super) weights: Option<WeightBytes>,
+    pub(super) native_table_bytes: Option<u64>,
     /// The bytes of the artifact: every shard of a split GGUF, or the files of a directory
     /// artifact. `None` when a part is missing or unreadable.
     pub(super) bytes: Option<u64>,
@@ -314,14 +314,12 @@ fn read(path: &Path) -> ArtifactFigures {
     }
     if !gguf::named_gguf(path) || !path.is_file() {
         return ArtifactFigures {
+            native_table_bytes: crate::model_file::ninfer::ple_bytes(path),
             bytes,
             ..ArtifactFigures::default()
         };
     }
-    let reads: Vec<Option<gguf::GgufFacts>> = artifacts::artifact_files(path)
-        .iter()
-        .map(|shard| gguf::read(shard, Want::TensorWeights).ok())
-        .collect();
+    let reads = gguf::read_weight_shards(path);
     let total_parameters = parameters::total_of(&reads);
     // The dimensions are the first shard's: a split GGUF states one metadata table, and the
     // tensors are in every shard. The weights are the split of **every** shard or nothing: a
@@ -337,5 +335,6 @@ fn read(path: &Path) -> ArtifactFigures {
         weights,
         bytes,
         total_parameters,
+        native_table_bytes: None,
     }
 }

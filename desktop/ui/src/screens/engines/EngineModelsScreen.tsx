@@ -18,7 +18,7 @@ import { readDownload, downloadStateOf } from '../models/downloadRecord';
 import { AddModelSheet, type HubStart } from '../models/AddModelSheet';
 import { pairOfId } from '../recipes/interruptedSetup';
 import { registeredFile, registeredModels, type RegisteredEngineModel } from './registeredEngineModels';
-import { backendCatalog } from './backendCatalog';
+import { backendCatalog, preferredQuant } from './backendCatalog';
 import { familyOf } from './model';
 import { familyName } from './words';
 
@@ -69,7 +69,8 @@ function CatalogRow({ entries, product, backend, incompatible, downloading, regi
   const { t } = useI18n();
   const [picked, setPicked] = useState<string | null>(null);
   const selected = entries.find((entry) => entryId(entry) === picked)
-    ?? entries.find((entry) => entry.provenance === 'upstream-default') ?? entries[0];
+    ?? entries.filter((entry) => entry.route === 'pair' && reviewedPair(entry, backend, product) !== null).at(-1)
+    ?? preferredQuant(entries, product.hardware.memory_bytes);
   if (selected === undefined) return null;
   const existing = selected.route === undefined
     ? registrations.find((row) => row.backend !== backend && row.local && registeredFile(row, selected))

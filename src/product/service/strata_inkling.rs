@@ -122,20 +122,7 @@ impl ProductService {
         {
             return Err(refused(InklingError::Runtime));
         }
-        let mut sources = runtime.source.as_deref().unwrap_or_default().split(", ");
-        let source = sources
-            .find(|url| {
-                url.starts_with("https://github.com/Niko1221/Strata/releases/download/")
-                    && url
-                        .rsplit('/')
-                        .next()
-                        .is_some_and(|name| name.starts_with("strata-engine-"))
-            })
-            .ok_or_else(|| refused(InklingError::Runtime))?;
-        let variant = ["cuda12", "cuda13"]
-            .into_iter()
-            .find(|v| source.ends_with(&format!("-cuda-{v}.tar.gz")))
-            .ok_or_else(|| refused(InklingError::Runtime))?;
+        let variant = component_variant(runtime).ok_or_else(|| refused(InklingError::Runtime))?;
         Ok((root, Some(variant)))
     }
 
@@ -376,4 +363,19 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
         build: None,
         variant: Some(variant.into()),
     })
+}
+
+/// CUDA package family of the registered upstream Strata engine.
+pub(super) fn component_variant(runtime: &RuntimeRegistration) -> Option<&'static str> {
+    let mut sources = runtime.source.as_deref().unwrap_or_default().split(", ");
+    let source = sources.find(|url| {
+        url.starts_with("https://github.com/Niko1221/Strata/releases/download/")
+            && url
+                .rsplit('/')
+                .next()
+                .is_some_and(|name| name.starts_with("strata-engine-"))
+    })?;
+    ["cuda12", "cuda13"]
+        .into_iter()
+        .find(|v| source.ends_with(&format!("-cuda-{v}.tar.gz")))
 }

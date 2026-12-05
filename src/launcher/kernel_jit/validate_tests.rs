@@ -11,7 +11,7 @@ use crate::testkit::TempDir;
 use crate::units::Port;
 use std::path::Path;
 
-const PIN: &str = "freetoken-0.2.3+g5d1655d72.dist-info";
+const PIN: &str = "freetoken-0.2.4+g86eea7515.dist-info";
 const CACHE: &str = "freetoken_kernel_cache/jit_cache";
 const STORE: &str = "freetoken__store_2048_128_1_false";
 const INDEX: &str = "freetoken__index_2048_4_128_1_false";

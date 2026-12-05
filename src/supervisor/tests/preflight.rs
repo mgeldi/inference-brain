@@ -781,16 +781,12 @@ fn a_projector_the_card_holds_is_part_of_what_a_switch_is_judged_with() {
     host_says(&supervisor, tight, holds_nothing);
 
     // The route weighs the projector beside the weights, outside the lock.
-    let PreflightAsk::Check {
-        projector,
-        weights_bytes,
-        ..
-    } = ask_for_switch(&supervisor, &request(VISION), false)
+    let PreflightAsk::Check { files, .. } = ask_for_switch(&supervisor, &request(VISION), false)
     else {
         panic!("the switch was not checked");
     };
-    assert_eq!(weights_bytes, 64 * MIB);
-    assert_eq!(projector, ProjectorBytes::Known(4_096 * MIB));
+    assert_eq!(files.weights_bytes, 64 * MIB);
+    assert_eq!(files.projector, ProjectorBytes::Known(4_096 * MIB));
 
     // And the warning states the figure the row of the same launch states, projector included.
     let outcome = switch_to(&supervisor, VISION, false).unwrap();

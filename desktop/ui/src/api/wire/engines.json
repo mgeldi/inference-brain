@@ -6,7 +6,7 @@
       {
         "runtime_id": "llama-cpp-cpu",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": {
           "version": "b11600",
           "plan": {
@@ -54,7 +54,7 @@
       {
         "runtime_id": "llama-cpp-cuda",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": {
           "version": "b11600",
           "plan": {
@@ -98,7 +98,7 @@
       {
         "runtime_id": "llama-cpp-back",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": {
           "version": "b11600",
           "plan": {
@@ -147,7 +147,7 @@
       {
         "runtime_id": "llama-cpp",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": {
           "version": "b11600",
           "plan": {
@@ -187,7 +187,7 @@
       {
         "runtime_id": "llama-cpp-old",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": {
           "version": "b11600",
           "plan": {
@@ -227,7 +227,7 @@
       {
         "runtime_id": "llama-cpp-own",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -237,7 +237,7 @@
       {
         "runtime_id": "llama-cpp-adopted",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -247,7 +247,7 @@
       {
         "runtime_id": "llama-cpp-lost",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": {
           "version": "b11600",
           "plan": {
@@ -289,7 +289,7 @@
       {
         "runtime_id": "ninfer-0.7.0",
         "verification": "untested",
-        "pinned_version": "22c225b",
+        "pinned_version": "22fefbb",
         "newer": null,
         "health": {
           "state": "broken",
@@ -302,7 +302,7 @@
     "backends": [
       {
         "backend": "llama-cpp",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "runs_on": [],
         "guided": null
       },
@@ -314,25 +314,25 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": "22c225b",
+        "pinned_version": "22fefbb",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
-        "pinned_version": "0.2.3",
+        "pinned_version": "0.2.4",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.69",
+        "pinned_version": "0.1.73",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.2.20-poly.6",
+        "pinned_version": "0.2.20-poly.10",
         "runs_on": [],
         "guided": null
       },
@@ -357,7 +357,7 @@
       {
         "runtime_id": "llama-cpp-cpu",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -375,7 +375,7 @@
       {
         "runtime_id": "llama-cpp-cuda",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -389,7 +389,7 @@
       {
         "runtime_id": "llama-cpp-back",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -408,7 +408,7 @@
       {
         "runtime_id": "llama-cpp",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -418,7 +418,7 @@
       {
         "runtime_id": "llama-cpp-old",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -428,7 +428,7 @@
       {
         "runtime_id": "llama-cpp-own",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -438,7 +438,7 @@
       {
         "runtime_id": "llama-cpp-adopted",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -448,7 +448,7 @@
       {
         "runtime_id": "llama-cpp-lost",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "broken",
@@ -460,7 +460,7 @@
       {
         "runtime_id": "ninfer-0.7.0",
         "verification": "untested",
-        "pinned_version": "22c225b",
+        "pinned_version": "22fefbb",
         "newer": null,
         "health": {
           "state": "broken",
@@ -473,7 +473,7 @@
     "backends": [
       {
         "backend": "llama-cpp",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "runs_on": [],
         "guided": null
       },
@@ -485,25 +485,25 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": "22c225b",
+        "pinned_version": "22fefbb",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
-        "pinned_version": "0.2.3",
+        "pinned_version": "0.2.4",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.69",
+        "pinned_version": "0.1.73",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.2.20-poly.6",
+        "pinned_version": "0.2.20-poly.10",
         "runs_on": [],
         "guided": null
       },
@@ -528,7 +528,7 @@
       {
         "runtime_id": "llama-cpp-cpu",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -546,7 +546,7 @@
       {
         "runtime_id": "llama-cpp-cuda",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -560,7 +560,7 @@
       {
         "runtime_id": "llama-cpp-back",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -579,7 +579,7 @@
       {
         "runtime_id": "llama-cpp",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -589,7 +589,7 @@
       {
         "runtime_id": "llama-cpp-old",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -599,7 +599,7 @@
       {
         "runtime_id": "llama-cpp-own",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -609,7 +609,7 @@
       {
         "runtime_id": "llama-cpp-adopted",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -619,7 +619,7 @@
       {
         "runtime_id": "llama-cpp-lost",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "broken",
@@ -631,7 +631,7 @@
       {
         "runtime_id": "ninfer-0.7.0",
         "verification": "untested",
-        "pinned_version": "22c225b",
+        "pinned_version": "22fefbb",
         "newer": null,
         "health": {
           "state": "broken",
@@ -644,7 +644,7 @@
     "backends": [
       {
         "backend": "llama-cpp",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "runs_on": [],
         "guided": null
       },
@@ -656,25 +656,25 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": "22c225b",
+        "pinned_version": "22fefbb",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
-        "pinned_version": "0.2.3",
+        "pinned_version": "0.2.4",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.69",
+        "pinned_version": "0.1.73",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.2.20-poly.6",
+        "pinned_version": "0.2.20-poly.10",
         "runs_on": [],
         "guided": null
       },
@@ -699,7 +699,7 @@
       {
         "runtime_id": "llama-cpp-cpu",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -717,7 +717,7 @@
       {
         "runtime_id": "llama-cpp-cuda",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -735,7 +735,7 @@
       {
         "runtime_id": "llama-cpp-back",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -753,7 +753,7 @@
       {
         "runtime_id": "llama-cpp",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -763,7 +763,7 @@
       {
         "runtime_id": "llama-cpp-old",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -773,7 +773,7 @@
       {
         "runtime_id": "llama-cpp-own",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -783,7 +783,7 @@
       {
         "runtime_id": "llama-cpp-adopted",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -793,7 +793,7 @@
       {
         "runtime_id": "llama-cpp-lost",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "broken",
@@ -818,7 +818,7 @@
     "backends": [
       {
         "backend": "llama-cpp",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "runs_on": [],
         "guided": null
       },
@@ -863,19 +863,19 @@
       },
       {
         "backend": "freetoken",
-        "pinned_version": "0.2.3+g5d1655d72",
+        "pinned_version": "0.2.4+g86eea7515",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.70",
+        "pinned_version": "0.1.73",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.2.20-poly.6",
+        "pinned_version": "0.2.20-poly.10",
         "runs_on": [],
         "guided": null
       },
@@ -900,7 +900,7 @@
       {
         "runtime_id": "llama-cpp-cpu",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -913,7 +913,7 @@
       {
         "runtime_id": "llama-cpp-cuda",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -926,7 +926,7 @@
       {
         "runtime_id": "llama-cpp-back",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -939,7 +939,7 @@
       {
         "runtime_id": "llama-cpp",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -949,7 +949,7 @@
       {
         "runtime_id": "llama-cpp-old",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -959,7 +959,7 @@
       {
         "runtime_id": "llama-cpp-own",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -969,7 +969,7 @@
       {
         "runtime_id": "llama-cpp-adopted",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -979,7 +979,7 @@
       {
         "runtime_id": "llama-cpp-lost",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "broken",
@@ -1004,7 +1004,7 @@
     "backends": [
       {
         "backend": "llama-cpp",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "runs_on": [],
         "guided": null
       },
@@ -1049,19 +1049,19 @@
       },
       {
         "backend": "freetoken",
-        "pinned_version": "0.2.3+g5d1655d72",
+        "pinned_version": "0.2.4+g86eea7515",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.70",
+        "pinned_version": "0.1.73",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.2.20-poly.6",
+        "pinned_version": "0.2.20-poly.10",
         "runs_on": [],
         "guided": null
       },
@@ -1086,7 +1086,7 @@
       {
         "runtime_id": "llama-cpp-cpu",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1104,7 +1104,7 @@
       {
         "runtime_id": "llama-cpp-cuda",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1122,7 +1122,7 @@
       {
         "runtime_id": "llama-cpp-back",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1140,7 +1140,7 @@
       {
         "runtime_id": "llama-cpp",
         "verification": "tested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1150,7 +1150,7 @@
       {
         "runtime_id": "llama-cpp-old",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1160,7 +1160,7 @@
       {
         "runtime_id": "llama-cpp-own",
         "verification": "untested",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1170,7 +1170,7 @@
       {
         "runtime_id": "llama-cpp-adopted",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "ok"
@@ -1180,7 +1180,7 @@
       {
         "runtime_id": "llama-cpp-lost",
         "verification": "unverified",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "newer": null,
         "health": {
           "state": "broken",
@@ -1205,7 +1205,7 @@
     "backends": [
       {
         "backend": "llama-cpp",
-        "pinned_version": "b12774",
+        "pinned_version": "b12977",
         "runs_on": [],
         "guided": null
       },
@@ -1250,19 +1250,19 @@
       },
       {
         "backend": "freetoken",
-        "pinned_version": "0.2.3+g5d1655d72",
+        "pinned_version": "0.2.4+g86eea7515",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.70",
+        "pinned_version": "0.1.73",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.2.20-poly.6",
+        "pinned_version": "0.2.20-poly.10",
         "runs_on": [],
         "guided": null
       },

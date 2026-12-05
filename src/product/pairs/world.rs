@@ -150,36 +150,33 @@ impl World<'_> {
     }
 }
 
-/// The key of an available row of `models` that is `offer`'s model: its file (`available_row`), or
+/// The key of an available row of `models` that is `offer`'s model: its file on the same backend, or
 /// for a model folder a row of the candidate's engine that names the repository's folder.
 pub(crate) fn row_of(models: &[ModelSummary], offer: &Offer) -> Option<String> {
-    if !offer.is_folder() {
-        return available_row(models, &offer.repo, &offer.file);
-    }
-    let folder = offer.repo.split('/').collect::<std::path::PathBuf>();
-    models
-        .iter()
-        .find(|model| {
-            model.available
-                && model.backend == offer.backend.as_str()
-                && model.model_ref.as_deref() == Some(offer.repo.as_str())
-                && Path::new(&model.artifact).ends_with(&folder)
-        })
-        .map(|model| model.key.clone())
+    matching_row(models.iter(), offer)
 }
 
-/// The key of an available row of `models` whose artifact is `file` of `repo`: the file's path
-/// (`folder/name.gguf` for a file in a subfolder) is the end of the artifact's, component by component.
-pub(crate) fn available_row(models: &[ModelSummary], repo: &str, file: &str) -> Option<String> {
-    let file = file.split('/').collect::<std::path::PathBuf>();
+/// Matches only among the rows that the caller can use. The setup chain restricts
+/// versioned candidates to a compatible registered runtime before it reuses a row.
+pub(super) fn matching_row<'a>(
+    mut models: impl Iterator<Item = &'a ModelSummary>,
+    offer: &Offer,
+) -> Option<String> {
+    let relative = if offer.is_folder() {
+        &offer.repo
+    } else {
+        &offer.file
+    };
+    let suffix: std::path::PathBuf = relative.split('/').collect();
     models
-        .iter()
         .find(|model| {
             model.available
-                && model.model_ref.as_deref() == Some(repo)
-                && Path::new(&model.artifact).ends_with(&file)
+                && model.file_fault.is_none()
+                && model.backend == offer.backend.as_str()
+                && model.model_ref.as_deref() == Some(offer.repo.as_str())
+                && Path::new(&model.artifact).ends_with(&suffix)
         })
-        .map(|model| model.key.clone())
+        .map(|row| row.key.clone())
 }
 
 /// The engines of `ranking` with their installed version and reference build. `registered` is the

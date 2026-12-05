@@ -19,6 +19,9 @@ pub(crate) enum FileFault {
     /// The file does not start with the GGUF magic: another kind of file named like a model.
     #[error("the file is not a GGUF model file")]
     NotGguf,
+    /// A valid GGUF adapter contains weight deltas and needs its base model.
+    #[error("the GGUF file contains an adapter; choose its full base model to register weights")]
+    AdapterOnly,
     /// The header or the tensor table cannot be read: a damaged file, or one cut off before its
     /// table ends.
     #[error("the GGUF header of the file cannot be read")]
@@ -34,6 +37,7 @@ impl FileFault {
         match self {
             Self::Empty => "empty",
             Self::NotGguf => "not_gguf",
+            Self::AdapterOnly => "adapter_only",
             Self::Unreadable => "unreadable",
             Self::Truncated => "truncated",
         }
@@ -49,6 +53,7 @@ pub(crate) fn fault_of(path: &Path) -> Option<FileFault> {
         return Some(FileFault::Empty);
     }
     match gguf::read(path, Want::TensorNames) {
+        Ok(facts) if facts.adapter_only => Some(FileFault::AdapterOnly),
         Ok(facts) => facts
             .data_end
             .is_some_and(|end| end > length)

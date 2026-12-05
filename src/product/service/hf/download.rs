@@ -204,11 +204,15 @@ fn split_repository(repo: &str) -> Result<(&str, &str), ProductError> {
 /// leading `/`, no backslash, no drive or stream colon, no space) that Windows keeps as written (no
 /// device name, no trailing dot). Nothing else becomes a path.
 fn check_file(file: &str) -> Result<(), ProductError> {
-    if !(is_gguf_name(file) || native_model(file) || is_folder_file(file)) {
+    if !(is_gguf_name(file)
+        || native_model(file)
+        || is_folder_file(file)
+        || file == crate::backends::strata_qwen4::MTP_FILE)
+    {
         return Err(ProductError::from(HfError::UnsafeName {
             name: format!("model file `{file}`"),
             detail:
-                "only a GGUF file, a Basalt pack, an NInfer artifact, a Strata Inkling pack, or a file of a model folder \
+                "only a GGUF file, a Basalt pack, an NInfer artifact, a supported Strata pack, or a file of a model folder \
                      (`.safetensors`, `.json`, `.txt`, `.bin`, `.f32`, `.jinja`), is downloaded"
                     .to_owned(),
         }));
@@ -223,7 +227,9 @@ fn is_gguf_name(file: &str) -> bool {
 
 /// A self-contained native model that can be selected and downloaded as one verified file.
 pub(super) fn native_model(path: &str) -> bool {
-    if crate::backends::strata_inkling::main_pack(Path::new(path)) {
+    if crate::backends::strata_inkling::main_pack(Path::new(path))
+        || crate::backends::strata_qwen4::main_pack(Path::new(path))
+    {
         return true;
     }
     let leaf = path.rsplit('/').next().unwrap_or_default();
@@ -338,14 +344,61 @@ fn utf16_units(path: &Path) -> usize {
 /// transfer for nothing: the existing file is found **before** the hub is asked and before a byte
 /// is staged. `publish_new` stays the atomic guard for a name that appears in the meantime, and a
 /// symlink is a name that is taken: this client does not write through one.
-fn refuse_existing_target(target: &Path) -> Result<(), ProductError> {
-    match std::fs::symlink_metadata(target) {
-        Ok(_) => Err(ProductError::from(HfError::TargetExists {
+fn refuse_existing_target(
+    target: &Path,
+    expected: &str,
+    job: &JobHandle,
+) -> Result<(), ProductError> {
+    let metadata = match std::fs::symlink_metadata(target) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error.into()),
+    };
+    // Only the verified-file response lets the UI advance a multi-shard download
+    // or register an existing file. A colliding filename alone proves neither.
+    if metadata.is_file() && metadata.len() <= MAX_MODEL_BYTES {
+        job.running(JobStage::Verifying, "Checking the existing model file");
+        verify_local_file(target, expected, job)?;
+        return Err(HfError::TargetExists {
             path: target.to_owned(),
-        })),
-        Err(source) if source.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(source) => Err(ProductError::from(HfError::from(source))),
+        }
+        .into());
     }
+    Err(HfError::ExistingFileDiffers {
+        path: target.to_owned(),
+    }
+    .into())
+}
+
+/// A local cross-engine add of a reviewed build must verify the same shards as a new download.
+pub(crate) fn verify_reviewed_shards(
+    model: &Path,
+    expected: &[String],
+    job: &JobHandle,
+) -> Result<(), ProductError> {
+    if expected.is_empty() {
+        return Ok(());
+    }
+    let parts = crate::backend_kind::artifacts::artifact_files(model);
+    if parts.len() != expected.len() || parts.first().is_none_or(|first| first != model) {
+        return Err(HfError::ExistingFileDiffers { path: model.into() }.into());
+    }
+    job.running(JobStage::Verifying, "Checking the reviewed model files");
+    for (path, digest) in parts.iter().zip(expected) {
+        require_digest_shape(digest)?;
+        verify_local_file(path, digest, job)?;
+    }
+    Ok(())
+}
+
+fn verify_local_file(path: &Path, expected: &str, job: &JobHandle) -> Result<(), ProductError> {
+    let file = crate::platform::fs::open_regular_within(path, MAX_MODEL_BYTES)?;
+    let digest = crate::product::archive::digest_of(file, || job.is_cancelled())?
+        .ok_or(crate::product::Cancelled)?;
+    if !digest.eq_ignore_ascii_case(expected) {
+        return Err(HfError::ExistingFileDiffers { path: path.into() }.into());
+    }
+    Ok(())
 }
 
 /// The limit this system puts on a path it opens: Windows `MAX_PATH`, and no limit elsewhere (a
@@ -442,7 +495,7 @@ fn fetch_verified(
     // system cannot open. Both are refused before anything is fetched, and `publish_new` stays the
     // atomic guard for a name that appears in the meantime.
     let target = names.target(&service.inner.paths);
-    refuse_existing_target(&target)?;
+    refuse_existing_target(&target, &request.expected_sha256, job)?;
     refuse_unwritable_target(&target, target_path_limit())?;
     // the staged partial is the longer path: `staging`, the folders, and the digest and `.part` after the name
     let part = names.part(&service.inner.paths, &request.expected_sha256);

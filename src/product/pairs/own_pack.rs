@@ -45,7 +45,12 @@ use super::types::{Placement, PlacementKind};
 pub(super) fn place(offer: &Offer, pools: &Pools) -> Option<Placement> {
     let floor = offer.floor.filter(|_| offer.is_own_pack())?;
     let card_mib = floor.memory_mib.saturating_sub(floor.ram_mib);
-    let holds = pools.card_budget()? >= card_mib && pools.ram_budget()? >= floor.ram_mib;
+    // Strata states physical hardware classes, including headroom for its expert cache.
+    let holds = if offer.is_strata_pack() {
+        pools.card_mib? >= card_mib && pools.ram_mib? >= floor.ram_mib
+    } else {
+        pools.card_budget()? >= card_mib && pools.ram_budget()? >= floor.ram_mib
+    };
     holds.then_some(Placement {
         kind: PlacementKind::Card,
         context: offer.context,

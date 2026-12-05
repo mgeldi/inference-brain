@@ -98,10 +98,10 @@ test('one GGUF registered for llama.cpp stays available to Strata', async ({ pag
     const file = 'Inkling-2-Mini-UD-Q4_K_XL.gguf';
     const runtime = snapshot.runtimes.find((entry) => entry.backend === 'strata');
     if (!runtime) throw new Error('fixture needs a Strata runtime');
-    const current = { ...runtime, id: 'strata-current', backend: 'strata', version: '0.1.69', ownership: 'managed' as const };
+    const current = { ...runtime, id: 'strata-current', backend: 'strata', version: '0.1.73', ownership: 'managed' as const };
     const row = {
       ...example, key: 'inkling-on-llama', display_name: 'My Inkling on llama.cpp', backend: 'llama-cpp',
-      runtime_id: 'llama-cpp-b12774', model_ref: repo, artifact: `/models/${repo}/${file}`,
+      runtime_id: 'llama-cpp-b12977', model_ref: repo, artifact: `/models/${repo}/${file}`,
       fields: { source: { repo, files: [file] } }, available: true, files: [],
     };
     fixture.push({ kind: 'product', snapshot: { ...snapshot, runtimes: [...snapshot.runtimes.filter((entry) => entry.backend !== 'strata'), current], catalog: { ...snapshot.catalog, models: [...snapshot.catalog.models, row] } } });

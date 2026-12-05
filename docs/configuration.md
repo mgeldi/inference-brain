@@ -260,7 +260,7 @@ resolve unambiguously. `runtime_mode_profile` names the argument tables `ib mode
 applies on a llama.cpp row: a built-in profile (`qwen`, `qwen38` or `qwen40b`), or the name of a
 profile the catalog declares as data
 ([`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname)).
-FreeToken 0.2.3 accepts an HF or FTW folder and GGUF weights for architectures in its
+FreeToken 0.2.4 accepts an HF or FTW folder and GGUF weights for architectures in its
 registry, including Gemma 4, Flint, Ripple and DeepSeek V4.1. The catalog names the first
 shard of a split GGUF. FreeToken reads the remaining shards beside it. A converted FTW
 folder that contains `source_metadata.gguf` is passed as a folder.
@@ -308,11 +308,13 @@ entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux
 ([Strata on Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is
 registered that way by the install itself: `runtime_dir` is its folder
-(`runtimes/strata/0.1.69-cuda13` below the data folder) and `program` is
+(`runtimes/strata/0.1.73-cuda13` below the data folder) and `program` is
 `python/bin/python3` below it, the interpreter of the runtime's own Python; the
-engine is `engine/strata` from the Strata v0.2.23 feed. A Qwen row names its prepared pack and,
+engine is `engine/strata` from the Strata v0.2.28 feed. A Qwen row names its prepared pack and,
 when using MTP, the draft-layer folder. A shipped pair prepares these from its model files.
 The base managed recipe installs the Qwen engine. Selecting a supported Inkling 2 Mini model adds its own component. Upstream Hy4 also needs a separate engine and a matching Engram file.
+
+For a supported custom two-shard Qwen4 GGUF, registration writes `--qwen4-gguf <prepared-directory>`. The engine uses the converted trunk and tokenizer in that directory and reads the PLE tensor from the original second shard. A native `.strata` Qwen4 row can name its lookup table with `--ple-file`. Local registration recognizes a renamed Compact, Balanced or Ultra pack from its released length and section-header digest, then verifies the whole file against the publisher's SHA-256.
 
 Only the options below are accepted in `args`, in a preset, or in a launch
 request, and each value is judged by the rule shown. Any other option is
@@ -402,7 +404,7 @@ relative seed resolves inside the runtime checkout and only seeds the first
 start. The adapter keeps its learned expert counts in a private copy under
 `prompt_cache_dir/expert-profiles` and never edits the checkout's file. The
 runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the
-PolyStrata runtime root). In 0.2.20-poly.6 the server, tokenizer tool and bundled seeds live under
+PolyStrata runtime root). In 0.2.20-poly.10 the server, tokenizer tool and bundled seeds live under
 `terminal/` inside that root. The engine executable stays in `engine-poly/`.
 
 Only a fixed set of engine options is accepted in `args`, in a preset, or in a
@@ -419,7 +421,7 @@ and change answers. The model and server options (`--model`, `--max-context`,
 
 Options the engine has but the list leaves out are refused too, so a row runs with the engine's
 own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows engine
-is 0.2.20-poly.6): `--threads` left out now takes 70 % of the processors, where it took all of them
+is 0.2.20-poly.10): `--threads` left out now takes 70 % of the processors, where it took all of them
 (`--threads N` sets the count); and `--ram-experts-mib` left out keeps every expert outside VRAM in
 RAM only while they fit in the free RAM with 4 GiB to spare, and otherwise holds the most used ones
 in a budget of the free RAM less 4 GiB and reads the rest from the SSD. The opt-in options of
@@ -493,7 +495,7 @@ runtime) holds a `vision` object, so the launcher writes it right before the sta
 states images each template that exists gets `"vision": {"exe": <runtime>/edge0-strata/build/strata-vision,
 "mmproj": <the row's file>, "model": <model folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}`
 with absolute paths (`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
-The managed Edge0 install uses Strata's CPU reader (0.1.69 on Linux, 0.1.70 on Windows). The reader runs on the processor,
+The managed Edge0 install uses Strata's CPU reader (0.1.73 on Linux and Windows). The reader runs on the processor,
 so enabling images adds no GPU memory to the placement estimate. The previous 0.1.59 reader
 held about 1 GB of system memory while the model ran. The
 command also carries `--max-body-bytes 268435456` (the engine's own limit; `serve` stops a body at
@@ -1317,7 +1319,7 @@ N layers, so the largest N counts and the readings are never summed.
 Options upstream removed (`backends::llama_retired`) never reach the server, which would stop on
 them as invalid arguments. `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before
 anything is stopped, naming the `--load-mode` value that means the same (`none`, `mmap`,
-`mmap+mlock`, `dio`); no build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12774`)
+`mmap+mlock`, `dio`); no build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`)
 has them. `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
 nothing with it, `b12359` refuses it.
 
@@ -1911,7 +1913,7 @@ the same kind the engine with the better place in the engine ranking stays.
   0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, Edge0 145B Q3_K on Linux with Edge0
   0.2.0, and the two Basalt packs on Linux with Basalt 0.4.1). The Basalt measurements cover one cold
   decode run per pack at almost empty context on an RTX 5090 with 91 GiB of RAM, at 232 tokens/s
-  for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12774`, Strata 0.1.69 on Linux and 0.1.70 on Windows, Edge0
+  for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12977`, Strata 0.1.73 on Linux and Windows, Edge0
   0.3.2 on Linux and 0.3.1 on Windows and Basalt 0.6.2. The ranking shows when a measurement was taken on another build.
   **A pack of an engine's own format is never
   estimated**: it states neither the bytes a token reads nor a cache, so its speed is a measurement
@@ -1973,8 +1975,7 @@ the same kind the engine with the better place in the engine ranking stays.
   A pair under 4 tokens a second is left out unless every pair is.
 
   **An engine's pick** is the first of its pairs by the keys 1 to 3, with a curated `balanced`
-  statement for this class going first among those (the higher class when several have one, and
-  it is marked `balanced` in `by_engine`), else the first by the score. Only statements whose
+  statement for this class going first among those (marked `balanced` in `by_engine`), else the first by the score. When statements overlap, a maintainer recommendation takes priority over an estimated recommendation, followed by the larger card and RAM class. Only statements whose
   class the PC reaches count: its largest card and its system memory are at least the stated
   ones (`[[candidate.curated]]`). A statement never lifts a legacy pair, or a pair that may not
   lead, above one that may: such a pair is an engine's pick only when the engine has no other.
@@ -2042,14 +2043,15 @@ the same kind the engine with the better place in the engine ranking stays.
 | `quality` | string | yes | none | The curator's judgement of the answers, an order within the list and not a measurement: `basic`, `good`, `strong` or `very_strong`. |
 | `purposes` | array of strings | yes | none | What the model is for: `general` (everyday use), `coding`. At least one, without a repeat. |
 | `context` | integer | yes | none | The memory (context) offered, in tokens, 1024 to 1048576, at most `header.context_length` when that is stated. |
+| `min_engine_version` | string | no | none | Minimum numeric runtime version or build (for example `b12977`). Setup installs the current recipe when the installed build is older or unknown. |
 | `min_context` | integer | yes | none | Below this the pair is not offered, 1024 up to `context`. |
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
 | `projector` | table | no | none | The picture reader the model reads images with; see [`[candidate.projector]`](#candidateprojector). Only for an engine that loads a picture reader file (llama.cpp, Strata, Edge0): the setup downloads it only when images are turned on. |
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
-| `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. Only for an engine whose models are prepared (Strata), or for a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM, FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder here (the other shards, `config.json`, the tokenizer files). Such a candidate is set up by one button: the setup downloads the files side by side into `models/<owner>/<name>/` and the row names that folder. |
+| `extra` | array of tables | no | empty | A native Strata Qwen4 pack lists its lookup table and tokenizer files here. On a discrete GPU the setup selects the Q8 table when host RAM covers the table, spilled weights and upstream headroom. Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. For plain GGUFs, list every subsequent shard in order with its own size and digest. Setup verifies all shards before registering the first with the chosen placement. An engine whose models are prepared (Strata) can list files for its preparation here. For a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM, FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder here (the other shards, `config.json`, the tokenizer files). Such a candidate is set up by one button: the setup downloads the files side by side into `models/<owner>/<name>/` and the row names that folder. |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
-| `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine, a model folder (Edge0) and a Basalt pack (`.basalt`). |
+| `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Accepted for prepared engines, model folders, Basalt packs and native Strata Qwen4 packs. The latter state physical hardware classes from the publisher’s sizing guide. |
 | `low_ram` | table | no | none | A lower floor at which the pair still runs in its engine's low-RAM mode, with arguments added to its row; see [`[candidate.low_ram]`](#candidatelow_ram). Only with `floor`. |
 | `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while any current pair is on it, and those hidden pairs are not counted under left out (the list per engine keeps the best one of an engine with no current pair as `older_model`); otherwise it stays, behind every current pair. |
 | `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |

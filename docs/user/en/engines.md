@@ -39,6 +39,16 @@ Open **Engines** and choose **“Models”** in the engine’s group. Choosing i
 
 When the runtime is missing or needs an update, a notice above the catalog links to that engine’s management page. For Basalt, choose **“Manage Basalt”** to install, adopt or update it. Entries marked **“Review setup”** use the wizard’s hardware and disk checks.
 
+For Qwen4-35B-A3B on Strata, choose **Compact** for a 12–16 GB graphics card, **Balanced** for 24 GB, or **Ultra** for 32 GB or more. Setup includes the host-memory lookup table and tokenizer. The native packs serve text with up to 524,288 tokens. On llama.cpp the Q4_K_M and higher-precision Q8_0 releases use three shards and support images with the matching projector. The model's native context is 1,048,576 tokens. Setup starts with a shorter context to leave room for inference. [Strata pack guide](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) · [Qwen model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+
+Under **llama.cpp**, the model picker also lists the community editions **Uncensored** (OpenUncensored, Q4_K_M) and **Uncensored Heretic** (OS-Software, UD-Q4_K_XL). Both publishers report running their files on llama.cpp. FreeToken supports their GGUF format. PolyStrata supports the Heretic edition’s two-shard layout. Strata prepares that edition from the first shard and its matching PLE shard. These editions are separate choices from the original Qwen model. A local GGUF can have a different name. The app reads its tokenizer, decoder geometry and native context from the header and preserves its declared sampling settings. [OpenUncensored model card](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/blob/81a0b3d826fcfb27cdc3a04ee91df94218a451d7/README.md) · [OS-Software model card](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md)
+
+PolyStrata selects UD-IQ2_XS at 16 GB of RAM, UD-Q2_K_XL at 20 GB, UD-Q3_K_XL at 24 GB, and UD-Q4_K_XL at 32 GB and above. For higher precision you can choose UD-Q6_K_XL at 40 GB or UD-Q8_K_XL at 48 GB. These are upstream sizing estimates. Select the first shard to download both. Linux NInfer uses the single published Qwen4 artifact. FreeToken supports Qwen4 GGUF and the publisher-listed FP8 and NVFP4 model folders. [PolyStrata sizing guide](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.10/docs/models/qwen4.md) · [FreeToken model guide](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
+
+For Qwen4, vLLM documents a dedicated container image. Basalt has published a model pack and merged its loader after the 0.6.2 release. These upstream paths are outside the managed model catalog for those versions. [vLLM deployment guide](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b) · [Basalt support status](https://github.com/jesdga95/basalt/issues/1256)
+
+Strata can also prepare the two-shard Heretic UD-Q4_K_XL GGUF. Select the first shard and keep the PLE shard beside it. Preparation needs about 27 GB of additional disk space. Text chat uses the tokenizer stored in this fine-tune. For the single-file OpenUncensored Q4_K_M release, choose llama.cpp.
+
 For Strata’s Qwen3.8 Flash Next, the catalog identifies the supported IQ3_S split by its first shard. Strata’s Qwen3.6 and Ornith models use upstream’s own setup. Prebuilt multi-file Qwen NVFP4 and Orca packs also need manual setup. Strata’s Hy4 SQ-64, SQ-96 and SQ-128 packs require a separate engine and Engram data. Basalt’s Hy4 NVFP4 pack contains those weights in its own format.
 
 A model can have separate cards for two engines. An Inkling 2 Mini GGUF added to llama.cpp can still be added to Strata. Choose **“Add existing file”** to use the same local file. Each card keeps its own engine and setup. The model file stays on disk while another card uses it. For other compatible files and model folders, see [adding your own models](adding-models.md).
@@ -137,16 +147,16 @@ The row's menu ("More actions for …") holds:
   both in one step when another build of the same engine is there.
 - **Copy program path**.
 
-Updating Strata installs Control 0.1.70 and the Qwen CUDA engine from the 0.2.23 release feed (0.1.69 on Linux, 0.1.70 on Windows).
+Updating Strata installs Control 0.1.75.0 and Qwen CUDA engine 0.1.73 from the 0.2.28 release feed. Strata 0.1.69 on Linux and 0.1.70 on Windows continue to run their earlier catalog entries. Qwen4 needs the newer runtime and its dedicated Qwen4 engine.
 Existing model files and prepared packs stay in place. Each historical speed measurement names
 the engine version used for that run. Upstream distributes separate executables for the
 Strata versions of Hy4-Flash and Inkling 2 Mini.
 
-The app installs the PolyStrata 0.2.20-poly.6 release binary on Linux and Windows. On Linux, it needs the CUDA 13 runtime libraries (libcudart and cuBLAS), glibc 2.34 or newer and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer. Choose "Update" to install it alongside an older version. "Roll back" returns to the previous version.
+The app installs the PolyStrata 0.2.20-poly.10 release binary on Linux and Windows. On Linux, it needs the CUDA 13 runtime libraries (libcudart and cuBLAS), glibc 2.34 or newer and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer. Choose "Update" to install it alongside an older version. "Roll back" returns to the previous version.
 
 The app installs vLLM 0.34.0 on Linux and Windows. The native Windows port includes PyTorch 2.14
 and was tested by its maintainers on an RTX 3090. The WSL2 instructions install the Linux build.
-FreeToken uses version 0.2.3 on Linux and the matching Windows beta build. On Linux, FreeToken
+FreeToken uses version 0.2.4 on Linux and the matching Windows beta build. On Linux, FreeToken
 needs Python 3.10 to 3.13 and vLLM needs Python 3.11 to 3.14. An existing installation keeps
 its version until you press "Update". Use "Roll back" to return to the previous build.
 

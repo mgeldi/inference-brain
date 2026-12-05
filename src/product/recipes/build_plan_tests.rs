@@ -64,8 +64,8 @@ fn linux_with_an_nvidia_card_and_the_cuda_libraries_installs_the_cuda_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-cuda-13.5-x64.tar.gz"),
-            "15ffe2e6ab20d9383d22ce96e1376a05966b343c3b23e8b4294a602318b5274f".to_owned(),
-            225_744_161
+            "2681e4e0c6ce86cd6ff90130b830a8afbeeb8da66ecb31003c22fd9b3e12b043".to_owned(),
+            233_670_050
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
@@ -84,8 +84,8 @@ fn linux_with_the_older_cuda_libraries_installs_the_older_cuda_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-cuda-12.8-x64.tar.gz"),
-            "0b21de91989e04e7cca05a320b1c075046ce427b59256ba51038df61e52bd5fe".to_owned(),
-            220_356_732
+            "894a5a682bf6dd95782b2f3225da8eb042ec99dc1d934b0d6d8ac1088a2b9ef9".to_owned(),
+            229_754_183
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
@@ -98,8 +98,8 @@ fn linux_with_an_nvidia_card_and_no_cuda_libraries_installs_the_vulkan_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-vulkan-x64.tar.gz"),
-            "75b7044df1232bd5bc78ffc753f14a5a44d9f3b5c67228b6103705c57084d02d".to_owned(),
-            37_166_104
+            "0c594d3959fc30b3bec61f7a6a488552bc78d97f3793ebd9e96400a4c168381a".to_owned(),
+            36_505_403
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Vulkan, BuildWhy::NvidiaNoCuda));
@@ -116,8 +116,8 @@ fn linux_without_a_card_installs_the_cpu_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-x64.tar.gz"),
-            "ab5837cca2317cfb7ecb5f85b550934e7355cd9df74cdde6e106581457034dbb".to_owned(),
-            23_454_685
+            "59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b".to_owned(),
+            23_770_604
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Cpu, BuildWhy::NoCard));
@@ -142,8 +142,8 @@ fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build()
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-win-vulkan-x64.zip"),
-            "d29a16265d26ef7598209caaf1a544cbfa6abe2858c24b0ce4ae6bff87a76f22".to_owned(),
-            39_160_850
+            "7eb25d19b6279242eadcd6bca45a1ffb2660b7de7fe074014ae6e2dc739c511f".to_owned(),
+            38_599_391
         )
     );
     assert_eq!(
@@ -165,7 +165,7 @@ fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build()
 fn windows_cuda_downloads_the_build_and_its_app_local_dlls_without_a_system_toolkit() {
     let plan = plan_on(ProductPlatform::Windows, &pc(rtx(), false, &[]));
     assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
-    assert_eq!(plan.known_download_bytes, Some(653_269_378));
+    assert_eq!(plan.known_download_bytes, Some(661_075_294));
     let InstallSource::Archives {
         parts,
         executable,
@@ -180,12 +180,12 @@ fn windows_cuda_downloads_the_build_and_its_app_local_dlls_without_a_system_tool
     assert!(
         parts[0]
             .url
-            .ends_with("/b12774/llama-b12774-bin-win-cuda-13.5-x64.zip")
+            .ends_with("/b12977/llama-b12977-bin-win-cuda-13.5-x64.zip")
     );
     assert!(
         parts[1]
             .url
-            .ends_with("/b12774/cudart-llama-bin-win-cuda-13.5-x64.zip")
+            .ends_with("/b12977/cudart-llama-bin-win-cuda-13.5-x64.zip")
     );
     assert!(parts.iter().all(|part| part.dest.as_os_str().is_empty()));
     assert_eq!(executable, PathBuf::from("llama-server.exe"));

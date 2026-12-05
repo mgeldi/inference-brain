@@ -1224,7 +1224,8 @@ fn action_label(action: &ProductAction) -> String {
             "Save configuration".into()
         }
         ProductAction::SavePreset { name, .. } => format!("Save preset {name}"),
-        ProductAction::RegisterModel { draft } | ProductAction::RegisterBackendModel { draft } => {
+        ProductAction::RegisterModel { draft }
+        | ProductAction::RegisterBackendModel { draft, .. } => {
             format!("Register model {}", draft.key)
         }
         ProductAction::EditModel { key, .. } => format!("Edit model {key}"),
@@ -1883,6 +1884,8 @@ mod start_check_tests;
 mod starter;
 mod strata_inkling;
 mod strata_own;
+mod strata_qwen4;
+mod strata_qwen4_gguf;
 mod tariff;
 pub(super) mod vision;
 #[cfg(test)]

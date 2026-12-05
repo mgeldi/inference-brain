@@ -128,7 +128,17 @@ struct Plan {
 impl ProductService {
     /// Runs the prepare steps of candidate `pair` with the Python of the installed runtime `runtime`.
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
-        let plan = self.plan(pair, runtime).map_err(failed)?;
+        let offer = self.offer(pair).map_err(failed)?;
+        if offer.is_strata_pack() {
+            let pack = model_target(&self.inner.paths, &offer.repo, &offer.file)
+                .map_err(|error| failed(PrepareError::Model(error.to_string())))?;
+            self.qwen4_prepare(runtime, &pack, job)?;
+            return Ok((
+                json!({"ran": 1}),
+                "Prepared the Qwen4 component and tokenizer".into(),
+            ));
+        }
+        let plan = self.plan(&offer, runtime).map_err(failed)?;
         let paths = &self.inner.paths;
         let gguf_py = steps_gguf_py(paths, plan.gguf_py);
         let env = environment(gguf_py.as_deref());
@@ -175,7 +185,7 @@ impl ProductService {
         let offer = (offers.into_iter())
             .find(|offer| offer.id == pair)
             .ok_or_else(|| PrepareError::UnknownPair { id: pair.into() })?;
-        if offer.prepares() {
+        if offer.prepares() || offer.is_strata_pack() {
             Ok(offer)
         } else {
             Err(PrepareError::NotPrepared { id: pair.into() })
@@ -184,9 +194,8 @@ impl ProductService {
 
     /// The candidate, the runtime and the places of the model; the engine of the runtime must be the
     /// candidate's.
-    fn plan(&self, pair: &str, runtime: &str) -> Result<Plan, PrepareError> {
+    fn plan(&self, offer: &Offer, runtime: &str) -> Result<Plan, PrepareError> {
         let paths = &self.inner.paths;
-        let offer = &self.offer(pair)?;
         let state = self
             .persisted_state()
             .map_err(|error| PrepareError::Model(error.to_string()))?;
@@ -198,7 +207,7 @@ impl ProductService {
         if registration.backend != offer.backend.as_str() {
             return Err(PrepareError::WrongEngine {
                 runtime: runtime.into(),
-                id: pair.into(),
+                id: offer.id.clone(),
                 found: registration.backend.clone(),
                 wanted: offer.backend.as_str().into(),
             });

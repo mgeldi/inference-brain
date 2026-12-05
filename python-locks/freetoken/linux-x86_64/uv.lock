@@ -390,45 +390,20 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.162.5"
+version = "0.141.1"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'",
-]
 dependencies = [
     { name = "annotated-doc", version = "0.0.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "anyio", marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "opentelemetry-api", marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "pydantic", marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "starlette", version = "1.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "typing-inspection", marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/4e/7b/ae546e10f153fcf9a6afd8b9fe4730bdfeb8fdcb93178d54122973ef3f4c/fastapi-0.162.5.tar.gz", hash = "sha256:1ca37f64f61c99cebd38636e67525fb721c5e8c1169f07f2a35d73b0a63265d4", size = 531785, upload-time = "2026-11-11T22:29:53.177Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/10/19/5b9abfa67a29b862e509911eef40f4901f78aa48de32ad1f939b5c2b165e/fastapi-0.162.5-py3-none-any.whl", hash = "sha256:5303c67415fde762889ca337db79d27b755b8bd09cef314fa7a4340bb30bfd2b", size = 151782, upload-time = "2026-11-11T22:29:51.47Z" },
-]
-
-[[package]]
-name = "fastapi"
-version = "0.165.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.12' and platform_machine == 'x86_64' and sys_platform == 'linux'",
-    "python_full_version == '3.11.*' and platform_machine == 'x86_64' and sys_platform == 'linux'",
-]
-dependencies = [
     { name = "annotated-doc", version = "0.0.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "anyio", marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "opentelemetry-api", marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "pydantic", marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "pydantic", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "starlette", version = "1.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "starlette", version = "1.10.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "typing-inspection", marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "typing-inspection", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/27/f9/e7820ef181026fea100bde02d811445bf8e883362d7092b6928767147056/fastapi-0.165.0.tar.gz", hash = "sha256:dd94d4128319c1e1d50535ab023ab698f850a4d2822f0e181747b46f4ff3c0ab", size = 557984, upload-time = "2026-11-18T19:15:37.076Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/02/91e3416a8fdd715abb903a952a6bec7cdd8d14eed55d415fc8595524c319/fastapi-0.141.1.tar.gz", hash = "sha256:e8822fc40db1e1858054d7a949a888695bc9bdce70139178e33bd2871a453ca1", size = 425799, upload-time = "2026-07-29T17:18:05.568Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl", hash = "sha256:896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b", size = 159475, upload-time = "2026-11-18T19:15:35.345Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/03/10388a42375ee7e4ac9b94eb2c5c569c8b5795e377e701c9ac3ad63de890/fastapi-0.141.1-py3-none-any.whl", hash = "sha256:bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3", size = 131954, upload-time = "2026-07-29T17:18:04.364Z" },
 ]
 
 [[package]]
@@ -511,13 +486,12 @@ wheels = [
 
 [[package]]
 name = "freetoken"
-version = "0.2.3"
+version = "0.2.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apache-tvm-ffi", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "einops", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "fastapi", version = "0.162.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
-    { name = "fastapi", version = "0.165.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "fastapi", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "flashlib", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "huggingface-hub", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "modelscope", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
@@ -541,10 +515,10 @@ dependencies = [
     { name = "uvicorn", version = "0.55.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2b/0d/59d8f2685224c10b5c5bc6e0e55beccb7dba52a5e16a6574db9f716b83f4/freetoken-0.2.3-cp310-cp310-manylinux_2_27_x86_64.whl", hash = "sha256:5b25f4e8b6edc0b48186ae75ab3558e92f2c06b29b651d9f20a49314c4dbb01d", size = 4931067, upload-time = "2026-11-23T22:25:16.88Z" },
-    { url = "https://files.pythonhosted.org/packages/2e/67/2acb2c1113532844392569166cae5a429397c6d2ff9e2d27a64e3ba3715d/freetoken-0.2.3-cp311-cp311-manylinux_2_27_x86_64.whl", hash = "sha256:c463b72383bd616b9c00854d24d1c5f8510429ac2b216dae2d604357a9711428", size = 4934112, upload-time = "2026-11-23T22:25:18.64Z" },
-    { url = "https://files.pythonhosted.org/packages/0b/5a/afc40bdb3236244188371d884b555effb52875ec29e94f850a1912c9c3b7/freetoken-0.2.3-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:283e42d23c8a7b845039cca14a02af9097b612198d49f0e0fa5d741332327f46", size = 4935470, upload-time = "2026-11-23T22:25:20.129Z" },
-    { url = "https://files.pythonhosted.org/packages/65/12/488629af08f406b60b5c56fb4dee0d32a1d63aab05cf215c8f507db7f1e8/freetoken-0.2.3-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:8855a218cc3e6df52d96ca19eecbfe15b3cc03e854a24ff642654ccd01bab5a2", size = 4935662, upload-time = "2026-11-23T22:25:21.606Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/e5/57ad477167edf33e66ade4ede5a0929e3d416beea66626925b7fac6c7311/freetoken-0.2.4-cp310-cp310-manylinux_2_27_x86_64.whl", hash = "sha256:1b3cfd7ae4aca8d214c224b3e0f300a26f5be74a13b88e1754129fa8b729742f", size = 5024668, upload-time = "2026-12-05T00:43:56.008Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/ff/7129e7a6e0b75148fb80fe37cc090a9665267dabe336b01f51d3e2914677/freetoken-0.2.4-cp311-cp311-manylinux_2_27_x86_64.whl", hash = "sha256:c2d85046455bc713460004d051b947fdddb622df9714883ea13f981eb1de3ac0", size = 5027756, upload-time = "2026-12-05T00:43:57.768Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/ef/02f2c9c9b162cf97dc4f51c1d827cbcacdd95d87da1710fea0c056987f60/freetoken-0.2.4-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:794877bbcdb478a3b77c725784bdd20adb59c1e3472e05aac613bb18a2369607", size = 5029108, upload-time = "2026-12-05T00:43:59.191Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/e0/31edb410c410af11af18587c0107ef36ce181178a3069901bd5eac36ea15/freetoken-0.2.4-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:1f8f61338fe8ace061b99491e5fadfe78e0b82d5ccda24765445faf97903bfa1", size = 5029280, upload-time = "2026-12-05T00:44:01.874Z" },
 ]
 
 [package.optional-dependencies]
@@ -640,7 +614,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "freetoken", extras = ["accel"], specifier = "==0.2.3" }]
+requires-dist = [{ name = "freetoken", extras = ["accel"], specifier = "==0.2.4" }]
 
 [[package]]
 name = "idna"
@@ -1195,18 +1169,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/50/9a/8c75e8c8a5b407a0586faeb2afac91674ff955c191ecc1d6d3b6669f6788/openai-2.54.0.tar.gz", hash = "sha256:e3e6f8bc1ba30ddf381ace1a14340eed381cb984a1a59bd0f34b5be3b5d49cfa", size = 1100285, upload-time = "2026-08-11T18:46:59.035Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/64/a8/bb76c7356de8ad57f59d5ff993d434df0607f07f08bcc9c9a5c275e399c0/openai-2.54.0-py3-none-any.whl", hash = "sha256:89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b", size = 1660351, upload-time = "2026-08-11T18:46:56.684Z" },
-]
-
-[[package]]
-name = "opentelemetry-api"
-version = "1.45.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "typing-extensions", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/19/14/cf3a6b6448849656e1e5f4e2101f3988dc6789724050096aba1bc5ccf592/opentelemetry_api-1.45.2.tar.gz", hash = "sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4", size = 73277, upload-time = "2026-10-29T17:29:37.888Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl", hash = "sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34", size = 60335, upload-time = "2026-10-29T17:29:06.955Z" },
 ]
 
 [[package]]

@@ -538,8 +538,7 @@ impl Supervisor {
     fn launch_keeps_conversations(&self, plan: &LaunchPlan) -> bool {
         self.sleep.has_gateway()
             && (self.sleep.policy_enabled() || self.sleep.automatic_wake())
-            && plan.spec().caps.conversation_cache
-            && plan.facts().single_slot
+            && plan.supports_conversations()
     }
 
     /// Prepares the prompt cache of the launch `plan` describes (the plan decorated with what the
@@ -561,7 +560,9 @@ impl Supervisor {
         } else {
             self.config
                 .model(&command.model_key)
-                .filter(|model| self.config.prompt_cache_enabled(model))
+                .filter(|model| {
+                    self.config.prompt_cache_enabled(model) && plan.supports_session_files()
+                })
                 .map(|_| crate::prompt_cache::prepare(self.config.prompt_cache_settings(), plan))
         };
         if let Some(cache) = &prompt_cache {

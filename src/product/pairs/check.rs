@@ -119,44 +119,30 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
     )?;
     check_low_ram(name, &candidate)?;
     let curation = curation_of(name, &candidate)?;
-    let Candidate {
-        id,
-        label,
-        summary,
-        summary_de,
-        model,
-        projector,
-        header,
-        extra,
-        prepare,
-        row_args,
-        floor,
-        low_ram,
-        ..
-    } = candidate;
     let offer = Offer {
-        id,
-        label,
-        summary,
-        summary_de,
+        min_engine_version: candidate.min_engine_version,
+        id: candidate.id,
+        label: candidate.label,
+        summary: candidate.summary,
+        summary_de: candidate.summary_de,
         backend,
         quality,
         purposes,
         context,
         min_context,
-        repo: model.repo,
-        file: model.file,
-        quant: model.quant,
-        licence: model.licence,
-        size_bytes: model.size_bytes,
-        sha256: model.sha256,
-        projector,
-        header,
-        extra,
-        prepare,
-        row_args,
-        floor,
-        low_ram,
+        repo: candidate.model.repo,
+        file: candidate.model.file,
+        quant: candidate.model.quant,
+        licence: candidate.model.licence,
+        size_bytes: candidate.model.size_bytes,
+        sha256: candidate.model.sha256,
+        projector: candidate.projector,
+        header: candidate.header,
+        extra: candidate.extra,
+        prepare: candidate.prepare,
+        row_args: candidate.row_args,
+        floor: candidate.floor,
+        low_ram: candidate.low_ram,
         curation,
     };
     check_shares(name, &offer)?;
@@ -241,6 +227,16 @@ fn check_public(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
 }
 
 fn check_identity(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
+    if let Some(version) = &candidate.min_engine_version
+        && crate::product::engine_recommendation::version_numbers(version).is_none()
+    {
+        return Err(PairsError::Word {
+            name: name.to_owned(),
+            field: "min_engine_version".to_owned(),
+            value: version.clone(),
+            allowed: "a dotted numeric version or build number",
+        });
+    }
     key(name, "id", &candidate.id)?;
     repo_path(name, "model.file", &candidate.model.file)?;
     if !candidate.model.quant.is_empty() {
@@ -542,6 +538,26 @@ fn check_experts(name: &str, header: &CandidateHeader) -> Result<(), PairsError>
     }
 }
 
+/// Plain GGUF pairs may pin the complete set of shards in the order the engine opens them.
+fn check_split_gguf(name: &str, candidate: &Candidate) -> Result<bool, PairsError> {
+    use crate::backend_kind::artifacts::artifact_files;
+    use std::path::Path;
+
+    let first = Path::new(&candidate.model.file);
+    let shards = artifact_files(first);
+    if shards.len() == 1 {
+        return Ok(false);
+    }
+    let listed = std::iter::once(first).chain(candidate.extra.iter().map(|x| Path::new(&x.file)));
+    if !shards.iter().map(|path| path.as_path()).eq(listed) {
+        return Err(PairsError::IncompleteShards {
+            name: name.to_owned(),
+        });
+    }
+    check_extras(name, candidate, check_gguf_file)?;
+    Ok(true)
+}
+
 /// The preparation fields belong to a prepared format only; there the extra files state a name,
 /// a size and a digest, and `check_steps` reads the steps. A model folder (`Offer::is_folder`) states
 /// its further files as `extra` too, and nothing else of a preparation. The two formats that state
@@ -556,11 +572,27 @@ fn check_prepared(
     // A pack of an engine's own format (a Basalt `.basalt` file) is one file with a size and a
     // digest; it may state the memory floor its load needs at the least, and nothing else of a
     // preparation.
-    let pack = format == ModelFormat::Own && candidate.model.file.ends_with(BASALT_PACK_SUFFIX);
+    let strata_pack = format == ModelFormat::Own
+        && crate::backends::strata_qwen4::main_pack(std::path::Path::new(&candidate.model.file));
+    if strata_pack {
+        check_extras(name, candidate, |name, field, file| {
+            if file == crate::backends::strata_qwen4::MTP_FILE {
+                Ok(())
+            } else {
+                check_released_folder_file(name, field, file)
+            }
+        })?;
+    }
+    let pack = strata_pack
+        || format == ModelFormat::Own && candidate.model.file.ends_with(BASALT_PACK_SUFFIX);
     // A folder states its further files as `extra`, and may state the arguments of its row and the
     // memory floor its engine needs (Edge0); it is never prepared.
+    let split = format == ModelFormat::Gguf && check_split_gguf(name, candidate)?;
     let stated = [
-        ("extra", !candidate.extra.is_empty() && !folder),
+        (
+            "extra",
+            !candidate.extra.is_empty() && !(folder || strata_pack || split),
+        ),
         ("prepare", !candidate.prepare.is_empty()),
         ("row_args", !candidate.row_args.is_empty() && !folder),
         ("floor", candidate.floor.is_some() && !(folder || pack)),

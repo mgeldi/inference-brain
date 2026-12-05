@@ -320,8 +320,14 @@ pub(crate) struct GgufFacts {
     pub(crate) key_length: Option<u64>,
     /// The fields one attention head holds, for values.
     pub(crate) value_length: Option<u64>,
+    /// The file identifies itself as an adapter to apply to full model weights.
+    pub(crate) adapter_only: bool,
     /// `general.architecture`: the prefix the keys of the file carry.
     pub(crate) architecture: Option<String>,
+    /// The pre-tokenizer family the converter named in `tokenizer.ggml.pre`.
+    pub(crate) pre_tokenizer: Option<String>,
+    /// The file already supplies its own minimum-probability sampling threshold.
+    pub(crate) has_min_p: bool,
     /// `tokenizer.chat_template`: the conversation the file tells a client to build. Kept only when
     /// it is a string of at most [`MAX_TEMPLATE_BYTES`] that is text; `None` says the reader could
     /// not read it, which is **unknown** and never an absence of a template.
@@ -452,6 +458,19 @@ impl GgufFacts {
         let embedding = self.embedding_length?;
         let heads = self.head_count.and_then(LayerCounts::shared)?;
         embedding.is_multiple_of(heads).then(|| embedding / heads)
+    }
+
+    /// The 35B Qwen4 trunk, including conversions with one embedded multi-token prediction layer.
+    /// Qwen3.8 Flash Next shares its architecture string but has different geometry and tokenizer.
+    pub(crate) fn is_qwen4_35b_a3b(&self) -> bool {
+        self.architecture.as_deref() == Some("qwen4exp")
+            && self.pre_tokenizer.as_deref() == Some("qwen4")
+            && self.embedding_length == Some(2048)
+            && self.expert_count == Some(256)
+            && matches!(
+                (self.block_count, self.nextn_predict_layers),
+                (Some(40), None | Some(0)) | (Some(41), Some(1))
+            )
     }
 
     /// Whether the file holds an MTP head: `Some(true)` when the metadata announces one or a
@@ -610,19 +629,31 @@ pub(crate) fn read_from<R: BufRead>(reader: &mut R, want: Want) -> Result<GgufFa
     Ok(facts)
 }
 
+/// The shape is in the first header; routed experts and input embeddings can occupy any shard.
+pub(crate) fn read_weight_shards(path: &Path) -> Vec<Option<GgufFacts>> {
+    crate::backend_kind::artifacts::artifact_files(path)
+        .iter()
+        .map(|shard| read(shard, Want::TensorWeights).ok())
+        .collect()
+}
+
 /// The weights of a model held in `shards` (the reads of every file of a split GGUF, in shard
 /// order), as one split: the shards' parts summed, **only** when every shard's tensors were all
 /// weighed, and only when the whole holds the experts the first shard's metadata states
 /// ([`WeightBytes::holds_the_experts_of`]). A shard that failed to parse, or holds a tensor no
 /// figure costs, leaves the whole `None`: the weights of a model are never a part-known sum, and
 /// a missing shard is not a model with fewer tensors.
-pub(crate) fn weights_of_shards(shards: &[GgufFacts]) -> Option<WeightBytes> {
+pub(crate) fn weights_of_shards(
+    shards: &[impl std::borrow::Borrow<GgufFacts>],
+) -> Option<WeightBytes> {
     let parts = shards
         .iter()
-        .map(|facts| facts.weights)
+        .map(|facts| facts.borrow().weights)
         .collect::<Option<Vec<WeightBytes>>>()?;
-    let weights = WeightBytes::sum(&parts)?;
-    let experts = shards.first().and_then(|first| first.expert_count);
+    let mut weights = WeightBytes::sum(&parts)?;
+    let first = shards.first()?.borrow();
+    weights.qwen4_35b = first.is_qwen4_35b_a3b();
+    let experts = first.expert_count;
     weights.holds_the_experts_of(experts).then_some(weights)
 }
 
@@ -706,12 +737,28 @@ impl<R: BufRead> Gguf<'_, R> {
     /// stepped over whole.
     fn field(&mut self, key: &str, facts: &mut GgufFacts) -> Result<(), GgufError> {
         let typ = self.u32()?;
+        if matches!(key, "general.type" | "adapter.type") && typ == STRING {
+            let value = self.bounded_text(MAX_LABEL_BYTES)?;
+            facts.adapter_only |= matches!(
+                (key, value.as_deref()),
+                ("general.type", Some("adapter")) | ("adapter.type", Some("lora"))
+            );
+            return Ok(());
+        }
         if key == "general.architecture" {
             // A name of any other type is not one: unknown, and the value is stepped over.
             if typ == STRING {
                 facts.architecture = Some(self.string()?);
                 return Ok(());
             }
+            return self.skip_value(typ);
+        }
+        if key == "tokenizer.ggml.pre" && typ == STRING {
+            facts.pre_tokenizer = self.bounded_text(MAX_LABEL_BYTES)?;
+            return Ok(());
+        }
+        if key == "general.sampling.min_p" {
+            facts.has_min_p = matches!(typ, FLOAT32 | FLOAT64);
             return self.skip_value(typ);
         }
         if key == "general.size_label" {

@@ -160,14 +160,14 @@ fn a_4090_with_47_6_gib_is_offered_swift_iq2_xs_on_top_and_iq3_xxs_as_better_ans
 }
 
 #[test]
-fn a_4090_with_32_gib_gets_swift_iq2_xs_and_one_with_64_gib_swift_iq3_s() {
+fn a_4090_with_32_gib_gets_qwen4_balanced_and_one_with_64_gib_swift_iq3_s() {
     let small = on_windows(&rtx_4090(32_358));
     let list = general(&small);
     println!("4090 / 31.6 GiB:\n{}", describe(list));
     let strata = group(list, BackendKind::Strata);
     assert_eq!(
         strata.first().map(|pair| pair.id.as_str()),
-        Some("strata-swift-1-5-iq2-xs")
+        Some("qwen4-strata-balanced")
     );
     assert!(strata.iter().all(|pair| !pair.id.contains("iq3")));
 

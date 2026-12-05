@@ -64,7 +64,7 @@ fn the_plan_follows_the_inventory_the_service_holds() {
     with_card(&service);
     let cuda = lookup(&stack(&[13]), None);
     assert_eq!(cuda["build"], json!({"kind": "cuda", "why": "nvidia_cuda"}));
-    assert_eq!(cuda["known_download_bytes"], 225_744_161);
+    assert_eq!(cuda["known_download_bytes"], 233_670_050);
     let vulkan = lookup(&stack(&[]), None);
     assert_eq!(
         vulkan["build"],

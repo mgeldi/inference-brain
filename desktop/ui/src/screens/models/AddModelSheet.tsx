@@ -120,7 +120,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null,
       ...EMPTY, runtimeId: runtimeId ?? '',
       ...(reference === null ? {} : { modelRef: reference, name: VLLM_RELEASES.find((entry) => entry.value === reference)?.label ?? nameOfPath(reference) }),
       ...(existingPath === undefined ? {} : {
-        path: existingPath, name: nameFrom(existingPath),
+        path: existingPath, name: target?.release?.reviewedShards ? target.release.label : nameFrom(existingPath),
         context: String(target?.release?.defaults?.context ?? DEFAULT_CONTEXT),
       }),
     });
@@ -184,6 +184,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null,
     const local = existingPath !== undefined && target !== null;
     const outcome = await run({
       action: local ? 'register_backend_model' : 'register_model',
+      ...(local && target.release?.reviewedShards ? { reviewed_shards: target.release.reviewedShards } : {}),
       draft: local ? { ...draft, model_ref: target.repo, fields: target.release?.defaults?.fields ?? draft.fields } : draft,
     });
     if (!mounted.current) return;

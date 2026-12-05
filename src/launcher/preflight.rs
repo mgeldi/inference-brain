@@ -44,6 +44,7 @@ use crate::launcher::fit::draft::DraftHead;
 use crate::launcher::fit::flags::PlanFlags;
 use crate::launcher::fit::resident::{auto_fit_verdict, resident_split};
 use crate::launcher::plan::file_facts;
+use crate::model_file::gguf;
 use crate::model_file::gguf_weights::WeightBytes;
 use crate::model_profile::{WeightPlacement, artifact_bytes, weight_placement};
 use crate::platform::host::GpuProbe;
@@ -331,6 +332,8 @@ pub(crate) struct LaunchFacts {
     /// read, is not a GGUF, states a tensor the format's table gives no figure for, or states
     /// experts it does not hold.
     pub(crate) weights: Option<WeightBytes>,
+    /// PLE size from the native NInfer file when there is no GGUF tensor split.
+    pub(crate) native_table_bytes: Option<u64>,
     /// Where **this launch** puts its weights, as its engine's rule reads the plan: a FreeToken
     /// row the adapter put on the card is a resident launch, and a row that states nothing is
     /// judged by no rule at all. `None` for a row with no plan, which is the engine's own answer.
@@ -372,6 +375,7 @@ impl LaunchFacts {
             flags: PlanFlags::of_plan(plan),
             draft_head: DraftHead::Absent,
             weights: None,
+            native_table_bytes: None,
             weights_on_the_card: Some(plan.weights_on_the_card()),
         }
     }
@@ -397,11 +401,35 @@ impl LaunchFacts {
         Self { weights, ..self }
     }
 
+    /// The input table of a complete GGUF that this plan places outside device memory.
+    pub(crate) fn host_table_bytes(&self, total_bytes: u64) -> u64 {
+        let table = self
+            .weights
+            .filter(|weights| weights.total() <= total_bytes)
+            .map(|weights| weights.table_bytes)
+            .or(self.native_table_bytes);
+        table
+            .filter(|bytes| {
+                (self.flags.host_ple || self.stream_ple().is_some()) && *bytes <= total_bytes
+            })
+            .unwrap_or(0)
+    }
+
+    /// FreeToken's PLE placement applies only to its Qwen GGUF loader and a measured table.
+    pub(crate) fn stream_ple(&self) -> Option<crate::backend_kind::fit_rules::PleIo> {
+        self.flags.stream_ple.filter(|_| {
+            self.weights
+                .is_some_and(|weights| weights.qwen4_35b && weights.table_bytes > 0)
+        })
+    }
+
     /// Where this launch puts its weights: the plan's answer when there was one, the engine's
     /// (`capabilities().weights_in_vram`) for a row whose launch the adapter refused.
     pub(crate) fn weights_on_the_card(&self, kind: BackendKind) -> bool {
-        self.weights_on_the_card
-            .unwrap_or_else(|| kind.capabilities().weights_in_vram)
+        self.stream_ple().is_some()
+            || self
+                .weights_on_the_card
+                .unwrap_or_else(|| kind.capabilities().weights_in_vram)
     }
 
     /// The KV cache of this launch's footprint, in MiB, sized the way the estimate sizes it: the
@@ -455,7 +483,7 @@ impl LaunchFacts {
     ) -> EstimateInput {
         EstimateInput {
             kind,
-            weights_bytes,
+            weights_bytes: weights_bytes.map(|total| total - self.host_table_bytes(total)),
             offloads_weights,
             weights_on_the_card: self.weights_on_the_card(kind),
             tokens: self.tokens,
@@ -564,6 +592,7 @@ impl Preflight {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct JudgedFiles {
     pub(crate) weights_bytes: u64,
+    pub(crate) table_bytes: Option<u64>,
     pub(crate) projector: ProjectorBytes,
     pub(crate) shape: Option<KvShape>,
 }
@@ -587,6 +616,7 @@ impl LaunchPlan {
 
     /// The preflight of this launch over the dimensions of the model file (`shape`, as
     /// [`KvShape::of`] reads them; `None` keeps the calibration).
+    #[cfg(test)]
     pub(crate) fn preflight_shaped(
         &self,
         weights_bytes: Option<u64>,
@@ -594,9 +624,26 @@ impl LaunchPlan {
         shape: Option<KvShape>,
         memory: &MemoryFacts,
     ) -> Preflight {
+        let files = weights_bytes.map(|weights_bytes| JudgedFiles {
+            weights_bytes,
+            table_bytes: None,
+            shape,
+            projector,
+        });
+        self.preflight_files(files.as_ref(), memory)
+    }
+
+    /// Judge the full disk size against combined memory and the device-resident weights against VRAM.
+    pub(crate) fn preflight_files(
+        &self,
+        files: Option<&JudgedFiles>,
+        memory: &MemoryFacts,
+    ) -> Preflight {
         Preflight {
             model: self.built().model_key.clone(),
-            verdict: self.verdict(weights_bytes, projector, shape, memory),
+            verdict: files.map_or(PreflightVerdict::Unknown, |files| {
+                self.verdict(files, memory)
+            }),
         }
     }
 
@@ -632,11 +679,42 @@ impl LaunchPlan {
     /// for callers that hold no lock.
     pub(crate) fn judgeable_artifacts(&self, config: &Config) -> Option<JudgedFiles> {
         let weights_bytes = self.judgeable_weights(config)?;
-        Some(JudgedFiles {
+        let projector = projector_bytes(self);
+        let mut files = JudgedFiles {
             weights_bytes,
-            projector: projector_bytes(self),
-            shape: file_facts::read_metadata(self).and_then(|facts| KvShape::of(&facts)),
-        })
+            projector,
+            shape: None,
+            table_bytes: None,
+        };
+        let host_ple = PlanFlags::of_plan(self).host_ple;
+        if host_ple && let Some(path) = file_facts::gguf_artifact(self) {
+            let reads = gguf::read_weight_shards(&path);
+            files.shape = match reads.first().and_then(Option::as_ref) {
+                Some(first) => KvShape::of(first),
+                None => file_facts::read_metadata(self)
+                    .as_ref()
+                    .and_then(KvShape::of),
+            };
+            files.table_bytes = reads
+                .into_iter()
+                .collect::<Option<Vec<_>>>()
+                .and_then(|shards| gguf::weights_of_shards(&shards))
+                .filter(|parts| parts.total() <= weights_bytes)
+                .map(|parts| parts.table_bytes);
+            return Some(files);
+        }
+        if self.built().backend == BackendKind::NInfer && host_ple {
+            files.table_bytes = self
+                .facts()
+                .model_artifact
+                .as_deref()
+                .map(std::path::Path::new)
+                .and_then(crate::model_file::ninfer::ple_bytes);
+        }
+        files.shape = file_facts::read_metadata(self)
+            .as_ref()
+            .and_then(KvShape::of);
+        Some(files)
     }
 
     /// The facts of this launch's estimate: its KV footprint, its cache types and its projector,
@@ -646,14 +724,8 @@ impl LaunchPlan {
         LaunchFacts::of_plan(self, projector)
     }
 
-    fn verdict(
-        &self,
-        weights_bytes: Option<u64>,
-        projector: ProjectorBytes,
-        shape: Option<KvShape>,
-        memory: &MemoryFacts,
-    ) -> PreflightVerdict {
-        let Some(weights_bytes) = self.judged_weights(weights_bytes) else {
+    fn verdict(&self, files: &JudgedFiles, memory: &MemoryFacts) -> PreflightVerdict {
+        let Some(weights_bytes) = self.judged_weights(Some(files.weights_bytes)) else {
             return PreflightVerdict::Unknown;
         };
         let (kind, weights_mib) = (self.built().backend, weights_bytes / BYTES_PER_MIB);
@@ -663,14 +735,18 @@ impl LaunchPlan {
                 machine_mib,
             };
         }
-        let parts = self.estimate_facts(projector).with_shape(shape).parts(
-            kind,
-            Some(weights_bytes),
-            self.facts().offloads_weights,
-        );
+        let facts = LaunchFacts {
+            native_table_bytes: files.table_bytes,
+            ..self.estimate_facts(files.projector).with_shape(files.shape)
+        };
+        let parts = facts.parts(kind, Some(weights_bytes), self.facts().offloads_weights);
         match (parts.total_mib, memory.vram_free_mib) {
             (Some(estimate_mib), Some(free_mib)) if estimate_mib > free_mib => {
-                if self.completes_in_system_memory(&parts, memory) {
+                if self.completes_in_system_memory(
+                    &parts,
+                    facts.host_table_bytes(weights_bytes),
+                    memory,
+                ) {
                     // The engine's own fit moves layers and their cache to system memory and
                     // loads: the row's `system_memory` says so, and a "may not fit" would not.
                     return PreflightVerdict::Unknown;
@@ -688,9 +764,16 @@ impl LaunchPlan {
     /// Whether this launch leaves the layer count to llama.cpp's fit and the fit's answer for
     /// `parts` against `memory` is `system_memory`: the one verdict of the row (`launcher::fit`)
     /// and of this check for such a launch, said once, by the row.
-    fn completes_in_system_memory(&self, parts: &EstimateParts, memory: &MemoryFacts) -> bool {
+    fn completes_in_system_memory(
+        &self,
+        parts: &EstimateParts,
+        table_bytes: u64,
+        memory: &MemoryFacts,
+    ) -> bool {
+        let mut split = resident_split(parts);
+        split.weights_ram_mib = Some(table_bytes / BYTES_PER_MIB);
         weight_placement(self.built().backend, &self.built().args) == WeightPlacement::AutoFit
-            && auto_fit_verdict(&resident_split(parts), memory) == FitVerdict::SystemMemory
+            && auto_fit_verdict(&split, memory) == FitVerdict::SystemMemory
     }
 }
 
