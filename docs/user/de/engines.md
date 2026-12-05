@@ -143,8 +143,10 @@ wird kopiert, verschoben oder verändert; übernommene Dateien löscht Inference
 
 Das Menü der Zeile („Weitere Aktionen für …“) enthält:
 
-- **Aktualisieren**: installiert eine neuere getestete Version. Die jetzige bleibt aufbewahrt, damit
-  „Zurücksetzen“ sie wiederherstellen kann.
+- **Aktualisieren**: installiert eine neuere getestete Version dieses Builds. Die jetzige bleibt
+  aufbewahrt, damit „Zurücksetzen“ sie wiederherstellen kann. Der Build behält seine Registrierung
+  und seine Modelle: sie laufen auf der neuen Version, und bei einer Engine mit mehreren Builds wird
+  nur die gewählte Zeile aktualisiert.
 - **Reparieren**: installiert die getestete Version über eine kaputte.
 - **Zurück auf …**: kehrt zu der Version zurück, die vor dem letzten Update aufbewahrt wurde.
 - **Auf die … wechseln**: wechselt bei llama.cpp zwischen den Varianten (etwa CUDA und Vulkan).

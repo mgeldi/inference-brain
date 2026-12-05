@@ -418,7 +418,14 @@ impl Chain<'_> {
             },
         )?;
         let plan = self.read::<InstallPlan>(part, because, &found)?;
-        let job = self.sub(part, because, ProductAction::InstallRuntime { plan })?;
+        let job = self.sub(
+            part,
+            because,
+            ProductAction::InstallRuntime {
+                plan,
+                runtime: None,
+            },
+        )?;
         self.read(part, because, &job)
     }
 

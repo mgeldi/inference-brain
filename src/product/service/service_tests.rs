@@ -660,6 +660,7 @@ fi
             .service
             .dispatch(ProductAction::InstallRuntime {
                 plan: python_plan(&python, "1.0"),
+                runtime: None,
             })
             .unwrap();
         let pid: u32 = wait_for("the package step to start", PATIENCE, || {

@@ -8,6 +8,11 @@
 //! downloads them into `paths.downloads`, the download cache below the data root that outlives the
 //! job (`archive::cache`): a cancelled install leaves its bytes there, and the next install of the
 //! same file continues them.
+//!
+//! An install goes under the plan's own id (`install_runtime`) or, when the client names the build
+//! the person asked from, under the id of that managed registration (`update_runtime`): an engine
+//! with several registrations is updated in the one that was chosen, and the models of that
+//! registration keep running on it.
 use super::actions::ActionResult;
 use super::binding::Operation;
 use super::reinstall::{replace_version_root, revisions_after_reinstall};
@@ -180,16 +185,53 @@ impl ProductService {
         ))
     }
 
+    /// Installs `plan` under its own id (a default id that is an engine of the catalog's own is not
+    /// written over: the install gets `<id>-<version>` beside it).
     pub(super) fn install_runtime(
         &self,
         pin: &CatalogBinding,
         plan: &InstallPlan,
         job: &JobHandle,
     ) -> ActionResult {
+        self.install_into(pin, plan, None, job)
+    }
+
+    /// Installs `plan` as the next version of the managed runtime `runtime`: the registration the
+    /// person asked from, whatever id the plan names. See [`Self::plan_for`] for what is refused.
+    pub(super) fn update_runtime(
+        &self,
+        pin: &CatalogBinding,
+        plan: &InstallPlan,
+        runtime: &str,
+        job: &JobHandle,
+    ) -> ActionResult {
+        self.install_into(pin, plan, Some(runtime), job)
+    }
+
+    /// What `InstallRuntime` runs: [`Self::update_runtime`] for the registration the client names,
+    /// [`Self::install_runtime`] when it names none.
+    pub(super) fn install(
+        &self,
+        pin: &CatalogBinding,
+        plan: &InstallPlan,
+        runtime: Option<&str>,
+        job: &JobHandle,
+    ) -> ActionResult {
+        match runtime {
+            Some(runtime) => self.update_runtime(pin, plan, runtime, job),
+            None => self.install_runtime(pin, plan, job),
+        }
+    }
+
+    fn install_into(
+        &self,
+        pin: &CatalogBinding,
+        plan: &InstallPlan,
+        runtime: Option<&str>,
+        job: &JobHandle,
+    ) -> ActionResult {
         let mut operation = self.begin(pin)?;
-        // A default id (`llama-cpp`) that is an engine of the catalog's own is not written over: the
-        // install gets `<id>-<version>` beside it.
-        let renamed = self.plan_with_free_id(&mut operation, plan)?;
+        let renamed = self.plan_for(&mut operation, runtime, plan)?;
         let plan = &renamed;
         validate_install_plan(plan)?;
         // A build runs what its plan names, so only the recipe's own plan for this PC is run.
@@ -242,6 +284,43 @@ impl ProductService {
                 &warnings,
             ),
         ))
+    }
+
+    /// The plan as it is installed: under the id of the managed runtime `runtime` names, when the
+    /// client names one, else under the id [`Self::plan_with_free_id`] gives it (a default id
+    /// (`llama-cpp`) that is an engine of the catalog's own is not written over: the install gets
+    /// `<id>-<version>` beside it).
+    ///
+    /// # Errors
+    ///
+    /// [`ProductError::RuntimeNotRegistered`] for an id no registration holds,
+    /// [`ProductError::InstallTargetEngine`] for a registration of another engine than the plan's,
+    /// and [`ProductError::RuntimeNotManaged`] for one this app did not install.
+    fn plan_for(
+        &self,
+        operation: &mut Operation<'_>,
+        runtime: Option<&str>,
+        plan: &InstallPlan,
+    ) -> Result<InstallPlan, ProductError> {
+        let Some(id) = runtime else {
+            return self.plan_with_free_id(operation, plan);
+        };
+        let held = self
+            .registration_of(id)?
+            .ok_or_else(|| ProductError::RuntimeNotRegistered { id: id.to_owned() })?;
+        if held.backend != plan.backend {
+            return Err(ProductError::InstallTargetEngine {
+                id: held.id,
+                actual: held.backend,
+                requested: plan.backend.clone(),
+            });
+        }
+        if held.ownership != RuntimeOwnership::Managed {
+            return Err(ProductError::RuntimeNotManaged);
+        }
+        let mut targeted = plan.clone();
+        targeted.id = held.id;
+        Ok(targeted)
     }
 
     /// An install of a build the registration kept for a roll back (the person rolled back from it):

@@ -1159,6 +1159,13 @@ pub enum ProductAction {
     },
     InstallRuntime {
         plan: InstallPlan,
+        /// The runtime this install updates, when the client names one: the registration of the
+        /// build the person asked from, so that an engine with several registrations is updated in
+        /// the one they chose and not in the plan's own id. It must be a managed registration of
+        /// the plan's engine. Without it the plan's own id is installed (beside a block of the
+        /// catalog's own).
+        #[serde(default)]
+        runtime: Option<String>,
     },
     RollbackRuntime {
         id: String,

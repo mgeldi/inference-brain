@@ -27,9 +27,10 @@ export interface Control {
   /**
    * Installs `plan` for the row and follows the job; the toast says how it ended. Resolves with
    * `false` and does nothing when an install of the same row is already under way: a second press
-   * is not a second install.
+   * is not a second install. `runtime` is the registration the install updates (the row's own, for
+   * a build), or `null` for an engine that is not there.
    */
-  readonly install: (plan: InstallPlan, rowKey: string, engine: string) => Promise<boolean>;
+  readonly install: (plan: InstallPlan, rowKey: string, engine: string, runtime: string | null) => Promise<boolean>;
   readonly adopt: (registration: RuntimeRegistration) => Promise<Outcome>;
   readonly rollback: (build: Build, engine: string) => Promise<void>;
   /** Puts the revision the registration kept of runtime `id` back (the roll back), and tells the version it is back to. */
@@ -110,9 +111,9 @@ export function useControl(): Control {
   );
 
   const install = useCallback(
-    (plan: InstallPlan, rowKey: string, engine: string): Promise<boolean> =>
+    (plan: InstallPlan, rowKey: string, engine: string, runtime: string | null): Promise<boolean> =>
       flight.run(rowKey, async () => {
-        const action: ProductAction = { action: 'install_runtime', plan };
+        const action: ProductAction = { action: 'install_runtime', plan, runtime };
         archives.current.set(rowKey, partSizes(plan));
         const started = await runner.start(action);
         if (typeof started !== 'string') {

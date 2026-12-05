@@ -35,6 +35,8 @@ export interface PlanRequest {
   readonly offer: NewerVersion | null;
   /** The version the build has now, for an update. */
   readonly current: string | null;
+  /** The registration the install updates, for a build row; `null` for an engine that is not there. */
+  readonly runtime: string | null;
   /** The build to switch to, for a switch: the plan is looked up for exactly this one. */
   readonly switchTo?: { readonly kind: 'cpu' | 'vulkan' | 'cuda' | 'rocm' | 'unknown'; readonly variant: string };
 }

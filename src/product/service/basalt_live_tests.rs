@@ -81,7 +81,10 @@ fn basalt_installs_from_the_pinned_release() {
 
     let started = Instant::now();
     let id = service
-        .dispatch(ProductAction::InstallRuntime { plan })
+        .dispatch(ProductAction::InstallRuntime {
+            plan,
+            runtime: None,
+        })
         .unwrap();
     let job = ended(&service, &id, Duration::from_secs(3600));
     let log = std::fs::read_to_string(&job.log_path).unwrap_or_default();

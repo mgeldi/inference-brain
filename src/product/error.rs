@@ -496,8 +496,18 @@ pub enum ProductError {
     RuntimeNotRegistered { id: String },
     #[error("runtime `{id}` is not installed or adopted")]
     RuntimeNotInstalled { id: String },
-    #[error("only an Inference Brain managed runtime can be rolled back")]
+    #[error("only an Inference Brain managed runtime can be updated, repaired or rolled back")]
     RuntimeNotManaged,
+    /// `InstallRuntime` named a runtime of another engine than the plan installs: an update of a
+    /// build never writes into the registration of another engine.
+    #[error(
+        "runtime `{id}` runs {actual}, and the plan installs {requested}: it cannot update that runtime"
+    )]
+    InstallTargetEngine {
+        id: String,
+        actual: String,
+        requested: String,
+    },
     #[error("runtime `{id}` has no previous revision")]
     NoPreviousRevision { id: String },
     #[error("previous executable {} is missing", path.display())]
@@ -1282,7 +1292,16 @@ mod tests {
             ),
             (
                 ProductError::RuntimeNotManaged,
-                "only an Inference Brain managed runtime can be rolled back".to_owned(),
+                "only an Inference Brain managed runtime can be updated, repaired or rolled back"
+                    .to_owned(),
+            ),
+            (
+                ProductError::InstallTargetEngine {
+                    id: id(),
+                    actual: "strata".to_owned(),
+                    requested: "basalt".to_owned(),
+                },
+                "runtime `demo` runs strata, and the plan installs basalt: it cannot update that runtime".to_owned(),
             ),
             (
                 ProductError::NoPreviousRevision { id: id() },

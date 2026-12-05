@@ -89,7 +89,10 @@ fn strata_installs_from_the_pinned_release() {
 
     let started = Instant::now();
     let id = service
-        .dispatch(ProductAction::InstallRuntime { plan: plan.clone() })
+        .dispatch(ProductAction::InstallRuntime {
+            plan: plan.clone(),
+            runtime: None,
+        })
         .unwrap();
     let job = ended(&service, &id, Duration::from_secs(3600));
     let took = started.elapsed();

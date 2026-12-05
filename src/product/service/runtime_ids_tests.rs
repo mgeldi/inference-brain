@@ -297,6 +297,13 @@ mod install {
         text
     }
 
+    /// A program that exists and may be run, below the fixture's own directory.
+    fn program_file(fixture: &Fixture, relative: &str) -> PathBuf {
+        let path = fixture.tmp.write(relative, "synthetic program");
+        make_executable(&path);
+        path
+    }
+
     #[test]
     fn an_install_whose_default_id_is_a_block_of_the_catalog_is_written_beside_it() {
         let fixture = Fixture::new();
@@ -406,6 +413,197 @@ mod install {
         );
         let ids: Vec<String> = fixture.state().runtimes.into_iter().map(|r| r.id).collect();
         assert_eq!(ids, ["strata"]);
+    }
+
+    /// A model of the catalog that runs on the registration beside the block.
+    const MODEL_ON_BESIDE: &str = "\n[[models]]\nkey = \"demo\"\nfile = \"/synthetic/demo\"\nalias = \"demo\"\npurpose = \"test\"\ncontext = 4096\nquant = \"Q4\"\nkv = \"q8_0\"\nbackend = \"strata\"\nbackend_kind = \"strata\"\nbackend_runtime = \"strata-0.2.8\"\nhint = \"demo\"\nargs = [\"-t\", \"2\"]\n\n";
+
+    /// Two managed registrations of one engine and a model on the second. An update that names the
+    /// second is a revision of that registration: the first is left as it was, the model keeps its
+    /// runtime and now runs the new version. Without a name the plan's own id is installed, so the
+    /// first one would have been updated instead and the model would still run the old version.
+    #[test]
+    fn an_update_names_the_registration_it_updates_and_leaves_the_other_alone() {
+        let fixture = Fixture::new();
+        with_blocks(&fixture, OWNERS_BLOCK);
+        let first = Release::new("one");
+        fixture
+            .install(&first.plan("0.2.8"))
+            .expect("the install beside the block");
+        std::fs::write(
+            &fixture.paths.catalog,
+            fixture.catalog().replace(OWNERS_BLOCK, MODEL_ON_BESIDE),
+        )
+        .expect("the owner's block is gone, a model is there");
+        fixture
+            .install(&first.plan("0.2.8"))
+            .expect("the install under the engine's own id");
+
+        let second = Release::new("two");
+        let (value, _words) = fixture
+            .service
+            .update_runtime(
+                &fixture.service.binding(),
+                &second.plan("0.2.9"),
+                "strata-0.2.8",
+                &fixture.job(),
+            )
+            .expect("the update of the named runtime");
+
+        assert_eq!(value["runtime"], "strata-0.2.8");
+        let registered = fixture.state().runtimes;
+        assert_eq!(registered.len(), 2, "no third registration: {registered:?}");
+        let named = registered
+            .iter()
+            .find(|runtime| runtime.id == "strata-0.2.8")
+            .expect("the named runtime");
+        assert_eq!(named.version, "0.2.9");
+        assert_eq!(
+            named
+                .previous
+                .iter()
+                .map(|revision| revision.version.as_str())
+                .collect::<Vec<_>>(),
+            ["0.2.8"],
+            "the old version is kept for a roll back"
+        );
+        let other = registered
+            .iter()
+            .find(|runtime| runtime.id == "strata")
+            .expect("the other runtime");
+        assert_eq!(
+            other.version, "0.2.8",
+            "the other registration is as it was"
+        );
+        assert!(other.previous.is_empty());
+        assert!(fixture.paths.runtimes.join("strata-0.2.8/0.2.9").is_dir());
+        assert!(
+            !fixture.paths.runtimes.join("strata/0.2.9").exists(),
+            "nothing is installed under the other id"
+        );
+        let after = blocks(&fixture);
+        assert!(
+            after["backends"]["strata-0.2.8"]["program"]
+                .as_str()
+                .is_some_and(|program| program.contains("strata-0.2.8/0.2.9")),
+            "the named runtime's block names the new version: {:?}",
+            after["backends"]["strata-0.2.8"]
+        );
+        assert!(
+            after["backends"]["strata"]["program"]
+                .as_str()
+                .is_some_and(|program| program.contains("strata/0.2.8")),
+            "the other block is as it was: {:?}",
+            after["backends"]["strata"]
+        );
+        let in_use = fixture
+            .service
+            .remove_runtime(&fixture.service.binding(), "strata-0.2.8", false)
+            .expect_err("the model still runs on it");
+        assert!(
+            matches!(&in_use, ProductError::RuntimeInUse { id, models } if id == "strata-0.2.8" && models == &["demo".to_owned()]),
+            "{in_use}"
+        );
+    }
+
+    /// The action the window sends for an update of a build names that build's registration.
+    #[test]
+    fn the_action_names_the_runtime_it_updates() {
+        let fixture = Fixture::new();
+        with_blocks(&fixture, OWNERS_BLOCK);
+        let first = Release::new("one");
+        fixture
+            .install(&first.plan("0.2.8"))
+            .expect("the install beside the block");
+
+        let second = Release::new("two");
+        let (value, _words) = fixture
+            .service
+            .run_action(
+                ProductAction::InstallRuntime {
+                    plan: second.plan("0.2.9"),
+                    runtime: Some("strata-0.2.8".to_owned()),
+                },
+                &fixture.job(),
+            )
+            .expect("the update of the named runtime");
+
+        assert_eq!(value["runtime"], "strata-0.2.8");
+        assert_eq!(fixture.state().runtimes[0].version, "0.2.9");
+    }
+
+    /// An update that names a runtime of another engine, one this app did not install, or one no
+    /// registration holds is refused before anything is fetched or written.
+    #[test]
+    fn an_update_of_a_runtime_it_must_not_touch_is_refused_and_changes_nothing() {
+        let fixture = Fixture::new();
+        let first = Release::new("one");
+        fixture.install(&first.plan("0.2.8")).expect("the install");
+        let edge0 = program_file(&fixture, "engines/other/edge0-infer");
+        adopt(
+            &fixture.service,
+            adoption("edge0-mine", "edge0", "0.3.2", &edge0),
+        )
+        .expect("the adoption of another engine");
+        let mine = program_file(&fixture, "engines/other/strata");
+        adopt(
+            &fixture.service,
+            adoption("strata-mine", "strata", "0.1.69", &mine),
+        )
+        .expect("the adoption of the same engine");
+        let before = fixture.catalog();
+        let second = Release::new("two");
+        let update = |id: &str| {
+            fixture.service.update_runtime(
+                &fixture.service.binding(),
+                &second.plan("0.2.9"),
+                id,
+                &fixture.job(),
+            )
+        };
+
+        let unknown = update("strata-0.3.0").expect_err("no registration holds that id");
+        assert!(
+            matches!(&unknown, ProductError::RuntimeNotRegistered { id } if id == "strata-0.3.0"),
+            "{unknown}"
+        );
+        let other_engine = update("edge0-mine").expect_err("another engine");
+        assert!(
+            matches!(
+                &other_engine,
+                ProductError::InstallTargetEngine { id, actual, requested }
+                    if id == "edge0-mine" && actual == "edge0" && requested == "strata"
+            ),
+            "{other_engine}"
+        );
+        let adopted = update("strata-mine").expect_err("not one this app installed");
+        assert!(
+            matches!(&adopted, ProductError::RuntimeNotManaged),
+            "{adopted}"
+        );
+
+        assert_eq!(
+            fixture.catalog(),
+            before,
+            "the catalog is byte for byte as it was"
+        );
+        let mut versions: Vec<(String, String)> = fixture
+            .state()
+            .runtimes
+            .into_iter()
+            .map(|runtime| (runtime.id, runtime.version))
+            .collect();
+        versions.sort();
+        assert_eq!(
+            versions,
+            [
+                ("edge0-mine".to_owned(), "0.3.2".to_owned()),
+                ("strata".to_owned(), "0.2.8".to_owned()),
+                ("strata-mine".to_owned(), "0.1.69".to_owned()),
+            ]
+        );
+        assert_eq!(names(&fixture.paths.runtimes), ["strata"]);
+        assert!(names(&fixture.paths.staging).is_empty());
     }
 }
 

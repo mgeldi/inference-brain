@@ -311,7 +311,10 @@ way. Removing or archiving one card preserves weights still used by another.
 
 Installing an engine is a product job too (`ProductAction`): `{"action": "find_install_plan", "backend":
 ..., "variant": ...}` looks up the tested plan, `{"action": "install_runtime", "plan": ...}` runs the plan it
-returned, and neither loads a model.
+returned, and neither loads a model. An optional `"runtime": "<id>"` of `install_runtime` names the
+registration the install updates: it must be a managed registration of the plan's engine, and the
+install then goes under that id whatever id the plan names, so that the models of that registration
+keep running on it. Without it the plan's own id is installed (beside a block of the catalog's own).
 The plan's `source.kind` is `archive`, `archives`, `python_environment` or `source_build`. The last is
 a pinned source that is compiled on the PC with its own tools, for an engine whose makers publish no
 binary for the system (Edge0 and NInfer on Linux): `parts` (as for `archives`), `needs`

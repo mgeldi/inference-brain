@@ -38,6 +38,7 @@ import { PlanDialog, type PlanRequest } from './PlanDialog';
 import { offersOf, offersState, type OffersState } from './offers';
 import { RemoveDialog } from './RemoveDialog';
 import { repairByReinstall, type PrimaryKind } from './rowActions';
+import { requestOf } from './request';
 import { SidePanel } from './SidePanel';
 import { useFacts } from './useFacts';
 import { familyName, pinnedVersionOf } from './words';
@@ -64,11 +65,6 @@ function Skeletons() {
       <Skeleton className="h-[320px] w-full rounded-xl" />
     </div>
   );
-}
-
-/** What a row is called in a dialog or a toast: the engine's name. */
-function engineOf(row: Row, name: (family: Row['family']) => string): string {
-  return row.kind === 'build' ? row.runtime.label : name(row.family);
 }
 
 export function EnginesScreen() {
@@ -136,12 +132,11 @@ export function EnginesScreen() {
   );
 
   const ask = useCallback(
-    (request: Omit<PlanRequest, 'engine'> & { engine?: string }) => {
-      const row = rows.find((candidate) => candidate.key === request.rowKey);
+    (request: PlanRequest) => {
       setSelected(request.rowKey);
-      setPlanning({ ...request, engine: request.engine ?? (row === undefined ? request.backend : engineOf(row, nameOf)) });
+      setPlanning(request);
     },
-    [rows, nameOf],
+    [],
   );
 
   /** Asks for the build that would use the graphics card, in place of the one that runs on the processor; `offer` names another build the person chose (the optional one). */
@@ -153,15 +148,7 @@ export function EnginesScreen() {
         void control.restore(build.runtime.id, nameOf(build.family), build.previous ?? '');
         return;
       }
-      ask({
-        intent: 'switch',
-        backend: build.runtime.backend,
-        rowKey: build.key,
-        offer: null,
-        current: build.runtime.version,
-        engine: nameOf(build.family),
-        switchTo: offer,
-      });
+      ask(requestOf('switch', build, nameOf(build.family), offer));
     },
     [ask, control, nameOf],
   );
@@ -176,20 +163,13 @@ export function EnginesScreen() {
       } else if (kind === 'adopt' && row.kind === 'missing') {
         setAdopting({ backend: row.backend });
       } else if (kind === 'install' && row.kind === 'missing') {
-        ask({ intent: 'install', backend: row.backend, rowKey: row.key, offer: null, current: null, engine: nameOf(row.family) });
+        ask(requestOf('install', row, nameOf(row.family)));
       } else if (kind === 'update' && row.kind === 'build' && row.update !== null) {
-        ask({
-          intent: 'update',
-          backend: row.runtime.backend,
-          rowKey: row.key,
-          offer: row.update.kind === 'offer' ? row.update.newer : null,
-          current: row.runtime.version,
-          engine: nameOf(row.family),
-        });
+        ask(requestOf('update', row, nameOf(row.family)));
       } else if (kind === 'switch' && row.kind === 'build') {
         startSwitch(row);
       } else if (kind === 'repair' && row.kind === 'build') {
-        if (repairByReinstall(row)) ask({ intent: 'repair', backend: row.runtime.backend, rowKey: row.key, offer: null, current: row.runtime.version, engine: nameOf(row.family) });
+        if (repairByReinstall(row)) ask(requestOf('repair', row, nameOf(row.family)));
         else setSelected(row.key);
       }
     },
@@ -199,7 +179,7 @@ export function EnginesScreen() {
   const confirm = useCallback(
     (plan: InstallPlan, request: PlanRequest): void => {
       setPlanning(null);
-      void control.install(plan, request.rowKey, request.engine);
+      void control.install(plan, request.rowKey, request.engine, request.runtime);
     },
     [control],
   );
@@ -272,7 +252,7 @@ export function EnginesScreen() {
               void control.rollback(build, nameOf(build.family));
             }}
             onReinstall={(build) => {
-              ask({ intent: 'install', backend: build.runtime.backend, rowKey: build.key, offer: null, current: build.runtime.version, engine: nameOf(build.family) });
+              ask(requestOf('install', build, nameOf(build.family)));
             }}
             onCopyPath={(build) => {
               void copyText(build.runtime.program).catch(() => undefined);
@@ -290,7 +270,7 @@ export function EnginesScreen() {
             offersState={offers}
             engineName={nameOf}
             onRepair={(build) => {
-              ask({ intent: 'repair', backend: build.runtime.backend, rowKey: build.key, offer: null, current: build.runtime.version, engine: nameOf(build.family) });
+              ask(requestOf('repair', build, nameOf(build.family)));
             }}
             onSwitch={startSwitch}
             onCheckAgain={() => {
@@ -302,7 +282,7 @@ export function EnginesScreen() {
               control.cancel(job.id);
             }}
             onInstall={(row: Missing) => {
-              ask({ intent: 'install', backend: row.backend, rowKey: row.key, offer: null, current: null, engine: nameOf(row.family) });
+              ask(requestOf('install', row, nameOf(row.family)));
             }}
             onAdopt={(row: Missing) => {
               setAdopting({ backend: row.backend });

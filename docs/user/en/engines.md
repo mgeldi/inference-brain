@@ -137,8 +137,9 @@ Nothing is copied, moved or changed; Inference Brain never deletes adopted files
 
 The row's menu ("More actions for …") holds:
 
-- **Update**: installs a newer tested version. The current one is kept, so "Roll back" can restore
-  it.
+- **Update**: installs a newer tested version of this build. The current one is kept, so "Roll back"
+  can restore it. The build keeps its registration and its models: they run on the new version, and
+  an engine with several builds is updated only in the row you chose.
 - **Repair**: installs the tested version again over a broken one.
 - **Roll back to …**: returns to the version kept before the last update.
 - **Switch to the …**: for llama.cpp, changes between its builds (for example CUDA and Vulkan).

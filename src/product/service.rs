@@ -1256,7 +1256,7 @@ fn action_label(action: &ProductAction) -> String {
         ProductAction::AdoptRuntime { registration } => {
             format!("Adopt {} runtime", registration.backend)
         }
-        ProductAction::InstallRuntime { plan } => format!("Install {}", plan.label),
+        ProductAction::InstallRuntime { plan, .. } => format!("Install {}", plan.label),
         ProductAction::RollbackRuntime { id } => format!("Roll back runtime {id}"),
         ProductAction::RemoveRuntime { id, .. } => format!("Remove runtime {id}"),
         ProductAction::StoreCredential { name, .. } => format!("Store credential {name}"),

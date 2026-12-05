@@ -625,21 +625,21 @@ function folderOf(plan: InstallPlan): string {
   return plan.variant === null || plan.variant === undefined || plan.variant === 'cpu' ? plan.version : `${plan.version}-${plan.variant}`;
 }
 
-function programOf(plan: InstallPlan): string {
-  return `~/.local/share/inference-brain/runtimes/${plan.id}/${folderOf(plan)}/bin/server`;
+function programOf(plan: InstallPlan, id: string = plan.id): string {
+  return `~/.local/share/inference-brain/runtimes/${id}/${folderOf(plan)}/bin/server`;
 }
 
-function registered(plan: InstallPlan, existing: RuntimeRegistration | undefined): RuntimeRegistration {
+function registered(plan: InstallPlan, existing: RuntimeRegistration | undefined, id: string = plan.id): RuntimeRegistration {
   // The daemon keeps the revisions oldest first, and a roll back restores the newest.
   const previous = existing === undefined ? [] : [{ version: existing.version, program: existing.program, runtime_dir: existing.runtime_dir, source: existing.source, integrity: existing.integrity }];
   return {
-    id: plan.id,
+    id,
     backend: plan.backend,
     // As the product registers it (`runtime_actions.rs`): the plan's own label, `Strata 0.9.2 (cuda13)`.
     label: existing?.label ?? plan.label,
     version: plan.version,
-    program: programOf(plan),
-    runtime_dir: `~/.local/share/inference-brain/runtimes/${plan.id}/${folderOf(plan)}`,
+    program: programOf(plan, id),
+    runtime_dir: `~/.local/share/inference-brain/runtimes/${id}/${folderOf(plan)}`,
     ownership: 'managed',
     source: `archive:${plan.backend}/${plan.version}`,
     integrity: 'sha256:' + '0'.repeat(64),
@@ -659,7 +659,9 @@ function singleScript(plan: InstallPlan): readonly Partial<JobSnapshot>[] {
   }));
 }
 
-function install(host: EngineHost, plan: InstallPlan): string {
+/** An install of `plan` under the registration `runtime` names, or under the plan's own id without one. */
+function install(host: EngineHost, plan: InstallPlan, runtime: string | null): string {
+  const id = runtime ?? plan.id;
   const job = host.newJob(`Install ${plan.label}`, 'running');
   const total = plan.known_download_bytes;
   const script = archivesScript(plan) ?? sourceBuildScript(plan) ?? singleScript(plan);
@@ -668,16 +670,16 @@ function install(host: EngineHost, plan: InstallPlan): string {
     const patch = script[tick];
     if (patch === undefined) {
       const current = host.product().runtimes;
-      const existing = current.find((runtime) => runtime.id === plan.id);
-      const next = registered(plan, existing);
-      host.setRuntimes(existing === undefined ? [...current, next] : current.map((runtime) => (runtime.id === plan.id ? next : runtime)));
+      const existing = current.find((candidate) => candidate.id === id);
+      const next = registered(plan, existing, id);
+      host.setRuntimes(existing === undefined ? [...current, next] : current.map((candidate) => (candidate.id === id ? next : candidate)));
       host.patchJob(job.id, {
         status: 'succeeded',
         stage: 'complete',
         progress: 1,
         downloaded_bytes: total ?? 0,
         message: `${plan.label} installed and checked; no model was loaded`,
-        result: { runtime: plan.id, version: plan.version, program: next.program },
+        result: { runtime: id, version: plan.version, program: next.program },
       });
       return;
     }
@@ -819,7 +821,7 @@ export function playEngineAction(host: EngineHost, action: ProductAction): strin
     case 'install_runtime': {
       // The install is the one engine action a scenario can refuse; the core refuses it before the job.
       const refused = host.refusal();
-      return refused === null ? install(host, action.plan) : fail(host, 'install_runtime', refused);
+      return refused === null ? install(host, action.plan, action.runtime) : fail(host, 'install_runtime', refused);
     }
     case 'adopt_runtime':
       return adopt(host, action.registration);

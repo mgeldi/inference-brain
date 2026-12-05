@@ -25,7 +25,7 @@ use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::registered_reasoning::with_file_defaults;
 use crate::product::setup_fault::setup_fault;
-use crate::product::types::ProductAction::{RegisterBackendModel, RegisterModel};
+use crate::product::types::ProductAction::{InstallRuntime, RegisterBackendModel, RegisterModel};
 use crate::product::types::{ModelDraft, ProductAction};
 use crate::product::{Cause, ProductError, catalog, recipes, storage};
 use crate::sync::LockExt;
@@ -97,7 +97,7 @@ impl ProductService {
             }
             ProductAction::ClearRole { name } => super::roles::clear_role(self, pin, &name),
             ProductAction::AdoptRuntime { registration } => self.adopt_runtime(pin, registration),
-            ProductAction::InstallRuntime { plan } => self.install_runtime(pin, &plan, job),
+            InstallRuntime { plan, runtime } => self.install(pin, &plan, runtime.as_deref(), job),
             ProductAction::RollbackRuntime { id } => self.rollback_runtime(pin, &id),
             ProductAction::RemoveRuntime { id, delete_files } => {
                 self.remove_runtime(pin, &id, delete_files)

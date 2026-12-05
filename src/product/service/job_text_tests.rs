@@ -276,7 +276,7 @@ fn runtime_actions_are_refused_with_these_texts() {
         refuse(ProductAction::RollbackRuntime {
             id: "adopted".into()
         }),
-        "only an Inference Brain managed runtime can be rolled back"
+        "only an Inference Brain managed runtime can be updated, repaired or rolled back"
     );
     assert_eq!(
         refuse(ProductAction::RemoveRuntime {

@@ -98,7 +98,10 @@ fn install_live(
 
     let started = Instant::now();
     let id = service
-        .dispatch(ProductAction::InstallRuntime { plan: plan.clone() })
+        .dispatch(ProductAction::InstallRuntime {
+            plan: plan.clone(),
+            runtime: None,
+        })
         .unwrap();
     let job = ended(service, &id, Duration::from_secs(2 * 3600));
     let took = started.elapsed();
@@ -221,7 +224,10 @@ fn a_dead_package_index_is_worded_as_an_interrupted_download() {
 
     let started = Instant::now();
     let id = service
-        .dispatch(ProductAction::InstallRuntime { plan })
+        .dispatch(ProductAction::InstallRuntime {
+            plan,
+            runtime: None,
+        })
         .unwrap();
     let job = ended(&service, &id, Duration::from_secs(600));
 

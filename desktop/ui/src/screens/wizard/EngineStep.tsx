@@ -341,7 +341,7 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
     setBusy(true);
     // A press while an install of this engine is under way does nothing (`control.install` answers `false`,
     // synchronously keyed by the engine): the first press owns `busy`.
-    if (!(await control.install(plan.plan, `${ROW_KEY}${target.backend}`, cardName(i18n, target)))) return;
+    if (!(await control.install(plan.plan, `${ROW_KEY}${target.backend}`, cardName(i18n, target), null))) return;
     setBusy(false);
     // The product snapshot of the end of the job is in the store: an engine that is there is the step done.
     const after = store.getState().product ?? product;
@@ -359,7 +359,9 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
       await control.restore(installed.id, cardName(i18n, target), installed.previous.at(-1)?.version ?? '');
     } else {
       const found = await control.findPlan(target.backend, offer.variant);
-      if (found.ok) await control.install(found.plan, `${ROW_KEY}${target.backend}`, cardName(i18n, target));
+      // The switch is a revision of the build that is installed, when this app installed it.
+      const own = installed?.ownership === 'managed' ? installed.id : null;
+      if (found.ok) await control.install(found.plan, `${ROW_KEY}${target.backend}`, cardName(i18n, target), own);
     }
     setBusy(false);
     await reload();

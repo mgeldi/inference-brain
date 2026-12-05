@@ -327,7 +327,11 @@ export type ProductAction =
   /** `ProductAction::ClearRole`: one role name of the user catalog. */
   | { readonly action: 'clear_role'; readonly name: string }
   | { readonly action: 'adopt_runtime'; readonly registration: RuntimeRegistration }
-  | { readonly action: 'install_runtime'; readonly plan: InstallPlan }
+  /**
+   * `ProductAction::InstallRuntime`: `runtime` is the registration the install updates (the build the
+   * person asked from), or `null` for an engine that is not there, which is installed under the plan's own id.
+   */
+  | { readonly action: 'install_runtime'; readonly plan: InstallPlan; readonly runtime: string | null }
   | { readonly action: 'rollback_runtime'; readonly id: string }
   | { readonly action: 'remove_runtime'; readonly id: string; readonly delete_files: boolean }
   | { readonly action: 'store_credential'; readonly name: string; readonly value: string }

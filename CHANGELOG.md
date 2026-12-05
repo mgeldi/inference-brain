@@ -6,6 +6,11 @@ release notes say so.
 
 ## 0.3.0 (unreleased)
 
+- **Engines → Update, Repair, Reinstall and Switch** now update the build of the row they were
+  pressed on. Where an engine had several registrations (one beside a block of the catalog's own
+  and the engine's own id), the install went to the plan's default id instead, so the models of
+  the chosen build stayed on the old version.
+
 - Added Qwen4-35B-A3B setup recommendations for llama.cpp and Strata. The model
   catalog also includes Qwen4 choices for PolyStrata, FreeToken and Linux NInfer.
 

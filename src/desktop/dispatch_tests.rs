@@ -381,7 +381,10 @@ fn the_actions_that_rewrite_the_catalog_are_the_ones_that_end_in_a_catalog_save(
         ProductAction::AdoptRuntime {
             registration: registration(),
         },
-        ProductAction::InstallRuntime { plan: plan() },
+        ProductAction::InstallRuntime {
+            plan: plan(),
+            runtime: None,
+        },
         ProductAction::RollbackRuntime { id: "r".into() },
         ProductAction::RemoveRuntime {
             id: "r".into(),

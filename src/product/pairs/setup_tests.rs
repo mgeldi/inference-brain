@@ -487,9 +487,13 @@ fn an_engine_that_is_not_there_is_found_planned_and_installed() {
         panic!("the plan is looked up first");
     };
     assert_eq!((backend.as_str(), variant), ("llama-cpp", &None));
-    let ProductAction::InstallRuntime { plan } = &door.queued()[1] else {
+    let ProductAction::InstallRuntime { plan, runtime } = &door.queued()[1] else {
         panic!("then installed");
     };
+    assert_eq!(
+        runtime, &None,
+        "the setup installs the plan under its own id"
+    );
     assert_eq!(
         plan.version, "b11574",
         "the plan that was found is the plan that is installed"
