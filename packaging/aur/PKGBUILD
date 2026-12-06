@@ -60,7 +60,7 @@ conflicts=('inference-brain' 'inference-brain-git')
 # URL of the built tarball works too), and `_pkgrel` moves the recipe without a new version.
 _default_source="https://github.com/mgeldi/inference-brain/releases/download/v${_version}/${_pkgname}-${_version}-x86_64-linux.tar.gz"
 source=("${_source:-$_default_source}")
-sha256sums=('742381a81d238e0e9d096aad6c5ba48d63a68bc5f4b181f437443c62896e848d')
+sha256sums=('b40fedab16706d8eab31d1483f1d5427313822775b385679ecd42d5ac9ab486b')
 
 package() {
   cd "$srcdir/$_pkgname-$_version-x86_64-linux"
