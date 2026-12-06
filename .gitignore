@@ -41,3 +41,6 @@ __pycache__/
 *.gguf
 *.safetensors
 *.ninfer
+
+# JetBrains IDE project files (an .iml carries the home path of the machine).
+/.idea/
