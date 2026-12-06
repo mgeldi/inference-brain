@@ -4,7 +4,14 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-06)
+
+Verified on Linux x86-64: `scripts/check.sh --release` passed on this code, and the release package
+was installed, run and removed in Arch and Ubuntu 24.04 containers. The Windows x86-64 installer,
+portable zip and their checksums were built from this tag by the hosted workflow; a native Windows
+run of this build is still to come. Known issues: the Windows installer is not code-signed, so
+SmartScreen warns when it is started; AMD cards are offered but untested; the packages carry no
+engine, which the app installs on request.
 
 - **Engines → Update, Repair, Reinstall and Switch** now update the build of the row they were
   pressed on. Where an engine had several registrations (one beside a block of the catalog's own
