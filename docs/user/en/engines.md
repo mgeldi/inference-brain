@@ -89,9 +89,13 @@ Edge0 and NInfer have no Linux program from their makers, so on Linux the app bu
 them. **"Install the tested version"** then downloads the source, builds it on this PC, checks the
 result and keeps it in the app's own folder; the dialog says so: "Inference Brain downloads the
 source, builds it on this PC, checks it and keeps it for itself. No model is loaded." The engine's
-panel shows the same before you press anything. While the compiler works the row says **"Building
+panel shows the same before you press anything.
+
+While the compiler works the row says **"Building
 on this PC"**, with no percentage. **"Cancel"** stops the compiler and every program it started and
-removes what it made. A download that is cut off in the middle continues on the next try, but a file that
+removes what it made.
+
+A download that is cut off in the middle continues on the next try, but a file that
 came in whole is not kept: after a cancel or a failure while the engine is being built, the next try
 downloads the source again (about 346 MB for Edge0 and 13 MB for NInfer). The
 message after a cancel says so: **"Nothing was kept. A new try downloads the source again and builds from
@@ -162,11 +166,15 @@ needs Python 3.10 to 3.13 and vLLM needs Python 3.11 to 3.14. An existing instal
 its version until you press "Update". Use "Roll back" to return to the previous build.
 
 Basalt's version 0.6.2 is the one the app installs, on Linux and on Windows, from the release
-archive of its makers; it is never built on this PC. The archive holds neither a Python
+archive of its makers; it is never built on this PC.
+
+The archive holds neither a Python
 environment nor CUDA libraries, so the install brings the Python the server runs under, its PDF reader,
-and the CUDA 13 runtime libraries: the DLLs beside the program on Windows, and on Linux the three
-libraries in a folder of the install that the engine is started with, so the PC needs no CUDA 13 of its
-own. Basalt requires an NVIDIA Blackwell GPU with compute capability 12.0 as its main card.
+and the CUDA 13 runtime libraries. The DLLs go beside the program on Windows, and on Linux the three
+libraries go in a folder of the install that the engine is started with, so the PC needs no CUDA 13 of its
+own.
+
+Basalt requires an NVIDIA Blackwell GPU with compute capability 12.0 as its main card.
 Inkling 2 Mini and Tencent Hy4-Flash have their own Basalt packs. The Hy4 file,
 `Hy4-flash-NVFP4.basalt`, includes the Engram table, vision module and drafter. The SQ-64,
 SQ-96 and SQ-128 names refer to Strata’s Hy4 packs.

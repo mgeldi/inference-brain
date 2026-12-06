@@ -183,9 +183,9 @@ beheben und „Installieren“ erneut drücken:
 - „Zum Bauen dieser Engine fehlen auf diesem PC Werkzeuge: nvcc, ninja. Über die Paketverwaltung des
   Systems installieren und es erneut versuchen.“ Die Namen sind Programme: `nvcc` gehört zum CUDA
   Toolkit, `cmake` ist CMake, `ninja` ist Ninja, `g++` oder `c++` ist der C++-Compiler und
-  `pkg-config` ist `pkg-config`. `nvcc` wird auch in `$CUDA_HOME/bin`, `$CUDA_PATH/bin` und unter
-  `/usr/local` und `/opt` gesucht (`cuda`, `cuda-13.4`), weil im `PATH` des Hintergrunddienstes oft
-  `/opt/cuda/bin` fehlt.
+  `pkg-config` ist `pkg-config`.
+  - `nvcc` wird auch in `$CUDA_HOME/bin`, `$CUDA_PATH/bin` und unter `/usr/local` und `/opt`
+    gesucht (`cuda`, `cuda-13.4`), weil im `PATH` des Hintergrunddienstes oft `/opt/cuda/bin` fehlt.
 - „CMake 3.22.1 ist zu alt, um diese Engine zu bauen. Nötig ist Version 3.24 oder neuer. Aktualisieren
   und es erneut versuchen.“ Das Werkzeug und seine Version stehen in der Meldung; Edge0
   braucht CMake 3.24, NInfer 3.28 und ein CUDA Toolkit 13.1.

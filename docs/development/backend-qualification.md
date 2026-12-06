@@ -56,8 +56,8 @@ llama.cpp's stable release v0.8.0 names build b11960. On an RTX 5090 with a Ryze
 
 A llama.cpp fork that aims at the processor and at the experts of a mixture of experts in system memory. Built from
 source (CUDA, sm_120) and measured against llama.cpp b11960 with the same models and placements on an RTX 5090 with a
-Ryzen 7 9800X3D: decode equal or slower everywhere (−0.4 to −20 %), prompt processing on the card slower (−12 to −60 %),
-prompt processing with the experts in system memory faster (+49 to +56 % at a 2048-token batch, both engines). It
-ships no prebuilt releases, so a recipe would have to build it. Not integrated; the measurement also showed that
-llama.cpp itself reads prompts about three times faster in that placement with a 2048-token batch, which the
-recommendation now uses.
+Ryzen 7 9800X3D. The figures: decode equal or slower everywhere (−0.4 to −20 %), prompt processing on the card slower
+(−12 to −60 %), prompt processing with the experts in system memory faster (+49 to +56 % at a 2048-token batch, both
+engines). It ships no prebuilt releases, so a recipe would have to build it. Not integrated; the measurement also
+showed that llama.cpp itself reads prompts about three times faster in that placement with a 2048-token batch, which
+the recommendation now uses.

@@ -95,9 +95,13 @@ unter Linux selbst. **„Getestete Version installieren“** lädt dann den Quel
 diesem PC, prüft das Ergebnis und legt es im eigenen Ordner der App ab; der Dialog sagt das: „Inference
 Brain lädt den Quellcode herunter, baut ihn auf diesem PC, prüft das Ergebnis und legt es in seinem
 eigenen Ordner ab. Kein Modell wird geladen.“ Das Feld der Engine zeigt dasselbe, bevor etwas gedrückt
-wird. Solange der Compiler arbeitet, steht in der Zeile **„Wird auf diesem PC gebaut“**, ohne Prozentzahl.
+wird.
+
+Solange der Compiler arbeitet, steht in der Zeile **„Wird auf diesem PC gebaut“**, ohne Prozentzahl.
 **„Abbrechen“** stoppt den Compiler und alle Programme, die er gestartet hat, und entfernt, was er gemacht
-hat. Ein Download, der mittendrin abbricht, wird beim nächsten Versuch fortgesetzt; eine Datei, die ganz
+hat.
+
+Ein Download, der mittendrin abbricht, wird beim nächsten Versuch fortgesetzt; eine Datei, die ganz
 angekommen ist, bleibt aber nicht erhalten: Nach einem Abbruch oder Fehler, während die Engine gebaut
 wird, lädt der nächste Versuch den Quellcode neu herunter (rund 346 MB bei Edge0 und 13 MB bei NInfer). Die Meldung nach einem Abbruch sagt das auch: **„Es bleibt nichts erhalten. Ein neuer
 Versuch lädt den Quellcode erneut herunter und baut von vorn.“**
@@ -171,11 +175,15 @@ und unter Windows die zugehörige Beta-Version. Unter Linux benötigt FreeToken 
 „Aktualisieren“ drückst. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
 Basalt installiert die App in der Version 0.6.2, unter Linux wie unter Windows, aus dem Archiv der
-Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC. Das Archiv enthält weder eine
+Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC.
+
+Das Archiv enthält weder eine
 Python-Umgebung noch CUDA-Bibliotheken, deshalb bringt die Installation das Python mit, unter dem
 der Server läuft, seinen PDF-Leser und die CUDA-13-Laufzeitbibliotheken: unter Windows die DLLs neben
 dem Programm, unter Linux die drei Bibliotheken in einem Ordner der Installation, mit dem die Engine
-gestartet wird. Basalt braucht als Hauptkarte eine NVIDIA-Blackwell-GPU mit Compute Capability
+gestartet wird.
+
+Basalt braucht als Hauptkarte eine NVIDIA-Blackwell-GPU mit Compute Capability
 12.0. Für Inkling 2 Mini und Tencent Hy4-Flash gibt es eigene Basalt-Packs. Das Hy4-Pack
 `Hy4-flash-NVFP4.basalt` enthält auch die Engram-Tabelle, das Bildmodul und den Drafter.
 Die Bezeichnungen SQ-64, SQ-96 und SQ-128 gehören zu Stratas Hy4-Packs.

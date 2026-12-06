@@ -65,12 +65,14 @@ another origin will not work.
 - **A known model that is not loaded**: a switch (see below).
 - `engine` is one of `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`.
   What the request accepts beyond chat completions depends on it.
-- `vision` says whether the model's launch reads images: `true` when it loads a picture reader,
-  `false` when it runs without one (it cannot read an image sent to it: PolyStrata never does; an
-  Edge0 model does while its images are on, which its page switches, and not otherwise), and `null`
-  when the engine decides by the model whether it does and the port does not know (vLLM,
-  FreeToken). A client that sends images picks an entry with `true`, and with `null` sends the image
-  and reads the engine's answer.
+- `vision` says whether the model's launch reads images:
+  - `true` when it loads a picture reader;
+  - `false` when it runs without one (it cannot read an image sent to it: PolyStrata never does;
+    an Edge0 model does while its images are on, which its page switches, and not otherwise);
+  - `null` when the engine decides by the model whether it does and the port does not know
+    (vLLM, FreeToken).
+- A client that sends images picks an entry with `true`, and with `null` sends the image and
+  reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.
 - For Basalt 0.6 the public context is the per-request ceiling. The model determines whether

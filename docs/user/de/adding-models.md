@@ -56,13 +56,15 @@ nicht.
 Ein Repository, das ein ganzer Modellordner für die Engine Edge0 ist (er enthält `model.json`,
 `experts.bin` und zwei GGUF-Dateien unter vielen weiteren Dateien), ist kein Satz von Versionen.
 Sein Treffer trägt das Etikett **„Edge0-Ordner“** und die Größe des ganzen Ordners („105 GB in 20
-Dateien“); er hat keinen Balken und keine Version zum Wählen. Der Ordner enthält den Bildleser des Modells
-(`mmproj-BF16.gguf`), darum tragen der Treffer und die geöffnete Seite das Etikett **„Bilder“**, wie
-bei jedem anderen Modell, das Bilder liest. Das Urteil
-neben der Größe ist „Ordner passt auf diesen PC“ oder „Zu groß für diesen PC“, wo ein
+Dateien“); er hat keinen Balken und keine Version zum Wählen.
+
+Der Ordner enthält den Bildleser des Modells (`mmproj-BF16.gguf`), darum tragen der Treffer und die geöffnete Seite das Etikett **„Bilder“**, wie
+bei jedem anderen Modell, das Bilder liest.
+
+Das Urteil neben der Größe ist „Ordner passt auf diesen PC“ oder „Zu groß für diesen PC“, wo ein
 Einrichtungseintrag der App den Speicherbedarf genau dieses Ordners nennt (eine Messung), und
 **„Passt voraussichtlich auf diesen PC“** oder **„Passt voraussichtlich nicht auf diesen PC“** bei
-jedem anderen Ordner: Die App hat es aus den Dateigrößen des Ordners nach der Regel der
+jedem anderen Ordner. Die App hat es aus den Dateigrößen des Ordners nach der Regel der
 Speicherprüfung beim Start berechnet, mit dem eigenen Speicherbedarf der Engine, wie er für das
 mitgelieferte Modell gemessen wurde (Kontext 131.072 Token); auf diesem PC ist es nicht gemessen.
 „Passform unbekannt“ bleibt für einen PC, dessen Speicher die App nicht lesen kann.
@@ -72,24 +74,29 @@ darüber, was er tut:
 
 - woher der Ordner kommt („Von huggingface.co/Edge0/Edge0-145B-NVFP4.“), die Größe in Dateien und
   die Passform;
-- die Engine: „Edge0 ist installiert.“; sonst, wie sie auf diesen PC kommt: „Edge0 ist noch nicht
-  installiert und wird zuerst eingerichtet (unter Linux aus dem Quelltext gebaut, einige
-  Minuten).“, wo die App sie aus festem Quelltext baut (Linux), „Edge0 ist noch nicht installiert
-  und wird zuerst eingerichtet (30,0 MB werden heruntergeladen).“, wo sie ein geprüftes Archiv
-  herunterlädt (Windows), und nur „Edge0 ist noch nicht installiert und wird zuerst
-  eingerichtet.“ für den Moment, bevor die App ihren Installationsplan gelesen hat;
+- die Engine: „Edge0 ist installiert.“; sonst, wie sie auf diesen PC kommt:
+  - „Edge0 ist noch nicht installiert und wird zuerst eingerichtet (unter Linux aus dem
+    Quelltext gebaut, einige Minuten).“, wo die App sie aus festem Quelltext baut (Linux),
+  - „Edge0 ist noch nicht installiert und wird zuerst eingerichtet (30,0 MB werden
+    heruntergeladen).“, wo sie ein geprüftes Archiv herunterlädt (Windows),
+  - und nur „Edge0 ist noch nicht installiert und wird zuerst eingerichtet.“ für den Moment,
+    bevor die App ihren Installationsplan gelesen hat;
 - wie jede Datei geprüft wird: „Jede Datei wird gegen die Angaben von Hugging Face geprüft (Commit
-  cf4c3d9).“ Eine Datei, die Hugging Face in LFS hält, wird gegen die SHA-256 geprüft, die Hugging
-  Face veröffentlicht. Eine kleine Datei, die dort in Git liegt, hat dort keine SHA-256: Die App
-  holt ihre Bytes an diesem Commit, prüft Länge und die Git-Objekt-ID, die Hugging Face für die
-  Datei auflistet, und prüft den Download gegen die SHA-256 genau dieser Bytes. Eine Git-Objekt-ID
-  schützt vor einer beschädigten oder geänderten Übertragung; wer die Datei gemacht hat, sagt sie
-  nicht, und die SHA-256 von Hugging Face sagt es ebenso wenig. Jede Datei wird geprüft, bevor das
-  Modell zu Ihren Modellen hinzugefügt wird: Auch eine Datei, die unter dem richtigen Namen und in
-  der richtigen Größe schon im Modellordner liegt, wird ganz gelesen und muss übereinstimmen; sonst
-  hält die Einrichtung an und lässt die Datei unberührt. Das hinzugefügte Modell hält den Ordner
-  und das Repository fest, aus dem es stammt, nicht die Prüfsummen; das Protokoll der Einrichtung
-  nennt den Commit und sagt, wie viele Dateien geprüft wurden;
+  cf4c3d9).“
+  - Eine Datei, die Hugging Face in LFS hält, wird gegen die SHA-256 geprüft, die Hugging Face
+    veröffentlicht.
+  - Eine kleine Datei, die dort in Git liegt, hat dort keine SHA-256: Die App holt ihre Bytes an
+    diesem Commit, prüft Länge und die Git-Objekt-ID, die Hugging Face für die Datei auflistet,
+    und prüft den Download gegen die SHA-256 genau dieser Bytes.
+  - Eine Git-Objekt-ID schützt vor einer beschädigten oder geänderten Übertragung; wer die Datei
+    gemacht hat, sagt sie nicht, und die SHA-256 von Hugging Face sagt es ebenso wenig.
+  - Jede Datei wird geprüft, bevor das Modell zu Ihren Modellen hinzugefügt wird: Auch eine Datei,
+    die unter dem richtigen Namen und in der richtigen Größe schon im Modellordner liegt, wird
+    ganz gelesen und muss übereinstimmen; sonst hält die Einrichtung an und lässt die Datei
+    unberührt.
+  - Das hinzugefügte Modell hält den Ordner und das Repository fest, aus dem es stammt, nicht die
+    Prüfsummen; das Protokoll der Einrichtung nennt den Commit und sagt, wie viele Dateien geprüft
+    wurden;
 - was der Knopf tut: „Lädt die 20 Dateien des Ordners in Ihren Modellordner, prüft jede einzelne,
   richtet die Engine Edge0 ein, falls sie fehlt, fügt das Modell hinzu und startet es.“
 
@@ -102,26 +109,37 @@ unterbrochener Download lässt sich daher immer fortsetzen, wenn der Datenträge
 hat. Hält die App den Ordner für voraussichtlich zu groß für diesen PC, wartet der
 Knopf auf das Kästchen **„Trotzdem herunterladen“**.
 
-Der Knopf ist aus, mit dem Grund darüber, wenn die Modellseite keine Lizenz nennt; Hugging Face für
-das Repository keinen Commit nennt („Hugging Face nennt für dieses Repository keinen Commit, daher
-lassen sich die Dateien nicht prüfen.“); im Ordner eine Datei fehlt, die Edge0 braucht („Im Ordner
-fehlt …; Edge0 braucht diese Datei.“); Edge0 auf diesem PC nicht läuft; auf dem Modell-Datenträger
-weniger Platz ist, als der Download braucht („Nicht genug Speicherplatz: … sind noch
-herunterzuladen, … sind frei.“); oder eine andere Einrichtung läuft.
+Der Knopf ist aus, mit dem Grund darüber, wenn:
+
+- die Modellseite keine Lizenz nennt;
+- Hugging Face für das Repository keinen Commit nennt („Hugging Face nennt für dieses Repository
+  keinen Commit, daher lassen sich die Dateien nicht prüfen.“);
+- im Ordner eine Datei fehlt, die Edge0 braucht („Im Ordner fehlt …; Edge0 braucht diese Datei.“);
+- Edge0 auf diesem PC nicht läuft;
+- auf dem Modell-Datenträger weniger Platz ist, als der Download braucht („Nicht genug
+  Speicherplatz: … sind noch herunterzuladen, … sind frei.“);
+- oder eine andere Einrichtung läuft.
 
 Nach dem Druck zeigt die Seite dieselbe Fortschrittskarte wie der erste Start: „Dateiliste des
-Ordners wird gelesen …“, dann die drei Zeilen **Engine** (unter Linux „Engine wird auf diesem PC
+Ordners wird gelesen …“. Dann die drei Zeilen **Engine** (unter Linux „Engine wird auf diesem PC
 gebaut“, einige Minuten; unter Windows der Download der Engine), **Modell** („Wird heruntergeladen · 26,3 von 105 GB · 25 %“ über alle
-Dateien des Ordners, dann das Prüfen und „Modell wird hinzugefügt“) und **Start**. **„Download
-abbrechen“** hält ihn an. Was das hinterlässt, hängt davon ab, wo die Einrichtung stand: Solange
+Dateien des Ordners, dann das Prüfen und „Modell wird hinzugefügt“) und **Start**.
+
+**„Download abbrechen“** hält ihn an. Was das hinterlässt, hängt davon ab, wo die Einrichtung stand: Solange
 die Dateiliste des Ordners gelesen oder die Engine eingerichtet wird, war vom Modell noch nichts
 heruntergeladen; kommt gerade eine Datei herunter, wird diese Datei gelöscht. Die fertigen Dateien
-bleiben im Modellordner, und ein neuer Druck macht dort weiter. Am Ende steht „Edge0-145B-NVFP4
+bleiben im Modellordner, und ein neuer Druck macht dort weiter.
+
+Am Ende steht „Edge0-145B-NVFP4
 ist zu den Modellen hinzugefügt.“ wie bei einer einzelnen Datei; **„Fertig“** öffnet die Seite des
 Modells ([Modellseite](model-page.md)) mit Start und Laden, „Zurück zu den Treffern“ führt zur
-Liste. Läuft ein anderes Modell, sagt die Zeile Start „Nicht gestartet: Ein anderes Modell läuft“.
+Liste.
+
+Läuft ein anderes Modell, sagt die Zeile Start „Nicht gestartet: Ein anderes Modell läuft“.
 Scheitert die Einrichtung erst nach dem Hinzufügen des Modells (beim Start), steht dort „Das Modell
-wurde hinzugefügt, aber nicht gestartet“. Den Bereich zu schließen hält die Einrichtung nicht an;
+wurde hinzugefügt, aber nicht gestartet“.
+
+Den Bereich zu schließen hält die Einrichtung nicht an;
 öffnet man den Reiter Hugging Face wieder, zeigt er die laufende Einrichtung mit ihrem Fortschritt
 und dem Abbrechen, auch solange sie nur die Dateiliste des Ordners liest. Läuft die Einrichtung
 eines anderen Ordners, sagt diese Seite „Eine andere Einrichtung läuft.“
@@ -172,12 +190,28 @@ nennt.
 | --- | --- |
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
 | PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.10 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
-| Strata | Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter. Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. Für Inkling 2 Mini eignen sich die veröffentlichten .strata-Pakete SQ-10, SQ-15 und SQv2-20 sowie GGUF-Dateien in GSQ-RCO IQ3_S oder Unsloth UD-Q4_K_XL. Beim ersten Hinzufügen eines Inkling-Modells lädt die verwaltete Strata-Installation die passende Engine (je nach System und CUDA-Version 444–663 MB) und Tokenizer-Daten (26 MB). Der Textchat läuft ohne Entwurfsmodell. Stratas eigenes Setup unterstützt auch die separate Bilddatei und den optionalen DFlash-2-Drafter. |
+| Strata | Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter. Detail unten |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
-| Basalt | Eine `.basalt`-Datei. Das offizielle Inkling-2-Mini-MX8-Pack läuft ab Basalt 0.5.6. Das Uncensored-MX8-Pack von ykarout braucht für seinen eingebetteten DFlash2-Drafter mindestens 0.6.0. Ab Basalt 0.6.1 ist auch das offizielle NVFP4-Pack für Qwen3.6-35B-A3B verfügbar. Basalt 0.6 liest auch Gemma 4 IT in den Größen 12B, 26B A4B und 31B sowie ERNIE 5.5 Flash Preview. Die Packs für 26B A4B und 31B verarbeiten auch Bilder. Die 12B- und ERNIE-Packs verarbeiten nur Text. Der ERNIE-Download ist rund 167 GB groß. Für eine Grafikkarte mit 16 bis 32 GB empfiehlt der Anbieter 192 GB Arbeitsspeicher. |
+| Basalt | Eine `.basalt`-Datei. Detail unten |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. Der Linux-Build für die RTX 5090 unterstützt jetzt Inkling-2-Mini. Die Datei heißt `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. Der Linux-Build für die RTX 5090 liest auch kompatible Qwen4-Konvertierungen und Fine-Tunes im v3-Format. Wähle die lokale `.ninfer`-Datei. DFlash2 und Bildeingaben erfordern die entsprechenden Komponenten in dieser Datei. |
 | vLLM | Einen Hugging-Face-Modellordner mit Konfiguration, Tokenizer und Gewichten. vLLM 0.34 unterstützt unter anderem die neuen Chatmodelle Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 und ZAYA1. Die Hardwareanforderungen hängen vom Modell ab. |
 | FreeToken | Einen FTW- oder Hugging-Face-Modellordner oder eine unterstützte GGUF-Datei. Im Assistenten lassen sich Dateien und Ordner auswählen. Gemma 4 E2B und E4B unterstützen mit 0.2.3 Texteingaben. Für DeepSeek V4.1 Flash, Flint und Ripple-65B Preview gibt es ebenfalls GGUF-Unterstützung. Bei DeepSeek V4.1 Flash müssen die Engram-Gewichte zur selben GGUF-Datei oder ihrer Teilserie gehören. FreeToken 0.2.4 lädt keine separate Engram-Datei. |
+
+Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
+
+- Strata: Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. Für Inkling 2 Mini
+  eignen sich die veröffentlichten .strata-Pakete SQ-10, SQ-15 und SQv2-20 sowie GGUF-Dateien in
+  GSQ-RCO IQ3_S oder Unsloth UD-Q4_K_XL. Beim ersten Hinzufügen eines Inkling-Modells lädt die
+  verwaltete Strata-Installation die passende Engine (je nach System und CUDA-Version 444–663 MB)
+  und Tokenizer-Daten (26 MB). Der Textchat läuft ohne Entwurfsmodell. Stratas eigenes Setup
+  unterstützt auch die separate Bilddatei und den optionalen DFlash-2-Drafter.
+- Basalt: Das offizielle Inkling-2-Mini-MX8-Pack läuft ab Basalt 0.5.6. Das Uncensored-MX8-Pack von
+  ykarout braucht für seinen eingebetteten DFlash2-Drafter mindestens 0.6.0. Ab Basalt 0.6.1 ist
+  auch das offizielle NVFP4-Pack für Qwen3.6-35B-A3B verfügbar. Basalt 0.6 liest auch Gemma 4 IT in
+  den Größen 12B, 26B A4B und 31B sowie ERNIE 5.5 Flash Preview. Die Packs für 26B A4B und 31B
+  verarbeiten auch Bilder. Die 12B- und ERNIE-Packs verarbeiten nur Text. Der ERNIE-Download ist
+  rund 167 GB groß. Für eine Grafikkarte mit 16 bis 32 GB empfiehlt der Anbieter 192 GB
+  Arbeitsspeicher.
 
 Wenn vLLM ab Version 0.34 installiert ist, öffne **Modelle → Modell hinzufügen → Auf diesem PC**. Unter **„Modelle für vLLM 0.34“** kannst du eine Veröffentlichung auswählen. Die App trägt die Hugging-Face-ID ein. Beim ersten Start lädt vLLM die Gewichte herunter. Für bereits vorhandene Gewichte wähle **„Lokale Datei oder lokalen Ordner verwenden“**.
 

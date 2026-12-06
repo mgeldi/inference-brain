@@ -39,17 +39,19 @@ this (`thiserror = "2"`). `anyhow` is not used.
   cannot change because a message was reworded.
 - More types and `From` impls than a string.
 - The old wording is pinned, including wording that is awkward.
-- State at the time of writing: every module returns a typed error. They exist in
-  `protocol`, `http_lite`, `platform::{host, ipc, paths, process, signals}`,
-  `electricity`, `args`, `backend_kind`, `config`, `host_config`, `config_edit`,
-  `launch`, `launcher`, `backends`, `runtime_modes`, `doctor`, `credentials`,
-  `hibernation_policy`, the GPU and NVML reads, `host_performance`, `readiness`,
-  `backend_shutdown`, the prompt cache and conversation archive, `hibernation`,
-  `inference_gateway`, `context_probe`, `supervisor`, `control_http`,
-  `control_plane`, `control_protocol`, `daemon`, `product`, `app`, `tui` and
-  `cli`. `ControlError::status()` exists and no code maps a message to a status.
-  The `.map_err(|error| error.to_string())` calls at the borders are gone, and
-  the style gate's `Result<_, String>` ratchet is empty. The egui front end
-  (`gui`) turns the errors it shows into text and is replaced, not migrated.
+- State at the time of writing: every module returns a typed error. They exist in:
+  - `protocol`, `http_lite`, `platform::{host, ipc, paths, process, signals}`,
+    `electricity`, `args`, `backend_kind`, `config`, `host_config`, `config_edit`,
+    `launch`, `launcher`, `backends`, `runtime_modes`, `doctor`, `credentials`,
+    `hibernation_policy`, the GPU and NVML reads;
+  - `host_performance`, `readiness`, `backend_shutdown`, the prompt cache and
+    conversation archive, `hibernation`, `inference_gateway`, `context_probe`,
+    `supervisor`, `control_http`, `control_plane`, `control_protocol`, `daemon`,
+    `product`, `app`, `tui` and `cli`.
+  - `ControlError::status()` exists and no code maps a message to a status.
+  - The `.map_err(|error| error.to_string())` calls at the borders are gone, and
+    the style gate's `Result<_, String>` ratchet is empty.
+  - The egui front end (`gui`) turns the errors it shows into text and is replaced,
+    not migrated.
 
 The error model as it runs is in [Error model](../architecture.md#error-model).

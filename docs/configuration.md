@@ -59,28 +59,40 @@ an edit of the machine's file, so the app refuses and says so.
 
 It has the tables of the catalog and each is optional: a user catalog can be one `[roles]`
 table or one row. It follows the same schema rules as the catalog, so a profile needs
-`schema = 2` there too, and a model key twice in it is refused as it is in the catalog. Layering
-replaces **whole values by key** and never merges fields: a `[[models]]` row, a
-`[presets.<name>]` table, a `[backends.<id>]` table and a `[roles.<name>]` table of the user
-catalog replace the catalog's of the same key, and a key the catalog lacks is added. A
-`[runtime_mode_profiles.<name>]` table of the user catalog is added, never replaced: a name the
-shared catalog declares is refused, so a user profile overrides no profile of the catalog, and a
-row of the user catalog may name a profile of the shared one. A `[settings]`
-table replaces the catalog's as a whole, so a setting it leaves out is the default, not the
-catalog's value. Paths in the file resolve beside the file, and `${config_dir}` in its rows is
-that directory. The machine overlay and the environment come after the user catalog, and may set
-the paths of a runtime it declares. The merged catalog is validated as one: a user row that takes
-another row's alias, or a user `[settings]` whose `default_model` is not a row, is refused naming
-the file, and so is a role that the user catalog broke (its own, or one of the catalog's whose
-model it replaced). Every name a client can send for a model reaches one model: a key, an alias
-and a role name are unique across the catalog, and none of them may equal the `served_model_id`
-of a **different** row — a name of those kinds that two rows claim is refused naming both of
-them, because a name read in tiers by the public inference port has to reach one model; the
-one exception is an **alias** of a shared id by a row that carries it, which is allowed, at
-most once, and names the family's preferred member (see the row below). A
-`served_model_id` is the name that **may** be shared: carried by several rows it is a family
-name, not one model's (see the row below). A role named after the model it names is
-the same model twice and is allowed.
+`schema = 2` there too, and a model key twice in it is refused as it is in the catalog.
+
+Layering replaces **whole values by key** and never merges fields:
+
+- a `[[models]]` row, a `[presets.<name>]` table, a `[backends.<id>]` table and a
+  `[roles.<name>]` table of the user catalog replace the catalog's of the same key, and a
+  key the catalog lacks is added;
+- a `[runtime_mode_profiles.<name>]` table of the user catalog is added, never replaced: a
+  name the shared catalog declares is refused, so a user profile overrides no profile of
+  the catalog, and a row of the user catalog may name a profile of the shared one;
+- a `[settings]` table replaces the catalog's as a whole, so a setting it leaves out is
+  the default, not the catalog's value.
+
+Paths in the file resolve beside the file, and `${config_dir}` in its rows is that
+directory. The machine overlay and the environment come after the user catalog, and may
+set the paths of a runtime it declares.
+
+The merged catalog is validated as one. A user row that takes another row's alias, or a
+user `[settings]` whose `default_model` is not a row, is refused naming the file, and so
+is a role that the user catalog broke (its own, or one of the catalog's whose model it
+replaced).
+
+Every name a client can send for a model reaches one model:
+
+- a key, an alias and a role name are unique across the catalog;
+- none of them may equal the `served_model_id` of a **different** row — a name of those
+  kinds that two rows claim is refused naming both of them, because a name read in tiers
+  by the public inference port has to reach one model;
+- the one exception is an **alias** of a shared id by a row that carries it, which is
+  allowed, at most once, and names the family's preferred member (see the row below).
+
+A `served_model_id` is the name that **may** be shared: carried by several rows it is a
+family name, not one model's (see the row below). A role named after the model it names
+is the same model twice and is allowed.
 
 The file is read whenever the catalog is loaded, and the daemon's reload watches it with the
 catalog and the overlay: a user catalog that appears, changes or goes away is reloaded like a
@@ -112,22 +124,33 @@ libraries it needs (`libcudart`, `libcublas`) through the dynamic linker of the 
 
 It also installs vLLM and FreeToken, each as an isolated Python environment in
 `runtimes/<engine>/<version>/` of that directory. The versions and every package of an
-environment come from hash locks that are part of the source tree: `python-locks/spec.toml`
-chooses the versions, `scripts/generate-python-locks.py` writes the uv lockfiles
-(`python-locks/<engine>/<platform>/uv.lock`) and the `requirements.txt` files the installer
-gives to `pip install --require-hashes --no-deps`, and the gate checks them. The managed install
-uses these locks and nothing else, so a version that is not locked cannot be installed from the
-window; an engine installed some other way is [adopted](backend-installers.md#adopt-only-adapters). A
-`[backends.<id>]` block you wrote yourself (in the catalog, or its `program` set in the local overlay) counts as an
-installed engine on the Engines screen, "from your configuration", with its version read from its files and its
-program named when it is gone. The app never changes such a block, its `program`, its files or its version, and
-installs nothing over it. What it does on request is take the **entry** out: *Remove from configuration…* on the
-Engines screen removes the `[backends.<id>]` block of the catalog the app edits, never the files
-([operation](operation.md#removing-an-engine-the-catalog-configures)). A block of the *user* catalog, and the
-`[backends.<id>]` entry of this local overlay, are yours to edit: a removal that would leave one naming a runtime
-the catalogs no longer declare is refused and says which file to change first.
-See [Pinned Python recipes](backend-installers.md#pinned-python-recipes) for what the install runs,
-where it keeps its log (`logs/jobs/`) and how it words a failure.
+environment come from hash locks that are part of the source tree:
+
+- `python-locks/spec.toml` chooses the versions;
+- `scripts/generate-python-locks.py` writes the uv lockfiles
+  (`python-locks/<engine>/<platform>/uv.lock`) and the `requirements.txt` files the
+  installer gives to `pip install --require-hashes --no-deps`;
+- the gate checks them.
+
+The managed install uses these locks and nothing else, so a version that is not locked
+cannot be installed from the window; an engine installed some other way is
+[adopted](backend-installers.md#adopt-only-adapters).
+
+A `[backends.<id>]` block you wrote yourself (in the catalog, or its `program` set in
+the local overlay) counts as an installed engine on the Engines screen, "from your
+configuration", with its version read from its files and its program named when it is
+gone. The app never changes such a block, its `program`, its files or its version, and
+installs nothing over it. What it does on request is take the **entry** out:
+*Remove from configuration…* on the Engines screen removes the `[backends.<id>]` block
+of the catalog the app edits, never the files
+([operation](operation.md#removing-an-engine-the-catalog-configures)).
+
+A block of the *user* catalog, and the `[backends.<id>]` entry of this local overlay,
+are yours to edit: a removal that would leave one naming a runtime the catalogs no
+longer declare is refused and says which file to change first.
+
+See [Pinned Python recipes](backend-installers.md#pinned-python-recipes) for what the
+install runs, where it keeps its log (`logs/jobs/`) and how it words a failure.
 
 ## Environment variables
 
@@ -152,10 +175,10 @@ programs read an empty value differently, see [Empty values](#empty-values).
 
 | Variable | Read by | Effect |
 | --- | --- | --- |
-| `INFERENCE_BRAIN_CONFIG` | launcher, `ib` | Catalog to load. The launcher's default is `inference-brain.models.toml` beside the launcher script, and it reads a relative value from the checkout. `ib` reads it when it has no `--config PATH`, before the current directory's catalog and the catalog `app.toml` pins, with a relative value taken from the current directory; an empty value is unset. The tray app and the desktop window do not read it, on purpose: they work on the catalog of the daemon they start or attach to, which is the `config` of `app.toml` (or the catalog a running daemon names), so that an edit in the window lands in the catalog the daemon runs; set `config` in [`app.toml`](#apptoml) to move them. See [Which catalog a command reads](operation.md#which-catalog-a-command-reads). |
+| `INFERENCE_BRAIN_CONFIG` | launcher, `ib` | Catalog to load. Detail below |
 | `INFERENCE_BRAIN_CONTROL_BIN` | launcher, desktop app | The `ib` executable. The launcher defaults to `target/release/ib`, then `target/debug/ib` in the checkout, and runs `cargo run` when it finds neither. The desktop app (`inference-brain`, the Tauri shell) defaults to the `ib` next to its own executable, and `ib` for the path to find when there is none. |
 | `INFERENCE_BRAIN_DESKTOP_BIN` | tray app (`ib app`) | The desktop window's executable (`inference-brain`), which the tray's "Open Inference Brain" starts. The tray looks in this order: this variable, the `inference-brain` next to the running `ib`, then the directories of `PATH`. A variable that is set is the whole answer: a value that names no file leaves the entry disabled as "not installed" and no other program is tried; an empty value is unset. See [Tray app](operation.md#tray-app). |
-| `INFERENCE_BRAIN_SOCKET` | `ib` (every command), launcher, `scripts/install-app.sh` | Control socket. Default on Linux: `$XDG_RUNTIME_DIR/inference-brain/control.sock` when `XDG_RUNTIME_DIR` is an absolute directory (not a link, also when the value ends in a slash) that this user owns and that neither the group nor others can write to; else the same under `/run/user/<uid>` when that directory passes the same test (a shell without `XDG_RUNTIME_DIR`, such as ssh without a login session, cron or `su`, still meets the daemon of the login session); else `/tmp/inference-brain-<uid>/control.sock`. On Windows `%ProgramData%\IB-<24 hex characters of a SHA-256 of the account SID>\control.sock`, or, when `ProgramData` is unusable, `%WINDIR%\Temp\IB-<the same hex>\control.sock`. The launcher computes the same default; `ib print-env` prints the socket in use. The older shared default `/tmp/inference-brain/control.sock` counts as unset (the default is used and one notice is logged; see [operation](operation.md#runtime-data)). A path you name is used as written, but the directory it lies in must be one you own (or root's), not writable by the group or others unless sticky. `scripts/install-app.sh` writes it into `app.toml` only when it is set. The tray app takes its socket from `app.toml` and sets this variable for the terminals it opens. |
+| `INFERENCE_BRAIN_SOCKET` | `ib` (every command), launcher, `scripts/install-app.sh` | Control socket. Detail below |
 | `INFERENCE_BRAIN_STATE_DIR` | launcher | State directory. Default: `$XDG_STATE_HOME/inference-brain`, else `~/.local/state/inference-brain`. |
 | `INFERENCE_BRAIN_CACHE_DIR` | launcher | Cache directory. Default: `$XDG_CACHE_HOME/inference-brain`, else `~/.cache/inference-brain`. |
 | `INFERENCE_BRAIN_LOG_DIR` | launcher, `ib daemon`, Strata and PolyStrata adapters | Log directory. The launcher defaults to `logs/` in the state directory; `ib daemon` without `--log-dir` defaults to `$XDG_STATE_HOME/inference-brain/logs`. The daemon passes the directory it uses to the adapters. |
@@ -163,6 +186,40 @@ programs read an empty value differently, see [Empty values](#empty-values).
 | `INFERENCE_BRAIN_HIBERNATION_FILE` | daemon, hibernation editor | Hibernation preferences file. Default: `hibernation.json` beside [`app.toml`](#apptoml) (`$XDG_CONFIG_HOME/inference-brain/hibernation.json`, default `~/.config/inference-brain/hibernation.json`; Windows `%LOCALAPPDATA%\inference-brain\hibernation.json`). See [hibernation](hibernation.md). |
 | `INFERENCE_BRAIN_HOME` | `scripts/install-app.sh` | Checkout whose catalog and overlay the installed tray app uses; the installer writes it into `app.toml` when it creates that file. Default: the checkout that holds the script. |
 | `INFERENCE_BRAIN_SYSTEMD_SCOPES` | daemon, tray app (`ib app`), desktop window | `0`, `off`, `false` or `no` (any case) keeps every backend and the daemon the app starts in the control group they start in (a backend records one `info` event saying so; the app's daemon says nothing); anything else, or unset, runs them in transient systemd user scopes on Linux with a user manager. See [Backends in their own systemd scope](operation.md#backends-in-their-own-systemd-scope). |
+
+Detail of the longer `Effect` cells, one per row:
+
+- `INFERENCE_BRAIN_CONFIG`:
+  - The launcher's default is `inference-brain.models.toml` beside the launcher script,
+    and it reads a relative value from the checkout.
+  - `ib` reads it when it has no `--config PATH`, before the current directory's catalog
+    and the catalog `app.toml` pins, with a relative value taken from the current
+    directory; an empty value is unset.
+  - The tray app and the desktop window do not read it, on purpose: they work on the
+    catalog of the daemon they start or attach to, which is the `config` of `app.toml`
+    (or the catalog a running daemon names), so that an edit in the window lands in the
+    catalog the daemon runs; set `config` in [`app.toml`](#apptoml) to move them.
+  - See [Which catalog a command reads](operation.md#which-catalog-a-command-reads).
+- `INFERENCE_BRAIN_SOCKET`:
+  - Default on Linux: `$XDG_RUNTIME_DIR/inference-brain/control.sock` when
+    `XDG_RUNTIME_DIR` is an absolute directory (not a link, also when the value ends in
+    a slash) that this user owns and that neither the group nor others can write to.
+  - Else the same under `/run/user/<uid>` when that directory passes the same test (a
+    shell without `XDG_RUNTIME_DIR`, such as ssh without a login session, cron or `su`,
+    still meets the daemon of the login session).
+  - Else `/tmp/inference-brain-<uid>/control.sock`.
+  - On Windows `%ProgramData%\IB-<24 hex characters of a SHA-256 of the account
+    SID>\control.sock`, or, when `ProgramData` is unusable,
+    `%WINDIR%\Temp\IB-<the same hex>\control.sock`.
+  - The launcher computes the same default; `ib print-env` prints the socket in use.
+  - The older shared default `/tmp/inference-brain/control.sock` counts as unset (the
+    default is used and one notice is logged; see
+    [operation](operation.md#runtime-data)).
+  - A path you name is used as written, but the directory it lies in must be one you own
+    (or root's), not writable by the group or others unless sticky.
+  - `scripts/install-app.sh` writes it into `app.toml` only when it is set.
+  - The tray app takes its socket from `app.toml` and sets this variable for the
+    terminals it opens.
 
 ### Behavior switches
 
@@ -172,10 +229,53 @@ programs read an empty value differently, see [Empty values](#empty-values).
 | `INFERENCE_BRAIN_TUI_COLORS` | terminal dashboard | `semantic`, `accent` or `mono` (any case) fixes the color mode, ahead of terminal detection, `NO_COLOR` and the dashboard's own settings. Any other value is ignored. |
 | `NO_COLOR` | terminal dashboard | Standard variable. When set and not empty the dashboard starts monochrome. A mode chosen in the dashboard settings or by `INFERENCE_BRAIN_TUI_COLORS` overrides it. |
 | `TERMINAL` | tray app | Terminal emulator for the windows the tray opens (dashboard, settings editor), started as `$TERMINAL -e ...`. It overrides `terminal` in `app.toml`. |
-| `INFERENCE_BRAIN_TIMING` | desktop shell | `1` switches on the shell's timing probes: the time of every command of the window, of every event the shell sends it (with the size of its payload), of each part of a turn of the poller, of a page's paint, and the start-up timeline, said to `desktop.log` as `timing ...` lines when the window is closed and when the shell leaves. Any other value, or none, leaves them off, and an off probe costs one atomic load. The variable is read once, at the start of the process. The daemon has no probe. See [Measuring the window](development.md#measuring-the-window). |
+| `INFERENCE_BRAIN_TIMING` | desktop shell | `1` switches on the shell's timing probes. Detail below |
 | `INFERENCE_BRAIN_DESKTOP_SAFE_RENDER` | desktop shell | `1` forces the webview's safe render path whatever the session and the driver say: both of the next two rows are set. Any other value is ignored. The escape hatch for a session the probe reads wrong: a blank window with no way to see why. |
-| `WEBKIT_DISABLE_COMPOSITING_MODE` | WebKitGTK, set by the desktop shell | The windowing toolkit's own variable: `1` composites the page on the CPU, so the window needs less GPU memory than a GL-composited one; how much it still takes from the card (the process keeps its graphics libraries loaded) is not measured. The shell sets it to `1` at its startup, before any thread exists, whenever the proprietary NVIDIA driver is loaded, in any session: the card of this product belongs to the model (30.6 of 32.6 GB on the machine it was measured on, with 1.1 GB free), and a window that composites on the GPU asks that last gigabyte for a few hundred megabytes (a GL client of the desktop held 142 to 299 MiB there) and glitched under the pressure. It is a default and not a reading of the free memory at the start, because the shell lives in the tray from the start of the session, when the card is idle, and WebKit reads the variable once, when its web process starts. A variable that is already in the environment is never overwritten: `WEBKIT_DISABLE_COMPOSITING_MODE=0` asks for the GPU back. Another driver is left to the toolkit's default. The shell logs the decision in one line on standard error (`render: ...`). |
-| `WEBKIT_DISABLE_DMABUF_RENDERER` | WebKitGTK, set by the desktop shell | The windowing toolkit's own variable. The shell sets it to `1` at its startup — before any thread exists, and refuses to set it once one does — whenever the proprietary NVIDIA driver is loaded, in every session type: with that driver the window stays blank without it, under XWayland (the spike's finding) and on a native Wayland session, where `WEBKIT_DISABLE_COMPOSITING_MODE` made no difference. `GDK_BACKEND` and the session do not enter into it. Another driver is left to the toolkit's default, which keeps the compositor's fast path. A value already in the environment is never overwritten. The shell logs the decision in one line on standard error (`render: ...`). The fact it reads is that the driver is loaded, not which GPU draws the screen: a hybrid laptop with the NVIDIA module loaded and the integrated GPU on the display loses the DMABUF renderer and GPU compositing too, and a `0` in the environment (`WEBKIT_DISABLE_DMABUF_RENDERER=0`, `WEBKIT_DISABLE_COMPOSITING_MODE=0`) is the way back to the toolkit's defaults. |
+| `WEBKIT_DISABLE_COMPOSITING_MODE` | WebKitGTK, set by the desktop shell | The windowing toolkit's own variable: a value already in the environment is never overwritten, and `WEBKIT_DISABLE_COMPOSITING_MODE=0` asks for the GPU back. Detail below |
+| `WEBKIT_DISABLE_DMABUF_RENDERER` | WebKitGTK, set by the desktop shell | The windowing toolkit's own variable. Detail below |
+
+Detail of the longer `Effect` cells, one per row:
+
+- `INFERENCE_BRAIN_TIMING`:
+  - `1` switches on the shell's timing probes: the time of every command of the
+    window, of every event the shell sends it (with the size of its payload), of each
+    part of a turn of the poller, of a page's paint, and the start-up timeline. They
+    are said to `desktop.log` as `timing ...` lines when the window is closed and when
+    the shell leaves.
+  - Any other value, or none, leaves them off, and an off probe costs one atomic load.
+  - The variable is read once, at the start of the process. The daemon has no probe.
+  - See [Measuring the window](development.md#measuring-the-window).
+- `WEBKIT_DISABLE_COMPOSITING_MODE`:
+  - `1` composites the page on the CPU, so the window needs less GPU memory than a
+    GL-composited one; how much it still takes from the card (the process keeps its graphics
+    libraries loaded) is not measured.
+  - The shell sets it to `1` at its startup, before any thread exists, whenever the
+    proprietary NVIDIA driver is loaded, in any session; another driver is left to the
+    toolkit's default. The card of this product
+    belongs to the model (30.6 of 32.6 GB on the machine it was measured on, with
+    1.1 GB free), and a window that composites on the GPU asks that last gigabyte for
+    a few hundred megabytes (a GL client of the desktop held 142 to 299 MiB there) and
+    glitched under the pressure.
+  - It is a default and not a reading of the free memory at the start, because the
+    shell lives in the tray from the start of the session, when the card is idle, and
+    WebKit reads the variable once, when its web process starts.
+  - The shell logs the decision in one line on standard error (`render: ...`).
+- `WEBKIT_DISABLE_DMABUF_RENDERER`:
+  - The windowing toolkit's own variable. The shell sets it to `1` at its startup —
+    before any thread exists, and refuses to set it once one does — whenever the
+    proprietary NVIDIA driver is loaded, in every session type. With that driver the
+    window stays blank without it, under XWayland (the spike's finding) and on a
+    native Wayland session, where `WEBKIT_DISABLE_COMPOSITING_MODE` made no
+    difference.
+  - `GDK_BACKEND` and the session do not enter into it. Another driver is left to the
+    toolkit's default, which keeps the compositor's fast path. A value already in the
+    environment is never overwritten. The shell logs the decision in one line on
+    standard error (`render: ...`).
+  - The fact it reads is that the driver is loaded, not which GPU draws the screen: a
+    hybrid laptop with the NVIDIA module loaded and the integrated GPU on the display
+    loses the DMABUF renderer and GPU compositing too, and a `0` in the environment
+    (`WEBKIT_DISABLE_DMABUF_RENDERER=0`, `WEBKIT_DISABLE_COMPOSITING_MODE=0`) is the
+    way back to the toolkit's defaults.
 
 ### Vendor locations the desktop scan reads
 
@@ -223,22 +323,27 @@ value as unset differs:
 ### Command-line options
 
 `ib` takes `--config PATH` before or after the command to choose the catalog.
-Without it the catalog is, in this order: `INFERENCE_BRAIN_CONFIG`,
-`inference-brain.models.toml` in the current directory when it is there, the
-`config` that [`app.toml`](#apptoml) pins, and, for a command that only reads, the
-catalog the running daemon names
-([which catalog a command reads](operation.md#which-catalog-a-command-reads)).
+Without it the catalog is, in this order:
+
+- `INFERENCE_BRAIN_CONFIG`;
+- `inference-brain.models.toml` in the current directory when it is there;
+- the `config` that [`app.toml`](#apptoml) pins;
+- and, for a command that only reads, the catalog the running daemon names
+  ([which catalog a command reads](operation.md#which-catalog-a-command-reads)).
+
 A command that writes a catalog or starts something prints the catalog it resolved
-before it acts, unless the path came from `--config`.
-`--verbose`, as the first argument after any `--config`, prints on stderr which of
-them was read.
+before it acts, unless the path came from `--config`. `--verbose`, as the first
+argument after any `--config`, prints on stderr which of them was read.
+
 `performance-run` is the exception: it reads no catalog and must be the first
-argument, so `ib --config PATH performance-run` is refused. Only `ib daemon`
-takes `--socket PATH`, `--last-model-file PATH`, `--log-dir PATH` and `--release-stderr` (the app
-that starts it passes the last: see [operation](operation.md)). Control
-commands such as `status`, `switch` and `stop` have no `--socket` option: they
-connect to `INFERENCE_BRAIN_SOCKET`, or to the default path when it is unset. To
-control a daemon started with `--socket`, export the same path.
+argument, so `ib --config PATH performance-run` is refused.
+
+Only `ib daemon` takes `--socket PATH`, `--last-model-file PATH`, `--log-dir PATH`
+and `--release-stderr` (the app that starts it passes the last: see
+[operation](operation.md)). Control commands such as `status`, `switch` and `stop`
+have no `--socket` option: they connect to `INFERENCE_BRAIN_SOCKET`, or to the
+default path when it is unset. To control a daemon started with `--socket`, export
+the same path.
 
 ## Models and presets
 
@@ -284,35 +389,49 @@ engine and tokenizer. GGUF rows also carry their extracted tokenizer in
 `--inkling-tokenizer <folder>`. These rows serve text with drafting off.
 [Inkling and Groot model files](backend-installers.md#inkling-and-groot-model-files).
 
-A Qwen Strata row names its split GGUF in `file` and states the pack directory
-(`--pack`) and, optionally, the MTP directory (`--mtp`) in `args`; without `--mtp` the
-adapter leaves out `--spec-min-p` as well, as upstream does. An absolute `--mtp` folder that
-does not hold all four files (`dense.txt`, `dense.bin`, `experts.bin`, `draft_vocab.bin`, none
-empty) never fails a start: the launch leaves `--mtp` and `--spec-min-p` out and the model runs
-without the draft layers, which makes it slower. It says so: one `draft_layers_unavailable`
-warning in the event log (`ib events`, `GET /events`), naming the model, the folder and the file
-that is missing or empty, said once per daemon run for each model, folder and problem (a model that
-sleeps and wakes does not repeat it), and the same sentence as a `note:` line of `ib doctor` for
-each launch it validates. Only the row's own `--mtp` is read for this. The pack holds `index.txt`,
-`dense.bin` and either `native_experts.txt` or `experts.bin`. For a split GGUF with
-its PLE table (`per_layer_token_embd.weight`) in a later shard, such as the original
-Flash-Next Q2_0 or Unsloth's UD-IQ4_XS, the launch reads the shards' tensor names and
-passes that shard itself; a split none of whose shards holds the table is refused.
-`--ple-shard` names the shard by hand and wins over the lookup; the coder profile
-leaves the choice to the engine. For a ready-made pack with separate table and embedding
-files, use `--ple-file` and `--embd-file` together. A row with vision needs
-`mmproj` and states `--image-max-tokens` and `--vram-reserve-mib`; the window's "Understand
-images" switch writes `mmproj`, `--vision` and those two options (and takes only `--vision` out to switch
-images off), see [Images on a model row](operation.md#images-on-a-model-row). The runtime
-entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
-checkout). A Strata that Inference Brain installed on Linux
-([Strata on Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is
-registered that way by the install itself: `runtime_dir` is its folder
-(`runtimes/strata/0.1.73-cuda13` below the data folder) and `program` is
-`python/bin/python3` below it, the interpreter of the runtime's own Python; the
-engine is `engine/strata` from the Strata v0.2.28 feed. A Qwen row names its prepared pack and,
-when using MTP, the draft-layer folder. A shipped pair prepares these from its model files.
-The base managed recipe installs the Qwen engine. Selecting a supported Inkling 2 Mini model adds its own component. Upstream Hy4 also needs a separate engine and a matching Engram file.
+A Qwen Strata row names its split GGUF in `file` and states the pack directory (`--pack`) and,
+optionally, the MTP directory (`--mtp`) in `args`; without `--mtp` the adapter leaves out
+`--spec-min-p` as well, as upstream does. An absolute `--mtp` folder that does not hold all
+four files (`dense.txt`, `dense.bin`, `experts.bin`, `draft_vocab.bin`, none empty) never fails
+a start: the launch leaves `--mtp` and `--spec-min-p` out and the model runs without the draft
+layers, which makes it slower.
+
+It says so:
+
+- one `draft_layers_unavailable` warning in the event log (`ib events`, `GET /events`),
+  naming the model, the folder and the file that is missing or empty;
+
+- said once per daemon run for each model, folder and problem (a model that sleeps and wakes
+  does not repeat it), and the same sentence as a `note:` line of `ib doctor` for each launch
+  it validates.
+
+Only the row's own `--mtp` is read for this. The pack holds `index.txt`, `dense.bin` and either
+`native_experts.txt` or `experts.bin`.
+
+For a split GGUF with its PLE table (`per_layer_token_embd.weight`) in a later shard, such as
+the original Flash-Next Q2_0 or Unsloth's UD-IQ4_XS, the launch reads the shards' tensor names
+and passes that shard itself. A split none of whose shards holds the table is refused.
+
+`--ple-shard` names the shard by hand and wins over the lookup; the coder profile leaves the
+choice to the engine. For a ready-made pack with separate table and embedding files, use
+`--ple-file` and `--embd-file` together.
+
+A row with vision needs `mmproj` and states `--image-max-tokens` and `--vram-reserve-mib`; the
+window's "Understand images" switch writes `mmproj`, `--vision` and those two options (and
+takes only `--vision` out to switch images off), see [Images on a model
+row](operation.md#images-on-a-model-row).
+
+The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
+checkout). A Strata that Inference Brain installed on Linux ([Strata on
+Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is registered that way by
+the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.73-cuda13` below the data
+folder) and `program` is `python/bin/python3` below it, the interpreter of the runtime's own
+Python; the engine is `engine/strata` from the Strata v0.2.28 feed.
+
+A Qwen row names its prepared pack and, when using MTP, the draft-layer folder. A shipped pair
+prepares these from its model files. The base managed recipe installs the Qwen engine.
+Selecting a supported Inkling 2 Mini model adds its own component. Upstream Hy4 also needs a
+separate engine and a matching Engram file.
 
 For a supported custom two-shard Qwen4 GGUF, registration writes `--qwen4-gguf <prepared-directory>`. The engine uses the converted trunk and tokenizer in that directory and reads the PLE tensor from the original second shard. A native `.strata` Qwen4 row can name its lookup table with `--ple-file`. Local registration recognizes a renamed Compact, Balanced or Ultra pack from its released length and section-header digest, then verifies the whole file against the publisher's SHA-256.
 
@@ -354,34 +473,44 @@ Strata launch therefore carries `STRATA_PLE_AUTO_RAM=0` (the engine's switch tha
 reads from the SSD, upstream's own choice on Windows), unless the row's `env` sets it; a row that
 states `--ple-io ram` keeps it, and the model list then counts the table in system memory.
 
-`--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger of
-2717 MiB and a twelfth of the card (2717 MiB on a 32607 MiB card, and on every smaller card) for
-the desktop and the browser: what they need does not shrink with the card, and a twelfth of a 24 GB
-card is 2047 MiB, the value that flickered on the 32 GB card. A row that states none (a row of an
-older build, a hand-written row, an own file added while the card was unknown) launches with
-2717 MiB all the same: the adapter adds it, and the fit counts it. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
-sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
-chat apps open. Every Basalt launch leaves the same 2717 MiB unless its row states a
-reserve: `vram-reserve-mib` is what the engine leaves for itself (700 MiB by default), and the
-desktop and the browser are not the engine. Every Edge0 launch leaves 4096 MiB unless its row states a reserve: at 2717 its engine still filled the card to 97.1 % while
-it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed; on Linux (2026-11-16) the engine's own defaults, with no reserve, failed on every answer with "verify: instantiate: out of memory" and reserves of 3000, 2048 and 1500 MiB were no faster than 4096
-([record](development/linux-acceptance.md#edge0-on-linux)). The floor of the
-notice below stays the larger of 1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
-free memory the card has, and a row that fits carries a notice with both figures
-(`fit.reserve_short`, see the [control API](control-api.md)). Nothing is refused or raised.
+`--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger
+of 2717 MiB and a twelfth of the card (2717 MiB on a 32607 MiB card, and on every smaller card)
+for the desktop and the browser. What they need does not shrink with the card, and a twelfth of
+a 24 GB card is 2047 MiB, the value that flickered on the 32 GB card.
 
-`--batch N` (or `--slots N`, the same option; the last one stated counts) is how
-many requests the engine decodes together. Each of them gets the full `context`,
-so the KV memory grows with `N`. 0 and 1 both mean one request at a time; the
-adapter passes the engine `--batch` from 2 on and never the server's own
-`--parallel`, which the server refuses next to an explicit batch. A count above
-8 is refused, where the engine would lower it and say so. The engine turns MTP
-drafting off in batch slots, and the server cannot save one slot's state while
-several run, so a launch that states more than one slot has no slot-save prompt cache (Inference Brain
-neither saves nor restores one, and does not stage one) and is not snapshotted when it is switched
-away (see [hibernation](hibernation.md)); a count of 0 or 1, or none, is a single slot for both. `parallel_slots`
-follows the count (see
-[Model rows and parallel slots](control-api.md#model-rows-and-parallel-slots)).
+A row that states none (a row of an older build, a hand-written row, an own file added while
+the card was unknown) launches with 2717 MiB all the same: the adapter adds it, and the fit
+counts it. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
+sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser
+and chat apps open.
+
+Every Basalt launch leaves the same 2717 MiB unless its row states a reserve:
+`vram-reserve-mib` is what the engine leaves for itself (700 MiB by default), and the desktop
+and the browser are not the engine.
+
+Every Edge0 launch leaves 4096 MiB unless its row states a reserve: at 2717 its engine still
+filled the card to 97.1 % while it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096
+cost no measured speed. On Linux (2026-11-16) the engine's own defaults, with no reserve,
+failed on every answer with "verify: instantiate: out of memory" and reserves of 3000, 2048 and
+1500 MiB were no faster than 4096 ([record](development/linux-acceptance.md#edge0-on-linux)).
+
+The floor of the notice below stays the larger of 1024 MiB and a sixteenth. A row that states
+less still launches: the model screen judges it by the free memory the card has, and a row that
+fits carries a notice with both figures (`fit.reserve_short`, see the [control
+API](control-api.md)). Nothing is refused or raised.
+
+`--batch N` (or `--slots N`, the same option; the last one stated counts) is how many requests
+the engine decodes together. Each of them gets the full `context`, so the KV memory grows with
+`N`. 0 and 1 both mean one request at a time; the adapter passes the engine `--batch` from 2 on
+and never the server's own `--parallel`, which the server refuses next to an explicit batch. A
+count above 8 is refused, where the engine would lower it and say so.
+
+The engine turns MTP drafting off in batch slots, and the server cannot save one slot's state
+while several run, so a launch that states more than one slot has no slot-save prompt cache
+(Inference Brain neither saves nor restores one, and does not stage one) and is not snapshotted
+when it is switched away (see [hibernation](hibernation.md)). A count of 0 or 1, or none, is a
+single slot for both. `parallel_slots` follows the count (see [Model rows and parallel
+slots](control-api.md#model-rows-and-parallel-slots)).
 
 The embedded adapter script changed with this option, so the prompt-cache
 fingerprint and the speed-history profile of every Strata row changed once: a
@@ -390,130 +519,161 @@ to the launches after it.
 
 ### PolyStrata models
 
-A PolyStrata row names its single-file GGUF in `file` (a split GGUF needs every
-shard) and sets `--tokenizer` to the directory holding `vocab.json`,
-`merges.txt`, `token_type.json` and `chat_template.jinja`: the folder the runtime's
-`tools/strata_tokenizer.py --gguf <model> --out <folder>` writes out of the GGUF, which is
-`<folder>/tokenizer`. The tokenizer
-folder of a hub repository has no `token_type.json`, and the engine does not start with it. A
-PolyStrata GGUF added through the product (`RegisterModel`: "Add model" with a file) whose
+A PolyStrata row names its single-file GGUF in `file` (a split GGUF needs every shard) and sets
+`--tokenizer` to the directory holding `vocab.json`, `merges.txt`, `token_type.json` and
+`chat_template.jinja`: the folder the runtime's `tools/strata_tokenizer.py --gguf <model> --out
+<folder>` writes out of the GGUF, which is `<folder>/tokenizer`. The tokenizer folder of a hub
+repository has no `token_type.json`, and the engine does not start with it.
+
+A PolyStrata GGUF added through the product (`RegisterModel`: "Add model" with a file) whose
 arguments name no `--tokenizer` gets one: the product runs that tool with the runtime's Python
-with `--out <models>/<key>.prepared`, which writes `<models>/<key>.prepared/tokenizer`, and writes the argument into the row, so nobody has to
-run it by hand. `--expert-profile-seed` is optional; a
-relative seed resolves inside the runtime checkout and only seeds the first
-start. The adapter keeps its learned expert counts in a private copy under
-`prompt_cache_dir/expert-profiles` and never edits the checkout's file. The
-runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the
-PolyStrata runtime root). In 0.2.20-poly.10 the server, tokenizer tool and bundled seeds live under
+with `--out <models>/<key>.prepared`, which writes `<models>/<key>.prepared/tokenizer`, and
+writes the argument into the row, so nobody has to run it by hand.
+
+`--expert-profile-seed` is optional; a relative seed resolves inside the runtime checkout and
+only seeds the first start. The adapter keeps its learned expert counts in a private copy under
+`prompt_cache_dir/expert-profiles` and never edits the checkout's file.
+
+The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the PolyStrata
+runtime root). In 0.2.20-poly.10 the server, tokenizer tool and bundled seeds live under
 `terminal/` inside that root. The engine executable stays in `engine-poly/`.
 
-Only a fixed set of engine options is accepted in `args`, in a preset, or in a
-launch request: `--tokenizer`, `--expert-profile-seed`, `--draft-model`,
-`--threads`, `--prompt-batch`, `--vram-reserve-mib`, `--stage-mib`,
-`--stage-ahead`, `--cpu-share`, `--expert-swaps` (at most 64, the engine's own
-limit), `--window`, `--lookup`, `--prompt-cache`, `--prompt-cache-every`, the
-`--conversation-cache-*` options, `--temperature`, `--top-p`, `--top-k`,
-`--min-p`, `--reasoning-effort`, `--default-max-tokens`, `--batch` (or its
-twin `--slots`), and the flags `--no-draft`, `--any-node`, and `--no-graphs`.
-`--skip-weight` and `--tail-skip` are refused because they leave experts out
-and change answers. The model and server options (`--model`, `--max-context`,
-`--port`, ...) come from the row.
+Only a fixed set of engine options is accepted in `args`, in a preset, or in a launch request:
+
+- `--tokenizer`, `--expert-profile-seed`, `--draft-model`, `--threads`, `--prompt-batch`,
+  `--vram-reserve-mib`, `--stage-mib`, `--stage-ahead`, `--cpu-share`, `--expert-swaps` (at
+  most 64, the engine's own limit);
+
+- `--window`, `--lookup`, `--prompt-cache`, `--prompt-cache-every`, the
+  `--conversation-cache-*` options, `--temperature`, `--top-p`, `--top-k`, `--min-p`,
+  `--reasoning-effort`, `--default-max-tokens`, `--batch` (or its twin `--slots`);
+
+- the flags `--no-draft`, `--any-node`, and `--no-graphs`.
+
+`--skip-weight` and `--tail-skip` are refused because they leave experts out and change
+answers. The model and server options (`--model`, `--max-context`, `--port`, ...) come from the
+row.
 
 Options the engine has but the list leaves out are refused too, so a row runs with the engine's
-own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows engine
-is 0.2.20-poly.10): `--threads` left out now takes 70 % of the processors, where it took all of them
-(`--threads N` sets the count); and `--ram-experts-mib` left out keeps every expert outside VRAM in
-RAM only while they fit in the free RAM with 4 GiB to spare, and otherwise holds the most used ones
-in a budget of the free RAM less 4 GiB and reads the rest from the SSD. The opt-in options of
-poly.8 and poly.9 (`--lock-experts`, `--kv`, `--vram-pool`, `--batch-mtp`, `--ram-experts-mib`)
-are not in the list.
+own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows
+engine is 0.2.20-poly.10):
 
-`--batch N` is how many requests the engine decodes together, from 0 to 8
-(0 is one at a time). Each of them gets the whole `context`, so the KV memory
-grows with `N`, and answers can differ from a single run unless
-`--expert-swaps 0`, `--cpu-share 0` and `--window 1` are set: a parallel profile
-trades determinism for throughput. The adapter forwards the option as written. The engine
-reads `--batch N` as two arguments and refuses an option it does not know (it prints its usage
-and exits), but the server of the PolyStrata revision this adapter was written against splits an
-argument written as `--batch=N` into `--batch` and `N` before the engine sees it, so both
-spellings reach the engine as `--batch N`; a server without that step would hand the engine
-`--batch=N` and the engine would refuse it. `--batch N` is the spelling that does not depend on
-the server. `--batch N`. `parallel_slots`, `slot_context`
-and `slot_policy` follow the count (see
-[Model rows and parallel slots](control-api.md#model-rows-and-parallel-slots)).
-The adapter keeps no conversation snapshots for hibernation; a switch reloads
-and prefills.
+- `--threads` left out now takes 70 % of the processors, where it took all of them
+  (`--threads N` sets the count);
+
+- `--ram-experts-mib` left out keeps every expert outside VRAM in RAM only while they fit
+  in the free RAM with 4 GiB to spare, and otherwise holds the most used ones in a budget of
+  the free RAM less 4 GiB and reads the rest from the SSD.
+
+The opt-in options of poly.8 and poly.9 (`--lock-experts`, `--kv`, `--vram-pool`,
+`--batch-mtp`, `--ram-experts-mib`) are not in the list.
+
+`--batch N` is how many requests the engine decodes together, from 0 to 8 (0 is one at a time).
+Each of them gets the whole `context`, so the KV memory grows with `N`, and answers can differ
+from a single run unless `--expert-swaps 0`, `--cpu-share 0` and `--window 1` are set: a
+parallel profile trades determinism for throughput. The adapter forwards the option as written.
+
+The engine reads `--batch N` as two arguments and refuses an option it does not know (it prints
+its usage and exits), but the server of the PolyStrata revision this adapter was written
+against splits an argument written as `--batch=N` into `--batch` and `N` before the engine sees
+it, so both spellings reach the engine as `--batch N`. A server without that step would hand
+the engine `--batch=N` and the engine would refuse it.
+
+`--batch N` is the spelling that does not depend on the server. `parallel_slots`, `slot_context`
+and `slot_policy` follow the count (see [Model rows and parallel
+slots](control-api.md#model-rows-and-parallel-slots)). The adapter keeps no conversation
+snapshots for hibernation; a switch reloads and prefills.
 
 ### Edge0 models
 
 An Edge0 row runs `edge0-infer serve` (the runtime's `program` is `edge0-infer`, or
-`edge0-infer.exe` on Windows), which starts Edge0's own engine `edge0-strata` on a loopback port of
-its own and forwards the OpenAI and Anthropic requests to it. `file` names the released model
-folder as provided, the one that holds `model.json` (for example `Edge0-145B-q3k`); the files every
-configuration needs are checked before a start (`model.json`, `experts.bin`, `labels.bin`,
-`dense.bin`, `index.txt`, `native_experts.txt`, `model-skeleton.gguf`, `ple-fp8.gguf`,
-`profile.bin`, the `mtp/` draft layer and the `tokenizer/` folder), and then the engine's own
-`edge0-infer inspect --model <folder> --json`, with the row's `--model-option` words, says whether
-the folder is complete for them (the D/U file of `du=q8` or `du=q4`, the `scales/` of a Q3_K
-folder). A report that names a missing file refuses the start with `member_missing` before the
-running model is stopped; a check that cannot run lets the start go on.
+`edge0-infer.exe` on Windows), which starts Edge0's own engine `edge0-strata` on a loopback
+port of its own and forwards the OpenAI and Anthropic requests to it.
+
+`file` names the released model folder as provided, the one that holds `model.json` (for
+example `Edge0-145B-q3k`). The files every configuration needs are checked before a start
+(`model.json`, `experts.bin`, `labels.bin`, `dense.bin`, `index.txt`, `native_experts.txt`,
+`model-skeleton.gguf`, `ple-fp8.gguf`, `profile.bin`, the `mtp/` draft layer and the
+`tokenizer/` folder). And then the engine's own `edge0-infer inspect --model <folder> --json`,
+with the row's `--model-option` words, says whether the folder is complete for them (the D/U
+file of `du=q8` or `du=q4`, the `scales/` of a Q3_K folder).
+
+A report that names a missing file refuses the start with `member_missing` before the running
+model is stopped. A check that cannot run lets the start go on.
 
 The adapter writes `--model`, `--alias` (the row's served id, `edge0_145b` in the examples),
-`--host 127.0.0.1`, `--port` (the port Inference Brain assigns, never the engine's default 8000)
-and `--context` (the row's context, which `serve` passes on as the engine's `--max-context`), and
-`--device cuda:<n>` from the host's `gpu` when no source names `--device`; these, `--api-key-file`
-and `--prefill-device` are refused in `args`, a preset and a request. Everything else is written
-as `edge0-infer` spells it and passed on in order. Before the row's arguments the adapter writes
-the settings that keep a full card steady, each only when no source states it (the row wins):
-`--model-option du=q8`, `--model-option ple-io=direct` and `--strata-arg --vram-reserve-mib
---strata-arg 4096`. In 0.1.0 only the released model's row stated them, so a row of an own folder
-ran without them.
+`--host 127.0.0.1`, `--port` (the port Inference Brain assigns, never the engine's default
+8000) and `--context` (the row's context, which `serve` passes on as the engine's
+`--max-context`), and `--device cuda:<n>` from the host's `gpu` when no source names
+`--device`. These, `--api-key-file` and `--prefill-device` are refused in `args`, a preset and
+a request. Everything else is written as `edge0-infer` spells it and passed on in order.
+
+Before the row's arguments the adapter writes the settings that keep a full card steady, each
+only when no source states it (the row wins): `--model-option du=q8`, `--model-option
+ple-io=direct` and `--strata-arg --vram-reserve-mib --strata-arg 4096`. In 0.1.0 only the
+released model's row stated them, so a row of an own folder ran without them.
 
 The typed profile of an Edge0 row has two knobs, and the window's model page offers both.
-`context_per_slot` is the row's context, which the adapter writes as `--context` (the option stays
-refused in every source); the Memory slider moves it up to the length the header of the folder's
-`model-skeleton.gguf` states (262,144 tokens for Edge0 145B), `serve` takes any positive whole number
-of at most nine digits, and a running model restarts for a new figure. `reasoning.mode` is the level
-of thinking for the requests that name none (an app asks for its own in each request, and that
-wins): `off`, `low`, `medium` or `high`, where the page's highest level, `xhigh`, is written as the
-engine's `high`; `on` and `auto` name no level and are refused. `serve` rejects its own `--thinking`
-for a delegated model ("is not available for a delegated model"), so the level goes where the engine
-reads it, as one more word of its command line: `--strata-arg --reasoning-effort --strata-arg low`,
-which edge0-strata's server takes out of its arguments into the `reasoning_effort` of its
-configuration (`lift_reasoning_effort_arg` of `serve/server.py`). A row that states the level in
-`args` in that form holds the control, as a raw `--reasoning-effort` holds Strata's, and an edit moves
-it into the profile.
 
-An Edge0 row reads images when its `args` state the engine's own word behind the wrapper, `--strata-arg
---vision` or inline `--strata-arg=--vision` (a bare `--vision` is `serve`'s, which has none, and states
-nothing), and the row's `mmproj`
-names the reader file (`Edge0-145B-q3k/mmproj-BF16.gguf`, in the model folder: the file the one-button
-pair and the Hugging Face folder carry); a row that states the word without `mmproj` is refused when the
-command is built. `edge0-infer serve` takes no word for pictures: its engine reads one only when the
-engine's launch template (`edge0-strata/edge0/models/edge0-145b.json` and `edge0-120b.json` of the
-runtime) holds a `vision` object, so the launcher writes it right before the start. For a launch that
-states images each template that exists gets `"vision": {"exe": <runtime>/edge0-strata/build/strata-vision,
-"mmproj": <the row's file>, "model": <model folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}`
-with absolute paths (`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
-The managed Edge0 install uses Strata's CPU reader (0.1.73 on Linux and Windows). The reader runs on the processor,
-so enabling images adds no GPU memory to the placement estimate. The previous 0.1.59 reader
-held about 1 GB of system memory while the model ran. The
-command also carries `--max-body-bytes 268435456` (the engine's own limit; `serve` stops a body at
-16 MiB otherwise) unless a source states that option. The other keys of a template stay as they are,
-in their order, and a template that is as wanted is not written. The write happens only for
-an install the product made (its program sits below the product's `runtimes` folder) and a launch that
-states no `--strata-dir`: an adopted install is the person's own, and images there work for a
-person who put the `vision` object into their own template (a start that states images on such an
-install says in one line on standard error that it left the template alone, and why). A start that
-states images is refused before the running model stops when the reader program or the `mmproj` file
-is not there, and the words name the fix (an install made before this release has no reader program:
-"Reinstall the tested version" of the Engines page brings it, or switch images off). The same check,
-for an install the product made, reads and parses the templates the start will edit, so a template
-that cannot be read or parsed refuses the start there too and not after the running model has
-stopped; a template that is not there is skipped. `/models` states `vision: true` for a
-launch that states images and `false` for one that does not. A raw `--mmproj` in `args` is refused (the key is the row's way). The model page's switch writes and
-takes out the pair and the key, and the gateway turns a picture sent to a row that does not state
-images away in its own words.
+- `context_per_slot` is the row's context, which the adapter writes as `--context` (the
+  option stays refused in every source). The Memory slider moves it up to the length the
+  header of the folder's `model-skeleton.gguf` states (262,144 tokens for Edge0 145B),
+  `serve` takes any positive whole number of at most nine digits, and a running model
+  restarts for a new figure.
+
+- `reasoning.mode` is the level of thinking for the requests that name none (an app asks for
+  its own in each request, and that wins): `off`, `low`, `medium` or `high`, where the page's
+  highest level, `xhigh`, is written as the engine's `high`; `on` and `auto` name no level
+  and are refused.
+  - `serve` rejects its own `--thinking` for a delegated model ("is not available for a
+    delegated model"), so the level goes where the engine reads it, as one more word of its
+    command line: `--strata-arg --reasoning-effort --strata-arg low`, which edge0-strata's
+    server takes out of its arguments into the `reasoning_effort` of its configuration
+    (`lift_reasoning_effort_arg` of `serve/server.py`).
+
+A row that states the level in `args` in that form holds the control, as a raw
+`--reasoning-effort` holds Strata's, and an edit moves it into the profile.
+
+An Edge0 row reads images when its `args` state the engine's own word behind the wrapper,
+`--strata-arg --vision` or inline `--strata-arg=--vision` (a bare `--vision` is `serve`'s,
+which has none, and states nothing), and the row's `mmproj` names the reader file
+(`Edge0-145B-q3k/mmproj-BF16.gguf`, in the model folder: the file the one-button pair and the
+Hugging Face folder carry). A row that states the word without `mmproj` is refused when the
+command is built. `edge0-infer serve` takes no word for pictures: its engine reads one only
+when the engine's launch template (`edge0-strata/edge0/models/edge0-145b.json` and
+`edge0-120b.json` of the runtime) holds a `vision` object, so the launcher writes it right
+before the start.
+
+For a launch that states images each template that exists gets `"vision": {"exe":
+<runtime>/edge0-strata/build/strata-vision, "mmproj": <the row's file>, "model": <model
+folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}` with absolute paths
+(`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
+
+The managed Edge0 install uses Strata's CPU reader (0.1.73 on Linux and Windows). The reader
+runs on the processor, so enabling images adds no GPU memory to the placement estimate. The
+previous 0.1.59 reader held about 1 GB of system memory while the model ran.
+
+The command also carries `--max-body-bytes 268435456` (the engine's own limit; `serve` stops a
+body at 16 MiB otherwise) unless a source states that option. The other keys of a template stay
+as they are, in their order, and a template that is as wanted is not written.
+
+The write happens only for an install the product made (its program sits below the product's
+`runtimes` folder) and a launch that states no `--strata-dir`. An adopted install is the
+person's own, and images there work for a person who put the `vision` object into their own
+template (a start that states images on such an install says in one line on standard error that
+it left the template alone, and why). A start that states images is refused before the running
+model stops when the reader program or the `mmproj` file is not there, and the words name the
+fix (an install made before this release has no reader program: "Reinstall the tested version"
+of the Engines page brings it, or switch images off).
+
+The same check, for an install the product made, reads and parses the templates the start will
+edit, so a template that cannot be read or parsed refuses the start there too and not after the
+running model has stopped. A template that is not there is skipped. `/models` states `vision:
+true` for a launch that states images and `false` for one that does not. A raw `--mmproj` in
+`args` is refused (the key is the row's way).
+
+The model page's switch writes and takes out the pair and the key, and the gateway turns a
+picture sent to a row that does not state images away in its own words.
 
 - `--model-option du=q8` or `du=q4`: the D/U projection file (Q8 is upstream's default on Linux and
   Windows);
@@ -532,21 +692,34 @@ images away in its own words.
   reads images carries `268435456` unless a source states it.
 
 edge0-strata is Strata 0.1.55 underneath, so an Edge0 row is judged by the Pack rule over the
-folder's files (`launcher/fit/folder.rs`): the skeleton, `dense.bin`, the D/U file `du=` picks and
-the MTP head on the card, the routed experts in the template's `--expert-cache auto` and in the
-engine's resident arena (all of `experts.bin` in RAM, about 37 GiB), the FP8 table read from the
-disk (`ple-io=direct`) or locked in RAM (`ple-io=ram`, about 48 GiB more), the int8 KV of the
-context, and the reserve, read out of `--strata-arg --vram-reserve-mib`. Measured on an RTX 5090
-with 94 GiB of RAM (start profile, context 65,536): 29 GB of the card, about 45 GB of RAM. On Linux
-(RTX 5090 with 92 GiB of RAM, Edge0 0.2.0 built from source, the same arguments, context 131,072, 2026-11-16) the
-card held 29,007 MiB and the process tree 45,470 MiB, and the row decoded 138 tokens per second
-([record](development/linux-acceptance.md#edge0-on-linux)). The
-one-button pair asks 50 GiB of system memory and 66 GiB of card and system memory together
+folder's files (`launcher/fit/folder.rs`):
+
+- the skeleton, `dense.bin`, the D/U file `du=` picks and the MTP head on the card;
+
+- the routed experts in the template's `--expert-cache auto` and in the engine's resident
+  arena (all of `experts.bin` in RAM, about 37 GiB);
+
+- the FP8 table read from the disk (`ple-io=direct`) or locked in RAM (`ple-io=ram`, about 48
+  GiB more);
+
+- the int8 KV of the context;
+
+- the reserve, read out of `--strata-arg --vram-reserve-mib`.
+
+Measured on an RTX 5090 with 94 GiB of RAM (start profile, context 65,536): 29 GB of the card,
+about 45 GB of RAM. On Linux (RTX 5090 with 92 GiB of RAM, Edge0 0.2.0 built from source, the
+same arguments, context 131,072, 2026-11-16) the card held 29,007 MiB and the process tree
+45,470 MiB, and the row decoded 138 tokens per second
+([record](development/linux-acceptance.md#edge0-on-linux)).
+
+The one-button pair asks 50 GiB of system memory and 66 GiB of card and system memory together
 (upstream's 16 + 20 GiB do not hold the arena), and a folder already whole in the models folder
-is taken as it is, not downloaded again. The request figures are
-edge0-strata's `/metrics`, which `serve` passes through; `/unload` is not passed through, so a stop
-is the signal to `serve`, which stops its engine (and the process group, or the Job on Windows,
-owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0.models.toml).
+is taken as it is, not downloaded again.
+
+The request figures are edge0-strata's `/metrics`, which `serve` passes through; `/unload` is
+not passed through, so a stop is the signal to `serve`, which stops its engine (and the process
+group, or the Job on Windows, owns both). An example catalog is
+[examples/edge0.models.toml](../examples/edge0.models.toml).
 
 ### Basalt models
 
@@ -590,14 +763,16 @@ row, the preset and the request carries the option:
 - `--gpu <index>`, the card `[host] gpu` names, as `nvidia-smi` numbers it;
 - `--vram-reserve-mib 2717`, the floor every Strata and llama.cpp launch leaves.
 
-On Linux the launch also carries `LD_LIBRARY_PATH`: the install's `cuda/` folder (beside `bin/`, where the
-install puts `libcudart.so.13`, `libcublas.so.13` and `libcublasLt.so.13`), then whatever the row's
-`env` states for the variable. `bin/basalt` asks for those libraries by a `RUNPATH` into
-`/usr/local/cuda-13.0`, which the loader searches only after `LD_LIBRARY_PATH`, so the install's own
-folder answers first and the PC needs no CUDA 13 of its own. A row whose `LD_LIBRARY_PATH` is a
-`@credential:` reference is left as it is and the folder is not added. The daemon's own value of the
-variable is not carried into the engine's. Windows gets no such variable: the DLLs sit beside
-`bin/basalt.exe`, where Windows finds them first.
+On Linux the launch also carries `LD_LIBRARY_PATH`: the install's `cuda/` folder (beside
+`bin/`, where the install puts `libcudart.so.13`, `libcublas.so.13` and `libcublasLt.so.13`),
+then whatever the row's `env` states for the variable.
+
+`bin/basalt` asks for those libraries by a `RUNPATH` into `/usr/local/cuda-13.0`, which the
+loader searches only after `LD_LIBRARY_PATH`, so the install's own folder answers first and the
+PC needs no CUDA 13 of its own. A row whose `LD_LIBRARY_PATH` is a `@credential:` reference is
+left as it is and the folder is not added. The daemon's own value of the variable is not
+carried into the engine's. Windows gets no such variable: the DLLs sit beside `bin/basalt.exe`,
+where Windows finds them first.
 
 The row's arguments, preset arguments and request arguments follow in that order. The
 adapter owns `--model`, `--host`, `--port`, `--alias` and `--max-context`. It also reserves
@@ -611,15 +786,33 @@ The name the row serves matters: the server answers a request that names any oth
 whose `code` is `model_not_found`, so the launch always carries `--alias` and a row never serves
 under the file's name.
 
-The typed profile of a Basalt row has ten knobs, and the window's model page offers what it can: the
-memory (`--max-context`, the row's `context`), the requests at once (`--parallel`, up to the model’s own limit, at most 64), the
-precision of the cache (`--kv`: `fp16`, `int8`, `q4_0`, `k8v4` or `fp8`), the cells of it kept on the
-card (`--kv-resident`), the cards (`--gpu`: `0`, `0,1` or `all`; multiple GPUs require `--gpu-mode peer|split|tensor` as supported by the model), the expert cache
-(`--expert-cache`: `auto` or a count), the reserve (`--vram-reserve-mib`, at least 128 on Linux), the
-file mapping instead of the RAM copy (`--mmap-experts`), the level of the thinking
-(`--reasoning-effort`: `none`, `low`, `medium`, `high`, `xhigh`, `max`; the page's **off** is the
-engine's `none`) and pictures (`--vision`). Two constraints come from the engine's own words:
-`--kv k8v4` is not with `--kv-resident` (R-03), and `--kv-resident` is at most the context (R-15).
+The typed profile of a Basalt row has ten knobs, and the window's model page offers what it
+can:
+
+- the memory (`--max-context`, the row's `context`);
+
+- the requests at once (`--parallel`, up to the model’s own limit, at most 64);
+
+- the precision of the cache (`--kv`: `fp16`, `int8`, `q4_0`, `k8v4` or `fp8`);
+
+- the cells of it kept on the card (`--kv-resident`);
+
+- the cards (`--gpu`: `0`, `0,1` or `all`; multiple GPUs require `--gpu-mode
+  peer|split|tensor` as supported by the model);
+
+- the expert cache (`--expert-cache`: `auto` or a count);
+
+- the reserve (`--vram-reserve-mib`, at least 128 on Linux);
+
+- the file mapping instead of the RAM copy (`--mmap-experts`);
+
+- the level of the thinking (`--reasoning-effort`: `none`, `low`, `medium`, `high`, `xhigh`,
+  `max`; the page's **off** is the engine's `none`);
+
+- pictures (`--vision`).
+
+Two constraints come from the engine's own words: `--kv k8v4` is not with `--kv-resident`
+(R-03), and `--kv-resident` is at most the context (R-15).
 
 A Basalt row reads images when its `args` state `--vision` with a word that is not `off`: the
 window's "Understand images" switch writes `--vision dynamic`, and a row may name a card
@@ -629,16 +822,19 @@ section, and it stands on no card until a picture arrives. Nothing is added to t
 a launch that reads images: the server already takes bodies up to 256 MiB (`--max-payload-mib`
 raises it), which is what a llama.cpp or Edge0 launch is given.
 
-Memory is judged as Strata's is, over the parts a row states (`launcher/fit/pack.rs`): the expert
-cache `--expert-cache auto` sizes, the KV cells `--kv-resident` keeps on the card, and the reserve.
-What the card does not hold of the experts goes to system RAM and falls back to a file mapping when
-the RAM is short, so nothing is refused for the RAM a row asks for. The editor reads the native context length from a v2 pack's metadata. A hardware-fit verdict
+Memory is judged as Strata's is, over the parts a row states (`launcher/fit/pack.rs`): the
+expert cache `--expert-cache auto` sizes, the KV cells `--kv-resident` keeps on the card, and
+the reserve. What the card does not hold of the experts goes to system RAM and falls back to a
+file mapping when the RAM is short, so nothing is refused for the RAM a row asks for.
+
+The editor reads the native context length from a v2 pack's metadata. A hardware-fit verdict
 also needs the memory sizes of the individual components. Where those are unknown, the model
-screen reports an unknown fit. What the file cannot be asked about is judged
-where the engine is installed instead: the recipe refuses a PC whose cards hold no NVIDIA card of
-compute capability 12.0 paired with an R580-or-newer driver. The managed Windows and Linux
-archives also require Blackwell for a peer GPU
-([installing a backend](backend-installers.md)).
+screen reports an unknown fit.
+
+What the file cannot be asked about is judged where the engine is installed instead: the recipe
+refuses a PC whose cards hold no NVIDIA card of compute capability 12.0 paired with an
+R580-or-newer driver. The managed Windows and Linux archives also require Blackwell for a peer
+GPU ([installing a backend](backend-installers.md)).
 
 Earlier measurements on 2026-11-18 used two packs on one RTX 5090
 (32 GB, 1.5 GiB of it used by the desktop) with 91 GiB of RAM, Basalt 0.4.1. The 27B pack
@@ -671,21 +867,29 @@ and never on `status`, and the console line `[server] ready` marks the same mome
 watched afterwards too: an unloaded model is a `loaded` of false, not a healthy idle. The engine's
 own `--idle-unload` and `--idle-sleep` are options of a model entry and the product writes neither.
 
-The request figures are read from the server's `/metrics` (source `basalt-metrics`): the live phase
-and rates and the busy slots (`live`), the cumulative prompt, reused and generated token counts
-(`totals`), and the engine's own record of its newest finished requests (`requests`: when each
-ended, its prompt, reused and output tokens, the time to its first token, its decode rate and its
-draft counts). The times are not `totals.decode_ms` and `totals.prompt_ms`, which are not the times
-the engine's own rates stand on (one 600-token request read 782 tokens/s from them where the
-engine said 387.4, and a long prompt's `prompt_ms` is near zero): the decode time is the sum of
-`output_tokens / decode_tok_s` over the records, the prompt time the sum of the times to the first
-token, and the average speeds are tokens over those times. The server keeps only its newest records, so a
-session counts each record once, by its request number, and keeps the sums for the run; a session
-that joined a server late states the prompt time only when its records cover every prompt token the
-server counted. The draft totals are the sums of `drafts_offered` and `drafts_accepted`. `/slots` is
-not read. There is no documented HTTP unload,
-so a stop is the signal to the process group, which owns the server and the engine beside it. An
-example catalog is
+The request figures are read from the server's `/metrics` (source `basalt-metrics`):
+
+- the live phase and rates and the busy slots (`live`);
+
+- the cumulative prompt, reused and generated token counts (`totals`);
+
+- the engine's own record of its newest finished requests (`requests`: when each ended, its
+  prompt, reused and output tokens, the time to its first token, its decode rate and its
+  draft counts).
+
+The times are not `totals.decode_ms` and `totals.prompt_ms`, which are not the times the
+engine's own rates stand on (one 600-token request read 782 tokens/s from them where the engine
+said 387.4, and a long prompt's `prompt_ms` is near zero). The decode time is the sum of
+`output_tokens / decode_tok_s` over the records, the prompt time the sum of the times to the
+first token, and the average speeds are tokens over those times.
+
+The server keeps only its newest records, so a session counts each record once, by its request
+number, and keeps the sums for the run; a session that joined a server late states the prompt
+time only when its records cover every prompt token the server counted. The draft totals are
+the sums of `drafts_offered` and `drafts_accepted`.
+
+`/slots` is not read. There is no documented HTTP unload, so a stop is the signal to the
+process group, which owns the server and the engine beside it. An example catalog is
 [examples/basalt.models.toml](../examples/basalt.models.toml).
 
 ## Catalog reference
@@ -716,13 +920,28 @@ whether the key is required.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `schema` | integer | no | none (the v1 form) | The catalog's schema version; the only value is `2`, and it goes before the first table. A file without it is the v1 form and reads exactly as it always did; [`ib migrate`](operation.md#migrating-a-catalog) writes the key and changes no row. `schema = 2` allows a [`[models.profile]`](#modelsprofile) table in a row and a row without `context`. Any other value, `1` included, is refused naming the value found: a v1 catalog has no `schema` key, so omit it. The version is checked before any other refusal (it is read on its own when the rest of the file does not read), so a file from a newer version is refused by its number whatever else it holds. Written under `[settings]` or a row it is an unknown key there, and the error says it belongs above the first table. |
+| `schema` | integer | no | none (the v1 form) | The catalog's schema version; the only value is `2`, and it goes before the first table. Detail below |
 | `settings` | table | yes | none | The `[settings]` table. In a [user catalog](#user-catalog) it is optional. |
 | `backends` | table of tables | no | empty | One `[backends.<id>]` table per backend runtime. |
 | `presets` | table of tables | no | `balanced` with no arguments | One `[presets.<name>]` table per preset. |
 | `models` | array of tables | no | empty | One `[[models]]` entry per model. A catalog needs at least the entry that `default_model` names. |
 | `roles` | table of tables | no | empty | One `[roles.<name>]` table per role. |
 | `runtime_mode_profiles` | table of tables | no | empty | One `[runtime_mode_profiles.<name>]` table per runtime mode profile the catalog declares as data; see [`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname). The three built-in profiles are not in it and need no table. |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `schema`:
+  - A file without it is the v1 form and reads exactly as it always did;
+    [`ib migrate`](operation.md#migrating-a-catalog) writes the key and changes no row.
+  - `schema = 2` allows a [`[models.profile]`](#modelsprofile) table in a row
+    and a row without `context`.
+  - Any other value, `1` included, is refused naming the value found: a v1
+    catalog has no `schema` key, so omit it.
+  - The version is checked before any other refusal (it is read on its own
+    when the rest of the file does not read), so a file from a newer version
+    is refused by its number whatever else it holds.
+  - Written under `[settings]` or a row it is an unknown key there, and the
+    error says it belongs above the first table.
 
 ### `[settings]`
 
@@ -731,26 +950,26 @@ whether the key is required.
 | `default_model` | string | yes | none | Key or alias of the model that `start` and a daemon start load when no last model is remembered. Doctor gates it unless you name another model. |
 | `fallback_model` | string | no | `default_model` | Key or alias of the model that `stop` and `fallback` select, that a failed replacement start falls back to, and that `recovery_on_unexpected_exit = "fallback"` boots. Doctor always gates it. |
 | `default_preset` | string | yes | none | Name of the preset a launch uses when the request names none. It must exist under `[presets]`. |
-| `default_port` | port | yes | none | Port a launch serves on when the request names none. Clients keep using this address across switches. It is read each time a launch is built, from the catalog the daemon has loaded, so a change takes effect at the next start of a model: the model that runs keeps its port until it is started again, and the daemon does not have to restart. Once a model listens on the new port, the listener of the old one closes, and `GET /gateway` names the port the model is served on. The desktop window says so when the port changes. |
+| `default_port` | port | yes | none | Port a launch serves on when the request names none; a change takes effect at the next start of a model. Detail below |
 | `readiness_timeout_ms` | integer, at least 1 | no | by backend | How long a launch may take to become ready, for every model that sets no value of its own. Without it: 1,800,000 ms for llama.cpp, FreeToken, Strata, PolyStrata and vLLM (which compiles its graphs before it answers), 30,000 ms for NInfer. A passed deadline is recorded; it does not stop the backend, and a backend that becomes ready later is served (see [operation](operation.md#lifecycle-and-readiness)). |
 | `model_dir` | path | yes | none | Directory that model `file` and `mmproj` values are relative to. The overlay and `INFERENCE_BRAIN_MODEL_DIR` replace it. |
-| `prompt_cache` | boolean | no | `true` | Keep a model's prompt state across a switch. It takes effect only for a backend that can save slot state (llama.cpp and Strata) and for a model whose own `prompt_cache` is not `false`. The starter catalog sets it to `false`. A launch that states more than one slot (llama.cpp `-np` or `--parallel` above 1, Strata `--batch` or `--slots` above 1) neither saves nor restores the slot state, and is not staged; a launch that states no count, one slot, or llama.cpp's auto spelling (`-np -1`) keeps it, so a llama.cpp row without `-np` saves slot 0 of its four automatic slots on a switch. See [hibernation](hibernation.md). |
-| `prompt_cache_dir` | path | no | `/tmp/inference-brain-<uid>/slot-cache` (Windows: `%LOCALAPPDATA%\InferenceBrain\cache\slot-cache`) | Where saved prompt state is kept; `<uid>` is the numeric user id, so every account has its own. Snapshots can be large; the default is on a temporary file system on most Linux systems. A default directory is created with mode 0700 and refused, not repaired, when it is a link, owned by another user or open to the group or others. A value in the catalog is used as written (no `~`, not resolved beside the catalog), so give an absolute path; the overlay and `INFERENCE_BRAIN_PROMPT_CACHE_DIR` replace it and are resolved. |
+| `prompt_cache` | boolean | no | `true` | Keep a model's prompt state across a switch. Detail below |
+| `prompt_cache_dir` | path | no | `/tmp/inference-brain-<uid>/slot-cache` (Windows: `%LOCALAPPDATA%\InferenceBrain\cache\slot-cache`) | Where saved prompt state is kept. Detail below |
 | `prompt_cache_timeout_ms` | integer | no | `30000` | Longest a slot save or restore request may take. A stop waits for a save for about this long (twice, when a staged capture fails first), so a large value lengthens a tray Quit; a value above about 148 s cannot finish inside the tray's 150 s Quit deadline. See [architecture](architecture.md#the-exception-slow-work-under-the-lifecycle-lock). |
 | `prompt_cache_max_entries` | integer | no | `4` | Most saved prompt states kept, one per model key. Beyond it, or beyond `prompt_cache_max_bytes`, the oldest are removed. |
 | `prompt_cache_max_bytes` | integer | no | `17179869184` (16 GiB) | Most bytes of saved prompt state kept. The oldest entries go first. |
-| `prompt_cache_writeback` | boolean | no | `false` | Capture a Strata parent in temporary RAM first and write it to `prompt_cache_dir` after the next worker starts. It applies only to a launch with `--kv int8` and `--spec 4`, a context within the staging bound, `prompt_cache_max_entries = 1`, a qualified serializer and engine, and enough free RAM in `prompt_cache_stage_dir`; any other launch falls back to a synchronous save, and the cache event says `staging unavailable` with the reason. A Strata that Inference Brain installed from the release always falls back ("unqualified Strata serializer revision"): the release holds none of the engine sources the qualification matches by digest. See [hibernation](hibernation.md). |
+| `prompt_cache_writeback` | boolean | no | `false` | Capture a Strata parent in temporary RAM first and write it to `prompt_cache_dir` after the next worker starts. Detail below |
 | `prompt_cache_stage_dir` | path | no | `/tmp/inference-brain-<uid>/cache-staging` (Windows: `%LOCALAPPDATA%\InferenceBrain\cache\staging`) | Staging area for `prompt_cache_writeback`; per user and checked like `prompt_cache_dir`'s default. The overlay and `INFERENCE_BRAIN_PROMPT_CACHE_STAGE_DIR` replace it. |
-| `gateway_max_body_mib` | integer, at least 1 | no | `64` | The largest request body, in MiB, that the public inference port reads; a request declaring more, or sending more, gets a 413. The gateway also bounds the bodies it holds at once, to 512 MiB in all and 128 MiB for one remote address, so a value above 128 is lowered to it; what a parse of a body costs is **counted** from the body's shape — the tree's nodes, keys and strings, the canonical text the identity digests are hashed from, and the digest chain the identity keeps — and is charged to the same budget on top of the body's bytes; a request whose counted peak does not fit is refused the 503 of a full budget, forwarded to no backend and parsed not at all — and only where the host **will** build that tree, after its launch and caching decision: with hibernation off, which is the default, and for a backend that prepares no context, nothing is charged for a tree and the request is served as its body. **A local reverse proxy makes every client loopback** (R-1): the peer of a request that came through a proxy running on this machine is `127.0.0.1` (`::1`, or a mapped `::ffff:127.0.0.1`), and the clients on this machine have no share of the bodies and no cap of the connections of their own — only the whole 512 MiB and the whole 256 connections bound them. A proxy in front of the port therefore does not merely share one address with its clients: it takes the per-address caps away, and leaves whoever runs the proxy to decide how much of the budget the clients behind it may fill. It is read when the daemon starts. See [the inference endpoint](control-api.md#the-inference-endpoint). |
-| `gateway_switch_dwell_secs` | integer, at least 0 | no | `30` | The dwell of the routed switch, in seconds: a model that became ready less than this ago and is not idle (a request runs or waits on it) is not switched away by a request naming another model, **nor by one naming the same model in another mode** — the pair a role states is what the endpoint's dwell is away from; that request gets a 503 `switch_dwell` with the seconds left. `0` means no dwell: an endpoint that is quiet under its fence switches at once. It is read when the daemon starts. See [the inference endpoint](control-api.md#the-inference-endpoint). |
-| `gateway_auth` | `token` or `off` | no | `token` | How the public inference port guards itself. `token`: every peer of the port presents the bearer token in `Authorization: Bearer <token>` — the clients on this machine included (R-8) — and the `Host`/`Origin` name rule stands. `off`: no token is demanded (the `Host`/`Origin` name rule still stands), honoured for a **loopback bind only**; a non-loopback bind of an open port is not published, and the refused load names this key (LAN exposure is explicit). The token lives in the OS keyring (credential `gateway-token`) and in the memory of the run that read it, and is printed by `ib gateway token`; its value reaches no event, log, answer or document. Only the keyring's own "no such item" answer is a first start, and the daemon then generates and stores one token: a keyring that **could not be asked**, and a store that failed after a genuine miss, generate nothing and keep nothing, and the port answers **503 `gateway_token_unavailable` to every request** until the keyring works — with `off` on a loopback bind the way out. **A local reverse proxy makes every client loopback** (R-1), and both halves of this key are read off the peer address: the rule that honours `off` is the loopback **bind**, and the rule that a proxy on this machine puts every client of the world behind `127.0.0.1` means `off` behind such a proxy is a port that demands no token from anyone who can reach the proxy, and `token` behind it is one credential shared by every client of it, with the per-address caps of [the inference endpoint](control-api.md#the-inference-endpoint) off. Keep this port bound to the loopback and in `token` mode, and put any wider access control in front of the proxy, not in it. Read when the daemon starts. See [the token, the Host and the Origin](control-api.md#the-token-the-host-and-the-origin). |
-| `gateway_routing` | `route`, `fixed` or `loaded` | no | `route` | What the public inference port does with a request whose `model` names a model of the catalog other than the one that runs. `route`: the name is a switch (fence, drain, stop the model that runs, start the named one), within the dwell, the backoff and the rate limit of `gateway_switch_dwell_secs` and `gateway_switch_max_per_minute`; a **family name** (a served id several rows share) is served by the member that runs and, while a stranger runs, switches to the family's preferred member. `fixed`: the port serves the model that runs, or the sleeping one the launch gate would wake, and nothing else. A name of any other model of the catalog, a family name while a stranger runs, and a role that asks another mode of the model that runs is answered 409 `model_not_served` with no fence, no stop and no start; a name the catalog does not have stays the 404 `model_not_found` with the list, and a request that names no model goes to the model that runs. While no model is loaded and none would wake, every request, whatever it names, hears the state of the port first, before its name is read: 503 `stopped_by_user` after an unload, `model_unavailable` after a start that failed. Use `fixed` when a model runs that no client of the port owns, such as one started by hand or by a program that holds no [GPU lease](control-api.md#gpu-leases), so that a shared alias such as the family name of a default model cannot evict it. Models are then changed by `ib switch`, a role of the control socket or a lease, never by a request. `loaded`: the port serves the model that runs, or the sleeping one the launch gate would wake, for **any** `model` name, and never switches, fences or refuses because of the name: a key, an alias, a served id, a role, a name of another model of the catalog and a name the catalog does not have are all served by the model that runs, the body it gets names the id that model serves, and its answer is what the backend says. A role's mode is not applied (nothing restarts for a name). Use `loaded` for a client that takes its model name from somewhere else than the model that runs, such as a harness that changes models through the control socket and names one from the catalog's list: it is answered the way a single-model server answers. What is not about the name stays: the token, the body limits, the gate's own 503 (stopped, leased, shutting down, nothing running and nothing to wake), a body that cannot be read or names a model twice, and the drain of a switch the control API started. A request whose name is none of the running model's is counted under the name it sent in [the day's figures](control-api.md#the-days-figures-of-the-public-port) and said once for each distinct name in the event log. In every word `GET /v1/models` lists the model the port answers for first. The word is read when the daemon starts; an unknown word is refused at the load, naming the key and the three words. See [the inference endpoint](control-api.md#the-inference-endpoint). |
-| `gateway_allowed_hosts` | string list | no | `[]` | Names a `Host` (or an `Origin`) may carry beside the bound host, the loopback names and the `host:port` form (and, on a port bound beyond the loopback, this machine's interface addresses, its host name and `<host name>.local`, which need no entry) — the DNS-rebinding rule of the public port, in both `gateway_auth` modes. A name is matched case-free and trimmed the same way the header is cut, so a name of spaces is the empty name: an empty entry, written as `""` or as `"   "`, is refused at the load. It is read when the daemon starts. See [the token, the Host and the Origin](control-api.md#the-token-the-host-and-the-origin). |
-| `gateway_switch_max_per_minute` | integer, at least 0 | no | `6` | The routed switches one gateway may **start** in a minute, beside the dwell and the backoff. The window counts a **switch attempt that starts, once each**: one operation takes the place — it checks and records under a single lock, before the fence — and the attempt's rounds take no place, so many `Waiting` rounds cost one, and a round the host answered `Waiting` to hands the place back to the attempt: the give-back is the attempt's, on any round (N-m1). A place is given back when the host refuses the attempt before it stopped anything — the preflight's 409, a state of the gate, a row the host cannot start, a mode it applies not, a credential the keyring would not give (N-m2), `Served`, the dwell — on its first round or on a later one, and kept when the endpoint moved, a launch that failed after the stop included. A place the attempt holds while its rounds run counts against the cap like a kept one, and the hint is computed from the oldest entry of either kind (N-m3). A routed request that would begin a switch beyond the cap is answered 503 `switch_rate_limited` with a `Retry-After` of the whole seconds until the oldest place leaves the window, **rounded up** and at least 1; it starts nothing and fences nothing, and refusals, dwell answers and backoff answers cost no quota. `0` means no limit. It is read when the daemon starts. See [the inference endpoint](control-api.md#the-inference-endpoint). |
-| `gateway_switch_deadline_secs` | integer, at least 1 | no | `600` | How long the routed switch's **host call** may stand: the one lifecycle step a quiet, fenced endpoint asks of the daemon — the credential read, the memory preflight, the stop of the running model and the start of the new one — measured from the moment the call is handed to the gateway's blocking thread, so a call that waits there for a free thread waits **inside** the deadline; it is not a clock over the request's own queueing, and it starts no earlier than the call. Past it the requests that wait on that switch — the one that triggered it and every request that joined its attempt — are answered 503 `model_switching` with `Retry-After: 30`, and a `gateway_switch_failed` event names the deadline's seconds. **The fence is not handed back**: the call owns it, the attempt's registry entry, the switch window's place and the settlement, so the endpoint stays closed under a step that is stopping the model it serves, no second host call starts at the same target, and a later request for that target joins the answered attempt. The call's own return settles the fence exactly as it always did: committed for a switch that landed, handed back for one that did not, after the host returned. This is not the drain bound — the 60 s that ends a switch whose port will not go quiet, and the rounds of a host that answers `Waiting` — and it does not move the `Retry-After` of any answer. `0` is refused at the load: a switch asked of the host is never instantaneous. It is read when the daemon starts. See [the inference endpoint](control-api.md#the-inference-endpoint). |
-| `load_last_model` | boolean | no | `false` | `true` makes an idle daemon (`ib daemon --idle`, which is how the desktop app and the tray start it) load the model the last run served, from the [last-model file](operation.md#runtime-data), once it listens and answers, instead of waiting for a request. The load runs as a job of its own: the daemon answers `/status` while it is under way (a locked keyring or a slow pre-start hook can take longer than the ten seconds the desktop shell waits for a first answer). It loads that model only: with no model remembered, or one the catalog no longer has, the daemon stays idle (it never falls back to `default_model` here). It does not load a model you unloaded on purpose (`POST /unload` leaves a mark beside the last-model file, and the start of any model takes it away), so a model you took off the card for a game does not come back at the next login or restart. A daemon without `--idle` loads its initial model anyway, and `ib start` still loads the remembered model. The model takes the GPU memory at once. It is read when the daemon starts. The desktop window writes it as "Load the last model at once". |
+| `gateway_max_body_mib` | integer, at least 1 | no | `64` | The largest request body, in MiB, that the public inference port reads. It is read when the daemon starts. Detail below |
+| `gateway_switch_dwell_secs` | integer, at least 0 | no | `30` | The dwell of the routed switch, in seconds. It is read when the daemon starts. Detail below |
+| `gateway_auth` | `token` or `off` | no | `token` | How the public inference port guards itself. Detail below |
+| `gateway_routing` | `route`, `fixed` or `loaded` | no | `route` | What the public inference port does with a request whose `model` names a model of the catalog other than the one that runs. Detail below |
+| `gateway_allowed_hosts` | string list | no | `[]` | The DNS-rebinding rule of the public port, in both `gateway_auth` modes. Detail below |
+| `gateway_switch_max_per_minute` | integer, at least 0 | no | `6` | The routed switches one gateway may **start** in a minute, beside the dwell and the backoff. It is read when the daemon starts. Detail below |
+| `gateway_switch_deadline_secs` | integer, at least 1 | no | `600` | How long the routed switch's **host call** may stand. Detail below |
+| `load_last_model` | boolean | no | `false` | `true` makes an idle daemon (`ib daemon --idle`, which is how the desktop app and the tray start it) load the model the last run served, from the [last-model file](operation.md#runtime-data), once it listens and answers, instead of waiting for a request. It is read when the daemon starts. Detail below |
 | `recovery_on_unexpected_exit` | string | no | `"stay_stopped"` | What the daemon does when the model server exits without being asked: `"stay_stopped"` leaves the GPU free for the owner, `"fallback"` boots the fallback model after a backoff. |
-| `performance_hold` | string | no | `"best_effort"` | What a power-profile hold that cannot be taken means for a model start. The daemon asks the PC's power-profiles service (Linux, D-Bus) to hold the performance profile around a model's start and run. `"best_effort"` starts the model without the hold when the PC cannot give it (no system bus, no power-profiles daemon, a service that does not answer or a conflicting hold of another program) and says so once: an event of the kind `host_performance_lost` at the severity `warn`, in plain words, with what the system said in the daemon log. The next start tries the hold again. `"required"` refuses the start instead, with the reply "The model was not started: the catalog requires this PC to switch to its performance power profile, and it would not."; the model that runs keeps running. `ib launch` and `ib performance-run` read it the same way, except that `ib performance-run` always requires its hold. It is read when the daemon starts. |
+| `performance_hold` | string | no | `"best_effort"` | What a power-profile hold that cannot be taken means for a model start. Detail below |
 | `approval_model` | string | no | none | Key or alias of an optional second model server (the approval sidecar). The daemon starts it beside the primary and stops it with it. |
 | `approval_preset` | string | no | `default_preset` | Preset of the sidecar. It must exist under `[presets]`. |
 | `approval_port` | port | no | `8091` | Port of the sidecar. |
@@ -759,20 +978,285 @@ whether the key is required.
 | `vllm_bin` | path | no | none | Legacy; see [Legacy keys](#legacy-keys). |
 | `ninfer_bin` | path | no | none | Legacy; see [Legacy keys](#legacy-keys). |
 
+Detail of the longer `Meaning` cells, one per row:
+
+- `default_port`:
+  - Clients keep using this address across switches.
+  - It is read each time a launch is built, from the catalog the daemon
+    has loaded: the
+    model that runs keeps its port until it is started again, and the
+    daemon does not have to restart.
+  - Once a model listens on the new port, the listener of the old one
+    closes, and `GET /gateway` names the port the model is served on.
+  - The desktop window says so when the port changes.
+- `prompt_cache`:
+  - It takes effect only for a backend that can save slot state
+    (llama.cpp and Strata) and for a model whose own `prompt_cache` is
+    not `false`.
+  - The starter catalog sets it to `false`.
+  - A launch that states more than one slot (llama.cpp `-np` or
+    `--parallel` above 1, Strata `--batch` or `--slots` above 1) neither
+    saves nor restores the slot state, and is not staged.
+  - A launch that states no count, one slot, or llama.cpp's auto
+    spelling (`-np -1`) keeps it, so a llama.cpp row without `-np` saves
+    slot 0 of its four automatic slots on a switch.
+  - See [hibernation](hibernation.md).
+- `prompt_cache_dir`:
+  - `<uid>` is the numeric user id, so every account has its own.
+  - Snapshots can be large; the default is on a temporary file system on
+    most Linux systems.
+  - A default directory is created with mode 0700 and refused, not
+    repaired, when it is a link, owned by another user or open to the
+    group or others.
+  - A value in the catalog is used as written (no `~`, not resolved
+    beside the catalog), so give an absolute path; the overlay and
+    `INFERENCE_BRAIN_PROMPT_CACHE_DIR` replace it and are resolved.
+- `prompt_cache_writeback`:
+  - It applies only to a launch with `--kv int8` and `--spec 4`, a
+    context within the staging bound, `prompt_cache_max_entries = 1`, a
+    qualified serializer and engine, and enough free RAM in
+    `prompt_cache_stage_dir`; any other launch falls back to a
+    synchronous save, and the cache event says `staging unavailable`
+    with the reason.
+  - A Strata that Inference Brain installed from the release always
+    falls back ("unqualified Strata serializer revision"): the release
+    holds none of the engine sources the qualification matches by
+    digest.
+  - See [hibernation](hibernation.md).
+- `gateway_max_body_mib`:
+  - A request declaring more, or sending more, gets a 413.
+  - The gateway also bounds the bodies it holds at once, to 512 MiB in
+    all and 128 MiB for one remote address, so a value above 128 is
+    lowered to it.
+  - What a parse of a body costs is **counted** from the body's shape —
+    the tree's nodes, keys and strings, the canonical text the identity
+    digests are hashed from, and the digest chain the identity keeps —
+    and is charged to the same budget on top of the body's bytes.
+  - A request whose counted peak does not fit is refused the 503 of a
+    full budget, forwarded to no backend and parsed not at all. And only
+    where the host **will** build that tree, after its launch and
+    caching decision: with hibernation off, which is the default, and
+    for a backend that prepares no context, nothing is charged for a
+    tree and the request is served as its body.
+  - **A local reverse proxy makes every client loopback** (R-1): the
+    peer of a request that came through a proxy running on this machine
+    is `127.0.0.1` (`::1`, or a mapped `::ffff:127.0.0.1`), and the
+    clients on this machine have no share of the bodies and no cap of
+    the connections of their own. Only the whole 512 MiB and the whole
+    256 connections bound them.
+  - A proxy in front of the port therefore does not merely share one
+    address with its clients: it takes the per-address caps away, and
+    leaves whoever runs the proxy to decide how much of the budget the
+    clients behind it may fill.
+  - See [the inference endpoint](control-api.md#the-inference-endpoint).
+- `gateway_switch_dwell_secs`:
+  - A model that became ready less than this ago and is not idle (a
+    request runs or waits on it) is not switched away by a request
+    naming another model, **nor by one naming the same model in another
+    mode**.
+  - The pair a role states is what the endpoint's dwell is away from;
+    that request gets a 503 `switch_dwell` with the seconds left.
+  - `0` means no dwell: an endpoint that is quiet under its fence
+    switches at once.
+  - See [the inference endpoint](control-api.md#the-inference-endpoint).
+- `gateway_auth`:
+  - `token`: every peer of the port presents the bearer token in
+    `Authorization: Bearer <token>` — the clients on this machine
+    included (R-8) — and the `Host`/`Origin` name rule stands.
+  - `off`: no token is demanded (the `Host`/`Origin` name rule still
+    stands), honoured for a **loopback bind only**; a non-loopback bind
+    of an open port is not published, and the refused load names this
+    key (LAN exposure is explicit).
+  - The token lives in the OS keyring (credential `gateway-token`) and
+    in the memory of the run that read it, and is printed by
+    `ib gateway token`; its value reaches no event, log, answer or
+    document.
+  - Only the keyring's own "no such item" answer is a first start, and
+    the daemon then generates and stores one token.
+  - A keyring that **could not be asked**, and a store that failed
+    after a genuine miss, generate nothing and keep nothing, and the
+    port answers **503 `gateway_token_unavailable` to every request**
+    until the keyring works — with `off` on a loopback bind the way
+    out.
+  - **A local reverse proxy makes every client loopback** (R-1), and
+    both halves of this key are read off the peer address: the rule
+    that honours `off` is the loopback **bind**.
+  - And the rule that a proxy on this machine puts every client of the
+    world behind `127.0.0.1` means `off` behind such a proxy is a port
+    that demands no token from anyone who can reach the proxy.
+  - And `token` behind it is one credential shared by every client of
+    it, with the per-address caps of [the inference
+    endpoint](control-api.md#the-inference-endpoint) off.
+  - Keep this port bound to the loopback and in `token` mode, and put
+    any wider access control in front of the proxy, not in it.
+  - Read when the daemon starts.
+  - See [the token, the Host and the Origin](control-api.md#the-token-the-host-and-the-origin).
+- `gateway_routing`:
+  - `route`: the name is a switch (fence, drain, stop the model that
+    runs, start the named one), within the dwell, the backoff and the
+    rate limit of `gateway_switch_dwell_secs` and
+    `gateway_switch_max_per_minute`; a **family name** (a served id
+    several rows share) is served by the member that runs and, while a
+    stranger runs, switches to the family's preferred member.
+  - `fixed`: the port serves the model that runs, or the sleeping one
+    the launch gate would wake, and nothing else.
+  - A name of any other model of the catalog, a family name while a
+    stranger runs, and a role that asks another mode of the model that
+    runs is answered 409 `model_not_served` with no fence, no stop and
+    no start.
+  - A name the catalog does not have stays the 404 `model_not_found`
+    with the list, and a request that names no model goes to the model
+    that runs.
+  - While no model is loaded and none would wake, every request,
+    whatever it names, hears the state of the port first, before its
+    name is read: 503 `stopped_by_user` after an unload,
+    `model_unavailable` after a start that failed.
+  - Use `fixed` when a model runs that no client of the port owns, such
+    as one started by hand or by a program that holds no [GPU
+    lease](control-api.md#gpu-leases), so that a shared alias such as
+    the family name of a default model cannot evict it.
+  - Models are then changed by `ib switch`, a role of the control
+    socket or a lease, never by a request.
+  - `loaded`: the port serves the model that runs, or the sleeping one
+    the launch gate would wake, for **any** `model` name, and never
+    switches, fences or refuses because of the name.
+  - A key, an alias, a served id, a role, a name of another model of
+    the catalog and a name the catalog does not have are all served by
+    the model that runs, the body it gets names the id that model
+    serves, and its answer is what the backend says.
+  - A role's mode is not applied (nothing restarts for a name).
+  - Use `loaded` for a client that takes its model name from somewhere
+    else than the model that runs, such as a harness that changes
+    models through the control socket and names one from the catalog's
+    list: it is answered the way a single-model server answers.
+  - What is not about the name stays: the token, the body limits, the
+    gate's own 503 (stopped, leased, shutting down, nothing running and
+    nothing to wake), a body that cannot be read or names a model
+    twice, and the drain of a switch the control API started.
+  - A request whose name is none of the running model's is counted
+    under the name it sent in [the day's
+    figures](control-api.md#the-days-figures-of-the-public-port) and
+    said once for each distinct name in the event log.
+  - In every word `GET /v1/models` lists the model the port answers
+    for first.
+  - The word is read when the daemon starts; an unknown word is refused
+    at the load, naming the key and the three words.
+  - See [the inference endpoint](control-api.md#the-inference-endpoint).
+- `gateway_allowed_hosts`:
+  - Names a `Host` (or an `Origin`) may carry beside the bound host,
+    the loopback names and the `host:port` form (and, on a port bound
+    beyond the loopback, this machine's interface addresses, its host
+    name and `<host name>.local`, which need no entry).
+  - A name is matched case-free and trimmed the same way the header is
+    cut, so a name of spaces is the empty name: an empty entry, written
+    as `""` or as `"   "`, is refused at the load.
+  - It is read when the daemon starts.
+  - See [the token, the Host and the Origin](control-api.md#the-token-the-host-and-the-origin).
+- `gateway_switch_max_per_minute`:
+  - The window counts a **switch attempt that starts, once each**: one
+    operation takes the place — it checks and records under a single
+    lock, before the fence — and the attempt's rounds take no place, so
+    many `Waiting` rounds cost one.
+  - And a round the host answered `Waiting` to hands the place back to
+    the attempt: the give-back is the attempt's, on any round (N-m1).
+  - A place is given back when the host refuses the attempt before it
+    stopped anything — the preflight's 409, a state of the gate, a row
+    the host cannot start, a mode it applies not, a credential the
+    keyring would not give (N-m2), `Served`, the dwell — on its first
+    round or on a later one.
+  - A place is kept when the endpoint moved, a launch that failed after
+    the stop included.
+  - A place the attempt holds while its rounds run counts against the
+    cap like a kept one, and the hint is computed from the oldest entry
+    of either kind (N-m3).
+  - A routed request that would begin a switch beyond the cap is
+    answered 503 `switch_rate_limited` with a `Retry-After` of the
+    whole seconds until the oldest place leaves the window, **rounded
+    up** and at least 1; it starts nothing and fences nothing, and
+    refusals, dwell answers and backoff answers cost no quota.
+  - `0` means no limit.
+  - See [the inference endpoint](control-api.md#the-inference-endpoint).
+- `gateway_switch_deadline_secs`:
+  - The one lifecycle step a quiet, fenced endpoint asks of the daemon
+    — the credential read, the memory preflight, the stop of the
+    running model and the start of the new one.
+  - Measured from the moment the call is handed to the gateway's
+    blocking thread, so a call that waits there for a free thread waits
+    **inside** the deadline.
+  - It is not a clock over the request's own queueing, and it starts no
+    earlier than the call.
+  - Past it the requests that wait on that switch — the one that
+    triggered it and every request that joined its attempt — are
+    answered 503 `model_switching` with `Retry-After: 30`, and a
+    `gateway_switch_failed` event names the deadline's seconds.
+  - **The fence is not handed back**: the call owns it, the attempt's
+    registry entry, the switch window's place and the settlement, so
+    the endpoint stays closed under a step that is stopping the model
+    it serves, no second host call starts at the same target, and a
+    later request for that target joins the answered attempt.
+  - The call's own return settles the fence exactly as it always did:
+    committed for a switch that landed, handed back for one that did
+    not, after the host returned.
+  - This is not the drain bound — the 60 s that ends a switch whose
+    port will not go quiet, and the rounds of a host that answers
+    `Waiting` — and it does not move the `Retry-After` of any answer.
+  - `0` is refused at the load: a switch asked of the host is never
+    instantaneous.
+  - It is read when the daemon starts.
+  - See [the inference endpoint](control-api.md#the-inference-endpoint).
+- `load_last_model`:
+  - The load runs as a job of its own: the daemon answers `/status`
+    while it is under way (a locked keyring or a slow pre-start hook
+    can take longer than the ten seconds the desktop shell waits for a
+    first answer).
+  - It loads that model only: with no model remembered, or one the
+    catalog no longer has, the daemon stays idle (it never falls back
+    to `default_model` here).
+  - It does not load a model you unloaded on purpose (`POST /unload`
+    leaves a mark beside the last-model file, and the start of any
+    model takes it away), so a model you took off the card for a game
+    does not come back at the next login or restart.
+  - A daemon without `--idle` loads its initial model anyway, and
+    `ib start` still loads the remembered model.
+  - The model takes the GPU memory at once.
+  - The desktop window writes it as "Load the last model at once".
+- `performance_hold`:
+  - The daemon asks the PC's power-profiles service (Linux, D-Bus) to
+    hold the performance profile around a model's start and run.
+  - `"best_effort"` starts the model without the hold when the PC
+    cannot give it (no system bus, no power-profiles daemon, a service
+    that does not answer or a conflicting hold of another program) and
+    says so once.
+  - An event of the kind `host_performance_lost` at the severity
+    `warn`, in plain words, with what the system said in the daemon
+    log.
+  - The next start tries the hold again.
+  - `"required"` refuses the start instead, with the reply "The model
+    was not started: the catalog requires this PC to switch to its
+    performance power profile, and it would not."; the model that runs
+    keeps running.
+  - `ib launch` and `ib performance-run` read it the same way, except
+    that `ib performance-run` always requires its hold.
+  - It is read when the daemon starts.
+
 ### Pre-start hooks
 
 `[[settings.pre_start_hooks]]` entries ask another local program that holds the
 GPU (a voice assistant, say) to let go before a primary model starts. Before the
-running model is stopped, the daemon sends each hook that applies one `POST` with
-the JSON body `{"requested_model": ..., "generation": ..., "reason": ...}`, in
-catalog order. `requested_model` is the key of the model about to start,
-`generation` is the number the new launch gets (`transition.generation`), and
-`reason` is `start`, `switch`, `restart`, `mode`, `resume`, `fallback` or
-`recover`, or the name of the lifecycle event for any start path not listed. The call is best effort: a refused connection means the program is
-not running, and a timeout, a transport error or a status outside 2xx is recorded
-in the event log and the start goes on. Approval sidecars do not run hooks. Only
-plain `http://` URLs to the loopback host are accepted, so a catalog cannot make
-the daemon call another machine.
+running model is stopped, the daemon sends each hook that applies one `POST`
+with the JSON body `{"requested_model": ..., "generation": ..., "reason": ...}`,
+in catalog order. The body's fields:
+
+- `requested_model` is the key of the model about to start.
+- `generation` is the number the new launch gets (`transition.generation`).
+- `reason` is `start`, `switch`, `restart`, `mode`, `resume`, `fallback` or
+  `recover`, or the name of the lifecycle event for any start path not listed.
+
+The call is best effort: a refused connection means the program is not running,
+and a timeout, a transport error or a status outside 2xx is recorded in the
+event log and the start goes on. Approval sidecars do not run hooks. Only plain
+`http://` URLs to the loopback host are accepted, so a catalog cannot make the
+daemon call another machine.
 
 ```toml
 [[settings.pre_start_hooks]]
@@ -822,15 +1306,19 @@ A role is a name for a job that maps to one model and, if wanted, one runtime mo
 name — and routes the request to the model the role names. The role's mode rides that switch: the
 port asks the daemon to start the model **in** that mode, and a request naming a role whose mode the
 model cannot apply is refused (409 `mode_not_applied`, see
-[the model a request names](control-api.md#the-model-a-request-names)). The names are the `roles` of
-the control socket's `GET /models` document and the `roles` of the gateway's public rows. The name
-uses the characters of a model key (ASCII letters, digits, `.`, `_` and `-`). Roles are checked on
-the catalog they end up in, after the user catalog is layered, so a role of one file may name a
-model of the other. A role of the user catalog replaces the catalog's of the same name as a whole:
-the model and the mode come from one file, never one from each. The **pair** a role states is the
-identity of what the port serves: the mode rides the switch into the launch, the published view,
-the hibernation target and the wake of a model that slept in it, and the dwell of a freshly ready
-model holds a mode change of it as it holds a switch away from it.
+[the model a request names](control-api.md#the-model-a-request-names)).
+
+The names are the `roles` of the control socket's `GET /models` document and the `roles` of the
+gateway's public rows. The name uses the characters of a model key (ASCII letters, digits, `.`, `_`
+and `-`).
+
+Roles are checked on the catalog they end up in, after the user catalog is layered, so a role of one
+file may name a model of the other. A role of the user catalog replaces the catalog's of the same
+name as a whole: the model and the mode come from one file, never one from each.
+
+The **pair** a role states is the identity of what the port serves: the mode rides the switch into
+the launch, the published view, the hibernation target and the wake of a model that slept in it,
+and the dwell of a freshly ready model holds a mode change of it as it holds a switch away from it.
 
 The desktop app sets and clears a role of this table in the [user catalog](#user-catalog) and never
 in the shared one. The write is refused before anything is published when the model is not a row of
@@ -843,18 +1331,55 @@ answers with the other roles of the model and their modes.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `model` | string | yes | none | The `key` of a model of the catalog (an alias does not count). A missing model is refused naming the role and the model. The role's own name is a name a client sends in a request's `model`, so it must belong to one model: a role named like another model's key, alias or `served_model_id` is refused naming both, and a role named like **any name of its own model** — its key, one of its aliases, the served model id of its entry — is refused naming the role: the port resolves the model's own names to the row and reads no role there, so the role's mode would be dropped without a word. A role of a model asks that model by its key, never by an alias or a served id. |
-| `mode` | string | no | none | A runtime mode of that model (`thinking`, `instruct`, ...), checked the way `POST /mode` checks it: its backend applies modes by restarting and its `runtime_mode_profile` table has the name. In this build that is a llama.cpp model with a profile; a mode on a vLLM, NInfer or FreeToken model is refused at the load. A mode of a role is no per-request field of the backend: **the gateway applies a role's mode as the mode of its launch** (R-7). The launch that serves the request is started with that mode's arguments, and it is the *pair* — the model and the mode the role states — that is the identity of what the port serves: the published view says which mode the running launch is in, the hibernation target remembers the pair, and the wake of a model that slept in a mode comes back in it. So a request naming the plain key of the model that runs is served by the mode that runs (no restart for a name that asks nothing), a request naming that key when the model does not run is the switch of its **default** mode, and a request naming a role whose mode the running launch is not in is the switch of that model into that mode. The mode rides the switch through the same fence, drain and dwell as any other switch, and the same backoff, keyed by endpoint and model and not by the pair: a failed switch of one mode refuses that model for its window, in its other modes and by its plain key. A role whose mode the row's table has no name for answers 409 `mode_not_applied`, and nothing is stopped for it. The pair is stored as the mode **word** the role states, not as the profile's label: a mode set by `ib mode` under the label's other spelling is relaunched once into the word the role asks, and `/runtime` then reports the word. Refused naming the role, the model and the mode, and the user catalog when it caused it. |
+| `model` | string | yes | none | The `key` of a model of the catalog (an alias does not count). Detail below |
+| `mode` | string | no | none | A runtime mode of that model (`thinking`, `instruct`, ...), checked the way `POST /mode` checks it: its backend applies modes by restarting and its `runtime_mode_profile` table has the name. Detail below |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `model`:
+  - A missing model is refused naming the role and the model.
+  - The role's own name is a name a client sends in a request's `model`, so it must belong to one
+    model. A role named like another model's key, alias or `served_model_id` is refused naming both.
+  - A role named like **any name of its own model** — its key, one of its aliases, the served model
+    id of its entry — is refused naming the role: the port resolves the model's own names to the
+    row and reads no role there, so the role's mode would be dropped without a word.
+  - A role of a model asks that model by its key, never by an alias or a served id.
+- `mode`:
+  - In this build that is a llama.cpp model with a profile; a mode on a vLLM, NInfer or FreeToken
+    model is refused at the load.
+  - A mode of a role is no per-request field of the backend: **the gateway applies a role's mode as
+    the mode of its launch** (R-7). The launch that serves the request is started with that mode's
+    arguments, and it is the *pair* — the model and the mode the role states — that is the identity
+    of what the port serves. The published view says which mode the running launch is in, the
+    hibernation target remembers the pair, and the wake of a model that slept in a mode comes back
+    in it.
+  - So a request naming the plain key of the model that runs is served by the mode that runs (no
+    restart for a name that asks nothing). A request naming that key when the model does not run is
+    the switch of its **default** mode. A request naming a role whose mode the running launch is
+    not in is the switch of that model into that mode.
+  - The mode rides the switch through the same fence, drain and dwell as any other switch, and the
+    same backoff, keyed by endpoint and model and not by the pair: a failed switch of one mode
+    refuses that model for its window, in its other modes and by its plain key.
+  - A role whose mode the row's table has no name for answers 409 `mode_not_applied`, and nothing
+    is stopped for it.
+  - The pair is stored as the mode **word** the role states, not as the profile's label: a mode set
+    by `ib mode` under the label's other spelling is relaunched once into the word the role asks,
+    and `/runtime` then reports the word.
+  - Refused naming the role, the model and the mode, and the user catalog when it caused it.
 
 ### `[runtime_mode_profiles.<name>]`
 
 A runtime mode profile this catalog declares **as data**: the table of mode rows `ib mode` builds a
 launch from, for every row whose `runtime_mode_profile` names `<name>`. A profile is data, not a
 name this build knows: a catalog that needs its own table of modes writes one here and loads it,
-and a private name stays out of the product. The three built-in profiles (`qwen`, `qwen38`,
+and a private name stays out of the product.
+
+The three built-in profiles (`qwen`, `qwen38`,
 `qwen40b`) are this build's tables and need no entry; a table of one of those names, in any ASCII
 case (`Qwen38`, `QWEN`), is refused at the load, so nothing overrides a built-in quietly and no name
-is one letter away from a built-in. The name follows the rules of every catalog name (ASCII
+is one letter away from a built-in.
+
+The name follows the rules of every catalog name (ASCII
 letters, digits, `.`, `_` and `-`, at most 96 bytes, not made of dots only), and it is the first
 part of the `sampling.preset` names of its rows: `card-deep`. A name with a dot is quoted in the
 table headers, as TOML requires: `[runtime_mode_profiles."card.v2"]` and
@@ -888,19 +1413,26 @@ One mode of a profile, with exactly the fields of a row of the built-in tables a
 rules. The sampler values are **the text the server receives**, so they are written as text and keep
 their spelling (`"0.80"` stays `0.80`, as in [`[models.profile]`](#modelsprofile)); a TOML float is
 refused, because the parsed number no longer remembers how the file wrote it, and a whole number is
-read as its digits. Every field is checked when the catalog loads, and the refusal names the profile
+read as its digits.
+
+Every field is checked when the catalog loads, and the refusal names the profile
 and the mode it is about. What a row does not state stays this build's, exactly as it is for a
-built-in row: the other sampler options of the mode's launch (`top_k` 20, `min_p` 0.0,
-`repeat_penalty` 1.0, `frequency_penalty` 0.0, `dry_multiplier` 0.0, `mirostat` 0), the reasoning
-budget that a row with a fixed history ends with (4096 and its closing message when `reasoning` is
-`on`, `--reasoning-budget 0` when it is `off`), and the arguments the mode writes at all
-(`--reasoning`, the history flag, `--chat-template-kwargs`, the samplers, the budget). A mode of a
+built-in row:
+
+- the other sampler options of the mode's launch (`top_k` 20, `min_p` 0.0, `repeat_penalty` 1.0,
+  `frequency_penalty` 0.0, `dry_multiplier` 0.0, `mirostat` 0);
+- the reasoning budget that a row with a fixed history ends with (4096 and its closing message when
+  `reasoning` is `on`, `--reasoning-budget 0` when it is `off`);
+- the arguments the mode writes at all (`--reasoning`, the history flag, `--chat-template-kwargs`,
+  the samplers, the budget).
+
+A mode of a
 data profile launches them in that order, and builds them the way a built-in row does.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `name` | string | yes | none | The mode a request uses: `fast`, `coding`, `thinking`, `deep` or `instruct`. `manual` is no name of a table: it takes parameters of the request, not a row. One row per mode of a profile: a mode named twice is refused. |
-| `label` | string | no | `name` | The name the launch **reports**, in the same words: one spelling of a mode that reports another (`instruct` of the built-in `qwen38` table reports `fast`). It is how a launch that `ib mode` started is known: `/runtime` reports it, and a role that asks that word is answered by that launch without a restart. So it is a name of the mode, not free text, and it is either the row's own name or the name of **another row of the same profile that launches exactly what this one does** (the same `reasoning`, `effort`, `temperature`, `top_p`, `presence_penalty` and `history`). Any other label would report a mode the launch does not run, and is refused at the load, naming the profile, the row and the label. A role's mode is not the label: it is the word the role states, see [`[roles.<name>]`](#rolesname). |
+| `label` | string | no | `name` | The name the launch **reports**, in the same words: one spelling of a mode that reports another (`instruct` of the built-in `qwen38` table reports `fast`). Detail below |
 | `reasoning` | string | yes | none | `on` or `off`: the row's `--reasoning` value. |
 | `effort` | string | no | none | The reasoning effort the chat template's kwargs carry: `low`, `medium` or `xhigh`. Left out, the kwargs state no effort, as in a table whose rows do not set one. |
 | `temperature` | decimal text | yes | none | Sampling temperature (`--temp`), as the server is handed it. |
@@ -908,24 +1440,37 @@ data profile launches them in that order, and builds them the way a built-in row
 | `presence_penalty` | decimal text | yes | none | Presence penalty (`--presence-penalty`). |
 | `history` | string | yes | none | What the row does with the thinking of the earlier turns: `keep`, `drop`, or `request`. `request` leaves the choice to the request, which keeps the history when it says nothing — the rule of the built-in `qwen38` table's rows. A row that fixes its own history closes the launch with a reasoning budget, and takes no history flag; a row that asks the request writes the flag beside the key, as the built-in tables do. |
 
+Detail of the longer `Meaning` cells, one per row:
+
+- `label`:
+  - It is how a launch that `ib mode` started is known: `/runtime` reports it, and a role that asks
+    that word is answered by that launch without a restart.
+  - So it is a name of the mode, not free text, and it is either the row's own name or the name of
+    **another row of the same profile that launches exactly what this one does** (the same
+    `reasoning`, `effort`, `temperature`, `top_p`, `presence_penalty` and `history`).
+  - Any other label would report a mode the launch does not run, and is refused at the load, naming
+    the profile, the row and the label.
+  - A role's mode is not the label: it is the word the role states, see
+    [`[roles.<name>]`](#rolesname).
+
 ### `[[models]]`
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `key` | string | yes | none | Stable identifier. Not empty, unique, and what scripts should use. |
 | `display_name` | string | no | `key` | Name shown to people. |
-| `file` | path | yes | none | The model artifact, relative to `model_dir`: a GGUF file, or the directory a backend loads. Its size on disk is what the daemon publishes as the row's `artifact_bytes` — for **every** engine whose artifact is local, not only for the two whose weights stand on the card — and the same read gives the fit its weight figures: for a GGUF, the bytes of its tensors split into the dense part and the routed experts the Strata engines place apart. A split GGUF (`name-00001-of-00004.gguf`) is weighed and read in every shard; a file that is not there, and a part of a split that is missing, publish `null`. |
+| `file` | path | yes | none | The model artifact, relative to `model_dir`: a GGUF file, or the directory a backend loads. Detail below |
 | `model_ref` | string | no | none | A backend-fetched model reference (vLLM) that stands in for local weights; it also resolves as a name for the model. A reference that is not a local path leaves the row with no artifact of its own: `artifact_bytes` is `null`, and vLLM's fit verdict is `unknown` — the daemon has no weight figure to place inside the share of the card the row asked for, and guesses none. |
-| `mmproj` | path | no | none | Multimodal projector file, relative to `model_dir`. llama.cpp gets `--mmproj`; a Strata model with vision needs it; an Edge0 row names its reader file with it (see [Edge0 models](#edge0-models)). The memory estimate counts the file's size on the card for a launch that loads it there (the default), not for one that says `--no-mmproj-offload` or turns the typed `vision.projector` off, and a launch that loads a projector whose file is not there leaves the estimate, the preflight and the row's verdict **unknown**: never a projector counted as zero. A raw `--mmproj` with a relative path is unknown too: the engine resolves it against its own working directory, which the daemon does not know (the row's `mmproj` is joined under `model_dir` and is always weighed). The window's "Understand images" switch writes this key (a raw `--mmproj` moves into it) and finds or fetches the file; see [Images on a model row](operation.md#images-on-a-model-row). |
-| `alias` | string | yes | none | Comma-separated lookup names; `/switch` and the commands accept any of them. An alias must not equal another model's key, alias or a role name, and must not equal a `served_model_id` the row does **not** carry: a collision is refused at load naming both models. The one exception: an alias equal to a `served_model_id` **several rows share** is allowed when the aliasing row itself carries it — at most one row may do it, a second is the collision that names both — and the alias names the family's **preferred member**: a resolve that must name one model resolves it to that member, and a request naming the id while a stranger runs switches to it. The public inference port reads a name in the same order the catalog does — key, alias, served id — so a name of one row is never the name of another. What the server reports under it depends on the adapter; see [Adapter differences](#adapter-differences). |
-| `served_model_id` | string | no | the first alias | The model name NInfer, FreeToken, Strata and PolyStrata report and clients send; llama.cpp and vLLM ignore it. Where it is used, a blank value is refused. Carried by exactly **one** row it names that row; equal to another model's key, alias or role name it is refused at load naming both models. Carried by **several** rows it is a **family name**: the catalog loads, a request of the public port naming it is served by the model that runs when that model is one of the rows sharing the id — no switch, no mode change —, and while a stranger runs it resolves to the family's **preferred member** — the row of the family that aliases the id, when there is one — in place of the catalog's default, and to the default when it shares the id and no row aliases it, and is a 404 `model_not_found` beside the list when it does not; a resolve that must name one model (`ib switch <name>`, the control socket's, the doctor's selector) answers it with the preferred member when there is one, and refuses it naming the id and the number of rows when there is not; and `ib doctor` prints one `note:` line per shared served id with the count of rows, naming the preferred member when there is one, a note and never a refusal. See [Adapter differences](#adapter-differences) and [the model a request names](control-api.md#the-model-a-request-names). |
+| `mmproj` | path | no | none | Multimodal projector file, relative to `model_dir`. Detail below |
+| `alias` | string | yes | none | Comma-separated lookup names; `/switch` and the commands accept any of them. Detail below |
+| `served_model_id` | string | no | the first alias | The model name NInfer, FreeToken, Strata and PolyStrata report and clients send; llama.cpp and vLLM ignore it. Detail below |
 | `purpose` | string | yes | none | Free text; what the model is for. |
 | `context` | integer | no | none | Context length in tokens. The context probe's apply writes its recommendation here. Required in a file without `schema`. In a schema 2 file a row states either this or `context_per_slot` in its [profile](#modelsprofile), never both, and a row with neither is refused. Whether a request, a preset or the row's `args` can override it, and whether 0 is refused at launch, depends on the adapter; see [Adapter differences](#adapter-differences). |
 | `quant` | string | yes | none | Free text; the quantization (`Q4_K_M`, `backend-defined`). Shown, not interpreted. A row that the desktop app registers from a GGUF file (a chosen file, a finished download) gets the name its header states (`general.file_type`: `17` is `Q5_K_M`) unless the registration states one; a file whose header states none this build knows, and a file that is not a GGUF, leave the default `unspecified`. |
 | `kv` | string | yes | none | KV-cache type label, such as `K=q8_0,V=q8_0` or `backend-default`. The context probe reads the `K=` and `V=` types from it for its memory estimate. The label is **not** what the launch caches at: the VRAM estimate, the OOM preflight and the fit of the row read the cache types of the launch itself (the profile's `kv`, or `-ctk` and `-ctv` in its arguments), and a row whose label and launch disagree is estimated by its launch. |
 | `backend` | string | yes | none | Display label. It also selects the adapter when `backend_kind` is absent: a label containing `vllm` selects vLLM, any other label llama.cpp. |
 | `backend_kind` | string | no | from `backend` | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0` or `basalt`. Set it on every row. |
-| `backend_runtime` | string | no | the adapter's name | ID of the `[backends.<id>]` entry to run on. Its `kind` must equal `backend_kind`. The desktop app's engine choice moves a row onto a registered runtime by writing this key and `backend_kind` for that one row (`ProductAction::SetModelEngine`, refused for a runtime that cannot read the row's file, whose program is gone, or of a row the user catalog redefines); `ProductAction::MoveModels` writes the same two keys for every row that runs on one runtime, in one edit (see [Moving every model of an engine](operation.md#moving-every-model-of-an-engine)). |
+| `backend_runtime` | string | no | the adapter's name | ID of the `[backends.<id>]` entry to run on. Its `kind` must equal `backend_kind`. Detail below |
 | `hint` | string | yes | none | Free text; a short note for people choosing a model. May be empty. |
 | `traits` | string list | no | empty | Routing metadata: free-form tags (`high-throughput`) in the token form below. |
 | `capabilities` | string list | no | empty | Routing metadata: what the model can do (`coding`, `scouting`, `reasoning`, `vision`). `reasoning` says the model thinks before it answers: a row registered from a file takes the word from the file's own chat template (`product::registered_reasoning`), and a file that says nothing adds none. |
@@ -938,12 +1483,73 @@ data profile launches them in that order, and builds them the way a built-in row
 | `env` | string list | no | empty | Environment for the backend process, as `KEY=VALUE`; see [`env` and credentials](#env-and-credentials). |
 | `prompt_cache` | boolean | no | inherits `[settings].prompt_cache` | `false` keeps this model out of the prompt cache. |
 | `readiness_timeout_ms` | integer, at least 1 | no | `[settings].readiness_timeout_ms`, else by backend | Ready deadline of this model. |
-| `runtime_mode_profile` | string | no | none | The **name** of a runtime mode profile: `qwen`, `qwen38` or `qwen40b` — this build's tables — or the name of a profile the catalog declares as data in [`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname). Enables `ib mode` for a llama.cpp model and selects the argument tables that command applies. A name neither answers is refused at the load, listing the names the catalog has; the name is published in the model row of `GET /models`, and the sampling preset `<profile>-<mode>` of a profile the row names is one of the row's presets. |
+| `runtime_mode_profile` | string | no | none | The **name** of a runtime mode profile: `qwen`, `qwen38` or `qwen40b` — this build's tables — or the name of a profile the catalog declares as data in [`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname). Enables `ib mode` for a llama.cpp model and selects the argument tables that command applies. Detail below |
 | `args` | string list | yes | none | Backend arguments for this model (in a schema 2 row, written above the row's `[models.profile]` table), added after the adapter's own and before the preset's (vLLM does not pass the preset's). The adapter owns some options and refuses or drops them here; see [Adapter differences](#adapter-differences). `${model_dir}` and `${config_dir}` expand; other `${...}` text stays as written. May be empty. |
 | `llama_cpp_dir` | path | no | none | Legacy; see [Legacy keys](#legacy-keys). |
 | `profile` | table | no | none | Schema 2 only: the typed knobs of the row; see [`[models.profile]`](#modelsprofile). A file without `schema` refuses it. Put it after the row's own keys (`args` included): a key written below the header belongs to the profile, and the error for such a key says where row keys go. |
 | `source` | table | no | none | [`[models.source]`](#modelssource): where the row's file came from, recorded by a download and kept when the row becomes a card. |
 | `archive` | table | no | none | [`[models.archive]`](#modelsarchive): the row is an **archived card** — its model data was deleted and its knobs stayed. Its presence **is** the state. |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `file`:
+  - Its size on disk is what the daemon publishes as the row's `artifact_bytes` — for **every**
+    engine whose artifact is local, not only for the two whose weights stand on the card — and the
+    same read gives the fit its weight figures. For a GGUF, the bytes of its tensors split into the
+    dense part and the routed experts the Strata engines place apart.
+  - A split GGUF (`name-00001-of-00004.gguf`) is weighed and read in every shard; a file that is not
+    there, and a part of a split that is missing, publish `null`.
+- `mmproj`:
+  - llama.cpp gets `--mmproj`; a Strata model with vision needs it; an Edge0 row names its reader
+    file with it (see [Edge0 models](#edge0-models)).
+  - The memory estimate counts the file's size on the card for a launch that loads it there (the
+    default), not for one that says `--no-mmproj-offload` or turns the typed `vision.projector` off,
+    and a launch that loads a projector whose file is not there leaves the estimate, the preflight
+    and the row's verdict **unknown**: never a projector counted as zero.
+  - A raw `--mmproj` with a relative path is unknown too: the engine resolves it against its own
+    working directory, which the daemon does not know (the row's `mmproj` is joined under
+    `model_dir` and is always weighed).
+  - The window's "Understand images" switch writes this key (a raw `--mmproj` moves into it) and
+    finds or fetches the file; see [Images on a model row](operation.md#images-on-a-model-row).
+- `alias`:
+  - An alias must not equal another model's key, alias or a role name, and must not equal a
+    `served_model_id` the row does **not** carry: a collision is refused at load naming both models.
+  - The one exception: an alias equal to a `served_model_id` **several rows share** is allowed when
+    the aliasing row itself carries it — at most one row may do it, a second is the collision that
+    names both — and the alias names the family's **preferred member**. A resolve that must name one
+    model resolves it to that member, and a request naming the id while a stranger runs switches to
+    it.
+  - The public inference port reads a name in the same order the catalog does — key, alias, served
+    id — so a name of one row is never the name of another.
+  - What the server reports under it depends on the adapter; see
+    [Adapter differences](#adapter-differences).
+- `served_model_id`:
+  - Where it is used, a blank value is refused.
+  - Carried by exactly **one** row it names that row; equal to another model's key, alias or role
+    name it is refused at load naming both models.
+  - Carried by **several** rows it is a **family name**: the catalog loads. A request of the public
+    port naming it is served by the model that runs when that model is one of the rows sharing the
+    id — no switch, no mode change —. And while a stranger runs it resolves to the family's
+    **preferred member** — the row of the family that aliases the id, when there is one — in place
+    of the catalog's default, and to the default when it shares the id and no row aliases it, and is
+    a 404 `model_not_found` beside the list when it does not.
+  - A resolve that must name one model (`ib switch <name>`, the control socket's, the doctor's
+    selector) answers it with the preferred member when there is one, and refuses it naming the id
+    and the number of rows when there is not.
+  - And `ib doctor` prints one `note:` line per shared served id with the count of rows, naming the
+    preferred member when there is one, a note and never a refusal.
+  - See [Adapter differences](#adapter-differences) and
+    [the model a request names](control-api.md#the-model-a-request-names).
+- `backend_runtime`:
+  - The desktop app's engine choice moves a row onto a registered runtime by writing this key and
+    `backend_kind` for that one row (`ProductAction::SetModelEngine`, refused for a runtime that
+    cannot read the row's file, whose program is gone, or of a row the user catalog redefines).
+  - `ProductAction::MoveModels` writes the same two keys for every row that runs on one runtime, in
+    one edit (see [Moving every model of an engine](operation.md#moving-every-model-of-an-engine)).
+- `runtime_mode_profile`:
+  - A name neither answers is refused at the load, listing the names the catalog has; the name is
+    published in the model row of `GET /models`, and the sampling preset `<profile>-<mode>` of a
+    profile the row names is one of the row's presets.
 
 The routing keys (`traits`, `capabilities`, `routing_status`, `preferred_roles`,
 `task_horizons`, `architecture`, `active_parameters_b`, `speed_tier`) are
@@ -1002,15 +1608,19 @@ them.
 The typed knobs of one model, in a file that starts with `schema = 2`. Every key is optional: a
 knob left out is the adapter's default and is never written into the launch command. A knob that
 can be switched off has an explicit `off` value (`speculative = { mode = "off" }`, `vision = {
-projector = "off" }`, `reasoning = { budget = 0 }`), which differs from leaving it out. Where the
-backend takes free text (llama.cpp and vLLM do), a value the typed words do not name is carried as
-it was written and passed on unchecked; a closed knob (`slot_policy`, `kv_pool`,
+projector = "off" }`, `reasoning = { budget = 0 }`), which differs from leaving it out.
+
+Where the backend takes free text (llama.cpp and vLLM do), a value the typed words do not name is
+carried as it was written and passed on unchecked. A closed knob (`slot_policy`, `kv_pool`,
 `placement.mode`, `placement.moe_experts_in_ram`, `rope.scaling`, `vision.projector`) refuses
-anything else, and so does a count outside its range, with an error that names the key. A count has
-one spelling, the number: `gpu_layers = "99"` is refused, `gpu_layers = 99` is the knob. A decimal
-number is text that keeps its spelling, so `temperature = "0.80"` stays `0.80`; a TOML float (`0.80` without quotes) is refused because the
-parser would lose the trailing zero, and a whole number is read as its digits. An unknown key is
-refused in this table and in every table below it.
+anything else, and so does a count outside its range, with an error that names the key. A count
+has one spelling, the number: `gpu_layers = "99"` is refused, `gpu_layers = 99` is the knob.
+
+A decimal number is text that keeps its spelling, so `temperature = "0.80"` stays `0.80`. A TOML
+float (`0.80` without quotes) is refused because the parser would lose the trailing zero, and a
+whole number is read as its digits.
+
+An unknown key is refused in this table and in every table below it.
 
 A schema 2 row keeps every key a v1 row has: `backend` is the display label, `backend_kind` and
 `backend_runtime` pick the adapter and its runtime, `args` stay the raw tail, `mmproj` is the
@@ -1019,7 +1629,7 @@ to them.
 
 `context_per_slot` replaces `context` in a profile row, and the catalog works out the `context` a
 v1 row would have stated: with `split_evenly` it is `context_per_slot` times `slots` (76800 times
-8 is 614400, the `-c` of llama.cpp, which divides it back); with `shared_pool` and `replicated` it
+8 is 614400, the `-c` of llama.cpp, which divides it back). With `shared_pool` and `replicated` it
 is `context_per_slot` itself, the per-request ceiling of a shared pool or the context of each
 replica. A row without `slot_policy` takes its backend's: `split_evenly` for llama.cpp,
 `shared_pool` for NInfer, and the per-slot figure for the backends that do not divide the context. A row that
@@ -1031,33 +1641,50 @@ and everything that reads a model's `context`, is unchanged.
 **The context probe writes the same way.** Applying a probe's recommendation (a total, in tokens;
 `POST /context-probe/apply`, see [the control API](control-api.md#optional-controls)) writes it
 into the row's `context` when the row has that key, in a catalog with or without `schema`, and a
-row without `context` is not converted. A schema 2 row that states `context_per_slot` instead gets
-`context_per_slot` set: the total divided by `slots` and **rounded down** where the policy splits
-the context (so the context the row loads, per-slot times slots, is never above the measured
-total, and below it by less than `slots`), the total itself under `shared_pool` and `replicated`.
-Only that number changes; comments, spacing and line endings of the file stay as they were.
-The apply is refused, naming the model, for a total above 4294967295, a total below the slot
-count, `slots = 0`, a `context` or `context_per_slot` that is not a whole number, and a row that
-has neither; and a `profile` in a file without `schema` is answered with "run `ib migrate`".
+row without `context` is not converted.
+
+A schema 2 row that states `context_per_slot` instead gets `context_per_slot` set: the total
+divided by `slots` and **rounded down** where the policy splits the context (so the context the
+row loads, per-slot times slots, is never above the measured total, and below it by less than
+`slots`), the total itself under `shared_pool` and `replicated`.
+
+Only that number changes; comments, spacing and line endings of the file stay as they were. The
+apply is refused, naming the model, for a total above 4294967295, a total below the slot count,
+`slots = 0`, a `context` or `context_per_slot` that is not a whole number, and a row that has
+neither; and a `profile` in a file without `schema` is answered with "run `ib migrate`".
 
 **What a launch gets from the profile.** llama.cpp writes the typed knobs as options of its own,
-after the context and before the row's `args`, each with the first spelling of its flag (`slots` is
-`-np`, `slot_policy = "shared_pool"` is `--kv-unified`, `kv` is `-ctk` and `-ctv`,
-`sampling.temperature` is `--temp`, `speculative.mode = "mtp"` is `--spec-type draft-mtp`), so a
-row does not repeat them in `args`. A row without `slots` writes no `-np`: the server runs its own
-count, as a v1 row without `-np` does. An option that the profile and `args` both state is in the
-command twice, and the one in `args` comes later. NInfer, FreeToken and vLLM do the same for the
-knobs they have an option for: the slots (`--max-concurrency`, `--max-running-requests`,
-`--max-num-seqs`), the context (their own `--max-context`, `--max-seq-len-override` and
-`--max-model-len`, from `context_per_slot`), `kv_pool` (legacy NInfer's `--kv-capacity`, which defaults to the
-ceiling; the current Linux build uses `auto` or an explicit byte budget in `--context-capacity`
-and refuses a numeric token pool), the KV type (`kv`, one type
-for both sides), `prefill_chunk`, `max_output_tokens`, and for NInfer speculative mode and depth,
-`reasoning` (`preserve` is NInfer's `--preserve-thinking` when `true`; vLLM's `reasoning.mode` is
-`--default-chat-template-kwargs '{"enable_thinking": true}'` or `false` for `on` and `off`, the
-keyword the chat templates of the Qwen3 family read, and `auto` writes nothing; FreeToken's `ft
-serve` has no option for the thinking, so it has no reasoning field) and `sampling`. A
-`sampling.preset` is expanded first, into the sampling fields that the engine has an option for
+after the context and before the row's `args`, each with the first spelling of its flag:
+
+- `slots` is `-np`;
+- `slot_policy = "shared_pool"` is `--kv-unified`;
+- `kv` is `-ctk` and `-ctv`;
+- `sampling.temperature` is `--temp`;
+- `speculative.mode = "mtp"` is `--spec-type draft-mtp`.
+
+So a row does not repeat them in `args`. A row without `slots` writes no `-np`: the server runs
+its own count, as a v1 row without `-np` does. An option that the profile and `args` both state
+is in the command twice, and the one in `args` comes later.
+
+NInfer, FreeToken and vLLM do the same for the knobs they have an option for:
+
+- the slots (`--max-concurrency`, `--max-running-requests`, `--max-num-seqs`);
+- the context (their own `--max-context`, `--max-seq-len-override` and `--max-model-len`, from
+  `context_per_slot`);
+- `kv_pool` (legacy NInfer's `--kv-capacity`, which defaults to the ceiling; the current Linux
+  build uses `auto` or an explicit byte budget in `--context-capacity` and refuses a numeric
+  token pool);
+- the KV type (`kv`, one type for both sides);
+- `prefill_chunk`;
+- `max_output_tokens`;
+- and for NInfer speculative mode and depth, `reasoning` and `sampling`; on `reasoning`:
+  - `preserve` is NInfer's `--preserve-thinking` when `true`;
+  - vLLM's `reasoning.mode` is `--default-chat-template-kwargs '{"enable_thinking": true}'` or
+    `false` for `on` and `off`, the keyword the chat templates of the Qwen3 family read, and
+    `auto` writes nothing;
+  - FreeToken's `ft serve` has no option for the thinking, so it has no reasoning field.
+
+A `sampling.preset` is expanded first, into the sampling fields that the engine has an option for
 and the profile does not state, and written as those options in their place. Strata and
 PolyStrata write the typed knobs they have an option for, as the first options of the policy and
 before the row's `args`:
@@ -1072,35 +1699,38 @@ before the row's `args`:
   PolyStrata's `--draft-model`.
 - `context_per_slot` is the memory of one request, and so the context of the row: both engines
   write it as `--max-context` themselves (the option stays refused in every source), and every
-  request of a batch gets all of it. It is the figure the window's Memory slider moves. A figure
-  past the 262144 positions the Strata model was trained on needs `rope` next to it
-  (`rope.scaling = "yarn"`, `rope.scale` and `rope.original_context = 262144`, which are
-  `--rope-scaling yarn`, `--rope-scale` and `--yarn-orig-ctx 262144`); without them the engine
-  runs the longer context unscaled. A row that states `yarn` and no `rope.original_context` starts
-  from the original context the file's header states (`<arch>.rope.scaling.original_context_length`),
-  else from the 262144 Strata compiles in, not from the file's context length as llama.cpp does. The
-  Memory slider writes them itself, for a model of
-  [the context table](#the-context-table) only, and takes them out again when it goes back to the
-  length the model's file states, from a row whose rope words are the slider's own; for any other
-  model they are written by hand (`ib profile set` takes the three fields), and its slider ends at
-  the ceiling those words give it, else at the file's length.
+  request of a batch gets all of it. It is the figure the window's Memory slider moves.
+  - A figure past the 262144 positions the Strata model was trained on needs `rope` next to it
+    (`rope.scaling = "yarn"`, `rope.scale` and `rope.original_context = 262144`, which are
+    `--rope-scaling yarn`, `--rope-scale` and `--yarn-orig-ctx 262144`). Without them the engine
+    runs the longer context unscaled.
+  - A row that states `yarn` and no `rope.original_context` starts from the original context the
+    file's header states (`<arch>.rope.scaling.original_context_length`), else from the 262144
+    Strata compiles in, not from the file's context length as llama.cpp does.
+  - The Memory slider writes them itself, for a model of [the context
+    table](#the-context-table) only, and takes them out again when it goes back to the length the
+    model's file states, from a row whose rope words are the slider's own. For any other model
+    they are written by hand (`ib profile set` takes the three fields), and its slider ends at
+    the ceiling those words give it, else at the file's length.
 - `reasoning.mode` is the thinking level `--reasoning-effort`, which the server uses for a request
   that names none (an app asks for its own level in each request, and that wins): `off` is the
-  engine's `none`, and `low`, `medium`, `high` and `xhigh` are carried as they are. `on` and `auto`
-  name no level and are refused with the other values the option does not take. Neither engine has
-  a thinking budget (`reasoning.budget`) or the `preserve` switch.
+  engine's `none`, and `low`, `medium`, `high` and `xhigh` are carried as they are.
+  - `on` and `auto` name no level and are refused with the other values the option does not take.
+  - Neither engine has a thinking budget (`reasoning.budget`) or the `preserve` switch.
 - `kv` is Strata's `--kv` (one type for both sides, and `int8` is the type it is qualified with);
   PolyStrata has no KV option. `kv_resident` is Strata's `--kv-resident`.
-- `max_output_tokens` and `kv_resident` follow the memory. The engine refuses a reply length that is
-  not below the memory and a resident window that is not within it, so a row whose memory moves
-  (the window's Memory slider) would be refused at every size below its figures. The profile keeps
-  the figure the row states and the command carries `min(figure, the largest the engine takes for
-  this memory)`: `max_output_tokens = 131072` at a memory of 16384 is `--default-max-tokens 16383`,
-  and `kv_resident = 32768` is `--kv-resident 16384`. A figure the row leaves out is never written:
-  the engine's own default applies. Only a typed figure is lowered. The same option in `args` is
-  judged as written, and a memory below it is refused with the engine's words; move the figure into
-  the profile (`ib profile set KEY max_output_tokens=131072`) and the row holds at every memory. The
-  window shows a lowered figure beside the memory slider, as following the memory.
+- `max_output_tokens` and `kv_resident` follow the memory. The engine refuses a reply length that
+  is not below the memory and a resident window that is not within it, so a row whose memory
+  moves (the window's Memory slider) would be refused at every size below its figures. The
+  profile keeps the figure the row states and the command carries `min(figure, the largest the
+  engine takes for this memory)`: `max_output_tokens = 131072` at a memory of 16384 is
+  `--default-max-tokens 16383`, and `kv_resident = 32768` is `--kv-resident 16384`.
+  - A figure the row leaves out is never written: the engine's own default applies. Only a typed
+    figure is lowered.
+  - The same option in `args` is judged as written, and a memory below it is refused with the
+    engine's words; move the figure into the profile
+    (`ib profile set KEY max_output_tokens=131072`) and the row holds at every memory. The
+    window shows a lowered figure beside the memory slider, as following the memory.
 - `sampling.temperature`, `top_p`, `top_k` (and PolyStrata's `min_p`) are the options of those
   names, `max_output_tokens` is `--default-max-tokens`, `prefill_chunk` is `--prefill` (PolyStrata:
   `--prompt-batch`) and Strata's `rope` is its three rope options (`off` is `none`).
@@ -1112,39 +1742,48 @@ window shows whether the flag is there and sends a person to the Expert view to 
 
 **What is refused when the catalog loads.** A row whose profile cannot launch on its backend is an
 error of the file, naming the model, the backend and the knob, and a reload keeps the catalog it
-had: a knob the backend has no option for (`vision.projector = "auto"`, a table with nothing in it
-and a `kv_pool` equal to `context_per_slot` state nothing; llama.cpp: a `kv_pool` other than
-`context_per_slot`; NInfer, FreeToken and vLLM: `rope`, `placement`, and the
-sampling, reasoning and speculative fields they have no flag for, and `sampling.preset` for vLLM
-and FreeToken; Strata and PolyStrata:
-`placement`, `reasoning.budget` and `reasoning.preserve` (`reasoning.mode` is the effort level
-above), `speculative.mode`, a `kv_pool` other than
-`context_per_slot`, PolyStrata's `kv`, `kv_resident` and `rope`), a `sampling.preset` that is not one of the
-names above or that states a value the backend has no option for and that is not the neutral one
-of its field, a value it has no spelling for (`unlimited` for
-NInfer's or FreeToken's token counts), a pair of KV types for a backend that takes one, and
-`vision.projector = "off"` for a backend with no option that loads a projector, or next to the
-option that does in `args` (`--mmproj` for llama.cpp, `--vision` for Strata and NInfer; a
-`--vision` that a preset or a request adds is that request's word and wins); a typed value outside
-what the option that writes it takes (NInfer's `top_k` is a whole number from 0 to 20, a
-temperature for llama.cpp from 0 to 2, a Strata count of slots from 0 to 8: the error names the
-model, the knob, the value and what the option takes; the arguments in `args` are not judged);
-and a profile that breaks a rule of its backend, such as a quantised V cache (`kv`) next to
-`-fa off` in `args`, which llama.cpp refuses to start with, or NInfer's `speculative.mode = "mtp"`
-without `speculative.depth` (its `--spec` needs `--draft-tokens`). The same combination written
-only in `args` is not refused.
+had:
+
+- a knob the backend has no option for. A `vision.projector = "auto"`, a table with nothing in it
+  and a `kv_pool` equal to `context_per_slot` state nothing:
+  - llama.cpp: a `kv_pool` other than `context_per_slot`;
+  - NInfer, FreeToken and vLLM: `rope`, `placement`, and the sampling, reasoning and speculative
+    fields they have no flag for, and `sampling.preset` for vLLM and FreeToken;
+  - Strata and PolyStrata: `placement`, `reasoning.budget` and `reasoning.preserve`
+    (`reasoning.mode` is the effort level above), `speculative.mode`, a `kv_pool` other than
+    `context_per_slot`, PolyStrata's `kv`, `kv_resident` and `rope`.
+- a `sampling.preset` that is not one of the names above or that states a value the backend has no
+  option for and that is not the neutral one of its field;
+- a value it has no spelling for (`unlimited` for NInfer's or FreeToken's token counts);
+- a pair of KV types for a backend that takes one;
+- and `vision.projector = "off"` for a backend with no option that loads a projector, or next to
+  the option that does in `args` (`--mmproj` for llama.cpp, `--vision` for Strata and NInfer; a
+  `--vision` that a preset or a request adds is that request's word and wins);
+- a typed value outside what the option that writes it takes (NInfer's `top_k` is a whole number
+  from 0 to 20, a temperature for llama.cpp from 0 to 2, a Strata count of slots from 0 to 8: the
+  error names the model, the knob, the value and what the option takes; the arguments in `args`
+  are not judged);
+- and a profile that breaks a rule of its backend, such as a quantised V cache (`kv`) next to
+  `-fa off` in `args`, which llama.cpp refuses to start with, or NInfer's
+  `speculative.mode = "mtp"` without `speculative.depth` (its `--spec` needs `--draft-tokens`).
+
+The same combination written only in `args` is not refused.
 
 **A typed knob ranks where the raw option it replaces ranked.** The profile writes the same
 options as the raw tail, so a raw option for the same setting is still in the command and the
 engine takes the later one; the launch plan names it as a note ("the raw one comes later in the
-command"). The context ceiling is the exception that follows the adapter's rules: for NInfer a
+command").
+
+The context ceiling is the exception that follows the adapter's rules: for NInfer a
 `--max-context` of the request, then the preset's, then the row's own, outranks `context_per_slot`;
 for vLLM a `--max-model-len` of the row or the request outranks a context option of the preset,
-which outranks `context_per_slot`. FreeToken and vLLM read a raw option written as an unambiguous
-abbreviation (`--max-running` for `--max-running-requests`) the way their argument parser does,
-and report an ambiguous one (`--max`) as a note, leaving it as written. NInfer loads a projector
-only with `--vision`: `vision.projector = "auto"` writes no `--vision` (turn it on with `--vision`
-in `args`), and `"off"` says what is so without it and contradicts a `--vision` in `args`.
+which outranks `context_per_slot`.
+
+FreeToken and vLLM read a raw option written as an unambiguous abbreviation
+(`--max-running` for `--max-running-requests`) the way their argument parser does, and report an
+ambiguous one (`--max`) as a note, leaving it as written. NInfer loads a projector only with
+`--vision`: `vision.projector = "auto"` writes no `--vision` (turn it on with `--vision` in
+`args`), and `"off"` says what is so without it and contradicts a `--vision` in `args`.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
@@ -1153,7 +1792,7 @@ in `args`), and `"off"` says what is so without it and contradicts a `--vision` 
 | `slot_policy` | string | no | by backend | How the slots share the context: `split_evenly` (one total, divided), `shared_pool` (one pool, each slot may grow to the ceiling) or `replicated` (every slot gets the whole context, so memory grows with the slots). A policy the backend cannot do is refused. |
 | `kv_pool` | integer or string | no | the ceiling | Tokens of the shared pool, or `"auto"`; nothing else. Unset means `context_per_slot`, never that figure times `slots`. Meant for `shared_pool`. |
 | `placement` | table | no | none | Where weights and experts live; see [`[models.profile.placement]`](#modelsprofileplacement). |
-| `kv` | string or table | no | none | The KV-cache type: one string for K and V together (`"int8"`), or a table `{ k = "q8_0", v = "turbo4" }` with either key left out. The values are the backend's own words; the build decides which exist. These are what the memory estimate sizes the KV cache by, over the dimensions of the model file (its layers, key/value heads and head sizes, where it states them; otherwise 16 KiB a token at f16, the calibration of one measured model): a type is counted by its block as the engine lays it out (q8_0 34 bytes of 32 values, q4_0 18 of 32, the `turbo*` types of a TurboQuant build 34, 50 and 66 of 128, f16 2 of 1), K and V apart, and the words are matched exactly as the engine matches them. **A word the engine's table does not name (`Q8_0`, `auto`, a fork's own type) leaves the cache, and with it the estimate, unknown**; it is never counted as f16. The TurboQuant types pad a head to a multiple of 128, raise the key side to q8_0 at a grouped-query ratio of 6 or more, and cache the edge layers of a `turbo2` value cache at q8_0; these need the model file, so a turbo cache over a file the daemon could not read is unknown. MLA models are not modelled; a hybrid-attention model's cache is sized over the layers its `full_attention_interval` says attend, beside the fixed state per slot that its `ssm.conv_kernel` / `ssm.state_size` / `ssm.group_count` / `ssm.inner_size` state: see [control-api.md](control-api.md#offloading-and-the-vram-estimate-in-the-model-rows). |
+| `kv` | string or table | no | none | The KV-cache type: one string for K and V together (`"int8"`), or a table `{ k = "q8_0", v = "turbo4" }` with either key left out. Detail below |
 | `speculative` | table | no | none | Speculative decoding; see [`[models.profile.speculative]`](#modelsprofilespeculative). |
 | `reasoning` | table | no | none | Whether the model reasons first; see [`[models.profile.reasoning]`](#modelsprofilereasoning). |
 | `sampling` | table | no | none | The server's sampling defaults; see [`[models.profile.sampling]`](#modelsprofilesampling). |
@@ -1162,6 +1801,27 @@ in `args`), and `"off"` says what is so without it and contradicts a `--vision` 
 | `kv_resident` | integer | no | none | Tokens of the KV cache kept in GPU memory while the rest streams to system memory (Strata's `--kv-resident`; no other engine has it). It is at most the memory, and a figure above it is lowered to the memory when the launch is rendered; a row that leaves it out keeps the whole cache in GPU memory, which is the engine's own default. |
 | `prefill_chunk` | integer | no | none | Prompt tokens one scheduling step takes in. |
 | `rope` | table | no | none | Context extension; see [`[models.profile.rope]`](#modelsprofilerope). |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `kv`:
+  - The values are the backend's own words; the build decides which exist.
+  - These are what the memory estimate sizes the KV cache by, over the dimensions of the model
+    file (its layers, key/value heads and head sizes, where it states them; otherwise 16 KiB a
+    token at f16, the calibration of one measured model).
+  - A type is counted by its block as the engine lays it out (q8_0 34 bytes of 32 values, q4_0 18
+    of 32, the `turbo*` types of a TurboQuant build 34, 50 and 66 of 128, f16 2 of 1), K and V
+    apart, and the words are matched exactly as the engine matches them.
+  - **A word the engine's table does not name (`Q8_0`, `auto`, a fork's own type) leaves the
+    cache, and with it the estimate, unknown**; it is never counted as f16.
+  - The TurboQuant types pad a head to a multiple of 128, raise the key side to q8_0 at a
+    grouped-query ratio of 6 or more, and cache the edge layers of a `turbo2` value cache at
+    q8_0; these need the model file, so a turbo cache over a file the daemon could not read is
+    unknown.
+  - MLA models are not modelled; a hybrid-attention model's cache is sized over the layers its
+    `full_attention_interval` says attend, beside the fixed state per slot that its
+    `ssm.conv_kernel` / `ssm.state_size` / `ssm.group_count` / `ssm.inner_size` state: see
+    [control-api.md](control-api.md#offloading-and-the-vram-estimate-in-the-model-rows).
 
 #### `[models.profile.placement]`
 
@@ -1191,13 +1851,33 @@ in `args`), and `"off"` says what is so without it and contradicts a `--vision` 
 | --- | --- | --- | --- | --- |
 | `mode` | string | no | none | `auto`, `on`, `off`, or the backend's own value as written (an effort level such as `high`). A request that sets `enable_thinking` in llama.cpp's `--chat-template-kwargs` overrides it: the typed value is then not written. Strata and PolyStrata take a level only: `off`, `low`, `medium`, `high` or `xhigh` (`--reasoning-effort`, the default of a request that names no level). |
 | `budget` | integer or string | no | none | Most tokens of thinking: a count (`0` ends it at once), `"unlimited"`, or the backend's own value as written (`-1` is a number, not text). |
-| `preserve` | boolean | no | none | Whether the thinking of earlier turns stays in the history of the next one. One knob with several spellings: llama.cpp's `--reasoning-preserve` (`true`) and `--no-reasoning-preserve` (`false`), NInfer's `--preserve-thinking` (`true`; `false` writes nothing, it is NInfer's default), and the `preserve_thinking` key of llama.cpp's `--chat-template-kwargs`. The runtime-mode tables all write the key, and the `qwen38` table writes the flag with it (there the two always say the same); the `qwen` and `qwen40b` tables write the key alone, with the value their own row fixes. A row that states the key in `args` cannot have the flag lifted into `reasoning.preserve` by an edit: the later of the two would win, so edit `args`. A launch request that states the key or carries the flag overrides it; an applied runtime mode (`ib mode`) is such a request (the `qwen38` table and `manual` write the flag and the key, the `qwen` and `qwen40b` tables the key alone). The request's arguments come last in the command: one that carries a flag takes the row's and the preset's flags out, and one that states the key leaves the typed value out, so the command carries the request's value alone. A flag written in `args` is left as written. A backend with no such option refuses it. |
+| `preserve` | boolean | no | none | Whether the thinking of earlier turns stays in the history of the next one. One knob with several spellings. Detail below |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `preserve`:
+  - One knob with several spellings: llama.cpp's `--reasoning-preserve` (`true`) and
+    `--no-reasoning-preserve` (`false`), NInfer's `--preserve-thinking` (`true`; `false` writes
+    nothing, it is NInfer's default), and the `preserve_thinking` key of llama.cpp's
+    `--chat-template-kwargs`.
+  - The runtime-mode tables all write the key, and the `qwen38` table writes the flag with it
+    (there the two always say the same); the `qwen` and `qwen40b` tables write the key alone,
+    with the value their own row fixes.
+  - A row that states the key in `args` cannot have the flag lifted into `reasoning.preserve` by
+    an edit: the later of the two would win, so edit `args`.
+  - A launch request that states the key or carries the flag overrides it; an applied runtime
+    mode (`ib mode`) is such a request (the `qwen38` table and `manual` write the flag and the
+    key, the `qwen` and `qwen40b` tables the key alone).
+  - The request's arguments come last in the command: one that carries a flag takes the row's and
+    the preset's flags out, and one that states the key leaves the typed value out, so the
+    command carries the request's value alone.
+  - A flag written in `args` is left as written. A backend with no such option refuses it.
 
 #### `[models.profile.sampling]`
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `preset` | string | no | none | The name of a built-in set of sampling defaults, `<profile>-<mode>`, taken from the tables of the runtime modes (`ib mode`): `qwen`, `qwen38` or `qwen40b` and `fast`, `coding`, `thinking`, `deep` or `instruct` (`qwen-coding`, `qwen38-deep`, `qwen40b-thinking`: fifteen names from the built-in tables). A row whose `runtime_mode_profile` names a profile the catalog declares as data has that profile's names beside them, by the same construction: `card-deep` of `[runtime_mode_profiles.card]` (see [`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname)). `qwen-thinking` is `temperature = "1.0"`, `top_k = "20"`, `top_p = "0.95"`, `min_p = "0.0"`, `repeat_penalty = "1.0"`, `presence_penalty = "1.5"` and `frequency_penalty = "0.0"`. A key written next to it overrides that value and the others keep the preset's. The names are not the launch presets of `[presets]`: they are never looked up there, and any other name is an error of the catalog that lists the names it has: the fifteen of the built-in tables, plus the rows of the profile this row names. Only the sampling of the mode applies, not its reasoning. The backend writes the fields it has an option for (NInfer has no repeat penalty; Strata has `temperature`, `top_p` and `top_k`, PolyStrata adds `min_p`). A value of the preset that the backend has no option for is left out only when it states nothing (`min_p` 0, `repeat_penalty` 1, `presence_penalty` 0, `frequency_penalty` 0); any other is an error of the catalog that names the preset, the field and the backend, as the same field written in the row would be (Strata's `qwen-thinking` carries `presence_penalty = "1.5"`, so it is refused there, and `qwen-coding` is not). A backend with no sampling option at all (vLLM, FreeToken) refuses the preset. |
+| `preset` | string | no | none | The name of a built-in set of sampling defaults, `<profile>-<mode>`. Detail below |
 | `temperature` | decimal text | no | none | Sampling temperature. |
 | `top_p` | decimal text | no | none | Nucleus sampling threshold. |
 | `top_k` | decimal text | no | none | Candidates kept; a whole number may be written without quotes. |
@@ -1205,6 +1885,32 @@ in `args`), and `"off"` says what is so without it and contradicts a `--vision` 
 | `repeat_penalty` | decimal text | no | none | Repetition penalty. |
 | `presence_penalty` | decimal text | no | none | Presence penalty. |
 | `frequency_penalty` | decimal text | no | none | Frequency penalty. |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `preset`:
+  - Taken from the tables of the runtime modes (`ib mode`): `qwen`, `qwen38` or `qwen40b` and
+    `fast`, `coding`, `thinking`, `deep` or `instruct` (`qwen-coding`, `qwen38-deep`,
+    `qwen40b-thinking`: fifteen names from the built-in tables).
+  - A row whose `runtime_mode_profile` names a profile the catalog declares as data has that
+    profile's names beside them, by the same construction: `card-deep` of
+    `[runtime_mode_profiles.card]` (see
+    [`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname)).
+  - `qwen-thinking` is `temperature = "1.0"`, `top_k = "20"`, `top_p = "0.95"`, `min_p = "0.0"`,
+    `repeat_penalty = "1.0"`, `presence_penalty = "1.5"` and `frequency_penalty = "0.0"`.
+  - A key written next to it overrides that value and the others keep the preset's.
+  - The names are not the launch presets of `[presets]`: they are never looked up there, and any
+    other name is an error of the catalog that lists the names it has: the fifteen of the
+    built-in tables, plus the rows of the profile this row names.
+  - Only the sampling of the mode applies, not its reasoning.
+  - The backend writes the fields it has an option for (NInfer has no repeat penalty; Strata has
+    `temperature`, `top_p` and `top_k`, PolyStrata adds `min_p`).
+  - A value of the preset that the backend has no option for is left out only when it states
+    nothing (`min_p` 0, `repeat_penalty` 1, `presence_penalty` 0, `frequency_penalty` 0).
+  - Any other is an error of the catalog that names the preset, the field and the backend, as
+    the same field written in the row would be (Strata's `qwen-thinking` carries
+    `presence_penalty = "1.5"`, so it is refused there, and `qwen-coding` is not).
+  - A backend with no sampling option at all (vLLM, FreeToken) refuses the preset.
 
 #### `[models.profile.vision]`
 
@@ -1253,41 +1959,105 @@ The arguments (`args` of the row, the preset and the request):
 
 | Adapter | What reaches the server |
 | --- | --- |
-| llama.cpp | The row's, then the preset's, then the request's, rendered as written, then `-t` and `-tb` from the host's settings (else the physical cores) where none of the three carries them, then `--port` and `--slot-save-path` where none does. Context options are dropped from all three, and the one context the adapter chose is written first. When the preset has arguments, the row's `-n`, `--predict`, `--n-predict`, `-b`, `--batch-size`, `-ub` and `--ubatch-size` are dropped too, so the preset's win, even when the preset sets none of them. Of `--reasoning`, `--reasoning-budget`, `--reasoning-budget-message`, `--chat-template-kwargs`, `--temp`, `--top-k`, `--top-p`, `--min-p`, `--repeat-penalty`, `--presence-penalty`, `--frequency-penalty`, `--dry-multiplier` and `--mirostat`, each one the request carries (a runtime mode sets them) is dropped from the row and the preset, and so are both `--reasoning-preserve` and `--no-reasoning-preserve` when the request carries either: the request's options win. The adapter knows each of these drops as a note (see [llama.cpp knobs and builds](#llamacpp-knobs-and-builds)); none is printed. |
-| vLLM | The row's, then the request's, both as written. The preset's arguments are not passed on: only its context option is read. Each other option of the preset is reported as a `note:` line on stderr by `ib dry-run`, `ib launch` and `ib doctor`, with its reason: ``note: preset `fast` argument `--tensor-parallel-size` is ignored by vLLM (set it in the row's `args`)``. A context option that does not count is reported too, and says why: a second one, one whose value is not a number, or one the row or the request replaces with its own `--max-model-len` (or `--max_model_len`, which vLLM reads as the same option). The launch itself is unchanged. **One argument is refused in all three sources**: a start argument that sets the thinking budget — `--thinking-token-budget`, `--thinking_token_budget`, or an unambiguous abbreviation of either — because vLLM reads `thinking_token_budget` on the request, where every client sends its own number, and a server that fixed it at the start would answer every request with one client's value (R-13). The refusal names the source and the option as it was written: ``model option `--thinking-token-budget` sets the request field `thinking_token_budget`, which vLLM reads on the request``. A mode's budget is not lost by this: llama.cpp states one at the start (`--reasoning-budget`, written by the mode's launch, R-7), and on vLLM the field is the client's to send, and the port forwards it (see [Control API: the model a request names](control-api.md#the-model-a-request-names)). **`--gpu-memory-utilization` is the share of the card the row's fit verdict is judged against**: the row writes it, the adapter passes it through, and the daemon asks whether the launch's weights, cache, allowance and projector live inside `0.90` (the value the daemon assumes when the row states none) of the card it publishes. `--cpu-offload-gb` of them, stated in whole GiB, stands in system memory, and the row reads `system_memory` when the card's share and the host both hold what they are given. Neither option is a knob of Inference Brain: an unambiguous abbreviation of `--gpu-memory-utilization` is read by vLLM and left unread by the fit, which states no share it cannot read. A `--tool-call-parser` of the row or the request whose token the model folder's tokenizer certainly lacks is refused as well (the paragraph on tool calling below says when). |
-| NInfer | The row's, then the preset's, then the request's, with `--max-context` and `--kv-capacity` removed. The adapter writes the context and pool once. The current Linux build takes a byte pool, `--context-capacity SIZE|auto`, and maps the older output limit, thinking budget, draft head and logging options to its CLI. A numeric legacy token pool and fork-specific n-gram, vision placement, RK cache types and headroom settings are refused. Use `--memory-headroom SIZE` for an explicit startup allowance. `--host`, `--port`, `--model-id`, `--request-log-jsonl` and llama.cpp-only options such as `-c`, `-b`, `-t` and `--alias` are refused anywhere. |
+| llama.cpp | The row's, then the preset's, then the request's, rendered as written, then `-t` and `-tb` from the host's settings (else the physical cores) where none of the three carries them, then `--port` and `--slot-save-path` where none does. Detail below |
+| vLLM | The row's, then the request's, both as written. Detail below |
+| NInfer | The row's, then the preset's, then the request's, with `--max-context` and `--kv-capacity` removed. Detail below |
 | FreeToken | The row's, then the preset's, then the request's, after the options the adapter adds (and `--gpu <index>` when the overlay names a GPU and no source carries `--gpu`). `--model`, `--model-path`, `--host`, `--port`, `--served-model-name`, `--max-seq-len-override`, `--num-tokens` (an unambiguous abbreviation counts), `--shell-mode` and llama.cpp-only options are refused anywhere. |
 | Strata | Only the options listed in [Strata models](#strata-models), from all three sources. Any other option is refused. |
 | PolyStrata | Only the policy options the adapter lists (`VALUE_OPTIONS` and `FLAG_OPTIONS` in its module; see [PolyStrata models](#polystrata-models)), from all three sources. Any other option is refused. |
 | Basalt | The row's, then the preset's, then the request's, after what the adapter writes itself (see [Basalt models](#basalt-models)), which includes `--gpu <index>` when the overlay names a card and no source carries `--gpu`, and `--vram-reserve-mib 2717` where none states a reserve. The options the adapter writes and llama.cpp's spellings of them are refused anywhere. |
 
-Tool calling depends on the engine. llama.cpp answers a request that carries
-`tools` from the model's own chat template. vLLM answers every such request with
-a 400 unless it was started with `--enable-auto-tool-choice` and a
-`--tool-call-parser`: the vLLM adapter adds both for a model family vLLM has a
-parser for — `qwen3-coder` → `qwen3_coder`, `llama3` / `llama-3` →
-`llama3_json`, `mistral` — read from the row's
-`architecture`, else from the name of its model (`model_ref`, then `file`). A row
-or a request that carries either option itself gets no other, and a family the
-table does not know (plain Qwen among them) gets none: pass the two options in
-the row's `args` then, with the parser vLLM documents for the family
+Detail of the longer cells, one per row:
+
+- llama.cpp:
+  - Context options are dropped from all three, and the one context the adapter chose is written
+    first.
+  - When the preset has arguments, the row's `-n`, `--predict`, `--n-predict`, `-b`,
+    `--batch-size`, `-ub` and `--ubatch-size` are dropped too, so the preset's win, even when the
+    preset sets none of them.
+  - Of `--reasoning`, `--reasoning-budget`, `--reasoning-budget-message`,
+    `--chat-template-kwargs`, `--temp`, `--top-k`, `--top-p`, `--min-p`, `--repeat-penalty`,
+    `--presence-penalty`, `--frequency-penalty`, `--dry-multiplier` and `--mirostat`, each one the
+    request carries (a runtime mode sets them) is dropped from the row and the preset, and so are
+    both `--reasoning-preserve` and `--no-reasoning-preserve` when the request carries either. The
+    request's options win.
+  - The adapter knows each of these drops as a note (see [llama.cpp knobs and
+    builds](#llamacpp-knobs-and-builds)); none is printed.
+- vLLM:
+  - The preset's arguments are not passed on: only its context option is read.
+  - Each other option of the preset is reported as a `note:` line on stderr by `ib dry-run`,
+    `ib launch` and `ib doctor`, with its reason: ``note: preset `fast` argument
+    `--tensor-parallel-size` is ignored by vLLM (set it in the row's `args`)``.
+  - A context option that does not count is reported too, and says why: a second one, one whose
+    value is not a number, or one the row or the request replaces with its own `--max-model-len`
+    (or `--max_model_len`, which vLLM reads as the same option).
+- NInfer:
+  - The adapter writes the context and pool once.
+  - The current Linux build takes a byte pool, `--context-capacity SIZE\|auto`, and maps the
+    older output limit, thinking budget, draft head and logging options to its CLI.
+  - A numeric legacy token pool and fork-specific n-gram, vision placement, RK cache types and
+    headroom settings are refused.
+  - Use `--memory-headroom SIZE` for an explicit startup allowance.
+  - `--host`, `--port`, `--model-id`, `--request-log-jsonl` and llama.cpp-only options such as
+    `-c`, `-b`, `-t` and `--alias` are refused anywhere.
+  - The launch itself is unchanged.
+  - **One argument is refused in all three sources**: a start argument that sets the thinking
+    budget — `--thinking-token-budget`, `--thinking_token_budget`, or an unambiguous abbreviation
+    of either — because vLLM reads `thinking_token_budget` on the request, where every client
+    sends its own number, and a server that fixed it at the start would answer every request with
+    one client's value (R-13).
+  - The refusal names the source and the option as it was written: ``model option
+    `--thinking-token-budget` sets the request field `thinking_token_budget`, which vLLM reads on
+    the request``.
+  - A mode's budget is not lost by this: llama.cpp states one at the start (`--reasoning-budget`,
+    written by the mode's launch, R-7), and on vLLM the field is the client's to send, and the
+    port forwards it (see [Control API: the model a request
+    names](control-api.md#the-model-a-request-names)).
+  - **`--gpu-memory-utilization` is the share of the card the row's fit verdict is judged
+    against**: the row writes it, the adapter passes it through, and the daemon asks whether the
+    launch's weights, cache, allowance and projector live inside `0.90` (the value the daemon
+    assumes when the row states none) of the card it publishes.
+  - `--cpu-offload-gb` of them, stated in whole GiB, stands in system memory, and the row reads
+    `system_memory` when the card's share and the host both hold what they are given.
+  - Neither option is a knob of Inference Brain: an unambiguous abbreviation of
+    `--gpu-memory-utilization` is read by vLLM and left unread by the fit, which states no share
+    it cannot read.
+  - A `--tool-call-parser` of the row or the request whose token the model folder's tokenizer
+    certainly lacks is refused as well (the paragraph on tool calling below says when).
+
+Tool calling depends on the engine.
+
+- llama.cpp answers a request that carries `tools` from the model's own chat template.
+- vLLM answers every such request with a 400 unless it was started with
+  `--enable-auto-tool-choice` and a `--tool-call-parser`. The vLLM adapter adds both for a model
+  family vLLM has a parser for — `qwen3-coder` → `qwen3_coder`, `llama3` / `llama-3` →
+  `llama3_json`, `mistral` — read from the row's `architecture`, else from the name of its model
+  (`model_ref`, then `file`).
+
+A row or a request that carries either option itself gets no other, and a family the table does
+not know (plain Qwen among them) gets none: pass the two options in the row's `args` then, with
+the parser vLLM documents for the family
 (`args = ["--enable-auto-tool-choice", "--tool-call-parser", "pythonic"]`).
 
 The `mistral` parser needs `[TOOL_CALLS]` in the tokenizer. The Llama JSON parsers in
 vLLM 0.34 accept bare JSON as well. The adapter recognizes this implementation from the
 engine’s installed package. For a legacy or unidentified installation it retains the
-`<|python_tag|>` check for `llama3_json` and `llama4_json`. For a model served from a local
-folder, the adapter reads the folder's `tokenizer.json` and `tokenizer_config.json`
-(each up to 64 MiB; nothing is started): it leaves its own parser out when the token
-is certainly missing (the row then starts without tool calling, like a family the
-table does not know), and it refuses a `--tool-call-parser` the row or the request
-names whose token is certainly missing, before anything is stopped: ``model option
-`--tool-call-parser mistral` needs the token `[TOOL_CALLS]`, which this model's
-tokenizer does not have; vLLM would stop at its start`` (the window says it as
-`raw_tool_parser_token`). A hub id vLLM fetches, a folder without `tokenizer.json`, a
-folder with Mistral's `tekken.json`, and a row or request that names its own
-`--tokenizer` or `--tokenizer-mode` are never judged; another parser is never judged
-either, and vLLM's own words name it if it stops.
+`<|python_tag|>` check for `llama3_json` and `llama4_json`.
+
+For a model served from a local folder, the adapter reads the folder's `tokenizer.json`
+and `tokenizer_config.json` (each up to 64 MiB; nothing is started):
+
+- It leaves its own parser out when the token is certainly missing (the row then starts
+  without tool calling, like a family the table does not know).
+- It refuses a `--tool-call-parser` the row or the request names whose token is certainly
+  missing, before anything is stopped: ``model option `--tool-call-parser mistral` needs the
+  token `[TOOL_CALLS]`, which this model's tokenizer does not have; vLLM would stop at its
+  start`` (the window says it as `raw_tool_parser_token`).
+
+A hub id vLLM fetches, a folder without `tokenizer.json`, a folder with Mistral's
+`tekken.json`, and a row or request that names its own `--tokenizer` or
+`--tokenizer-mode` are never judged; another parser is never judged either, and vLLM's
+own words name it if it stops.
 
 ### llama.cpp knobs and builds
 
@@ -1317,11 +2087,13 @@ which the first rule that matches a tensor decides; each `--n-cpu-moe` adds the 
 N layers, so the largest N counts and the readings are never summed.
 
 Options upstream removed (`backends::llama_retired`) never reach the server, which would stop on
-them as invalid arguments. `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before
-anything is stopped, naming the `--load-mode` value that means the same (`none`, `mmap`,
-`mmap+mlock`, `dio`); no build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`)
-has them. `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
-nothing with it, `b12359` refuses it.
+them as invalid arguments:
+
+- `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before anything is stopped,
+  naming the `--load-mode` value that means the same (`none`, `mmap`, `mmap+mlock`, `dio`). No
+  build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`) has them.
+- `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
+  nothing with it, `b12359` refuses it.
 
 What the adapter drops is reported on the launch plan as a note, in this order: the context
 options that do not count (each with its source: the row's, the preset's, the request's), the row's
@@ -1347,18 +2119,23 @@ each platform spells a shared library: `libllama-common.so`, `llama-common.dll`,
 
 A feature is present when a file has its text. It is absent only when a file read has `--ctx-size`,
 a text only the option parser holds, and none has the feature's text: the options were read and
-the feature is not among them. Everything else is unknown, not absent: a program that cannot be
-read (it is missing, or a directory, or a bare name `PATH` does not find), a library that exists
-and cannot be read, and a layout the rule does not know (a wrapper script, a distribution that
-keeps the libraries elsewhere), where no file read has the option parser. A reading that needs a
-feature is never refused for lacking it, and the command is the same bytes whatever the build has:
-the plan lists the reading as unverified, with the feature and whether the build was read and
-lacks it or could not be read. A program that is replaced is read again, and so is a library that
-changes behind a launcher that does not. The text was checked against the TurboQuant build of this
-host (`llama-cpp` runtime): `libggml-base.so` has `turbo3`, `libllama-common.so` has `--load-mode`
-and `--ctx-size`, and nothing has `--moe-expert-cache-size`. That option belongs to two fork
-runtimes that are not installed on this host, so its text is unverified. A build is not named
-after its fork; its files say what it can do.
+the feature is not among them.
+
+Everything else is unknown, not absent: a program that cannot be read (it is missing, or a
+directory, or a bare name `PATH` does not find), a library that exists and cannot be read, and a
+layout the rule does not know (a wrapper script, a distribution that keeps the libraries
+elsewhere), where no file read has the option parser.
+
+A reading that needs a feature is never refused for lacking it, and the command is the same bytes
+whatever the build has: the plan lists the reading as unverified, with the feature and whether the
+build was read and lacks it or could not be read. A program that is replaced is read again, and so
+is a library that changes behind a launcher that does not.
+
+The text was checked against the TurboQuant build of this host (`llama-cpp` runtime):
+`libggml-base.so` has `turbo3`, `libllama-common.so` has `--load-mode` and `--ctx-size`, and
+nothing has `--moe-expert-cache-size`. That option belongs to two fork runtimes that are not
+installed on this host, so its text is unverified. A build is not named after its fork; its files
+say what it can do.
 
 ### `env` and credentials
 
@@ -1375,16 +2152,21 @@ sidecar and a restart), a context probe case, and `ib launch`.
 A restart of the launch that is, or was just, running reuses the secret that
 launch read and asks the store nothing: the reload at the end of a GPU lease,
 the wake from sleep, the context probe that restores the model, and the
-approval sidecar that comes back. Every other start reads the store again:
-`/restart`, `/switch`, `/mode`, `/fallback` and `/stop`'s fallback, the first
-start of a model or of the sidecar, and any start after a catalog reload,
-after `/unload`, after the model stayed stopped following an unexpected exit,
-or after a recovery whose fallback could not start. A credential you change,
-replace or delete in the store is therefore not seen by the restarts above: it
-takes effect at the next fresh read, so rotate it and then restart the model,
-or reload the catalog, to put the new value into the process. `ib dry-run`
-(also with `--effective`) prints the command as written, marker included, and
-reads no credential.
+approval sidecar that comes back.
+
+Every other start reads the store again: `/restart`, `/switch`, `/mode`,
+`/fallback` and `/stop`'s fallback, the first start of a model or of the
+sidecar, and any start after a catalog reload, after `/unload`, after the
+model stayed stopped following an unexpected exit, or after a recovery whose
+fallback could not start.
+
+A credential you change, replace or delete in the store is therefore not seen
+by the restarts above: it takes effect at the next fresh read, so rotate it
+and then restart the model, or reload the catalog, to put the new value into
+the process.
+
+`ib dry-run` (also with `--effective`) prints the command as written, marker
+included, and reads no credential.
 
 - `NAME` is ASCII letters, digits, `.`, `_` and `-`, at most 128 bytes, and not
   only dots.
@@ -1413,20 +2195,28 @@ env = ["HF_TOKEN=@credential:hf-token", "CUDA_DEVICE_ORDER=PCI_BUS_ID"]
 
 The desktop product's model client reads one credential of its own, by a name no file states:
 `huggingface-token`. (A catalog `env` entry may name any credential, `hf-token` above included:
-that one is for a backend's process, and the two are not the same.) The model client's credential is
-optional, and it is the only way to read a **gated** repository: a repository that serves its files
-only to an account it approved answers 401, and the client says so and names this credential. Store
-it the same way as any other (`secret-tool store --label='Inference Brain credential' service
-inference-brain name huggingface-token`, or the desktop app's credentials screen), keep it out of
-every file, and know that the client sends it **only** as `Authorization: Bearer` to
+that one is for a backend's process, and the two are not the same.)
+
+The model client's credential is optional, and it is the only way to read a **gated** repository:
+a repository that serves its files only to an account it approved answers 401, and the client says
+so and names this credential.
+
+Store it the same way as any other (`secret-tool store --label='Inference Brain credential'
+service inference-brain name huggingface-token`, or the desktop app's credentials screen), keep it
+out of every file, and know that the client sends it **only** as `Authorization: Bearer` to
 `https://huggingface.co` itself, never to the CDN a download is redirected to (see
-[model downloads](operation.md#model-downloads-from-hugging-face)). It is read
-in the product process, never in the window, and it reaches no event, log, error, answer, job
-message, store, URL, export or screenshot: a hub that echoes the request header into its refusal is
-answered with `[token]` in the words. A keyring that **cannot be asked** (locked, refused) is not
-read as "there is no token": a public search or download goes ahead without it and says so, and a
-gated repository stops with the store's own words. Nothing in a catalog, an
-overlay, `app.toml` or `tui.toml` names a Hugging Face token, and there is no key for one.
+[model downloads](operation.md#model-downloads-from-hugging-face)).
+
+It is read in the product process, never in the window, and it reaches no event, log, error,
+answer, job message, store, URL, export or screenshot: a hub that echoes the request header into
+its refusal is answered with `[token]` in the words.
+
+A keyring that **cannot be asked** (locked, refused) is not read as "there is no token": a public
+search or download goes ahead without it and says so, and a gated repository stops with the
+store's own words.
+
+Nothing in a catalog, an overlay, `app.toml` or `tui.toml` names a Hugging Face token, and there
+is no key for one.
 
 ### Legacy keys
 
@@ -1456,10 +2246,47 @@ runtime the catalog declares and must set at least one of its two keys.
 | `model_dir` | path | no | the catalog's | Replaces `[settings].model_dir`. |
 | `prompt_cache_dir` | path | no | the catalog's | Replaces `[settings].prompt_cache_dir`. |
 | `prompt_cache_stage_dir` | path | no | the catalog's | Replaces `[settings].prompt_cache_stage_dir`. |
-| `gpu` | integer, at least 0 | no | unset | The GPU index FreeToken runs on: its launch gets `--gpu <index>` right after the context, unless the row, the preset or the request already carries `--gpu` (a raw `--gpu` stays as written, also when it is an abbreviation `argparse` accepts, such as `--gp`). The index is the one `nvidia-smi` prints, or the position among the GPUs in `CUDA_VISIBLE_DEVICES` when that is set (in the daemon's environment or in the row's `env`). Setting or changing it gives the FreeToken rows a new speed-history profile, because `--gpu` is part of the launch the profile id is taken from; unset keeps the ids they had. No other backend reads it, and the catalog and the environment cannot set it: it is a fact of this machine. |
-| `threads` | integer, at least 1 | no | one per physical core | The threads llama.cpp generates with: its launch gets `-t <threads>`, unless the row, the preset or the request already carries `-t` or `--threads`. Unset, the adapter takes the number of physical CPU cores of this machine (cores, not hardware threads; read from `sysfs` on Linux), and where the machine does not say, as on Windows and macOS, it adds no `-t`: set the key there. Setting or changing it (or the cores of the machine, while it is unset) gives the llama.cpp rows a new speed-history profile and a new prompt-cache identity, because `-t` is part of the launch both are taken from; a machine that pins the old fixed value (`threads = 15`) keeps the ids it had. No other backend reads it, and the catalog and the environment cannot set it: it is a fact of this machine. |
+| `gpu` | integer, at least 0 | no | unset | The GPU index FreeToken runs on. Detail below |
+| `threads` | integer, at least 1 | no | one per physical core | The threads llama.cpp generates with. Detail below |
 | `threads_batch` | integer, at least 1 | no | `threads` | The threads llama.cpp processes a prompt with: its launch gets `-tb <threads_batch>`, unless the row, the preset or the request already carries `-tb` or `--threads-batch`. Unset, it is the value of `threads` (or the physical cores). With only `threads_batch` set and no answer about the cores, it stands for both options. The same notes as `threads` apply. |
-| `backend_memory_high_mib` | integer, at least 1 | no | unset | The `MemoryHigh` of the systemd scope each backend runs in (Linux with a systemd user manager), in MiB: above it the kernel throttles the backend and reclaims from it first, which makes it the cgroup that `systemd-oomd` ranks highest by swap use and reclaim, instead of letting the machine run out of memory. Unset sets no level, and there is no default: a level below the model's resident size makes the engine very slow. It applies to every backend the daemon starts for serving, the approval sidecar included, and to nothing where no scope is made; the backends of a context probe get none, and a change takes effect for the next backend started. See the worked example in [Backends in their own systemd scope](operation.md#memoryhigh-the-lever-you-control). The catalog and the environment cannot set it: it is a fact of this machine. |
+| `backend_memory_high_mib` | integer, at least 1 | no | unset | The `MemoryHigh` of the systemd scope each backend runs in (Linux with a systemd user manager), in MiB. Detail below |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `gpu`:
+  - Its launch gets `--gpu <index>` right after the context, unless the row, the preset or the
+    request already carries `--gpu` (a raw `--gpu` stays as written, also when it is an
+    abbreviation `argparse` accepts, such as `--gp`).
+  - The index is the one `nvidia-smi` prints, or the position among the GPUs in
+    `CUDA_VISIBLE_DEVICES` when that is set (in the daemon's environment or in the row's `env`).
+  - Setting or changing it gives the FreeToken rows a new speed-history profile, because `--gpu`
+    is part of the launch the profile id is taken from; unset keeps the ids they had.
+  - No other backend reads it, and the catalog and the environment cannot set it: it is a fact of
+    this machine.
+- `threads`:
+  - Its launch gets `-t <threads>`, unless the row, the preset or the request already carries
+    `-t` or `--threads`.
+  - Unset, the adapter takes the number of physical CPU cores of this machine (cores, not hardware
+    threads; read from `sysfs` on Linux), and where the machine does not say, as on Windows and
+    macOS, it adds no `-t`: set the key there.
+  - Setting or changing it (or the cores of the machine, while it is unset) gives the llama.cpp
+    rows a new speed-history profile and a new prompt-cache identity, because `-t` is part of the
+    launch both are taken from; a machine that pins the old fixed value (`threads = 15`) keeps the
+    ids it had.
+  - No other backend reads it, and the catalog and the environment cannot set it: it is a fact of
+    this machine.
+- `backend_memory_high_mib`:
+  - Above it the kernel throttles the backend and reclaims from it first, which makes it the
+    cgroup that `systemd-oomd` ranks highest by swap use and reclaim, instead of letting the
+    machine run out of memory.
+  - Unset sets no level, and there is no default: a level below the model's resident size makes
+    the engine very slow.
+  - It applies to every backend the daemon starts for serving, the approval sidecar included, and
+    to nothing where no scope is made; the backends of a context probe get none, and a change
+    takes effect for the next backend started.
+  - See the worked example in [Backends in their own systemd
+    scope](operation.md#memoryhigh-the-lever-you-control).
+  - The catalog and the environment cannot set it: it is a fact of this machine.
 
 `[backends.<id>]` keys of the overlay:
 
@@ -1490,32 +2317,69 @@ absent.
 | `workdir` | path | no | the directory the app started in; the desktop window, for a catalog beside `app.toml`, the directory that holds `app.toml` | Working directory of the daemon; the local overlay is looked up beside the catalog. |
 | `log_dir` | path | no | `INFERENCE_BRAIN_LOG_DIR`, else `logs` in the state directory (Windows: `%LOCALAPPDATA%\InferenceBrain\logs`) | Where the daemon writes logs, the desktop shell its own `desktop.log` (and `desktop.log.1`, the file before it), and the app the standard error of the daemon it starts, `daemon-start.log` (and `daemon-start.log.1`; see [operation](operation.md)), and the daemon the words it leaves when it ends on an error after it served, `daemon-last-words.txt`. |
 | `last_model_file` | path | no | `INFERENCE_BRAIN_LAST_MODEL_FILE`, else `last-model` in the cache directory (Windows: `%LOCALAPPDATA%\InferenceBrain\last-model`) | File that remembers the last model key. |
-| `socket` | path | no | `INFERENCE_BRAIN_SOCKET`, else the default control socket | Control socket of the app's daemon. At most 107 bytes long on Linux (the address of a Unix socket holds no more; 103 on macOS and the BSDs): a longer path is refused before a daemon is started, with the limit named. The old shared default `/tmp/inference-brain/control.sock`, which an older `scripts/install-app.sh` wrote here, is read as the default; the file is not rewritten. The app leaves the key out when it writes a file and its socket is that default: only a socket you named is written down, so the file keeps following the session it is read in. |
+| `socket` | path | no | `INFERENCE_BRAIN_SOCKET`, else the default control socket | Control socket of the app's daemon, at most 107 bytes long on Linux. Detail below |
 | `path_prepend` | path list | no | empty | Directories put in front of the inherited `PATH` for the daemon, for example a CUDA toolkit. |
 | `terminal` | string list | no | `["kitty", "-e"]` (Windows: `["wt.exe"]`) | Terminal command the tray uses for the dashboard and settings windows; the command to run is appended. `$TERMINAL` overrides it. |
-| `autostart` | boolean | no | `true` | Whether `ib app --autostart` and `inference-brain --autostart`, the login entries, start the app. The "Start at login" toggle of the tray and of the desktop window both set it and write the entry: on Windows the value `InferenceBrain` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`"<install folder>\inference-brain.exe" --autostart`; no file, no marker line, and "on" while the value exists); on Linux the desktop entry `$XDG_CONFIG_HOME/autostart/io.github.mgeldi.inference-brain.desktop`, which carries `X-Inference-Brain-Managed=true` and is the only file at that name Inference Brain rewrites or removes; they take it away when the setting is turned off. While it is `true` a tray app or a window that owns its daemon writes the entry at its start when it is missing or stale, from an installed copy only (never from a build folder), and shows "Start at login" as on only while the entry is in place (see [Start at login](operation.md#start-at-login)). |
+| `autostart` | boolean | no | `true` | Whether `ib app --autostart` and `inference-brain --autostart`, the login entries, start the app. Detail below |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `socket`:
+  - At most 107 bytes long on Linux (the address of a Unix socket holds no
+    more; 103 on macOS and the BSDs): a longer path is refused before a daemon
+    is started, with the limit named.
+  - The old shared default `/tmp/inference-brain/control.sock`, which an older
+    `scripts/install-app.sh` wrote here, is read as the default; the file is
+    not rewritten.
+  - The app leaves the key out when it writes a file and its socket is that
+    default: only a socket you named is written down, so the file keeps
+    following the session it is read in.
+- `autostart`:
+  - The "Start at login" toggle of the tray and of the desktop window both set
+    it and write the entry.
+  - On Windows the entry is the value `InferenceBrain` under
+    `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+    (`"<install folder>\inference-brain.exe" --autostart`; no file, no marker
+    line, and "on" while the value exists).
+  - On Linux the entry is the desktop entry
+    `$XDG_CONFIG_HOME/autostart/io.github.mgeldi.inference-brain.desktop`,
+    which carries `X-Inference-Brain-Managed=true` and is the only file at
+    that name Inference Brain rewrites or removes; they take it away when the
+    setting is turned off.
+  - While it is `true` a tray app or a window that owns its daemon writes the
+    entry at its start when it is missing or stale, from an installed copy
+    only (never from a build folder), and shows "Start at login" as on only
+    while the entry is in place (see [Start at login](operation.md#start-at-login)).
 
 The desktop window edits a catalog and makes none of its own accord. `config` names the catalog of
-a daemon this window starts, and it is the catalog the window edits when no daemon answers. When
-`app.toml` names none, the window looks for it beside `app.toml` (for example
+a daemon this window starts, and it is the catalog the window edits when no daemon answers.
+
+When `app.toml` names none, the window looks for it beside `app.toml` (for example
 `~/.config/inference-brain/inference-brain.models.toml`), or, when none is there, in the directory
 the app started in if that holds a catalog from an earlier run; and it never makes one in the
 directory the app was started from. An installed window (a program outside a build's `target`
 folder, not started by Cargo) skips the directory it was started in: the catalog there is the
 command line's (`ib` reads `./inference-brain.models.toml`), and a window opened from a checkout
-would otherwise run that one instead of its own. A first run, or a `config` that names a file that is not there
-(a mistyped path), is a state the window reports: the product snapshot's `catalog_state` is
-`missing` with the path the catalog would have, and no catalog, placeholder or directory is made for
-it. No daemon runs then, and the window says so (`connection` is `gone`, with no warning banner:
-nothing was lost). The daemon is not started while the file is missing or holds no model, because it
-cannot load either, and every action that rewrites the catalog is refused until the file exists,
-with one exception: the setup's first write. Installing or adopting an engine makes the starter
-catalog (`schema = 2`, no model) at that path when no daemon is in the way, never over a file that
-is there, and writes `config` and `workdir` into `app.toml` (replaced whole, atomically), so every
-later launch, from any directory, and the tray app use the same catalog. The daemon can load the
-catalog once it holds a model: a launch on a catalog with no model opens the setup again and starts
-no daemon, a start or restart of the daemon is refused with words for the setup, and the first start
-of a model, and the first model the catalog holds, start the idle one on it ([Operation](operation.md#the-first-run)).
+would otherwise run that one instead of its own.
+
+A first run, or a `config` that names a file that is not there (a mistyped path), is a state the
+window reports: the product snapshot's `catalog_state` is `missing` with the path the catalog would
+have, and no catalog, placeholder or directory is made for it. No daemon runs then, and the window
+says so (`connection` is `gone`, with no warning banner: nothing was lost).
+
+The daemon is not started while the file is missing or holds no model, because it cannot load
+either, and every action that rewrites the catalog is refused until the file exists, with one
+exception: the setup's first write. Installing or adopting an engine makes the starter catalog
+(`schema = 2`, no model) at that path when no daemon is in the way, never over a file that is
+there, and writes `config` and `workdir` into `app.toml` (replaced whole, atomically), so every
+later launch, from any directory, and the tray app use the same catalog.
+
+The daemon can load the catalog once it holds a model:
+
+- a launch on a catalog with no model opens the setup again and starts no daemon;
+- a start or restart of the daemon is refused with words for the setup;
+- the first start of a model, and the first model the catalog holds, start the idle one on it
+  ([Operation](operation.md#the-first-run)).
 
 A daemon that already answers on the socket names the catalog it runs: `GET /status` carries
 `configuration.catalog_path` ([Control API](control-api.md#the-catalog-the-daemon-runs-on)), and the
@@ -1565,8 +2429,9 @@ below, in silence. A file that cannot be used at all — no permission, not UTF-
 not TOML — is answered with the defaults, one line on stderr and a notice, and the
 next change replaces it. A directory in its place is answered the same way but is
 not replaced: the window runs on the defaults and says so with the same notice, and
-a change fails with an error instead of writing; the directory is left alone. A
-file that reads is taken key by key: a
+a change fails with an error instead of writing; the directory is left alone.
+
+A file that reads is taken key by key: a
 word this build does not know, or a value of the wrong type, is the default of that
 key only, so a theme word of a newer build does not reset the setup wizard. A key
 this build does not know is left alone, and every write puts it back: a key of a
@@ -1579,12 +2444,65 @@ newer build survives in the file. A key the file leaves out takes its default.
 | `contrast` | string | no | `normal` | `normal` or `high`, for the text on the surfaces. Any case; an unknown word is the default of this key. |
 | `mode` | string | no | `simple` | `simple` (everyday words first, the term in parentheses) or `expert`. One choice for the whole app, never per model. Any case; an unknown word is the default of this key. |
 | `models_view` | string | no | `cards` | `cards` or `list`, for the model inventory. Any case; an unknown word is the default of this key. |
-| `models_sort` | string | no | `recommended` | The order of the model inventory: `recommended` (the models that run well on this PC first — the daemon's verdict `gpu`, or `system_memory` with enough free system memory, and at least 15 tokens per second, measured of this model's history or, without a measurement, the row's `speed_tier` — then the most **total** parameters first (`total_parameters_b` of the row, else the catalog's `active_parameters_b`, else 0); among the rows of one model file the larger context first, then the faster measured decode; the rest as `fit` orders them), `fit` (the verdict the daemon judged, best first; within a verdict the most total parameters first, then the larger file, then the name), `decode` and `prompt` (the average decode or prompt speed measured on this PC, fastest first; a model without a measurement after every measured one, by name), `name`, `size` (largest weights first), and `newest` / `oldest` by the date the model's file arrived on this PC — the file's modified time, which the product service sends with every catalog row as `artifact_modified_ms`; a row whose file has no readable date is listed last by the window. Any case; an unknown word is the default of this key. |
-| `ui_size` | string | no | `standard` | How large the window draws: `compact` (90 %), `standard` (100 %) or `large` (125 %). The shell zooms the whole webview by that factor — text, spacing, controls and with them the width in CSS pixels the page lays out at — when the window is built and at every change; nothing restarts, and a window built later takes the same factor. It is the window's zoom, not a font size: the 4-px grid of the design scales as a whole. Any case; an unknown word is the default of this key. The row is under **Appearance** in the window's settings; there is no keyboard shortcut for it. |
+| `models_sort` | string | no | `recommended` | The order of the model inventory: `recommended`, `fit`, `decode`, `prompt`, `name`, `size` or `newest` / `oldest`. Detail below |
+| `ui_size` | string | no | `standard` | How large the window draws: `compact` (90 %), `standard` (100 %) or `large` (125 %). Detail below |
 | `reduced_motion` | boolean | no | `false` | `true` turns off transitions and the ticking of charts; `false` leaves the motion to the desktop's own `prefers-reduced-motion` setting. |
 | `wizard_done` | boolean | no | `false` | `true` once the setup wizard has been through; the window opens on the inventory. |
-| `energy_price` | number | no | none | Read once, to hand an older price over: the price lives in the background service ([control API](control-api.md#energy-history-and-tariff)), and the window sets it there; nothing writes this key any more. **The first client that hands over an old price wins.** When the first dashboard with an `energy` component shows that the service has no price yet and can keep one, the window sends this one (it then applies to the whole history) and removes both keys. When the service already has a price (the terminal dashboard's own hand-over may have been first), the window sends nothing and removes both keys: it never overwrites a price of the service with a value from an old file, and a price that was removed does not come back. While the service cannot keep a price (its history is held by another daemon, or it has no log directory) or does not know the price at all (an older build), the keys stay and the window asks again at the next dashboard. Each outcome is a line in `desktop.log`. Zero or more and at most `10`; an integer is read as a number. A value that is not a price (negative, above `10`, text, `nan`) is not a refusal when it is read from the file, it is no price; the window refuses to send one. |
+| `energy_price` | number | no | none | Read once, to hand an older price over to the background service. Detail below |
 | `energy_currency` | string | no | `EUR` | Read once, with `energy_price`, and removed with it: the currency of the price the window hands over. Three letters, an ISO 4217 code in shape (the code itself is not checked). Read in any case; anything else is the default of this key. A currency with no price is not kept in the file. |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `models_sort`, the order of the model inventory:
+  - `recommended` (the models that run well on this PC first): the daemon's
+    verdict `gpu`, or `system_memory` with enough free system memory, and at
+    least 15 tokens per second, measured of this model's history or, without a
+    measurement, the row's `speed_tier`.
+  - Then within `recommended`, the most **total** parameters first
+    (`total_parameters_b` of the row, else the catalog's `active_parameters_b`,
+    else 0); among the rows of one model file the larger context first, then
+    the faster measured decode; the rest as `fit` orders them.
+  - `fit` (the verdict the daemon judged, best first; within a verdict the most
+    total parameters first, then the larger file, then the name).
+  - `decode` and `prompt` (the average decode or prompt speed measured on this
+    PC, fastest first; a model without a measurement after every measured one,
+    by name).
+  - `name`, `size` (largest weights first).
+  - `newest` / `oldest` by the date the model's file arrived on this PC — the
+    file's modified time, which the product service sends with every catalog
+    row as `artifact_modified_ms`; a row whose file has no readable date is
+    listed last by the window.
+  - Any case; an unknown word is the default of this key.
+- `ui_size`, how large the window draws:
+  - The shell zooms the whole webview by that factor — text, spacing, controls
+    and with them the width in CSS pixels the page lays out at — when the window
+    is built and at every change; nothing restarts, and a window built later
+    takes the same factor.
+  - It is the window's zoom, not a font size: the 4-px grid of the design scales
+    as a whole.
+  - Any case; an unknown word is the default of this key.
+  - The row is under **Appearance** in the window's settings; there is no
+    keyboard shortcut for it.
+- `energy_price`:
+  - Read once, to hand an older price over: the price lives in the background
+    service ([control API](control-api.md#energy-history-and-tariff)), and the
+    window sets it there; nothing writes this key any more.
+  - **The first client that hands over an old price wins.**
+  - When the first dashboard with an `energy` component shows that the service
+    has no price yet and can keep one, the window sends this one (it then
+    applies to the whole history) and removes both keys.
+  - When the service already has a price (the terminal dashboard's own hand-over
+    may have been first), the window sends nothing and removes both keys: it
+    never overwrites a price of the service with a value from an old file, and a
+    price that was removed does not come back.
+  - While the service cannot keep a price (its history is held by another
+    daemon, or it has no log directory) or does not know the price at all (an
+    older build), the keys stay and the window asks again at the next dashboard.
+  - Each outcome is a line in `desktop.log`.
+  - Zero or more and at most `10`; an integer is read as a number.
+  - A value that is not a price (negative, above `10`, text, `nan`) is not a
+    refusal when it is read from the file, it is no price; the window refuses to
+    send one.
 
 ### `window.toml`
 
@@ -1615,7 +2533,7 @@ ignored `[colors]` entry is reported in a notice.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `cost.kwh_price_eur` | number | no | none | Read once, to hand an older price over: the price lives in the background service ([control API](control-api.md#energy-history-and-tariff)), and the dashboard sets it there; nothing writes this key any more. **The first client that hands over an old price wins.** When the first dashboard with an `energy` component shows that the service has no price yet and can keep one, the dashboard sends this one (it then applies to the whole history) and removes the key. When the service already has a price (the window's own hand-over may have been first), the dashboard sends nothing and removes the key: it never overwrites a price of the service with a value from an old file, and a price that was removed does not come back. While the service cannot keep a price (its history is held in memory only, or another daemon holds it) or does not know the price at all (an older build), the key stays and the dashboard asks again at the next dashboard. The Settings pop-up writes the price to the service, and an answered `applied: false` removes the key all the same. |
+| `cost.kwh_price_eur` | number | no | none | Read once, to hand an older price over to the background service. Detail below |
 | `colors.mode` | string | no | `"auto"` | `auto`, `semantic`, `accent` or `mono`, in any case. `INFERENCE_BRAIN_TUI_COLORS` wins over it. |
 | `colors.accent` | string or integer | no | `"auto"` | Colour of headings, the big number and bars. |
 | `colors.prompt` | string or integer | no | `"auto"` | Colour of the prompt line in SPEED. |
@@ -1626,6 +2544,26 @@ ignored `[colors]` entry is reported in a notice.
 | `colors.energy` | string or integer | no | `"auto"` | Colour of energy and cost values. |
 | `colors.gpu` | string or integer | no | `"auto"` | Colour of VRAM, power, temperature and clock values. |
 | `view.comparison_pinned` | boolean | no | `false` | Show the Models comparison beside the dashboard when it fits. |
+
+Detail of the longer `Meaning` cell:
+
+- `cost.kwh_price_eur`:
+  - Read once, to hand an older price over: the price lives in the background
+    service ([control API](control-api.md#energy-history-and-tariff)), and the
+    dashboard sets it there; nothing writes this key any more.
+  - **The first client that hands over an old price wins.**
+  - When the first dashboard with an `energy` component shows that the service
+    has no price yet and can keep one, the dashboard sends this one (it then
+    applies to the whole history) and removes the key.
+  - When the service already has a price (the window's own hand-over may have
+    been first), the dashboard sends nothing and removes the key: it never
+    overwrites a price of the service with a value from an old file, and a price
+    that was removed does not come back.
+  - While the service cannot keep a price (its history is held in memory only,
+    or another daemon holds it) or does not know the price at all (an older
+    build), the key stays and the dashboard asks again at the next dashboard.
+  - The Settings pop-up writes the price to the service, and an answered
+    `applied: false` removes the key all the same.
 
 A colour value is `auto`, a palette name such as `bright-magenta` (spaces and
 underscores read as hyphens), a palette index from 0 to 255, one of the vivid names `hot pink`, `orange`, `teal`, `sky`, `lime` and `violet`, or `#rrggbb`.
@@ -1658,12 +2596,13 @@ file a change adds.
 
 The loader then reads the file's values as data: [`[recipes.knobs]`](#recipesknobs) as they are,
 [`[recipes.requires]`](#recipesrequires) as "needs build X" marks with the values that work on the
-upstream build, and the provenance line beside everything. Auto-fit is the answer to "what does
-this mean on my card": on a machine with less device memory than the measured card, the context is
-scaled by the ratio of the two, rounded down to a step of 1024 and never below 1024, and a card of
-less than half is asked for one slot; every change is named, with its reason. A recipe that states
-no measured card, or a machine that states no device memory, is not fitted and says which side is
-silent.
+upstream build, and the provenance line beside everything.
+
+Auto-fit is the answer to "what does this mean on my card". On a machine with less device memory
+than the measured card, the context is scaled by the ratio of the two, rounded down to a step of
+1024 and never below 1024, and a card of less than half is asked for one slot; every change is
+named, with its reason. A recipe that states no measured card, or a machine that states no device
+memory, is not fitted and says which side is silent.
 
 ### `recipes/*.toml`
 
@@ -1722,17 +2661,26 @@ the format does not have is refused, not ignored.
 ### `[recipes.throughput]`
 
 How fast the pair answered when it was measured. The setup wizard puts the engines in the order of what
-each is built for, and a measurement reorders the engines it compared with one another. Engines are
-compared **on the same model** (`model.repo` and `model.file`), and a figure counts only on a rig of the
-class of the PC that reads it: `provenance.vram_mib` within a factor of two of that PC's largest card (and
-of the other figure it is compared with), `provenance.gpu_count` the PC's number of cards (absent is one),
-and for an engine that keeps its weights in system memory `provenance.ram_mib` within a factor of two of
-the PC's. A figure with `engine.flavour = "cpu"` says nothing about a PC with a card. For each engine the
-build the person gets speaks when there is a figure for it (the registered version, or the one the product
-installs), else the newest build: builds are ordered by their numbers when both names look like versions
-(`b11574`, `0.1.43`), else by `provenance.measured_on`; several figures of one build count by their median.
+each is built for, and a measurement reorders the engines it compared with one another.
+
+Engines are compared **on the same model** (`model.repo` and `model.file`), and a figure counts only on
+a rig of the class of the PC that reads it:
+
+- `provenance.vram_mib` within a factor of two of that PC's largest card (and of the other figure it
+  is compared with);
+- `provenance.gpu_count` the PC's number of cards (absent is one);
+- for an engine that keeps its weights in system memory `provenance.ram_mib` within a factor of two
+  of the PC's.
+
+A figure with `engine.flavour = "cpu"` says nothing about a PC with a card. For each engine the build
+the person gets speaks when there is a figure for it (the registered version, or the one the product
+installs), else the newest build: builds are ordered by their numbers when both names look like
+versions (`b11574`, `0.1.43`), else by `provenance.measured_on`; several figures of one build count
+by their median.
+
 The loader refuses a `[throughput]` on a recipe that is not `measured` (an example's number would be
-invented) and a rate no machine has. The figure is a measurement of one machine on one day, never a guarantee.
+invented) and a rate no machine has. The figure is a measurement of one machine on one day, never a
+guarantee.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
@@ -1804,163 +2752,189 @@ is not there lists nothing.
 ### Rules of a file
 
 Three rules are the format's, and a file that breaks one is refused with the candidate and the field
-named. **Public only**: no value may name a file of a machine (an absolute path, a home directory, a
-drive, a share, a `..` reference) or a private place (a mail address, a URL, a host, an internal
-domain), and a free text is at most 240 characters; these are the rules of the
-[tuning recipes](#tuning-recipes). **Shape**: `id` is a catalog key, `model.repo` is `owner/name`
-with both sides catalog keys, `model.file` is a path inside the repository (below), `backend` is a backend kind, `quality`
-and `purposes` are known words without a repeat, `1024 <= min_context <= context <= 1048576` and
-`context` is at most `header.context_length` when that is stated. **What one button needs**: a
-candidate whose engine reads the GGUF file as it comes from the hub (`ModelFormat::Gguf`) must state
-`model.size_bytes` (1 to 1 TiB), `model.sha256` (64 lowercase hexadecimal digits) and a `[candidate.header]`
-that sizes its cache, because the download refuses a file it cannot verify and the fit arithmetic
-needs the cache. For the other engines those are optional. Beyond that: `header.dense_bytes` and
-`header.table_bytes` together are at most the size of the model's files (`model.size_bytes` plus
-every `extra.size_bytes`); a `[candidate.projector]` belongs to an engine that loads a picture
-reader file (llama.cpp, Strata and Edge0), names a `.gguf` file whose name says `mmproj`, and states its size
-and SHA-256; `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
-are stated together or not at all, with `1 <= expert_used_count <= expert_count`; a GGUF engine's
-`model.file` ends in `.gguf` (lowercase, as the downloader asks); and one `(model.repo, model.file, backend)` is listed once across the
-shipped list and the directory. Several quantisations of one repository are separate candidates (one
-file each); the list still shows at most one of a repository. Two candidates of one model file on
-different engines are both offered when one is set up by one button and the other by hand; of two of
-the same kind the engine with the better place in the engine ranking stays.
+named:
+
+- **Public only**: no value may name a file of a machine (an absolute path, a home directory, a
+  drive, a share, a `..` reference) or a private place (a mail address, a URL, a host, an internal
+  domain). A free text is at most 240 characters. These are the rules of the
+  [tuning recipes](#tuning-recipes).
+- **Shape**: `id` is a catalog key. `model.repo` is `owner/name` with both sides catalog keys.
+  `model.file` is a path inside the repository (below). `backend` is a backend kind. `quality` and
+  `purposes` are known words without a repeat. `1024 <= min_context <= context <= 1048576` and
+  `context` is at most `header.context_length` when that is stated.
+- **What one button needs**: a candidate whose engine reads the GGUF file as it comes from the hub
+  (`ModelFormat::Gguf`) must state `model.size_bytes` (1 to 1 TiB), `model.sha256` (64 lowercase
+  hexadecimal digits) and a `[candidate.header]` that sizes its cache, because the download refuses
+  a file it cannot verify and the fit arithmetic needs the cache. For the other engines those are
+  optional.
+
+Beyond that:
+
+- `header.dense_bytes` and `header.table_bytes` together are at most the size of the model's files
+  (`model.size_bytes` plus every `extra.size_bytes`).
+- A `[candidate.projector]` belongs to an engine that loads a picture reader file (llama.cpp,
+  Strata and Edge0), names a `.gguf` file whose name says `mmproj`, and states its size and
+  SHA-256.
+- `header.expert_count`, `header.expert_used_count` and `header.dense_bytes` are stated together or
+  not at all, with `1 <= expert_used_count <= expert_count`.
+- A GGUF engine's `model.file` ends in `.gguf` (lowercase, as the downloader asks).
+- One `(model.repo, model.file, backend)` is listed once across the shipped list and the directory.
+
+Several quantisations of one repository are separate candidates (one file each). The list still
+shows at most one of a repository. Two candidates of one model file on different engines are both
+offered when one is set up by one button and the other by hand. Of two of the same kind the engine
+with the better place in the engine ranking stays.
 
 ### What is derived and never stated
 
 - **The route.** A pair is set up with **one button** when its engine reads the GGUF file as it
-  comes, the candidate states its size and digest, and the engine is installed or installs by itself.
-  Otherwise it is set up by hand, is listed (one such pair at most, never judged) and is explained by
-  its cause: the engine needs the model prepared for it (Strata does, unless the candidate states
-  `prepare` steps, which the one button runs: the shipped Swift 1.5 IQ3_S, IQ3_XXS and Unsloth's
-  UD-IQ4_XS do, the last with llama.cpp's gguf-py, which the product fetches for it (`needs`)), or
-  its route is a guided walk or adopt-only.
+  comes, the candidate states its size and digest, and the engine is installed or installs by
+  itself. Otherwise it is set up by hand, is listed (one such pair at most, never judged) and is
+  explained by its cause:
+  - The engine needs the model prepared for it: Strata does, unless the candidate states `prepare`
+    steps, which the one button runs.
+  - The shipped Swift 1.5 IQ3_S, IQ3_XXS and Unsloth's UD-IQ4_XS do, the last with llama.cpp's
+    gguf-py, which the product fetches for it (`needs`).
+  - Or its route is a guided walk or adopt-only.
 - **The placement and the context.** The judge starts at `context` and halves while the result
-  stays at or above `min_context`; the first context that fits is the offer. It tries, in order,
-  every weight on the card (the daemon's own estimate: the file's size, a fixed 2 GiB allowance and
-  the KV cache that `header` sizes at the engine's default precision, judged by the resident rule of
-  the fit), then, for a mixture-of-experts model, its shared tensors on the card and its experts in
-  system memory, then the whole model on the processor (the file, 1 GiB and the cache in system
-  memory): the only placement of a PC with no card whose memory is known, and the last resort of a
-  PC whose card holds the model in neither of the other ways, so a small card with enough memory
-  still gets a model. A processor placement states `gpu_layers = 0` (no layer on the card), which the
-  setup writes into the model's row. The experts placement is a rule of this recommendation only,
-  and its row states the prompt batch with the placement (`prefill_chunk = 2048`, and the row's
-  `-ub 2048`, which the typed profile has no field for): a spelling of the launch the judge's
-  arithmetic does not count, whose allowance is the fixed 2 GiB whatever the batch. A
-  dense model is never partly offloaded, and several cards are judged on the largest. **A pack of
-  an engine's own format** (a Basalt `.basalt` file) states no head shapes and none of this applies:
-  it is placed by its [floor](#candidatefloor) alone, `card` when the card less its reserve holds
-  the floor's card share (`memory_mib` less `ram_mib`) and system memory less its reserve holds
-  `ram_mib`, with the memory (context) of the candidate unlowered, and the card figures of the
-  floor as the placement's own. The place is `card` because the row the setup writes then states no
-  placement of its own: the engine's expert cache decides.
+  stays at or above `min_context`; the first context that fits is the offer. It tries, in order:
+  - Every weight on the card (the daemon's own estimate: the file's size, a fixed 2 GiB allowance
+    and the KV cache that `header` sizes at the engine's default precision, judged by the resident
+    rule of the fit).
+  - Then, for a mixture-of-experts model, its shared tensors on the card and its experts in system
+    memory.
+  - Then the whole model on the processor (the file, 1 GiB and the cache in system memory). This is
+    the only placement of a PC with no card whose memory is known, and the last resort of a PC
+    whose card holds the model in neither of the other ways, so a small card with enough memory
+    still gets a model. A processor placement states `gpu_layers = 0` (no layer on the card), which
+    the setup writes into the model's row.
+  - The experts placement is a rule of this recommendation only, and its row states the prompt
+    batch with the placement (`prefill_chunk = 2048`, and the row's `-ub 2048`, which the typed
+    profile has no field for): a spelling of the launch the judge's arithmetic does not count,
+    whose allowance is the fixed 2 GiB whatever the batch.
+  - A dense model is never partly offloaded, and several cards are judged on the largest.
+  - **A pack of an engine's own format** (a Basalt `.basalt` file) states no head shapes and none
+    of this applies. It is placed by its [floor](#candidatefloor) alone, `card` when the card less
+    its reserve holds the floor's card share (`memory_mib` less `ram_mib`) and system memory less
+    its reserve holds `ram_mib`, with the memory (context) of the candidate unlowered, and the
+    card figures of the floor as the placement's own. The place is `card` because the row the setup
+    writes then states no placement of its own: the engine's expert cache decides.
 - **The comfort reserves.** The judge keeps the card `max(1 GiB, a sixteenth)` and system memory
   `max(4 GiB, a quarter)` free for the desktop and everything else. They are rules of the
   recommendation, not of the fit, so a later `/models` verdict of the same row differs from this
   only by them.
 - **The hardware class** (`needs_card_mib`, `needs_ram_mib`): the smallest card, and the smallest
   system memory, that hold the pair at its `min_context`, with the reserve added back.
-- **Cautions** (`cautions`, empty for a clean pair): what the PC's present state speaks against, though the
-  hardware holds the pair. One kind so far, `commit_tight` (`needs_mib`, `free_mib`, rounded to a
-  quarter GiB): a pair placed by the Pack rule whose Windows commit charge, as `launcher::fit::pack`
-  counts it at launch (`commit_shortfall`), plus 4 GiB, is more than the commit the host can still
-  grant. `needs_mib` is that sum, the charge and the 4 GiB, so it always reads above `free_mib`. The charge is worked out from the header: dense part, cache, allowance, the engine's host
-  process (a fixed 2400 MiB), every expert once and the experts the card caches once more. A pair with a caution stays offered, ranks below every
-  pair without one (it is never the top while one without exists) and stays in its engine's list,
-  unless a curated `balanced` statement applies to this class: then the caution is shown but does
-  not demote the pair.
-  The free commit counts where the commit limit has a ceiling: a page file of one size (the
-  `PagingFiles` value of `Memory Management`, initial equal to maximum) or none counts the free
-  commit; a custom size below its maximum counts the free commit plus what each file may still grow
-  by (the maxima less what the files take now, and never more than the maxima less the initial
-  sizes: a file that already grew has that growth in the free commit). A page file Windows
-  manages, a setting that cannot be read and a host
-  that reports no commit (Linux) caution nothing (`platform::pagefile`).
+- **Cautions** (`cautions`, empty for a clean pair): what the PC's present state speaks against,
+  though the hardware holds the pair.
+  - One kind so far, `commit_tight` (`needs_mib`, `free_mib`, rounded to a quarter GiB): a pair
+    placed by the Pack rule whose Windows commit charge, as `launcher::fit::pack` counts it at
+    launch (`commit_shortfall`), plus 4 GiB, is more than the commit the host can still grant.
+  - `needs_mib` is that sum, the charge and the 4 GiB, so it always reads above `free_mib`. The
+    charge is worked out from the header: dense part, cache, allowance, the engine's host process
+    (a fixed 2400 MiB), every expert once and the experts the card caches once more.
+  - A pair with a caution stays offered, ranks below every pair without one (it is never the top
+    while one without exists) and stays in its engine's list, unless a curated `balanced` statement
+    applies to this class: then the caution is shown but does not demote the pair.
+  - The free commit counts where the commit limit has a ceiling: a page file of one size (the
+    `PagingFiles` value of `Memory Management`, initial equal to maximum) or none counts the free
+    commit. A custom size below its maximum counts the free commit plus what each file may still
+    grow by (the maxima less what the files take now, and never more than the maxima less the
+    initial sizes: a file that already grew has that growth in the free commit). A page file
+    Windows manages, a setting that cannot be read and a host that reports no commit (Linux)
+    caution nothing (`platform::pagefile`).
 - **The picture reader** (`vision` of a judged pair that states a `[candidate.projector]`: `bytes`, `on`,
   `here` and, when images stay off, `cost`). The recommendation places the pair twice, the second
   time with the reader's bytes counted where the model runs (beside the weights on the card, in the
   shared tensors' part of a split placement, in system memory on the processor, and in the Pack
-  rule's commit). **Images are on** when the two places have the same kind, the same context and
-  the same low-RAM mode, a caution in both runs or in neither, and the disk has room for the
-  reader as well as the model. Otherwise they are **off**, nothing is downloaded for them, and
-  `cost` says the first thing that changed: `lowers_memory` (`from` and `to`, the contexts without
-  and with the reader), `no_room` (another place, a new caution or none), or `disk_short` (only
-  the disk). `here` says the reader is whole on this PC already (in the models folder where the
-  setup puts it, or owned by the catalog row of the model that is here). A pair whose images are
-  on is shown as the second run places it: `placement.card_mib` and `placement.ram_mib` count the
-  reader, and `download_bytes` and `download_seconds` include it unless it is `here`; with images
-  off they are what they were without it. An engine that starts its reader on demand holds no
-  memory for it between pictures (Strata: the reader starts with the first picture and runs on the
-  processor when the card has no room), so the second run counts none for it: a Strata pair is on
-  wherever it is offered, its place and card figure are those without the reader, and only the
-  disk, which still counts the file, can leave images off. Edge0's reader is a program of its own
-  on the processor (about 1 GB of system memory, nothing of the card), so its pair is on wherever
-  it is offered in the same way, in the place it has without the reader. A pair set up by hand and a pair that
-  fits nowhere state no `vision`. The setup decides again when it runs
-  ([operation](operation.md#the-recommended-setup)), after the model is in place.
+  rule's commit).
+  - **Images are on** when the two places have the same kind, the same context and the same
+    low-RAM mode, a caution in both runs or in neither, and the disk has room for the reader as
+    well as the model. Otherwise they are **off**, nothing is downloaded for them, and `cost` says
+    the first thing that changed: `lowers_memory` (`from` and `to`, the contexts without and with
+    the reader), `no_room` (another place, a new caution or none), or `disk_short` (only the disk).
+  - `here` says the reader is whole on this PC already (in the models folder where the setup puts
+    it, or owned by the catalog row of the model that is here).
+  - A pair whose images are on is shown as the second run places it: `placement.card_mib` and
+    `placement.ram_mib` count the reader, and `download_bytes` and `download_seconds` include it
+    unless it is `here`; with images off they are what they were without it.
+  - An engine that starts its reader on demand holds no memory for it between pictures (Strata: the
+    reader starts with the first picture and runs on the processor when the card has no room). So
+    the second run counts none for it: a Strata pair is on wherever it is offered, its place and
+    card figure are those without the reader, and only the disk, which still counts the file, can
+    leave images off.
+  - Edge0's reader is a program of its own on the processor (about 1 GB of system memory, nothing
+    of the card), so its pair is on wherever it is offered in the same way, in the place it has
+    without the reader. A pair set up by hand and a pair that fits nowhere state no `vision`. The
+    setup decides again when it runs ([operation](operation.md#the-recommended-setup)), after the
+    model is in place.
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
   `status = "measured"` and a `[throughput]` measured this model (`model.repo` and `model.file`) on
   this engine on a rig of this PC's class: the same class rule as the engine recommendation
-  ([`[recipes.throughput]`](#recipesthroughput)), the median of the build the person gets, else of
-  the newest build, marked when it is another build. The figure must also have been taken the way this
-  PC runs the model: the judge, run on the measured rig (`provenance.vram_mib`, `provenance.ram_mib`),
-  must place the model as it places it here (every weight on the card, the experts in system memory,
-  or the processor), so a figure measured wholly on a 24 GiB card is not shown for a 12 GiB card that
-  keeps the experts in memory. The recipes are those of the `recipes`
-  directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
-  card with llama.cpp b11960 CUDA 13.4, three Strata candidates on the same card with Strata
-  0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, Edge0 145B Q3_K on Linux with Edge0
-  0.2.0, and the two Basalt packs on Linux with Basalt 0.4.1). The Basalt measurements cover one cold
-  decode run per pack at almost empty context on an RTX 5090 with 91 GiB of RAM, at 232 tokens/s
-  for 27B and 247 for Flash-Next. The current pins are llama.cpp `b12977`, Strata 0.1.73 on Linux and Windows, Edge0
-  0.3.2 on Linux and 0.3.1 on Windows and Basalt 0.6.2. The ranking shows when a measurement was taken on another build.
-  **A pack of an engine's own format is never
-  estimated**: it states neither the bytes a token reads nor a cache, so its speed is a measurement
-  of a rig of this PC's class or nothing, and a pack placed on a PC no figure speaks for is listed
-  with the pairs that fit nowhere (`left_out.too_big`), with its needs, as it was before it could be
-  placed. The class of system memory of a pack's figure is **the pack's own floor** (`ram_mib` of its
-  `floor`) and not a factor of two around the rig: the placement has checked the PC against the floor, so a
-  figure measured on a PC with more memory speaks for every PC that meets the pack's floors on the same
-  class of card (the 27B pack keeps all but 2.4 GiB of token embedding on the card, so its speed does not
-  depend on system memory, and it gets its figure on a PC with 32 GiB; Flash-Next pins 40.3 GiB, so its
-  floor keeps a small PC out by itself). The card rule is the one above: for the two shipped packs a card
-  above about 64 GiB or below about 16 GiB, which the figures (a 32 GB card) are no class of, still
-  gives no figure.
-  **This PC's own use counts as a measurement too**: a model the person has already run through
-  Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate this
-  PC answered it at — the catalog row of the model names the file, the file on disk must have the size
-  the candidate states, and the rig of the figure is this PC (its largest card, its cards, its system
-  memory). It is evidence like any other: the median of the build the person gets decides, and a
-  candidate whose model was never run here, or whose file is not here at that size, gets nothing from
-  it. The speed history is the daemon's own file
-  ([Runtime data](operation.md#runtime-data)), read and never written; only the pairs read it, not the
-  engine ranking.
-  Without one the speed is **estimated** as a decoder that waits for memory: every token reads the
-  active bytes (the whole file of a dense model, the shared tensors plus the experts in use of a
-  mixture of experts) and **the cache its context has grown to** (half the context the pair is
-  offered with, at most 16384 tokens, sized by the candidate's `header`), and pays a fixed 0.6 ms
-  of its own (the step over the layers, the sampler), at the bandwidth of the memory those bytes
-  sit in: the card's published by its name (`pairs/gpus.toml` carries the maker's figure, an RTX
-  5090 at 1792 GB/s; a card the table does not name falls to the class of its memory size: 300,
-  400, 450, 900 or 1000 GB/s), and for system memory **this PC's own measured figure** ([the
-  measured bandwidth of this PC](#the-measured-bandwidth-of-this-pc), 60 GB/s assumed until it
-  exists). A token reaches 0.85 of the card's bandwidth and 0.95 of system memory's. The
-  constants, fitted on 16 llama.cpp figures of one rig (RTX 5090, Ryzen 7 9800X3D, DDR5, llama.cpp
-  b11574) and within a third of every one of them, are assumed until a measurement on a PC of the
-  class replaces them, and measurements of **other** candidates taken on
-  this PC's **own hardware** calibrate what is left: the median of their measured-over-estimated
-  ratios, per placement kind, is the factor an estimate of that kind is multiplied by, never more than
-  a factor of two each way, never from fewer than two such figures, and never from a rig that is not
-  this PC's own to the MiB — the same card count, the rig's card exactly this PC's largest card's MiB,
-  and its system memory exactly this PC's where the placement reads system memory — because **a memory
-  size names no card**: cards of 32 GB differ by a factor of two in bandwidth (a Tesla V100 at 900 GB/s
-  reports the 32510 to 32768 MiB an RTX 5090 at 1792 GB/s reports as 32607). A figure of such a card is
-  therefore shown as the measured speed of its own candidate, by the class rule, and calibrates nothing
-  else here.
-  Only a class (fast from 30, smooth from 12 tokens
-  a second, else slow)
-  is shown, always marked as estimated; an estimate is never shown as a number.
+  ([`[recipes.throughput]`](#recipesthroughput)). The figure is the median of the build the person
+  gets, else of the newest build, marked when it is another build.
+  - The figure must also have been taken the way this PC runs the model: the judge, run on the
+    measured rig (`provenance.vram_mib`, `provenance.ram_mib`), must place the model as it places
+    it here (every weight on the card, the experts in system memory, or the processor). So a figure
+    measured wholly on a 24 GiB card is not shown for a 12 GiB card that keeps the experts in
+    memory.
+  - The recipes are those of the `recipes` directory and the ones the build ships
+    (`pairs/measured/`): five candidates measured on one 32 GB card with llama.cpp b11960 CUDA
+    13.4. Three Strata candidates on the same card with Strata 0.1.57 cuda13, Swift 1.5 IQ3_S again
+    with Strata 0.1.59. Edge0 145B Q3_K on Linux with Edge0 0.2.0, and the two Basalt packs on
+    Linux with Basalt 0.4.1).
+  - The Basalt measurements cover one cold decode run per pack at almost empty context on an RTX
+    5090 with 91 GiB of RAM, at 232 tokens/s for 27B and 247 for Flash-Next.
+  - The current pins are llama.cpp `b12977`, Strata 0.1.73 on Linux and Windows, Edge0 0.3.2 on
+    Linux and 0.3.1 on Windows and Basalt 0.6.2. The ranking shows when a measurement was taken on
+    another build.
+  - **A pack of an engine's own format is never estimated**: it states neither the bytes a token
+    reads nor a cache, so its speed is a measurement of a rig of this PC's class or nothing. A pack
+    placed on a PC no figure speaks for is listed with the pairs that fit nowhere
+    (`left_out.too_big`), with its needs, as it was before it could be placed.
+  - The class of system memory of a pack's figure is **the pack's own floor** (`ram_mib` of its
+    `floor`) and not a factor of two around the rig: the placement has checked the PC against the
+    floor. So a figure measured on a PC with more memory speaks for every PC that meets the pack's
+    floors on the same class of card. The 27B pack keeps all but 2.4 GiB of token embedding on the
+    card, so its speed does not depend on system memory, and it gets its figure on a PC with 32 GiB.
+    Flash-Next pins 40.3 GiB, so its floor keeps a small PC out by itself.
+  - The card rule is the one above: for the two shipped packs a card above about 64 GiB or below
+    about 16 GiB, which the figures (a 32 GB card) are no class of, still gives no figure.
+  - **This PC's own use counts as a measurement too**: a model the person has already run through
+    Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate
+    this PC answered it at. The catalog row of the model names the file, the file on disk must have
+    the size the candidate states, and the rig of the figure is this PC (its largest card, its cards,
+    its system memory). It is evidence like any other: the median of the build the person gets
+    decides, and a candidate whose model was never run here, or whose file is not here at that size,
+    gets nothing from it.
+  - The speed history is the daemon's own file ([Runtime data](operation.md#runtime-data)), read and
+    never written; only the pairs read it, not the engine ranking.
+  - Without one the speed is **estimated** as a decoder that waits for memory. Every token reads
+    the active bytes (the whole file of a dense model, the shared tensors plus the experts in use
+    of a mixture of experts) and **the cache its context has grown to** (half the context the pair
+    is offered with, at most 16384 tokens, sized by the candidate's `header`).
+  - Every token pays a fixed 0.6 ms of its own (the step over the layers, the sampler), at the
+    bandwidth of the memory those bytes sit in. The card's bandwidth is published by its name
+    (`pairs/gpus.toml` carries the maker's figure, an RTX 5090 at 1792 GB/s; a card the table does
+    not name falls to the class of its memory size: 300, 400, 450, 900 or 1000 GB/s). For system
+    memory it is **this PC's own measured figure** ([the measured bandwidth of this
+    PC](#the-measured-bandwidth-of-this-pc), 60 GB/s assumed until it exists). A token reaches 0.85
+    of the card's bandwidth and 0.95 of system memory's.
+  - The constants, fitted on 16 llama.cpp figures of one rig (RTX 5090, Ryzen 7 9800X3D, DDR5,
+    llama.cpp b11574) and within a third of every one of them, are assumed until a measurement on a
+    PC of the class replaces them.
+  - Measurements of **other** candidates taken on this PC's **own hardware** calibrate what is
+    left. The median of their measured-over-estimated ratios, per placement kind, is the factor an
+    estimate of that kind is multiplied by, never more than a factor of two each way. The median is
+    never from fewer than two such figures, and never from a rig that is not this PC's own to the
+    MiB — the same card count, the rig's card exactly this PC's largest card's MiB, and its system
+    memory exactly this PC's where the placement reads system memory. This is because **a memory
+    size names no card**: cards of 32 GB differ by a factor of two in bandwidth (a Tesla V100 at
+    900 GB/s reports the 32510 to 32768 MiB an RTX 5090 at 1792 GB/s reports as 32607).
+  - A figure of such a card is therefore shown as the measured speed of its own candidate, by the
+    class rule, and calibrates nothing else here. Only a class (fast from 30, smooth from 12 tokens
+    a second, else slow) is shown, always marked as estimated; an estimate is never shown as a
+    number.
 - **The order.** One order ranks the pairs of a purpose, by these keys in turn:
   1. a current pair before a `legacy` one;
   2. a pair that may lead before one that may not (`leads` is `anywhere`, or the pair is *backed*
@@ -1972,52 +2946,54 @@ the same kind the engine with the better place in the engine ranking stays.
      tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below); then the faster, then the smaller download,
      then the file order.
 
-  A pair under 4 tokens a second is left out unless every pair is.
+  - A pair under 4 tokens a second is left out unless every pair is.
+  - **An engine's pick** is the first of its pairs by the keys 1 to 3, with a curated `balanced`
+    statement for this class going first among those (marked `balanced` in `by_engine`), else the
+    first by the score. When statements overlap, a maintainer recommendation takes priority over an
+    estimated recommendation, followed by the larger card and RAM class. Only statements whose
+    class the PC reaches count: its largest card and its system memory are at least the stated
+    ones (`[[candidate.curated]]`). A statement never lifts a legacy pair, or a pair that may not
+    lead, above one that may: such a pair is an engine's pick only when the engine has no other.
 
-  **An engine's pick** is the first of its pairs by the keys 1 to 3, with a curated `balanced`
-  statement for this class going first among those (marked `balanced` in `by_engine`), else the first by the score. When statements overlap, a maintainer recommendation takes priority over an estimated recommendation, followed by the larger card and RAM class. Only statements whose
-  class the PC reaches count: its largest card and its system memory are at least the stated
-  ones (`[[candidate.curated]]`). A statement never lifts a legacy pair, or a pair that may not
-  lead, above one that may: such a pair is an engine's pick only when the engine has no other.
+  - **The overall top** is the best of the engines' picks by the same keys, with a `balanced`
+    statement here before none (a `speed` or `quality` statement does not count); it heads its
+    engine's group. Its **lead** says why it is the top: the best answers at a comfortable speed
+    that fit this PC, the only pair of the list that fits, or the best answers that come slowly on
+    this PC (an estimate in the `slow` class, a measured figure below the smooth line).
+  - **The alternatives** (at most three, each from another repository, except the first two kinds)
+    are, first, the pairs of the top's own engine with a `speed` statement here (shown as faster),
+    then with a `quality` statement (better answers), the best class first and even from the
+    repository of the top (two quantisations). Then the first pair per role: better answers,
+    faster, longer memory, smaller download, each only where the pair really has that merit
+    against the top (a pair of another engine takes a role by its merit alone). Then the best of
+    the rest as also good.
 
-  **The overall top** is the best of the engines' picks by the same keys, with a `balanced`
-  statement here before none (a `speed` or `quality` statement does not count); it heads its
-  engine's group. Its **lead** says why it is the top: the best answers at a comfortable speed that
-  fit this PC, the only pair of the list that fits, or the best answers that come slowly on this PC
-  (an estimate in the `slow` class, a measured figure below the smooth line).
-
-  **The alternatives** (at most three, each from another repository, except the first two kinds)
-  are, first, the pairs of the top's own engine with a `speed` statement here (shown as faster),
-  then with a `quality` statement (better answers), the best class first and even from the
-  repository of the top (two quantisations); then the first pair per role: better answers, faster,
-  longer memory, smaller download, each only where the pair really has that merit against the top
-  (a pair of another engine takes a role by its merit alone); then the best of the rest as also
-  good.
-
-  **A legacy pair** is left out of a purpose's list, overall and in every engine that has a current
-  pair, while any current pair is offered, with or without a caution. An engine with no current
-  pair keeps its best legacy pair alone, marked `older_model`, in the list per engine after the
-  engines with a current pair. Only when no current pair is offered at all do the legacy pairs
-  rank as any other, so that a small PC keeps its model. Hidden pairs are not counted under left
-  out. Where no statement applies, nothing changes.
-
-  A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on
-  this rig" needs the memory of every card to be readable and equal to the measured one, and never
-  holds for a PC with no card.
-
-  Each pair states its **basis** (`basis` on the wire): `measured` only when it is measured on this
-  very rig as above, else `curated` when a statement applies to this class, else `estimated`. A figure
-  from other hardware stays visible as the comparison speed of the pair and never makes it `measured`.
-  The basis of the whole recommendation is `measured` when any pair it shows (an overall top or
-  alternative, or an engine's pick) is, else `estimated`.
-- **Left out**, counted by cause: too big for the memory, too slow, not enough free disk space for
-  the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC: one whose route is unavailable (no card of its makers), and
-  one built for a single card architecture that no card of this PC reports (Basalt runs on NVIDIA
-  Blackwell, compute capability 12.0, and on no other; a card that reports no capability is not taken for it,
-  as the install recipe refuses it too). When
-  nothing is left, the list says why: memory not read, the least demanding candidate needs more than
-  there is (in system memory when that was read, else on the card), the disk, or no candidate. When no
-  memory of the PC was read, nothing is judged and nothing is counted.
+  - **A legacy pair** is left out of a purpose's list, overall and in every engine that has a
+    current pair, while any current pair is offered, with or without a caution. An engine with no
+    current pair keeps its best legacy pair alone, marked `older_model`, in the list per engine
+    after the engines with a current pair. Only when no current pair is offered at all do the
+    legacy pairs rank as any other, so that a small PC keeps its model. Hidden pairs are not
+    counted under left out. Where no statement applies, nothing changes.
+  - A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on
+    this rig" needs the memory of every card to be readable and equal to the measured one, and
+    never holds for a PC with no card.
+  - Each pair states its **basis** (`basis` on the wire): `measured` only when it is measured on
+    this very rig as above, else `curated` when a statement applies to this class, else
+    `estimated`. A figure from other hardware stays visible as the comparison speed of the pair and
+    never makes it `measured`. The basis of the whole recommendation is `measured` when any pair it
+    shows (an overall top or alternative, or an engine's pick) is, else `estimated`.
+- **Left out**, counted by cause:
+  - too big for the memory, too slow, not enough free disk space for the download and the 1 GiB
+    the download leaves (the free space of the disk the models folder is on is read in steps of a
+    quarter of a GiB, rounded down, so that the snapshot does not change with every write).
+  - an engine that cannot be used on this PC: one whose route is unavailable (no card of its
+    makers), and one built for a single card architecture that no card of this PC reports (Basalt
+    runs on NVIDIA Blackwell, compute capability 12.0, and on no other. A card that reports no
+    capability is not taken for it, as the install recipe refuses it too).
+  - When nothing is left, the list says why: memory not read, the least demanding candidate needs
+    more than there is (in system memory when that was read, else on the card), the disk, or no
+    candidate.
+  - When no memory of the PC was read, nothing is judged and nothing is counted.
 - **Without a card of a stated memory** every candidate is judged on system memory, and the
   recommendation says so. The cards are what the hardware inventory lists: the rows of `nvidia-smi`,
   and on Linux the AMD and Intel cards of `sysfs` behind them; an Intel card states no memory, so a
@@ -2048,28 +3024,78 @@ the same kind the engine with the better place in the engine ranking stays.
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
 | `projector` | table | no | none | The picture reader the model reads images with; see [`[candidate.projector]`](#candidateprojector). Only for an engine that loads a picture reader file (llama.cpp, Strata, Edge0): the setup downloads it only when images are turned on. |
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
-| `extra` | array of tables | no | empty | A native Strata Qwen4 pack lists its lookup table and tokenizer files here. On a discrete GPU the setup selects the Q8 table when host RAM covers the table, spilled weights and upstream headroom. Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. For plain GGUFs, list every subsequent shard in order with its own size and digest. Setup verifies all shards before registering the first with the chosen placement. An engine whose models are prepared (Strata) can list files for its preparation here. For a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM, FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder here (the other shards, `config.json`, the tokenizer files). Such a candidate is set up by one button: the setup downloads the files side by side into `models/<owner>/<name>/` and the row names that folder. |
+| `extra` | array of tables | no | empty | Further files of the candidate: a pack's lookup table and tokenizer files, further GGUF shards, files of a prepared model's preparation, and the other files of a **model folder**. Detail below |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Accepted for prepared engines, model folders, Basalt packs and native Strata Qwen4 packs. The latter state physical hardware classes from the publisher’s sizing guide. |
 | `low_ram` | table | no | none | A lower floor at which the pair still runs in its engine's low-RAM mode, with arguments added to its row; see [`[candidate.low_ram]`](#candidatelow_ram). Only with `floor`. |
 | `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while any current pair is on it, and those hidden pairs are not counted under left out (the list per engine keeps the best one of an engine with no current pair as `older_model`); otherwise it stays, behind every current pair. |
-| `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |
+| `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`. Detail below |
 | `curated` | array of tables | no | empty | The maintainer's statements of the pair's role on a class of hardware; see [`[candidate.curated]`](#candidatecurated). |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `extra`:
+  - A native Strata Qwen4 pack lists its lookup table and tokenizer files here. On a discrete GPU
+    the setup selects the Q8 table when host RAM covers the table, spilled weights and upstream
+    headroom.
+  - Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see
+    [`[candidate.extra]`](#candidateextra). An engine whose models are prepared (Strata) can list
+    files for its preparation here.
+  - A model that comes in several GGUF shards names the first in `model` and the others here. For
+    plain GGUFs, list every subsequent shard in order with its own size and digest. Setup verifies
+    all shards before registering the first with the chosen placement.
+  - For a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM,
+    FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder
+    here (the other shards, `config.json`, the tokenizer files).
+  - Such a candidate is set up by one button: the setup downloads the files side by side into
+    `models/<owner>/<name>/` and the row names that folder.
+- `leads`:
+  - The pair may be the overall top only where it is *backed*, that is measured on this very rig
+    (same card count and card memory to the MiB, at least 15/16 of the measured system memory when
+    it places weights there) or curated for a class this PC reaches.
+  - Elsewhere it ranks behind every pair that may lead, but stays offered.
 
 ### `[candidate.extra]`
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `file` | string | yes | none | The file's name inside the model's repository: a path from the repository root that ends in `.gguf` (lowercase, as written); same rule as `model.file`. A model folder's files end in `.safetensors`, `.json` or `.txt` instead, the kinds the downloader fetches for a folder. Every `extra` file counts as model weight, a further shard of the model: its size is added to the model's in the window, the disk check and the judge, so a file that holds no weights does not belong here — a folder's configuration and tokenizer files excepted, which its engine cannot start without (a few MB). |
+| `file` | string | yes | none | The file's name inside the model's repository, a path from the repository root. Detail below |
 | `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it. |
-| `sha256` | string | yes | none | Its SHA-256 as the hub lists it. A small file of a folder that the hub keeps in git has no SHA-256 there (only a git object id): the curator states the SHA-256 of the bytes whose git object id is the hub's, and the download of that file is checked against it. The Hugging Face tab derives it the same way for a folder no candidate sets up: it holds the bytes to the listing's git object id and takes their SHA-256 ([Hugging Face downloads](operation.md#model-downloads-from-hugging-face)). |
+| `sha256` | string | yes | none | Its SHA-256 as the hub lists it. Detail below |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `file`:
+  - A path from the repository root that ends in `.gguf` (lowercase, as written); same rule as
+    `model.file`. A model folder's files end in `.safetensors`, `.json` or `.txt` instead, the
+    kinds the downloader fetches for a folder.
+  - Every `extra` file counts as model weight, a further shard of the model: its size is added to
+    the model's in the window, the disk check and the judge, so a file that holds no weights does
+    not belong here — a folder's configuration and tokenizer files excepted, which its engine
+    cannot start without (a few MB).
+- `sha256`:
+  - A small file of a folder that the hub keeps in git has no SHA-256 there (only a git object
+    id): the curator states the SHA-256 of the bytes whose git object id is the hub's, and the
+    download of that file is checked against it.
+  - The Hugging Face tab derives it the same way for a folder no candidate sets up: it holds the
+    bytes to the listing's git object id and takes their SHA-256 ([Hugging Face downloads](operation.md#model-downloads-from-hugging-face)).
 
 ### `[candidate.prepare]`
 
-A prepared engine's candidate is refused when a placeholder is not `{model}`, `{work}` or `{extraN}`
-(N without a leading zero) of a listed `[[candidate.extra]]`, when `tool` is not `tools/` and then names
-that are catalog keys, when `makes` is not `{work}/` and then such names, when an argument has a `..` part, or when an argument (of a step or of `row_args`) has a `/` or `` and does not start with a placeholder, so a tool is never pointed at a path of its own choosing. `{reserve}` is for `row_args` only, and `{runtime}` (the folder of the engine's runtime, for a file of its `data/`) for a step's `args` only. It is refused, too, when a required step follows an optional one.
+A prepared engine's candidate is refused when:
+
+- a placeholder is not `{model}`, `{work}` or `{extraN}` (N without a leading zero) of a listed
+  `[[candidate.extra]]`;
+- `tool` is not `tools/` and then names that are catalog keys;
+- `makes` is not `{work}/` and then such names;
+- an argument has a `..` part;
+- an argument (of a step or of `row_args`) has a `/` or `\` and does not start with a placeholder,
+  so a tool is never pointed at a path of its own choosing;
+- a required step follows an optional one.
+
+`{reserve}` is for `row_args` only, and `{runtime}` (the folder of the engine's runtime, for a
+file of its `data/`) for a step's `args` only.
 
 A step runs with the runtime's Python (`-E -s`) and the app's environment less `STRATA_GGUF_PY`,
 `STRATA_MTP_REVISION`, `STRATA_SOURCE`, `STRATA_ALLOW_UNPINNED`, `HF_ENDPOINT` and `MODELSCOPE_ENDPOINT`:
@@ -2081,10 +3107,31 @@ each variable the product sets for a step.
 | --- | --- | --- | --- | --- |
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
 | `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
-| `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. When the file is in a folder that a `row_args` option names for the engine's launch check (Strata's `--pack` and `--mtp`), the step is also made again while a file of that folder is missing or empty, the made file included, unless a later step makes it (the draft layers: `rt/dense.txt` with `dense.bin` and `experts.bin`). |
-| `needs` | array of strings | no | empty | What the step needs that no runtime the product installs carries, and the product fetches before anything else of the setup. One word so far, `gguf-py`: llama.cpp's Python package, which Strata's `iq_pack.py --compat-bf16` dequantizes with. The one button fetches it pinned before the model download ([backend installers](backend-installers.md#strata-on-windows-with-an-nvidia-card)), so a failed fetch (no connection to raw.githubusercontent.com, a file that is not the pinned one) ends the setup with the URL or the file named and nothing of the model downloaded; the preparation checks it again and runs every step with `STRATA_GGUF_PY` set to it. Another word is refused when the file is read. A need of an optional step is fetched right before that step instead, and failing to fetch it is that step's failure. |
+| `makes` | string | yes | none | The file the step makes. Detail below |
+| `needs` | array of strings | no | empty | What the step needs that no runtime the product installs carries, and the product fetches before anything else of the setup. Detail below |
 | `optional` | boolean | no | `false` | The model runs without this step: when it fails (or its need cannot be fetched), it and the optional steps after it are left undone, the job's log says why, the setup goes on and the row is written all the same; the next setup asks them again. Optional steps come last. A row argument that names what they make must cope without it, as Strata's `--mtp` does ([Strata models](#strata-models)). |
 | `download_bytes` | integer | no | none | What the step fetches from the network, in bytes (Strata's `mtp_fetch.py`). The setup shows the step's progress against it (the bytes below the folder of its `makes`), and a model that is already here but whose setup would still run this step says it downloads these bytes, not the model's. |
+
+Detail of the longer `Meaning` cells, one per row:
+
+- `makes`:
+  - A step is skipped when the file and its marker `<makes>.done` (written after the tool
+    succeeded) exist. A file without the marker is removed and made again, and a tool that ends
+    without making the file fails the preparation.
+  - When the file is in a folder that a `row_args` option names for the engine's launch check
+    (Strata's `--pack` and `--mtp`), the step is also made again while a file of that folder is
+    missing or empty, the made file included, unless a later step makes it (the draft layers:
+    `rt/dense.txt` with `dense.bin` and `experts.bin`).
+- `needs`:
+  - One word so far, `gguf-py`: llama.cpp's Python package, which Strata's
+    `iq_pack.py --compat-bf16` dequantizes with. The one button fetches it pinned before the model
+    download ([backend installers](backend-installers.md#strata-on-windows-with-an-nvidia-card)),
+    so a failed fetch (no connection to raw.githubusercontent.com, a file that is not the pinned
+    one) ends the setup with the URL or the file named and nothing of the model downloaded.
+  - The preparation checks it again and runs every step with `STRATA_GGUF_PY` set to it. Another
+    word is refused when the file is read.
+  - A need of an optional step is fetched right before that step instead, and failing to fetch it
+    is that step's failure.
 
 ### `[candidate.curated]`
 
@@ -2116,15 +3163,18 @@ stated_on = "2026-11-11"
 
 ### `[candidate.floor]`
 
-The recommendation places a prepared model with its shared tensors on the card and the rest in system
-memory (`experts_in_memory`), when both thresholds are reached; without a floor there is none. The
-pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor. The card figure the
-offer states (`placement.card_mib`) is what the row the setup writes keeps on the card, by the same
-Pack rule the model list judges that row with: its engine fills what the card has left with
-experts, so a 32 GB card reads as used in full and the offer and the model's card say one figure. The
-floor of a folder entry (an Edge0 candidate) is also what the Hugging Face tab judges another model
-folder by: moved by how much more or less expert weight that folder has than the entry's `experts.bin`
-(`size_bytes`), so the folder's estimate is never kinder than the entry's own floor.
+The recommendation places a prepared model with its shared tensors on the card and the rest in
+system memory (`experts_in_memory`), when both thresholds are reached; without a floor there is
+none. The pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor.
+
+The card figure the offer states (`placement.card_mib`) is what the row the setup writes keeps on
+the card, by the same Pack rule the model list judges that row with. Its engine fills what the
+card has left with experts, so a 32 GB card reads as used in full and the offer and the model's
+card say one figure.
+
+The floor of a folder entry (an Edge0 candidate) is also what the Hugging Face tab judges another
+model folder by: moved by how much more or less expert weight that folder has than the entry's
+`experts.bin` (`size_bytes`), so the folder's estimate is never kinder than the entry's own floor.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
@@ -2132,33 +3182,47 @@ folder by: moved by how much more or less expert weight that folder has than the
 | `memory_mib` | integer | yes | none | System memory plus the largest card, MiB. |
 
 **The floor of a Basalt pack** (a `.basalt` file, one file of the engine's own format) is the memory
-its load holds, **measured**, and the comment above its entry in `pairs/candidates.toml` says on what:
-the hardware (one RTX 5090, 32 GB, with 91 GiB of system memory), the engine revision (Basalt 0.4.1),
-the configuration (the published pack as the engine loads it, the cache not counted; the Flash-Next pack through the row of
-[examples/basalt.models.toml](../examples/basalt.models.toml)) and the method (the memory the pack holds
-when it is ready). The 27B pack holds 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5
-GiB on the card and 40.3 GiB of page-locked RAM. A pack states no head shapes the judge could size a
-launch from, so `needs_card_mib` (`memory_mib` less `ram_mib`) and `needs_ram_mib` are all it answers
-with. A pack may state a floor and nothing else of a preparation. **The recommendation places a pack
-by this floor** ([the placement](#what-is-derived-and-never-stated)): the card less its reserve (a
-sixteenth, at least 1 GiB) must hold `memory_mib` less `ram_mib`, and system memory less its reserve (a
-quarter, at least 4 GiB) must hold `ram_mib`, so the 27B pack needs a card of about 17.1 GiB and 6.4
-GiB of system memory, Flash-Next a card of about 29.3 GiB and 53.7 GiB of system memory. A PC below
-either stays among the pairs that fit nowhere with these needs. The `curated` statements then apply:
-on a PC with a Blackwell card of 31000 MiB and 60000 MiB of system memory Flash-Next is the engine's
-pick, with less system memory (30000 MiB) the 27B pack. It is offered only on a PC with a card of
-compute capability 12.0. The floor does not count the cache, which comes on top and grows with the
-memory (context); the offer states the candidate's own, and the start's memory check and the engine
-decide a launch.
+its load holds, **measured**, and the comment above its entry in `pairs/candidates.toml` says on
+what:
+
+- the hardware (one RTX 5090, 32 GB, with 91 GiB of system memory);
+- the engine revision (Basalt 0.4.1);
+- the configuration (the published pack as the engine loads it, the cache not counted; the
+  Flash-Next pack through the row of
+  [examples/basalt.models.toml](../examples/basalt.models.toml));
+- the method (the memory the pack holds when it is ready).
+
+The 27B pack holds 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5 GiB on the
+card and 40.3 GiB of page-locked RAM. A pack states no head shapes the judge could size a launch
+from, so `needs_card_mib` (`memory_mib` less `ram_mib`) and `needs_ram_mib` are all it answers
+with. A pack may state a floor and nothing else of a preparation.
+
+**The recommendation places a pack by this floor**
+([the placement](#what-is-derived-and-never-stated)): the card less its reserve (a sixteenth, at
+least 1 GiB) must hold `memory_mib` less `ram_mib`, and system memory less its reserve (a quarter,
+at least 4 GiB) must hold `ram_mib`. So the 27B pack needs a card of about 17.1 GiB and 6.4 GiB of
+system memory, Flash-Next a card of about 29.3 GiB and 53.7 GiB of system memory.
+
+A PC below either stays among the pairs that fit nowhere with these needs. The `curated` statements
+then apply: on a PC with a Blackwell card of 31000 MiB and 60000 MiB of system memory Flash-Next is
+the engine's pick, with less system memory (30000 MiB) the 27B pack. It is offered only on a PC
+with a card of compute capability 12.0.
+
+The floor does not count the cache, which comes on top and grows with the memory (context); the
+offer states the candidate's own, and the start's memory check and the engine decide a launch.
 
 ### `[candidate.low_ram]`
 
-A machine below the pair's `floor` that reaches this one runs the pair in its engine's low-RAM mode:
-the setup adds `row_args` to the row it writes (Strata's `--resident-experts`, which keeps in system
-memory only the experts the card's cache does not hold and reads the rest from the file), the
-recommendation places it with that hold (the Pack rule's mapping: system memory says only those
-experts), and a speed measured with every expert in RAM is not shown for it (it is estimated). The
-pair's hardware class follows this lower floor. Both figures are at most the floor's.
+A machine below the pair's `floor` that reaches this one runs the pair in its engine's low-RAM
+mode:
+
+- the setup adds `row_args` to the row it writes (Strata's `--resident-experts`, which keeps in
+  system memory only the experts the card's cache does not hold and reads the rest from the file);
+- the recommendation places it with that hold (the Pack rule's mapping: system memory says only
+  those experts);
+- and a speed measured with every expert in RAM is not shown for it (it is estimated).
+
+The pair's hardware class follows this lower floor. Both figures are at most the floor's.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
@@ -2171,25 +3235,46 @@ pair's hardware class follows this lower floor. Both figures are at most the flo
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `repo` | string | yes | none | The public model repository, `owner/name`, each side a catalog key. |
-| `file` | string | yes | none | The file's name inside that repository: the path from the repository root, `/` between folders (`UD-IQ4_XS/Model-00001-of-00004.gguf`), and a bare name for a file at the top. Every component is a name of ASCII letters, digits, `.`, `_` and `-` (at most 96 bytes) that is not only dots, not a Windows device name (`CON`, `NUL`, `COM1`, with or without an extension) and not ending in a dot; an empty component, `.`, `..`, a leading `/`, a backslash, a colon or a space is refused when the file is read. It ends in `.gguf` for an engine that reads GGUF files, and in `.safetensors` for a model folder (see `extra`). The download keeps the folders below the repository's folder in the models folder, so the shards of a split model stay together and equal names in two folders never meet. `scripts/check-pair-candidates.py` lists the repository recursively. |
+| `file` | string | yes | none | The file's name inside that repository, the path from the repository root. Detail below |
 | `quant` | string | no | empty | The quantisation, as the file's name states it (`Q4_K_M`). |
 | `licence` | string | yes | none | The licence the hub states for the repository (`apache-2.0`). Not empty. |
 | `size_bytes` | integer | no | none | The size of the file in bytes, as the hub lists it, 1 to 1 TiB. Required in effect for a one-button candidate. For a model in shards this is the first shard, which `model.file` names; the size the window shows, downloads and checks the disk for, and the judge places, is that of all the files (this and every `extra`). |
 | `sha256` | string | no | none | The SHA-256 of the file as the hub lists it (the LFS object id): 64 lowercase hexadecimal digits. The download is refused when the file does not match, so a one-button candidate needs it. |
 
+Detail of the longer `Meaning` cells, one per row:
+
+- `file`:
+  - The path from the repository root, `/` between folders
+    (`UD-IQ4_XS/Model-00001-of-00004.gguf`), and a bare name for a file at the top.
+  - Every component is a name of ASCII letters, digits, `.`, `_` and `-` (at most 96 bytes) that
+    is not only dots, not a Windows device name (`CON`, `NUL`, `COM1`, with or without an
+    extension) and not ending in a dot.
+  - An empty component, `.`, `..`, a leading `/`, a backslash, a colon or a space is refused when
+    the file is read.
+  - It ends in `.gguf` for an engine that reads GGUF files, and in `.safetensors` for a model
+    folder (see `extra`).
+  - The download keeps the folders below the repository's folder in the models folder, so the
+    shards of a split model stay together and equal names in two folders never meet.
+    `scripts/check-pair-candidates.py` lists the repository recursively.
+
 ### `[candidate.projector]`
 
-The picture reader (the projector file, `mmproj-….gguf`) of a model that reads images. A candidate that
-states one is judged with and without the reader, and the setup turns images on and downloads the reader
-when that changes nothing of how the pair is placed ([the picture reader](#what-is-derived-and-never-stated));
-a candidate that states none reads no images here. The engine must load a reader file: it is refused
-for an engine that reads images without one (the weights carry it, or the engine decides by the model).
-The reader of an engine whose reader is a program of its own on the processor (Edge0's, started from
-the engine's launch template) counts nothing of the card, so such a pair has images on on every class
-it is offered on and only a full disk leaves them off. For a candidate that is a model folder
-(Edge0's, named by its `experts.bin`) the reader lies inside the folder: it is downloaded to
-`<models>/<owner>/<repo>/<file>`, beside the folder's own files, and `edge0-145b-q3k` pins the
-`mmproj-BF16.gguf` of revision `a19f88cc` of its repository (907,543,008 bytes).
+The picture reader (the projector file, `mmproj-….gguf`) of a model that reads images. A candidate
+that states one is judged with and without the reader, and the setup turns images on and downloads
+the reader when that changes nothing of how the pair is placed
+([the picture reader](#what-is-derived-and-never-stated)); a candidate that states none reads no
+images here.
+
+The engine must load a reader file: it is refused for an engine that reads images without one (the
+weights carry it, or the engine decides by the model). The reader of an engine whose reader is a
+program of its own on the processor (Edge0's, started from the engine's launch template) counts
+nothing of the card, so such a pair has images on on every class it is offered on and only a full
+disk leaves them off.
+
+For a candidate that is a model folder (Edge0's, named by its `experts.bin`) the reader lies
+inside the folder: it is downloaded to `<models>/<owner>/<repo>/<file>`, beside the folder's own
+files, and `edge0-145b-q3k` pins the `mmproj-BF16.gguf` of revision `a19f88cc` of its repository
+(907,543,008 bytes).
 
 ```toml
 [candidate.projector]
@@ -2234,18 +3319,26 @@ and `value_length`). Each stated figure is a whole number from 1 to 4294967296.
 
 ### The context table
 
-How far a model's memory may be stretched is a fact of the model, and the build ships it as a table
-of its own, `pairs/context.toml` (compiled into the program like the candidates, `src/product/pairs/reach.rs`;
-the rules and the match are `src/launch/context_reach.rs`). The owner's rule is binding: **the upper
-end of a model's memory is per model, by evidence.** A model whose file states a length gets that
-length. The Memory slider of the model page offers more only where the table holds a `yarn` record
-for the model's family that lists the row's engine, with its source and the sentence of it that
-carries the claim. An engine that can take the rope words (llama.cpp and Strata can) offers nothing
-by itself. A model in no family, and one whose family has only a `native` record, ends at the length
-its file states, and the page says so ("A longer memory is not known to be supported for this model.");
-a model whose family has a `yarn` record for another engine only says "A longer memory is described
-for this model, but this engine does not offer it." A row written by hand keeps the ceiling its own
-rope words give it and is never rewritten by the table.
+How far a model's memory may be stretched is a fact of the model, and the build ships it as a
+table of its own, `pairs/context.toml` (compiled into the program like the candidates,
+`src/product/pairs/reach.rs`; the rules and the match are `src/launch/context_reach.rs`).
+
+The owner's rule is binding: **the upper end of a model's memory is per model, by evidence.** A
+model whose file states a length gets that length.
+
+The Memory slider of the model page offers more only where the table holds a `yarn` record for the
+model's family that lists the row's engine, with its source and the sentence of it that carries
+the claim. An engine that can take the rope words (llama.cpp and Strata can) offers nothing by
+itself.
+
+A model in no family, and one whose family has only a `native` record, ends at the length its file
+states, and the page says so ("A longer memory is not known to be supported for this model.").
+
+A model whose family has a `yarn` record for another engine only says "A longer memory is
+described for this model, but this engine does not offer it."
+
+A row written by hand keeps the ceiling its own rope words give it and is never rewritten by the
+table.
 
 The file is `schema = 1` and a list of `[[family]]`, each with its records `[[family.reach]]`. A file
 that does not parse or breaks a rule below is not read at all (the build then offers no extension;
@@ -2269,7 +3362,7 @@ that does not parse or breaks a rule below is not read at all (the build then of
 | `method` | `"native"` or `"yarn"` | yes | `native`: the length the makers state is the model's own and nothing longer is described (`max_context` is `trained_context`, no `original_context`); this is also how "256K only" is recorded. `yarn`: a longer memory through YaRN scaling (`max_context` above `trained_context`, `original_context` equal to it). |
 | `max_context` | integer | yes | The longest memory the source supports, tokens, at most 4294967295. |
 | `original_context` | integer | `yarn` only | The length the correction starts from: `rope.original_context` (`--yarn-orig-ctx`). |
-| `engines` | list of backend kinds | yes | The engines the source covers. For a `maker` record whose source names none of them (the card names vLLM, transformers or no engine at all), the engines that take the recipe's three parameters as they are: listing those is this product's inference from the engines having the words, not the makers' statement, and the record's note says so and names what the source does list. For `yarn` every kind must declare the three rope fields with a typed place in the profile (today `llama-cpp` and `strata`). |
+| `engines` | list of backend kinds | yes | The engines the source covers. Detail below |
 | `basis` | `"maker"`, `"engine"` or `"measured"` | yes | Who vouches: the model's makers (card, paper, shipped configuration), the engine's makers (their own document for this model), or a run recorded in this repository. The page words each differently. |
 | `source` | string | yes | An `https://` address of the primary source; for `measured`, a path inside this repository. |
 | `quote` | string | yes | The sentence of the source that carries the claim, at most 300 characters. No personal names or handles: the privacy gate reads this file. |
@@ -2277,39 +3370,66 @@ that does not parse or breaks a rule below is not read at all (the build then of
 | `checked` | string | yes | The day the source was read, `YYYY-MM-DD`. |
 | `note` | string | no | What the record does not say: a derived figure, a method the engines lack. An `engine` record's note says the engine's makers call the feature experimental, because the page repeats it. |
 
+Detail of the longer `Meaning` cells, one per row:
+
+- `engines`:
+  - For a `maker` record whose source names none of them (the card names vLLM, transformers or no
+    engine at all), the engines that take the recipe's three parameters as they are.
+  - Listing those is this product's inference from the engines having the words, not the makers'
+    statement, and the record's note says so and names what the source does list.
+  - For `yarn` every kind must declare the three rope fields with a typed place in the profile
+    (today `llama-cpp` and `strata`).
+
 **The match.** A row belongs to the first family, in the file's order, that the first of these keys
-names and whose guards hold: the row's own hub repository (`[models.source].repo`, else `model_ref`)
-is in `repos`; else a base model its file names (`general.base_model.<n>.repo_url`, reduced to
-`owner/name`, with or without a slash behind it or a page below it) is; else a name is in `names`.
-The guards: the file's `<arch>.context_length` is the family's `header_context` (else
-`trained_context`), its `general.architecture` is the family's when both state one, and, for a
-family with a `yarn` record, the file states no `<arch>.rope.scaling.original_context_length` other
-than `trained_context`: llama.cpp's `--rope-scale` replaces the factor a header states, it does not
-multiply it, so a file that already scales from another original length gets no extension on top
-(no family, the slider ends at the file's length). The
-architecture alone matches nothing: Swift 1.5 and Edge0 145B are both `qwen4exp`, and only Swift's
-family has a `yarn` record. A fine-tune that names its base model in its header belongs to the
-base's family.
+names and whose guards hold:
+
+- the row's own hub repository (`[models.source].repo`, else `model_ref`) is in `repos`;
+- else a base model its file names (`general.base_model.<n>.repo_url`, reduced to `owner/name`,
+  with or without a slash behind it or a page below it) is;
+- else a name is in `names`.
+
+The guards:
+
+- the file's `<arch>.context_length` is the family's `header_context` (else `trained_context`);
+- its `general.architecture` is the family's when both state one;
+- and, for a family with a `yarn` record, the file states no
+  `<arch>.rope.scaling.original_context_length` other than `trained_context`.
+
+llama.cpp's `--rope-scale` replaces the factor a header states, it does not multiply it, so a file
+that already scales from another original length gets no extension on top (no family, the slider
+ends at the file's length).
+
+The architecture alone matches nothing: Swift 1.5 and Edge0 145B are both `qwen4exp`, and only
+Swift's family has a `yarn` record. A fine-tune that names its base model in its header belongs to
+the base's family.
 
 **The stops.** The slider offers the record's `original_context` times 2, 4, 8 and so on up to
 `max_context`, those past the length the file states, and writes the smallest power of two that
-covers the stop as `rope.scale`. A maximum a *maker* record states as a round figure just below a
-stop (1,000,000 or 1,010,000 against 4 x 262,144 = 1,048,576, within 5 %) is that stop: the makers'
-own factor is 4.0; an `engine` or `measured` record states the length it reached, and that is its
-last stop. A maximum just above a stop (within 5 %) is refused by the table: it would need the next
-power of two, a factor no source states. Where several `yarn` records list the engine, the one that
-reaches furthest speaks (its last stop, so the makers' 1,000,000 and the engine's 1,048,576 are
-equals); of equals the makers' (`maker`) before a recorded run (`measured`) before the engine's own
-document (`engine`), then the file's order; the page cites that record. What the slider writes is
-`context_per_slot` and the three fields of [`[models.profile.rope]`](#modelsprofilerope), and on an
-engine whose fit rule names a window of the KV cache (Strata: `kv_resident`) a window of 32,768
-tokens when the row states none, which stays when the slider goes back. Going back to the file's
-length or below takes the three fields out of a `managed` row again, whether they were typed or raw
-arguments: a row whose rope words are the slider's own (its profile or its own arguments, at a stop,
-from the record's original length). A `custom` row keeps its words, and so does a row whose words
-come from a preset: going back takes out only what the row itself states, so such a row reads
-`custom` and the slider changes the memory only. The saved conversation of a row with the fields and
-one without never share a state: the cache identity is a fingerprint of the launch.
+covers the stop as `rope.scale`.
+
+A maximum a *maker* record states as a round figure just below a stop (1,000,000 or 1,010,000
+against 4 x 262,144 = 1,048,576, within 5 %) is that stop: the makers' own factor is 4.0. An
+`engine` or `measured` record states the length it reached, and that is its last stop.
+
+A maximum just above a stop (within 5 %) is refused by the table: it would need the next power of
+two, a factor no source states. Where several `yarn` records list the engine, the one that reaches
+furthest speaks (its last stop, so the makers' 1,000,000 and the engine's 1,048,576 are equals); of
+equals the makers' (`maker`) before a recorded run (`measured`) before the engine's own document
+(`engine`), then the file's order; the page cites that record.
+
+What the slider writes is `context_per_slot` and the three fields of
+[`[models.profile.rope]`](#modelsprofilerope), and on an engine whose fit rule names a window of
+the KV cache (Strata: `kv_resident`) a window of 32,768 tokens when the row states none, which
+stays when the slider goes back.
+
+Going back to the file's length or below takes the three fields out of a `managed` row again,
+whether they were typed or raw arguments: a row whose rope words are the slider's own (its profile
+or its own arguments, at a stop, from the record's original length). A `custom` row keeps its
+words, and so does a row whose words come from a preset: going back takes out only what the row
+itself states, so such a row reads `custom` and the slider changes the memory only.
+
+The saved conversation of a row with the fields and one without never share a state: the cache
+identity is a fingerprint of the launch.
 
 ### The measured bandwidth of this PC
 
@@ -2380,35 +3500,43 @@ validates no launch: the preset and preflight notes come only from the models a
 run gates.
 
 Two rules need a fact of the model file, and `doctor`, `dry-run` and `launch`
-judge them as warnings: `R-02` when the block of a K/V cache type the launch
-states does not divide the attention head the file states (a quantised type
-holds 32 values per block, a `turbo*` type 128 and the engine pads the head to
-a multiple of that first, `f16` and the like divide every head), and `R-10`
-when the launch asks for speculative decoding by MTP and the file announces no
-MTP head. Each finding is one `note:` line on stderr naming the numbers of the
-file, `note: model KEY: R-02: head size 80 is not a multiple of q8_0's block of
-32` from `doctor` (which reports every row) and the same line without `model
-KEY:` from `dry-run` and `launch` (which report the one model), and it is kept
-on the plan beside the findings of its arguments. A finding changes nothing
-about the launch and fails no run. `R-10` reads:
+judge them as warnings:
+
+- `R-02`: the block of a K/V cache type the launch states does not divide the
+  attention head the file states. A quantised type holds 32 values per block, a
+  `turbo*` type 128 and the engine pads the head to a multiple of that first,
+  `f16` and the like divide every head.
+- `R-10`: the launch asks for speculative decoding by MTP and the file
+  announces no MTP head.
+
+Each finding is one `note:` line on stderr naming the numbers of the file,
+`note: model KEY: R-02: head size 80 is not a multiple of q8_0's block of 32`
+from `doctor` (which reports every row) and the same line without `model KEY:`
+from `dry-run` and `launch` (which report the one model). It is kept on the
+plan beside the findings of its arguments. A finding changes nothing about the
+launch and fails no run. `R-10` reads:
 
 ```text
 note: model KEY: R-10: the file states no `nextn_predict_layers` and its tensors hold no `blk.N.nextn.*` head
 ```
 
-The model file is read only when a rule could fire on the launch: when it
-states a K/V cache type (the profile's `kv`, or `-ctk` and `-ctv` in any
-spelling), or asks for MTP (`speculative.mode = "mtp"`, or `draft-mtp` among the
-`--spec-type` items, whether as a comma list or as repeated options; a list that
-names `none` asks for no speculation at all, whatever else it names, so it fires
-no rule). Then the reader opens a GGUF
-artifact that exists, walks its header and key/value table, and for MTP its
-tensor names too, and stops; it never reads the weights. The key/value table
-carries the tokenizer, so it is megabytes (6 to 16 MB for the current models),
-read once per run and row. The
-run that has nothing to print reads no file: the product service's `doctor`
-report keeps no notes and so reads none, and neither does a row that states
-no cache type and asks for no MTP.
+The model file is read only when a rule could fire on the launch:
+
+- it states a K/V cache type (the profile's `kv`, or `-ctk` and `-ctv` in any
+  spelling);
+- or it asks for MTP (`speculative.mode = "mtp"`, or `draft-mtp` among the
+  `--spec-type` items, whether as a comma list or as repeated options; a list
+  that names `none` asks for no speculation at all, whatever else it names, so
+  it fires no rule).
+
+Then the reader opens a GGUF artifact that exists, walks its header and
+key/value table, and for MTP its tensor names too, and stops. It never reads
+the weights. The key/value table carries the tokenizer, so it is megabytes
+(6 to 16 MB for the current models), read once per run and row.
+
+The run that has nothing to print reads no file: the product service's `doctor`
+report keeps no notes and so reads none, and neither does a row that states no
+cache type and asks for no MTP.
 
 Several launches say nothing. A launch that names a draft model of its own
 (`speculative.model`, or `-md`, `--model-draft`, `--spec-draft-model`,
@@ -2421,31 +3549,37 @@ states per layer (a hybrid model's) counts only when every layer that attends
 agrees on it. The rules read the arguments of the launch and not its
 environment, and judge a split model by the shard the row names.
 
-Not judged: the cache types of an MTP head that runs on the main file
-(`-ctkd`, `-ctvd`, `--cache-type-k-draft`, `--cache-type-v-draft`,
-`--spec-draft-type-k`, `--spec-draft-type-v`) are not checked against the head, the sliding-window head sizes
-(`attention.key_length_swa`, `attention.value_length_swa`) are not read by these rules (the
-[memory estimate](control-api.md#memory-preflight) reads them), and
-the daemon, which resolves its launches under its lock, does not evaluate
-either rule when it starts a model: only `doctor`, `dry-run` and `launch`
-read the file.
+Not judged:
 
-A model with a local weights file of at
-least 1 MiB on an engine whose weights sit in VRAM, launched with every layer on
-the card, also gets the memory preflight's finding as a note (`model KEY may not
-fit: ...` or `model KEY cannot fit: ...`, see [Control
-API](control-api.md#memory-preflight)). The gate of that note is the
-engine's `weights_in_vram` and the launch's own offload, and it has not moved:
-the preflight judges no Strata, PolyStrata, vLLM or FreeToken launch, whose
-weights it does not place on the card. Those rows get a **fit verdict** from the
-control plane, judged by the engine's rule (the flags of the resolved plan, the
-dense part, the routed experts and the per-layer table of the model file, the share of the card,
-the `--gpu` and the placement knobs of a FreeToken row) — information for a card, refusing nothing (see [Control
-API: the fit verdict](control-api.md#the-fit-verdict-in-the-model-rows)). The doctor judges it against the whole
-card and all the RAM of the machine and says so in the note; it reads the card
-once per run, and not at all when the report is read by the product service. A
-model that fits or cannot be judged gets no note, and a note never fails the
-doctor.
+- the cache types of an MTP head that runs on the main file (`-ctkd`, `-ctvd`,
+  `--cache-type-k-draft`, `--cache-type-v-draft`, `--spec-draft-type-k`,
+  `--spec-draft-type-v`) are not checked against the head;
+- the sliding-window head sizes (`attention.key_length_swa`,
+  `attention.value_length_swa`) are not read by these rules (the [memory
+  estimate](control-api.md#memory-preflight) reads them);
+- the daemon, which resolves its launches under its lock, does not evaluate
+  either rule when it starts a model: only `doctor`, `dry-run` and `launch`
+  read the file.
+
+A model with a local weights file of at least 1 MiB on an engine whose weights
+sit in VRAM, launched with every layer on the card, also gets the memory
+preflight's finding as a note (`model KEY may not fit: ...` or `model KEY
+cannot fit: ...`, see [Control API](control-api.md#memory-preflight)).
+
+The gate of that note is the engine's `weights_in_vram` and the launch's own
+offload, and it has not moved: the preflight judges no Strata, PolyStrata, vLLM
+or FreeToken launch, whose weights it does not place on the card.
+
+Those rows get a **fit verdict** from the control plane. It is judged by the
+engine's rule (the flags of the resolved plan, the dense part, the routed
+experts and the per-layer table of the model file, the share of the card, the
+`--gpu` and the placement knobs of a FreeToken row) — information for a card,
+refusing nothing (see [Control API: the fit verdict](control-api.md#the-fit-verdict-in-the-model-rows)).
+
+The doctor judges it against the whole card and all the RAM of the machine and
+says so in the note. It reads the card once per run, and not at all when the
+report is read by the product service. A model that fits or cannot be judged
+gets no note, and a note never fails the doctor.
 
 Catalog and overlay edits are rechecked while the daemon runs. Invalid changes
 leave the last valid configuration installed and expose
@@ -2460,11 +3594,13 @@ carries `configuration.catalog_path`, `configuration.local_config_path` and
 attached to a daemon it did not start edits the catalog that daemon names
 (`catalog_path`) and writes its roles to the [user catalog](#user-catalog) that
 daemon layers (`user_catalog_path`), the file it names and not the one its own
-environment would, and no other catalog; `local_config_path` is the overlay of the
-machine, which no app writes. A daemon that names no catalog — one from before
-the status named its catalog, whose status carries no path — gets no catalog write from the desktop
-window, which says so, and a daemon that names no user catalog gets no role edit.
-The public inference port publishes no path at all.
+environment would, and no other catalog.
+
+`local_config_path` is the overlay of the machine, which no app writes. A
+daemon that names no catalog — one from before the status named its catalog,
+whose status carries no path — gets no catalog write from the desktop window,
+which says so, and a daemon that names no user catalog gets no role edit. The
+public inference port publishes no path at all.
 
 ### Worker pools
 
@@ -2500,13 +3636,14 @@ rule, its four words and the 503 `slots_full` that answers a full line are in
 **A launch the port pins states its count.** The launch the port numbers is one
 whose arguments **state** `parallel_slots` of two or more (`[models.profile].slots`,
 which renders the backend's own flag): its row reads `pinned`, and the port writes
-the slot it chose into a request that named none, wrote `-1` or wrote `null`. A
-llama.cpp row that states no count runs the engine's default of four slots and is
-admitted **by count**, and a row that states one slot is admitted by that one: in
-both cases the engine places its own requests, no byte of any body is rewritten,
-and the conversation cache — live exactly where the launch states one slot or none
-— is never handed a slot number the port invented (
-[Hibernation](hibernation.md#parallel-streams-and-the-slot-ledger)).
+the slot it chose into a request that named none, wrote `-1` or wrote `null`.
+
+A llama.cpp row that states no count runs the engine's default of four slots and
+is admitted **by count**, and a row that states one slot is admitted by that one.
+In both cases the engine places its own requests, no byte of any body is
+rewritten, and the conversation cache — live exactly where the launch states one
+slot or none — is never handed a slot number the port invented
+([Hibernation](hibernation.md#parallel-streams-and-the-slot-ledger)).
 
 `swarm` is the catalog's **token**: the word a row is tagged with and the word
 `doctor` reads. The public inference port publishes that token nowhere. Its rows

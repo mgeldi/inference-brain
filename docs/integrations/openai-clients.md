@@ -166,16 +166,22 @@ chat client uses from it:
 `loaded` says what the daemon ran when the list was published. A client learns what **answered**
 it from that answer's own identity — the port checks a non-streamed answer's `model` against the
 route and answers 502 `identity_mismatch` when the two disagree — and from the list, which after
-a switch is the newer publish. A `POST` to
-`/v1/models` is an inference request like any other, routed and admitted. The subtree below the
-list is the port's own as well: `GET /v1/models/{id}` is answered with **that row** —
-the object above, not wrapped in a list — for a key, an alias, a served id or a role name that
-resolves to it (a family name documents the entry the list shows for it, the member that runs
-or else the one the port would send the id to: ask for a key when you plan against one model), and with the 404 whose `data` is the list for a name the port has no row for.
+a switch is the newer publish.
+
+A `POST` to `/v1/models` is an inference request like any other, routed and admitted.
+
+The subtree below the list is the port's own as well: `GET /v1/models/{id}` is answered with
+**that row** — the object above, not wrapped in a list — for a key, an alias, a served id or a
+role name that resolves to it. A family name documents the entry the list shows for it, the
+member that runs or else the one the port would send the id to: ask for a key when you plan
+against one model. A name the port has no row for is the 404 whose `data` is the list.
+
 Nothing below `/v1/models/` is proxied, whatever the method: `POST /v1/models/{id}` and a longer
 path under the list are that 404. `/props`, `/slots` and every other path are the backend's:
 while a model runs they reach it, and in a phase where nothing runs the port's 503 names the state
-of the launch. The full semantics and the row's derivation are
+of the launch.
+
+The full semantics and the row's derivation are
 [the gateway's own model list](../control-api.md#the-gateways-own-model-list).
 
 ## The answers a chat client has to read
@@ -235,11 +241,13 @@ themselves, the lease and the switch; a stop and a failed model name no time. Th
 what each admits are in [Hibernation phase](../architecture.md#hibernation-phase) and
 [the inference endpoint](../control-api.md#the-inference-endpoint).
 
-The 503 family a chat client has to tell apart, in one line each: a **stop**
-(`stopped_by_user`, no `Retry-After`) is a decision someone made and only that someone can
-undo; a **lease** (`gpu_lease_active`, 30 s) is the card being borrowed and ends by itself;
-a **switch** (`model_switching`, 30 s) is the port moving to the model you asked for;
-a **dwell, a backoff or the rate limit** (their own seconds) is the port refusing to thrash.
+The 503 family a chat client has to tell apart, in one line each:
+
+- a **stop** (`stopped_by_user`, no `Retry-After`) is a decision someone made and only that
+  someone can undo;
+- a **lease** (`gpu_lease_active`, 30 s) is the card being borrowed and ends by itself;
+- a **switch** (`model_switching`, 30 s) is the port moving to the model you asked for;
+- a **dwell, a backoff or the rate limit** (their own seconds) is the port refusing to thrash.
 
 ## Streaming
 
@@ -312,20 +320,24 @@ of that line.
 - **A proxy on the daemon's machine makes every client loopback.** The peer of a request that
   came through it is `127.0.0.1` (or `::1`, or a mapped `::ffff:127.0.0.1`), so the
   per-address caps of the port are off for its clients and one credential stands for all of
-  them. `off` behind such a proxy is a port that demands no token from anyone who can reach
-  the proxy. Keep the port bound to the loopback, keep `token`, and put any wider access
-  control in front of the proxy, not in it.
-- **Per-address accounting is a real limit, and loopback is exempt from it.** 128 MiB of
-  bodies and 32 connections per remote address (a non-loopback IPv6 client is keyed as its
-  **/64**, so the temporary addresses of one prefix share one allowance); the clients on this
-  machine are bound only by the 512 MiB and the 256 connections of the whole port.
+  them.
+  - `off` behind such a proxy is a port that demands no token from anyone who can reach the
+    proxy.
+  - Keep the port bound to the loopback, keep `token`, and put any wider access control in
+    front of the proxy, not in it.
+- **Per-address accounting is a real limit, and loopback is exempt from it.**
+  - 128 MiB of bodies and 32 connections per remote address (a non-loopback IPv6 client is
+    keyed as its **/64**, so the temporary addresses of one prefix share one allowance);
+  - the clients on this machine are bound only by the 512 MiB and the 256 connections of the
+    whole port.
 - **The token is one credential, not a per-client identity.** The port has no narrower
-  credential to hand out. The gateway strips **its own** token from `Authorization` before
-  forwarding; every other value you sent reaches the backend unchanged, so a client that
-  carries a backend's own credential sends it as it would to that backend.
-  `x-inference-brain-override` is ignored on the public port, with the token as without it,
-  and stripped before forwarding: the door to an override is `ib switch --override` on the
-  control socket.
+  credential to hand out.
+  - The gateway strips **its own** token from `Authorization` before forwarding; every other
+    value you sent reaches the backend unchanged, so a client that carries a backend's own
+    credential sends it as it would to that backend.
+  - `x-inference-brain-override` is ignored on the public port, with the token as without it,
+    and stripped before forwarding: the door to an override is `ib switch --override` on the
+    control socket.
 - **No browser page reads this port.** No `Access-Control-*` header is ever sent and no CORS
   preflight is answered: in token mode an `OPTIONS` carries no credentials and is 401. The
   `Origin` of a browser is held to the same name rule as the `Host`, and a second `Host` or
@@ -363,15 +375,15 @@ operator's side, is [The routed switch on the public inference port](../operatio
    **host call** outlives its deadline (`[settings].gateway_switch_deadline_secs`, 600 s):
    a call that runs past it records one `gateway_switch_failed` event at Error severity
    (not throttled) and lands 503 `model_switching` with `Retry-After: 30` for the waiters
-   that are still connected; the endpoint stays closed until the host returns, and a later
-   request for the target is refused at once instead of starting a second call. The model
-   that runs became ready less than the dwell ago and is
-   not idle: 503 `switch_dwell` with the seconds left. This target failed less than
-   30 s ago: 503 `switch_backoff`. Six switch attempts started in this minute: 503
-   `switch_rate_limited`. A role's mode the model cannot
-   apply: 409 `mode_not_applied`, and nothing was stopped. The memory preflight refuses the
-   launch: the control API's 409 naming `ib switch --override`, and the model that was serving
-   keeps serving.
+   that are still connected. The endpoint stays closed until the host returns, and a later
+   request for the target is refused at once instead of starting a second call.
+   - The model that runs became ready less than the dwell ago and is not idle: 503
+     `switch_dwell` with the seconds left.
+   - This target failed less than 30 s ago: 503 `switch_backoff`.
+   - Six switch attempts started in this minute: 503 `switch_rate_limited`.
+   - A role's mode the model cannot apply: 409 `mode_not_applied`, and nothing was stopped.
+   - The memory preflight refuses the launch: the control API's 409 naming `ib switch
+     --override`, and the model that was serving keeps serving.
 7. The named model is stopped out of the way and started. A start that fails and leaves the
    fallback serving is 503 `model_unavailable`, naming the model you asked for and the
    fallback — the port does not answer for the name you sent. The host's own sentence (paths,

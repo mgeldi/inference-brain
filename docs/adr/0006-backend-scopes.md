@@ -57,15 +57,17 @@ the likeliest to be picked). The daemon an app or the desktop window starts is m
 - **No `ManagedOOM*` property, and `MemoryHigh` only when the person sets it.** Checked against a
   real manager (`probe_tests`, once with the two properties added): both are accepted on a scope,
   `systemctl --user show` reports them, and `oomctl` then lists the scope under both its swap and
-  its pressure rules as a watched cgroup. `systemd-oomd(8)` says a unit set to `kill` is watched
-  and not a candidate itself (only its leaf descendants are, unless an ancestor is set to kill),
-  and a scope has none, so the properties do not make the engine a candidate where nothing above
-  opts in. What does make it one is its place below a cgroup the distribution set to `kill`. They
-  would also put the scope under the pressure rule's own judgement (60 % for 30 s by default),
-  which a big model load raises on purpose; whether oomd would then kill the load is not
-  something to find out on a person's machine. They are left out. The scope sets a description, the
-  collection of a failed unit, the OOM policy, and `MemoryHigh` when the local overlay names
-  `backend_memory_high_mib` (never a default: no level suits every model).
+  its pressure rules as a watched cgroup.
+  - `systemd-oomd(8)` says a unit set to `kill` is watched and not a candidate itself (only its
+    leaf descendants are, unless an ancestor is set to kill), and a scope has none, so the
+    properties do not make the engine a candidate where nothing above opts in. What does make it
+    one is its place below a cgroup the distribution set to `kill`.
+  - They would also put the scope under the pressure rule's own judgement (60 % for 30 s by
+    default), which a big model load raises on purpose; whether oomd would then kill the load is
+    not something to find out on a person's machine. They are left out.
+  - The scope sets a description, the collection of a failed unit, the OOM policy, and
+    `MemoryHigh` when the local overlay names `backend_memory_high_mib` (never a default: no
+    level suits every model).
 - **Where the process starts does not matter.** A user may move a process only where it may write
   `cgroup.procs` of the nearest common ancestor of the two cgroups, which for a login session's
   `session-N.scope` and the manager's tree is the root-owned `user-<uid>.slice`; a direct write is
@@ -79,11 +81,14 @@ the likeliest to be picked). The daemon an app or the desktop window starts is m
 
 ## Alternatives
 
-- **`systemd-run --user --scope -- <backend>`.** It exec's the backend inside a scope it registers for
-  itself, so the process is the same and the ownership holds. Rejected: it makes the same call, the
-  scope name cannot carry the pid that is not known before the spawn, a missing user manager makes `systemd-run` exit and the start fail with a status that a
-  backend failure shares (the fallback would have to guess and spawn again), and the argument vector,
-  environment and process-group set-up of every adapter would pass through one more program.
+- **`systemd-run --user --scope -- <backend>`.** It exec's the backend inside a scope it registers
+  for itself, so the process is the same and the ownership holds. Rejected:
+  - it makes the same call;
+  - the scope name cannot carry the pid that is not known before the spawn;
+  - a missing user manager makes `systemd-run` exit and the start fail with a status that a
+    backend failure shares (the fallback would have to guess and spawn again);
+  - the argument vector, environment and process-group set-up of every adapter would pass
+    through one more program.
 - **A transient service** (`systemd-run --user -- <backend>`). The manager forks the backend into a
   cgroup of its own. Rejected: the backend would not be the
   daemon's child (no `wait`, no process group to signal, no pipes for its output, no

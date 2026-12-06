@@ -1,46 +1,87 @@
 # Inference Brain
 
-Inference Brain is an inference manager: like LM Studio, but with eight engines under the hood
-instead of one. It looks at your PC, recommends a model and an engine that fit it, and one button
-downloads, installs and starts both. Every model you have is then reachable through one
-OpenAI-compatible address that switches models on the fly, which a single engine cannot do.
+A local inference manager for one PC. It installs and supervises eight inference engines:
+**llama.cpp**, **Strata**, **Edge0**, **vLLM**, **FreeToken**, **PolyStrata**, **NInfer** and
+**Basalt**. It recommends a model and an engine that fit your hardware, and puts every model
+behind one OpenAI-compatible address, `http://127.0.0.1:8081/v1`, with one key. Name another
+model in a request and it switches.
 
-![The setup recommends a model and an engine for this PC, with the basis of the pick and one button that sets both up](docs/images/setup-recommendation.png)
+It runs no model itself and ships no engine and no weights. It is the layer between your apps and
+the engines: engines come from their publishers and models from Hugging Face, both downloaded and
+checked when you ask.
 
-Inference Brain does not run models itself. It is the layer between your apps and the engines:
-it installs an engine, starts it, watches it, and sends each request to the model it names.
+- **Who it is for:** people who run several local engines or models and want one address for their
+  apps, SDKs and agent tools. An agent harness can give its orchestrator and its sub-agents
+  different models through the same endpoint.
+- **Engines:** three are Core (set up with a model by one button, started and measured), five are
+  Preview (they run, are less tested and mostly need a model of your own). The table
+  [below](#the-eight-engines) says what each is good for.
+- **What you get:** a desktop window, a tray app, the `ib` command line and a background daemon.
+- **Where it runs:** Windows 11 with an NVIDIA card (tested on one RTX 5090) and Linux x86-64.
+  AMD cards and CPU-only PCs work through llama.cpp and are untested.
+- **State:** pre-1.0, built for a machine you own. Read [Honest caveats](#honest-caveats) before
+  you rely on it.
+- **Licence:** Apache-2.0 or MIT.
 
-## What it feels like
+## Honest caveats
+
+- **Most of this code was written by AI coding agents** (in the current jargon: vibe-coded). The
+  maintainer decides what is built and tests the result on real hardware. There is a strict local
+  gate (formatting, lints, thousands of tests). It catches regressions; it is not a review by
+  someone who did not write the code.
+- **No independent security review has happened yet.** The design is careful for a single machine:
+  the control API is a private socket, the inference port stays on the loopback behind a key from
+  the operating system's keyring, and downloads are checked against pinned SHA-256 sums
+  ([SECURITY.md](SECURITY.md)). None of that has been audited by someone else. Please do not run it
+  on security-critical systems, and do not open its port to a network, until it has been.
+- **"Good enough" is the goal.** It is meant to be a dependable local inference manager, not a
+  hardened product. Expect rough edges; [Status](#status) says what has and has not been tested.
+
+## What it does
+
+**Eight engines, one manager.** Each engine is a program of its own, with its own installation, its
+own server and, often, its own interface. Running more than one by hand means installing each,
+keeping each alive and re-pointing your tools whenever you change engine or model. Inference Brain
+takes that part over: it installs and supervises the engines, starts and stops them, and keeps your
+models in one catalog. The engines still come from their publishers, and the app checks what it
+downloads against pinned SHA-256 sums.
+
+**One endpoint for all of them.** Every model, whichever engine serves it, answers on one
+OpenAI-compatible address with one key. Your app or agent connects once. After that you change
+model and engine by naming another model in the request, and the gateway does the switch behind it:
+the running engine stops, the right one starts, and the request is answered when the model is ready.
+[One address for every model](#one-address-for-every-model) shows it.
+
+**An API for the manager itself.** The daemon answers a local control API over a private Unix
+socket, so a script or an agent can drive Inference Brain directly:
+
+- switch the running model on the fly, or put it into another runtime mode;
+- give each kind of work its own role, so that a request names the role instead of a model: an
+  orchestrator on one model, an implementer on another, each with its runtime mode, declared once
+  in the catalog;
+- borrow the graphics card with a GPU lease: Inference Brain unloads the model, a training run or
+  another job that needs the memory gets the card, and the model loads again when the last lease
+  ends.
+
+## The desktop app in use
 
 **The setup suggests, you press one button.** It reads your graphics card and memory and shows one
 top pick, a "Faster" and a "Better answers" alternative, and one suggestion per engine. Each
 suggestion says what it is based on: measured on the same hardware, the maintainer's
-recommendation, or estimated. The picture above is this step. Which PC gets which kind of pick is in
+recommendation, or estimated. Which PC gets which kind of pick is in
 [what kind of PC gets what](docs/operation.md#what-kind-of-pc-gets-what).
 
-![The setup downloads and checks the model while the engine is already installed](docs/images/setup-progress.png)
+![The setup recommends a model and an engine for this PC, with the basis of the pick and one button that sets both up](docs/images/setup-recommendation.png)
 
 **Start shows the running model and the address for your apps.** The address, the model name and
-the key are there to copy.
+the key are there to copy. Models lists what is on this PC and what else would fit, with a bar
+that shows how much of a model sits on the graphics card and how much in system memory. Engines
+shows every engine in one place: which are installed, which version the app installs, and a link
+to each project. A model has its own page with the memory it needs and the context length you can
+choose. The table [below](#the-eight-engines) lists the engines; more pictures are under
+[Screens](#screens).
 
 ![The Start screen with a running model, its speed, and the address, model name and key that apps use](docs/images/home-running-model.png)
-
-**Models lists what is on this PC and what else would fit.** A bar shows how much of a model sits
-on the graphics card and how much in system memory.
-
-![The Models screen with two installed models and a list of further models that suit this PC](docs/images/models.png)
-
-**Engines shows every engine in one place:** which are installed, which version the app
-installs, and a link to each project. Engines are installed one by one and only when you ask; in
-this picture all seven that had been verified here are installed. The table
-[below](#the-eight-engines) has the same overview.
-
-![The Engines screen with all seven engines installed, their builds and versions](docs/images/engines.png)
-
-**A model has its own page.** It shows the memory the model needs on the graphics card and in
-system memory, and the context length you can choose.
-
-![A model's page with the context length and the memory it needs](docs/images/model-detail.png)
 
 ## Documentation
 
@@ -57,9 +98,7 @@ and asks for no administrator rights.
 
 1. **Download.** Take the files of a published release from the
    [Releases](https://github.com/mgeldi/inference-brain/releases) page. They are built by the
-   "Windows build" workflow; until a release is published, a signed-in GitHub user can take them
-   from Actions, "Windows build", a finished run, artifact `inference-brain-windows-x64` (kept for
-   30 days). There are three files: `inference-brain-<version>-x86_64-windows-setup.exe` (the
+   "Windows build" workflow. There are three files: `inference-brain-<version>-x86_64-windows-setup.exe` (the
    installer), `inference-brain-<version>-x86_64-windows-portable.zip` (the two programs, the licence
    files and the third-party notices, without an installer) and `SHA256SUMS.txt`.
 2. **Check.** In PowerShell, in the folder with the files, run
@@ -83,35 +122,46 @@ tray menu.
 
 **Uninstall.** Quit the app from the tray icon first. Then remove "Inference Brain" under Settings,
 Apps, Installed apps, or run `uninstall.exe` in the install folder. This removes the programs, the
-shortcuts and the "Start at login" entry. Your models, engines, logs, settings and
-catalog in `%LOCALAPPDATA%\InferenceBrain`, `%LOCALAPPDATA%\inference-brain` and
-`%APPDATA%\inference-brain` stay, as the uninstaller's page says, unless you tick its box "Also
-delete models, engines and settings": that deletes those three folders, the folder of the app's
-control socket in `%ProgramData%` (`IB-` and a code of your account) and the window's own web data
-(`%LOCALAPPDATA%\io.github.mgeldi.inference-brain`), nothing else. Model files you added from
-another folder stay where they are, and so do the keys the app stored in the Windows Credential
-Manager (entries named `InferenceBrain/...`; remove them there by hand). The box is off by default,
-and a silent uninstall (`uninstall.exe /S`) never deletes them. A later install finds and uses what
-stayed, and says so; to start fresh, tick the box, or quit the app and run `ib.exe uninstall-data`
-(it lists the folders, `--yes` deletes them). The portable zip needs no uninstall: turn "Start at
-login" off, then delete the folder.
+shortcuts and the "Start at login" entry. Everything else stays, as the uninstaller's page says:
 
-**Known limits.** Every engine except llama.cpp needs a supported NVIDIA card
-([hardware](#hardware)). FreeToken starts only models whose kernels it ships prebuilt, unless a
+- your models, engines, logs, settings and catalog in `%LOCALAPPDATA%\InferenceBrain`,
+  `%LOCALAPPDATA%\inference-brain` and `%APPDATA%\inference-brain`;
+- the folder of the app's control socket in `%ProgramData%` (`IB-` and a code of your account);
+- the window's own web data (`%LOCALAPPDATA%\io.github.mgeldi.inference-brain`);
+- model files you added from another folder, which stay where they are;
+- the keys the app stored in the Windows Credential Manager (entries named `InferenceBrain/...`;
+  remove them there by hand).
+
+The uninstaller's box "Also delete models, engines and settings" deletes the first three of these
+and nothing else. It is off by default, and a silent uninstall (`uninstall.exe /S`) never deletes
+them. A later install finds and uses what stayed, and says so. To start fresh, tick the box, or
+quit the app and run `ib.exe uninstall-data` (it lists the folders, `--yes` deletes them).
+
+The portable zip needs no uninstall: turn "Start at login" off, then delete the folder.
+
+**Known limits.** Inference Brain sets up every engine except llama.cpp on NVIDIA cards only and
+refuses the install on a PC without a supported card ([hardware](#hardware)). The engines
+themselves are not limited to NVIDIA: Strata, for example, also runs on AMD and Intel cards.
+FreeToken starts only models whose kernels it ships prebuilt, unless a
 CUDA Toolkit and the C++ build tools are present. An engine install checks the engine, not every
 model. Please report problems with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`. How the
 installer is built is in [development](docs/development.md#hosted-windows-build); building the app
 yourself is under [build from source](#build-from-source).
 
-**Linux.** The code targets Linux; the Windows-era changes of this version have not been verified
-there again yet, and no Linux package is published yet. From a checkout, `scripts/install-app.sh`
-builds and installs `ib` and the window for your account ([tray app](docs/operation.md#tray-app)),
-and `scripts/package-linux.sh` makes the release package
-`inference-brain-<version>-x86_64-linux.tar.gz` with a `SHA256SUMS` file; unpacked, its
-`./install.sh --user` installs it and `./uninstall.sh --user` takes it off again. The steps and the
-libraries it needs are in
-[install from the release package](docs/operation.md#install-from-the-release-package) and
-[the package README](packaging/linux/README.md).
+## Install on Linux
+
+x86-64. The release carries `inference-brain-<version>-x86_64-linux.tar.gz` with its `SHA256SUMS`.
+Unpack it, run `./install.sh --user`, and `./uninstall.sh --user` takes it off again; nothing is
+compiled. The libraries it needs are listed in
+[the package README](packaging/linux/README.md), the steps in
+[install from the release package](docs/operation.md#install-from-the-release-package).
+
+From a checkout, `scripts/install-app.sh` builds and installs `ib` and the window for your account
+([tray app](docs/operation.md#tray-app)).
+
+The Windows-era changes of this version have not been verified on Linux again yet. The package of
+the release was installed, run and removed in Arch and Ubuntu containers, without a GPU
+(see [Status](#status)).
 
 ## One address for every model
 
@@ -170,26 +220,31 @@ column does not apply there, and the Linux re-check is pending (see [Status](#st
 ### Engines and models come from their publishers
 
 Neither the repository nor the installer contains an engine or model weights. When you press
-install, the app downloads the engine from its publisher's release page (for vLLM and NInfer on
-Windows, from a community port of the project) and checks it against the SHA-256 the app pins. On
-Linux the three engines that publish no Linux binary are an exception in kind only: the app downloads
-their source at a pinned commit, checks it the same way and builds it on the PC.
-Models are downloaded from Hugging Face; the app shows a model's licence before the download and
-refuses one whose card records no licence. Each engine and each model stays under its own licence,
-which you accept with its publisher, not with this project; some model licences limit commercial
-use. The sources of every build are listed in [backend installers](docs/backend-installers.md),
-model downloads in [operation](docs/operation.md#model-downloads-from-hugging-face). How the
+install, the app downloads the engine from its publisher's release page and checks it against the
+SHA-256 the app pins. For vLLM and NInfer on Windows it takes a community port of the project.
+
+On Linux the three engines that publish no Linux binary are an exception in kind only: the app
+downloads their source at a pinned commit, checks it the same way and builds it on the PC.
+
+Models are downloaded from Hugging Face. The app shows a model's licence before the download and
+refuses one whose card records no licence.
+
+Each engine and each model stays under its own licence, which you accept with its publisher, not
+with this project; some model licences limit commercial use. The sources of every build are listed
+in [backend installers](docs/backend-installers.md), model downloads in
+[operation](docs/operation.md#model-downloads-from-hugging-face). How the
 engines differ for a client is in
 [adapter differences](docs/configuration.md#adapter-differences).
 
 ### Hardware
 
-- **NVIDIA:** on Windows every engine except llama.cpp needs a supported NVIDIA card and a current
-  driver; the app refuses an engine install whose driver floor this PC does not meet. NInfer's Windows port
-  targets the RTX 5090. Very large models (Strata, PolyStrata) keep part of the model in system
-  memory, so RAM matters as much as the card.
+- **NVIDIA:** Inference Brain sets up every engine except llama.cpp on NVIDIA cards only, on
+  Windows and on Linux, and refuses an engine install whose driver floor this PC does not meet.
+  NInfer's Windows port targets the RTX 5090. Very large models (Strata, PolyStrata) keep part of
+  the model in system memory, so RAM matters as much as the card.
 - **AMD or no GPU:** llama.cpp runs on the CPU or through Vulkan; its ROCm build is offered,
-  untested.
+  untested. No other engine is set up on these PCs, although several of them run on AMD cards
+  themselves.
 - The setup reads the card, its memory and the system memory and only recommends what fits; which
   PC gets which kind of pick is in [what kind of PC gets what](docs/operation.md#what-kind-of-pc-gets-what).
 
@@ -214,15 +269,19 @@ second, Swift 1.5 IQ3_XXS 128.7, Unsloth UD-IQ4_XS 106.2. The measurement files 
 [operation](docs/operation.md#the-engine-the-setup-installs). Other hardware gives other numbers.
 
 One model per engine on the same machine (Windows 11 Pro, RTX 5090 32 GB, driver 621.14, 93.6 GiB
-RAM, 16 threads), nothing else running. Method: through the product's endpoint with the key; per
+RAM, 16 threads), nothing else running. Method: through the product's endpoint with the key. Per
 model one cold request (a switch from the previous model) and one warm-up, then 15 different
-streamed prompts at temperature 0.7 and `max_tokens` 300 (every answer reached 300 tokens; reasoning
-text counts). Decode speed is (completion tokens - 1) / (time from the first to the last token); the
-figure is the median, with the range in brackets. Context 32768 for every row; the other launch
-arguments are the ones the app chose. The GPU ran at its full memory clock (13801 MHz) in every run
-of 2026-11-14. Four rows were measured on 2026-11-14 with the release candidate rc7; the PolyStrata
-and NInfer rows are from 2026-11-13 (an earlier release candidate, same method), as neither engine
-has a model the app sets up by itself.
+streamed prompts at temperature 0.7 and `max_tokens` 300; every answer reached 300 tokens, and
+reasoning text counts.
+
+Decode speed is (completion tokens - 1) / (time from the first to the last token); the figure is
+the median, with the range in brackets. Context 32768 for every row; the other launch arguments are
+the ones the app chose. The GPU ran at its full memory clock (13801 MHz) in every run of
+2026-11-14.
+
+Four rows were measured on 2026-11-14 with the release candidate rc7. The PolyStrata and NInfer
+rows are from 2026-11-13 (an earlier release candidate, same method), as neither engine has a
+model the app sets up by itself.
 
 | Engine (build) | Model | Launch arguments the app set | Decode tokens/s | First token | Measured |
 | --- | --- | --- | --- | --- | --- |
@@ -239,6 +298,13 @@ drafts accepted about 69 %), against 106 to 131 without the draft layers on the 
 
 These figures show that each engine ran through the one endpoint on this PC; they are not a
 comparison of the engines, since every row runs a different model.
+
+## Screens
+
+| | |
+| --- | --- |
+| ![The setup downloads and checks the model while the engine is already installed](docs/images/setup-progress.png) | ![The Models screen with two installed models and a list of further models that suit this PC](docs/images/models.png) |
+| ![The Engines screen with all seven engines installed, their builds and versions](docs/images/engines.png) | ![A model's page with the context length and the memory it needs](docs/images/model-detail.png) |
 
 ## Build from source
 

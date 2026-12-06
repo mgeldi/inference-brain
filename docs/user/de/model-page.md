@@ -43,18 +43,26 @@ die Schätzung daneben; ein langes Gedächtnis nimmt den Experten auf der Grafik
 Modell läuft dann etwas langsamer.
 
 Jede Engine nimmt das Gedächtnis beim Start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata,
-Edge0 und Basalt), darum bewegt sich der Regler auf jeder Modellseite, und eine Änderung gilt ab dem nächsten
-Start (ein laufendes Modell startet dafür neu). Der Regler endet bei der Länge, die der Kopf des
+Edge0 und Basalt), darum bewegt sich der Regler auf jeder Modellseite, und eine Änderung gilt ab
+dem nächsten Start (ein laufendes Modell startet dafür neu).
+
+Der Regler endet bei der Länge, die der Kopf des
 Modells selbst nennt, oder weiter, wo ein erweitertes Gedächtnis angeboten wird (siehe unten): die
 GGUF-Datei eines Modells von llama.cpp, Strata oder PolyStrata, die `config.json` eines Ordners für
 vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens bei Edge0 145B, „256K“, ohne
 dass etwas Längeres angeboten wird). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
-**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Bei Basalt-v2-Packs liest die App die Kontextlänge direkt aus der Datei. Für Inkling 2 Mini
+**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt.
+
+Bei Basalt-v2-Packs liest die App die Kontextlänge direkt aus der Datei. Für Inkling 2 Mini
 Uncensored bietet der Regler **1M** (1.048.576 Tokens) auch dann an, wenn du das Pack bereits
-hinzugefügt hast. Diese Stufe nutzt den nativen Kontext ohne YaRN. Der Regler zeigt Tokens pro Anfrage. Unter Basalt 0.6 gilt die gewählte Grenze für jede einzelne Anfrage. Bei 128K sind das auch für mehrere gleichzeitige Anfragen jeweils 131.072 Tokens. Ältere Basalt-Versionen teilen den Startwert standardmäßig auf die Slots auf. Im Editor sind bis zu 1.048.576 Tokens
+hinzugefügt hast. Diese Stufe nutzt den nativen Kontext ohne YaRN.
+
+Der Regler zeigt Tokens pro Anfrage. Unter Basalt 0.6 gilt die gewählte Grenze für jede einzelne Anfrage. Bei 128K sind das auch für mehrere gleichzeitige Anfragen jeweils 131.072 Tokens. Ältere Basalt-Versionen teilen den Startwert standardmäßig auf die Slots auf. Im Editor sind bis zu 1.048.576 Tokens
 pro Anfrage einstellbar. Welche Länge tatsächlich läuft, hängt vom Pack, seinen RoPE-Einstellungen
 und dem verfügbaren Speicher ab. Überschreitet eine Anfrage ihr Slotlimit, antwortet die Engine mit HTTP 400 und nennt
-das Limit. Bietet eine Engine das
+das Limit.
+
+Bietet eine Engine das
 Gedächtnis nicht an, sagt die Seite „Diese Engine bietet hier keine Gedächtnis-Einstellung an. Sie
 läuft mit dem Gedächtnis, mit dem das Modell eingerichtet ist.“; heute tut das keine. Legt eine
 Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument gesetzt“ mit einem Verweis
@@ -71,29 +79,33 @@ Vierfach-Stufe ihres Rezepts), nie dort, wo eine Engine bloß könnte.
   Modells.
 - **Ein Modell, für das ein erweitertes Gedächtnis angeboten wird.** Für manche Modelle und Engines
   ist beschrieben, wie sich das Gedächtnis über die Länge hinaus dehnen lässt, für die das Modell
-  trainiert wurde (YaRN-Skalierung). Der Regler geht dann hinter einer Markierung bei dieser Länge
-  weiter, mit den Stufen des Doppelten und des Vierfachen der Länge, für die das Modell trainiert
-  wurde: „512K“ und „1M“ bei den meisten, „64K“ und „128K“ bei Qwen3 4B bis 32B (trainiert für
-  „32K“, die Datei nennt „40K“). Die Stufen hinter der Markierung stehen kursiv, und der Wert trägt
-  die Marke „Erweitert“, solange das Gedächtnis gedehnt ist. Die Zeile unter dem Regler nennt die
-  Länge, für die das Modell trainiert wurde („Über die 32K hinaus, für die das Modell trainiert
-  wurde.“), und sagt, wer die Erweiterung beschreibt: „Seine Hersteller beschreiben diese
-  Erweiterung …“, „Die Hersteller der Engine beschreiben diese Erweiterung für dieses Modell … und
-  nennen sie experimentell“ oder „Mit diesem Modell und dieser Engine bis … gemessen“, jeweils mit
-  dem YaRN-Faktor, und „Bei sehr langen Unterhaltungen können die Antworten trotzdem schlechter
-  werden.“ Nennt die Quelle nur, wie weit das Gedächtnis reicht, und keinen Faktor (die Karte von
-  Qwen3 Coder), ist der Faktor errechnet, und die Zeile sagt es: „(YaRN; die Hersteller nennen keinen
-  Faktor, ×4 ist hier errechnet)“. Die Modellkarte wird zitiert, wo sie so weit reicht wie das
-  eigene Dokument der Engine. Die Infoblase neben „Gedächtnis“ nennt zusätzlich, wo die Erweiterung beschrieben ist,
-  und dass sie die Antworten auch in kurzen Unterhaltungen leicht verändert. Eine Stufe hinter der
-  Markierung braucht kein Flag und keine Experten-Einstellung: Die Leiste unten („Speichern“ oder
-  „Übernehmen und neu starten“, solange das Modell läuft) schreibt die Einstellung, und bei einem
-  Strata-Modell nennt die Seite, was dazugehört („Zusätzlich gesetzt: … des
-  Gedächtnis-Zwischenspeichers bleiben auf der GPU, der Rest liegt im Arbeitsspeicher.“). Schiebt man
-  den Regler zurück auf die trainierte Länge oder darunter, entfällt die Dehnung wieder. Ein- oder
-  Ausschalten startet das Modell neu und beginnt seine gespeicherte Unterhaltung von vorn; eine bei
-  einer Million Tokens gespeicherte Unterhaltung ist groß (bei Strata etwa 14 GB, gegen die 16 GB,
-  die die App standardmäßig aufhebt) und verdrängt ältere gespeicherte Unterhaltungen.
+  trainiert wurde (YaRN-Skalierung).
+  - Der Regler geht dann hinter einer Markierung bei dieser Länge weiter, mit den Stufen des
+    Doppelten und des Vierfachen der Länge, für die das Modell trainiert wurde: „512K“ und „1M“ bei
+    den meisten, „64K“ und „128K“ bei Qwen3 4B bis 32B (trainiert für „32K“, die Datei nennt
+    „40K“). Die Stufen hinter der Markierung stehen kursiv, und der Wert trägt die Marke
+    „Erweitert“, solange das Gedächtnis gedehnt ist.
+  - Die Zeile unter dem Regler nennt die Länge, für die das Modell trainiert wurde („Über die 32K
+    hinaus, für die das Modell trainiert wurde.“), und sagt, wer die Erweiterung beschreibt.
+    „Seine Hersteller beschreiben diese Erweiterung …“, „Die Hersteller der Engine beschreiben
+    diese Erweiterung für dieses Modell … und nennen sie experimentell“ oder „Mit diesem Modell
+    und dieser Engine bis … gemessen“, jeweils mit dem YaRN-Faktor, und „Bei sehr langen
+    Unterhaltungen können die Antworten trotzdem schlechter werden.“
+  - Nennt die Quelle nur, wie weit das Gedächtnis reicht, und keinen Faktor (die Karte von Qwen3
+    Coder), ist der Faktor errechnet, und die Zeile sagt es: „(YaRN; die Hersteller nennen keinen
+    Faktor, ×4 ist hier errechnet)“.
+  - Die Modellkarte wird zitiert, wo sie so weit reicht wie das eigene Dokument der Engine. Die
+    Infoblase neben „Gedächtnis“ nennt zusätzlich, wo die Erweiterung beschrieben ist, und dass sie
+    die Antworten auch in kurzen Unterhaltungen leicht verändert.
+  - Eine Stufe hinter der Markierung braucht kein Flag und keine Experten-Einstellung: Die Leiste
+    unten („Speichern“ oder „Übernehmen und neu starten“, solange das Modell läuft) schreibt die
+    Einstellung, und bei einem Strata-Modell nennt die Seite, was dazugehört („Zusätzlich gesetzt:
+    … des Gedächtnis-Zwischenspeichers bleiben auf der GPU, der Rest liegt im Arbeitsspeicher.“).
+  - Schiebt man den Regler zurück auf die trainierte Länge oder darunter, entfällt die Dehnung
+    wieder. Ein- oder Ausschalten startet das Modell neu und beginnt seine gespeicherte
+    Unterhaltung von vorn; eine bei einer Million Tokens gespeicherte Unterhaltung ist groß (bei
+    Strata etwa 14 GB, gegen die 16 GB, die die App standardmäßig aufhebt) und verdrängt ältere
+    gespeicherte Unterhaltungen.
 - **Ein Modell, über dessen eigene Länge hinaus nichts bekannt ist**, etwa Edge0 145B, endet bei
   dieser Länge. Bei der letzten Stufe sagt die Seite „Ein längeres Gedächtnis ist für dieses Modell
   nicht belegt.“
@@ -159,19 +171,23 @@ darunter sagt, was dahinter steht:
 | „Aus. Ob diese Modelldatei einen Bildleser enthält, ist hier nicht bekannt; ohne ihn startet das Modell mit Bildern womöglich nicht.“ | Bei einer Engine, deren Bildleser in der Modelldatei steckt (NInfer und Basalt). |
 
 Der Unterschied liegt bei der Engine: llama.cpp hält den Bildleser auf der Grafikkarte, solange das
-Modell läuft; deshalb nennen seine Zeilen den GPU-Speicher, den er braucht. Edge0 liest Bilder mit
-einem Hilfsprogramm neben der Engine (dem Bildleser von Strata, `strata-vision`), das auf dem
-Prozessor läuft und rund 1 GB Arbeitsspeicher, aber keinen GPU-Speicher braucht; die Bildleser-Datei
-(`mmproj-BF16.gguf`, rund 0,9 GB) gehört zum veröffentlichten Modellordner. Seine Zeilen sagen das
-und nennen keinen Wert für GPU-Speicher. Strata startet den
-Bildleser mit dem ersten Bild und beendet ihn nach zwei Minuten ohne Bild, er belegt sonst keinen
-GPU-Speicher (bei voller Karte liest er auf dem Prozessor); nur ein Strata-Modell, das zwei oder mehr
-Anfragen gleichzeitig verarbeitet (`--batch` oder `--slots` ab 2), hält ihn auf der Karte, und dann
-nennen die Zeilen den Speicher wieder. Basalt trägt seinen Bildleser in der Modelldatei und liest ihn
-dort: Der Schalter nennt keine Bildleser-Datei, lädt nichts herunter und startet kein Hilfsprogramm.
-Mit Bildern schreibt er `--vision dynamic` der Engine; der Bildleser läuft dann in der Engine auf der
-Karte des Modells und belegt im Ruhezustand keinen GPU-Speicher. Eine Zeile kann dort auch eine
-Karte nennen (`--vision 1`) oder den Prozessor (`--vision cpu`).
+Modell läuft; deshalb nennen seine Zeilen den GPU-Speicher, den er braucht.
+
+Edge0 liest Bilder mit einem Hilfsprogramm neben der Engine (dem Bildleser von Strata,
+`strata-vision`), das auf dem Prozessor läuft und rund 1 GB Arbeitsspeicher, aber keinen
+GPU-Speicher braucht. Die Bildleser-Datei (`mmproj-BF16.gguf`, rund 0,9 GB) gehört zum
+veröffentlichten Modellordner. Seine Zeilen sagen das und nennen keinen Wert für GPU-Speicher.
+
+Strata startet den Bildleser mit dem ersten Bild und beendet ihn nach zwei Minuten ohne Bild, er
+belegt sonst keinen GPU-Speicher (bei voller Karte liest er auf dem Prozessor). Nur ein
+Strata-Modell, das zwei oder mehr Anfragen gleichzeitig verarbeitet (`--batch` oder `--slots` ab
+2), hält ihn auf der Karte, und dann nennen die Zeilen den Speicher wieder.
+
+Basalt trägt seinen Bildleser in der Modelldatei und liest ihn dort: Der Schalter nennt keine
+Bildleser-Datei, lädt nichts herunter und startet kein Hilfsprogramm. Mit Bildern schreibt er
+`--vision dynamic` der Engine. Der Bildleser läuft dann in der Engine auf der Karte des Modells
+und belegt im Ruhezustand keinen GPU-Speicher. Eine Zeile kann dort auch eine Karte nennen
+(`--vision 1`) oder den Prozessor (`--vision cpu`).
 
 Der Schalter ist eine Änderung wie die anderen: Die Leiste führt „Bilder an“ oder „Bilder aus“ auf
 und, wo der Bildleser erst heruntergeladen werden muss, „Bilder an · lädt …“. Ein laufendes Modell
@@ -183,19 +199,25 @@ fügt ihr nichts hinzu.
 
 Lässt sich kein Bildleser finden, sagt die Leiste „Für dieses Modell wurde kein Bildleser gefunden.
 Die Projektor-Datei (mmproj-….gguf) wählen.“ und bietet **„Datei wählen…“** an: Die gewählte Datei
-wird genutzt und die Änderung noch einmal gesendet. Weitere Meldungen: „Dieser Edge0-Installation
-fehlt das Bildleser-Programm (strata-vision). Edge0 unter Engines neu installieren, dann Bilder
-einschalten.“ (sie nennt die Engine der Zeile des Modells, Edge0 oder Strata; eine Edge0-Installation
-aus der Zeit, bevor das Bildleser-Programm dazugehörte, braucht **„Getestete Version neu
-installieren“** in ihrem Menü unter [Engines](engines.md), dieselbe Version mit dem Programm; vorher
-wird nichts heruntergeladen) und, wenn der Download selbst scheiterte, „Der Bildleser ließ sich nicht laden. Details
-stehen in den Logs.“ Jeder andere Fehler sagt „Ein Fehler ist aufgetreten. Details stehen in den
-Logs.“ mit **„Logs öffnen“**; ein Abbruch sagt nichts und lässt die Änderung vorgemerkt. Ein
-Bildleser, der erst gefunden werden muss, zeigt „Bildleser wird gesucht …“, bis die Bytes zu kommen
-beginnen. Wurden mit dem Schalter andere Änderungen übernommen und scheiterte nur der Schalter,
-startet das Modell trotzdem mit ihnen neu, und die Leiste sagt „Die übrigen Änderungen sind
-übernommen; Bilder wurden nicht umgeschaltet.“ mit dem Grund; die Bilder-Änderung bleibt vorgemerkt
-und lässt sich erneut versuchen.
+wird genutzt und die Änderung noch einmal gesendet.
+
+Weitere Meldungen:
+
+- „Dieser Edge0-Installation fehlt das Bildleser-Programm (strata-vision). Edge0 unter Engines neu
+  installieren, dann Bilder einschalten.“ (sie nennt die Engine der Zeile des Modells, Edge0 oder
+  Strata; eine Edge0-Installation aus der Zeit, bevor das Bildleser-Programm dazugehörte, braucht
+  **„Getestete Version neu installieren“** in ihrem Menü unter [Engines](engines.md), dieselbe
+  Version mit dem Programm; vorher wird nichts heruntergeladen)
+- Wenn der Download selbst scheiterte: „Der Bildleser ließ sich nicht laden. Details stehen in den
+  Logs.“
+- Jeder andere Fehler sagt „Ein Fehler ist aufgetreten. Details stehen in den Logs.“ mit **„Logs
+  öffnen“**; ein Abbruch sagt nichts und lässt die Änderung vorgemerkt.
+- Ein Bildleser, der erst gefunden werden muss, zeigt „Bildleser wird gesucht …“, bis die Bytes zu
+  kommen beginnen.
+- Wurden mit dem Schalter andere Änderungen übernommen und scheiterte nur der Schalter, startet das
+  Modell trotzdem mit ihnen neu, und die Leiste sagt „Die übrigen Änderungen sind übernommen;
+  Bilder wurden nicht umgeschaltet.“ mit dem Grund; die Bilder-Änderung bleibt vorgemerkt und
+  lässt sich erneut versuchen.
 
 Zwei Fälle haben keinen Schalter, und die Zeile sagt, warum:
 
@@ -227,7 +249,9 @@ Wie eine Engine es nimmt, ist verschieden, und die Seite folgt der Engine:
 | FreeToken | keine | nichts: „FreeToken hat beim Start keine Einstellung für das Nachdenken. Apps können es in jeder Anfrage verlangen, oder das Modell entscheidet selbst.“ |
 
 Bei den Engines mit Stufen ist „Kurz“ die Stufe `low` und „Gründlich“ die höchste, die die Engine
-hat. vLLM kennt nur An und Aus: Die Seite sagt „Diese Engine kennt das Nachdenken nur als An oder
+hat.
+
+vLLM kennt nur An und Aus: Die Seite sagt „Diese Engine kennt das Nachdenken nur als An oder
 Aus, ohne Stufen.“ Sie schreibt das Schlüsselwort `enable_thinking`, das die Chat-Vorlagen der
 Qwen3-Familie lesen; eine Vorlage, die ein anderes Schlüsselwort liest, bewegt es nicht, und eine
 Zeile mit eigenen Schlüsselwörtern bleibt unter Experte. Eine Zeile, die nichts festlegt, zeigt
@@ -242,9 +266,19 @@ und den Arbeitsspeicher füllen, neben dem, was andere Programme belegen. Ihr Ur
 | Urteil | Bedeutung |
 | --- | --- |
 | Passt | Alles passt auf die Karte, … frei. |
-| Jetzt nicht genug frei | Passt auf die leere Karte, aber andere Programme belegen gerade zu viel. Bei einem Modell, das einen Teil von sich im Arbeitsspeicher hält (Strata, PolyStrata, Edge0), sagen dieselben Worte, dass der Arbeitsspeicher knapp ist: „braucht … Arbeitsspeicher · jetzt … frei, … müssen frei bleiben · das System kann sonst andere Programme beenden“. Der PC hält 4 GiB seines Arbeitsspeichers frei, oder 5 %, wo das mehr ist, und die Zeile erscheint, wenn die Programme, die gerade laufen, dem Modell weniger lassen. Bei einem langen Gedächtnis, etwa 1M bei Strata, gehört der Zwischenspeicher, den die Engine im Arbeitsspeicher festhält, zu dem, was es braucht. |
+| Jetzt nicht genug frei | Passt auf die leere Karte, aber andere Programme belegen gerade zu viel. Detail unten |
 | Größer als die Grafikkarte | Die Engine legt den Rest in den Arbeitsspeicher. Es läuft, langsamer. |
 | Passt nicht | … zu viel. |
+
+Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
+
+- Jetzt nicht genug frei: Bei einem Modell, das einen Teil von sich im Arbeitsspeicher hält
+  (Strata, PolyStrata, Edge0), sagen dieselben Worte, dass der Arbeitsspeicher knapp ist: „braucht
+  … Arbeitsspeicher · jetzt … frei, … müssen frei bleiben · das System kann sonst andere Programme
+  beenden“. Der PC hält 4 GiB seines Arbeitsspeichers frei, oder 5 %, wo das mehr ist, und die Zeile
+  erscheint, wenn die Programme, die gerade laufen, dem Modell weniger lassen. Bei einem langen
+  Gedächtnis, etwa 1M bei Strata, gehört der Zwischenspeicher, den die Engine im Arbeitsspeicher
+  festhält, zu dem, was es braucht.
 
 Die Karte folgt dem Regler für das Gedächtnis einen Moment nach dem letzten Tastendruck oder Ziehen,
 nicht bei jedem Schritt; bis dahin gelten ihre Zahlen für das Gedächtnis davor, und die Schaltflächen der

@@ -38,20 +38,28 @@ memory: another value only needs a restart. The estimate beside it says whether 
 memory takes room on the card from the experts, so the model runs a little slower.
 
 Every engine takes the memory at its start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata,
-Edge0 and Basalt), so the slider moves on every model page, and a change applies at the next start (a
-running model restarts for it). The slider stops at the length the model's own header states, or
-further where an extended memory is on offer (below): the GGUF of a llama.cpp, Strata or PolyStrata
-model, the `config.json` of a vLLM or FreeToken folder, the skeleton of an Edge0 folder (262,144
-tokens for Edge0 145B, "256K", with nothing longer on offer); where the file states none,
-the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
-accepts. For Basalt v2 packs, the slider reads the context length from the pack itself. Inkling 2 Mini
-Uncensored offers **1M** (1,048,576 tokens) on its model page, including for previously added
-files. Selecting 1M uses the model's native context and needs no YaRN settings. The slider shows tokens per request. In Basalt 0.6, 128K gives each request a limit of 131,072 tokens even when several requests run at once. Older Basalt versions divide the launch context across slots by default. The editor allows up to
-1,048,576 tokens per request. The pack, its RoPE settings and available memory determine which
-length can run. A request longer than its slot allows receives HTTP 400 with the limit.
-A page of an engine that offers no memory setting would say "This engine does not offer
-a memory setting here. It runs with the memory the model is set up with."; none does today. If an
-expert setting sets the memory, the page says "Set by raw argument" and points to Expert.
+Edge0 and Basalt), so the slider moves on every model page, and a change applies at the next start
+(a running model restarts for it).
+
+The slider stops at the length the model's own header states, or further where an extended memory is
+on offer (below): the GGUF of a llama.cpp, Strata or PolyStrata model, the `config.json` of a vLLM
+or FreeToken folder, the skeleton of an Edge0 folder (262,144 tokens for Edge0 145B, "256K", with
+nothing longer on offer). Where the file states none, the slider offers its whole ladder and
+**Exact size (tokens)** takes any whole number the engine accepts.
+
+For Basalt v2 packs, the slider reads the context length from the pack itself. Inkling 2 Mini
+Uncensored offers **1M** (1,048,576 tokens) on its model page, including for previously added files.
+Selecting 1M uses the model's native context and needs no YaRN settings.
+
+The slider shows tokens per request. In Basalt 0.6, 128K gives each request a limit of 131,072
+tokens even when several requests run at once. Older Basalt versions divide the launch context
+across slots by default. The editor allows up to 1,048,576 tokens per request. The pack, its RoPE
+settings and available memory determine which length can run. A request longer than its slot allows
+receives HTTP 400 with the limit.
+
+A page of an engine that offers no memory setting would say "This engine does not offer a memory
+setting here. It runs with the memory the model is set up with."; none does today. If an expert
+setting sets the memory, the page says "Set by raw argument" and points to Expert.
 
 ### Memory beyond the trained length
 
@@ -62,27 +70,30 @@ recipe), never where an engine merely could go.
 - **A model whose file states a long length** (524,288 or 1,048,576 tokens) has the longer slider
   with the stops "512K" and "1M". Nothing is marked: that is the model's own length.
 - **A model with an extended memory on offer.** For some models and engines there is a described
-  way to stretch the memory past the length the model was trained for (YaRN scaling). The slider
-  then carries on past a mark at that length, with the stops of twice and four times the length the
-  model was trained for: "512K" and "1M" for most, "64K" and "128K" for Qwen3 4B to 32B (trained for
-  "32K", whose file states "40K"). The stops after the mark are in italics, and the value carries
-  the badge "Extended" while the memory is stretched. The line under the slider names the length
-  the model was trained for ("Past the 32K this model was trained for.") and says who describes the
-  extension: "Its makers describe this extension …", "The engine’s makers describe this extension
-  for this model … and call it experimental" or "Measured with this model and engine up to …", each
-  with its YaRN factor, and "In very long conversations the answers can still get worse." Where the
-  source states only how far the memory reaches and no factor (the Qwen3 Coder card), the factor is
-  worked out and the line says so: "(YaRN; the makers state no factor, ×4 is worked out here)". The
-  model card is quoted wherever it reaches as far as the engine's own document. The information
-  bubble next to "Memory" adds
-  where the extension is described, and that it also changes answers slightly in short
-  conversations. A stop after the mark needs no flag and no Expert setting: the bar at the bottom
-  ("Save", or "Apply and restart" while the model runs) writes the setting, and for a Strata model
-  the page names what goes with it ("Also set: … of the memory cache stay on the GPU, the rest goes
-  to system memory."). Moving the slider back to the trained length or below takes the stretch away
-  again. Switching it on or off restarts the model and starts its saved conversation anew; a
-  conversation saved at a million tokens is large (about 14 GB on Strata, against the 16 GB the app
-  keeps by default), so it pushes older saved conversations out.
+  way to stretch the memory past the length the model was trained for (YaRN scaling).
+  - The slider then carries on past a mark at that length, with the stops of twice and four times
+    the length the model was trained for: "512K" and "1M" for most, "64K" and "128K" for Qwen3 4B
+    to 32B (trained for "32K", whose file states "40K"). The stops after the mark are in italics,
+    and the value carries the badge "Extended" while the memory is stretched.
+  - The line under the slider names the length the model was trained for ("Past the 32K this model
+    was trained for.") and says who describes the extension. "Its makers describe this extension
+    …", "The engine’s makers describe this extension for this model … and call it experimental" or
+    "Measured with this model and engine up to …", each with its YaRN factor, and "In very long
+    conversations the answers can still get worse."
+  - Where the source states only how far the memory reaches and no factor (the Qwen3 Coder card),
+    the factor is worked out and the line says so: "(YaRN; the makers state no factor, ×4 is
+    worked out here)".
+  - The model card is quoted wherever it reaches as far as the engine's own document. The
+    information bubble next to "Memory" adds where the extension is described, and that it also
+    changes answers slightly in short conversations.
+  - A stop after the mark needs no flag and no Expert setting: the bar at the bottom ("Save", or
+    "Apply and restart" while the model runs) writes the setting, and for a Strata model the page
+    names what goes with it ("Also set: … of the memory cache stay on the GPU, the rest goes to
+    system memory.").
+  - Moving the slider back to the trained length or below takes the stretch away again. Switching
+    it on or off restarts the model and starts its saved conversation anew; a conversation saved at
+    a million tokens is large (about 14 GB on Strata, against the 16 GB the app keeps by default),
+    so it pushes older saved conversations out.
 - **A model with nothing known beyond its own length**, such as Edge0 145B, ends at that length. At
   the last stop the page says "A longer memory is not known to be supported for this model."
 - **A model whose makers describe a longer memory that this engine does not offer** (a Qwen3 model
@@ -90,7 +101,7 @@ recipe), never where an engine merely could go.
   "A longer memory is described for this model, but this engine does not offer it."
 - **A model file that already scales its own rope** (a fine-tune or a re-conversion whose header
   states another original length) is offered no extension on top of it: the product's setting would
-  replace the file's own, so the slider ends at the length the file states and the page says "A
+  replace the file's own. So the slider ends at the length the file states and the page says "A
   longer memory is not known to be supported for this model."
 - **A row you stretched by hand** in Expert (rope-scaling words in its arguments) is shown where it
   is, with the badge "Extended", and opening the page changes nothing. Where its words are not what
@@ -143,19 +154,23 @@ switch, on and off. The line under it says what stands behind it:
 | "Off. Whether this model file carries a picture reader is not known here; without one the model may not start with images on." | For an engine whose picture reader is inside the model file (NInfer and Basalt). |
 
 The difference is the engine's: llama.cpp keeps the picture reader on the graphics card for as long
-as the model runs, which is why its lines name the GPU memory it takes. Edge0 reads pictures with a
-helper program beside the engine (the picture reader of Strata, `strata-vision`), which runs on the
-processor and needs about 1 GB of system memory and no GPU memory; the picture reader file
-(`mmproj-BF16.gguf`, about 0.9 GB) is part of the released model folder. Its lines say that and
-name no figure of GPU memory. Strata starts the picture
-reader with the first picture and stops it after two minutes without one, so it holds no GPU memory
-otherwise (with a full card it reads on the processor); only a Strata model set up to decode two or
-more requests at once (`--batch` or `--slots` of 2 or more) keeps it on the card, and then the lines
-name the memory again. Basalt carries its picture reader inside the model file and reads it from
-there: the switch names no reader file, downloads nothing and starts no helper program. With images
-on it writes the engine's `--vision dynamic`, which runs the reader inside the engine on the model's
-card and holds no GPU memory at rest; a row can also name a card (`--vision 1`) or the processor
-(`--vision cpu`) in Expert.
+as the model runs, which is why its lines name the GPU memory it takes.
+
+Edge0 reads pictures with a helper program beside the engine (the picture reader of Strata,
+`strata-vision`), which runs on the processor and needs about 1 GB of system memory and no GPU
+memory. The picture reader file (`mmproj-BF16.gguf`, about 0.9 GB) is part of the released model
+folder. Its lines say that and name no figure of GPU memory.
+
+Strata starts the picture reader with the first picture and stops it after two minutes without one,
+so it holds no GPU memory otherwise (with a full card it reads on the processor). Only a Strata
+model set up to decode two or more requests at once (`--batch` or `--slots` of 2 or more) keeps it
+on the card, and then the lines name the memory again.
+
+Basalt carries its picture reader inside the model file and reads it from there: the switch names
+no reader file, downloads nothing and starts no helper program. With images on it writes the
+engine's `--vision dynamic`, which runs the reader inside the engine on the model's card and holds
+no GPU memory at rest. A row can also name a card (`--vision 1`) or the processor (`--vision cpu`)
+in Expert.
 
 The switch is a change like the others: the bar lists "Images on" or "Images off", and, where the
 picture reader has to be downloaded, "Images on · fetches …". A running model restarts for it, and
@@ -166,17 +181,24 @@ reader that stands on the graphics card; Edge0's adds nothing to it.
 
 If no picture reader can be found, the bar says "No picture reader was found for this model. Choose
 its projector file (mmproj-….gguf)." and offers **"Choose file…"**: the file you pick is used and
-the change is sent again. Other refusals: "This Edge0 install has no picture reader program
-(strata-vision). Reinstall Edge0 under Engines, then switch images on." (it names the engine of the
-model's row, Edge0 or Strata; an Edge0 install from before the picture reader program was part of it
-needs **"Reinstall the tested version"** in its menu on [Engines](engines.md), the same version with
-the program added; nothing is downloaded before that) and, when the download itself failed,
-"Downloading the picture reader failed. Details are in the logs." Any other failure says "An
-error occurred. Details are in the logs." with **"Open logs"**; a cancel says nothing and leaves the
-change staged. A reader that still has to be found shows "Looking for the picture reader…" until the
-bytes start to come. If other changes were applied with the switch and only the switch failed, the
-model restarts with them all the same, and the bar says "The other changes are applied; images were
-not switched." with the reason; the images change stays staged, to be tried again.
+the change is sent again.
+
+Other refusals:
+
+- "This Edge0 install has no picture reader program (strata-vision). Reinstall Edge0 under Engines,
+  then switch images on." (it names the engine of the model's row, Edge0 or Strata; an Edge0
+  install from before the picture reader program was part of it needs **"Reinstall the tested
+  version"** in its menu on [Engines](engines.md), the same version with the program added; nothing
+  is downloaded before that)
+- When the download itself failed: "Downloading the picture reader failed. Details are in the
+  logs."
+- Any other failure says "An error occurred. Details are in the logs." with **"Open logs"**; a
+  cancel says nothing and leaves the change staged.
+- A reader that still has to be found shows "Looking for the picture reader…" until the bytes start
+  to come.
+- If other changes were applied with the switch and only the switch failed, the model restarts with
+  them all the same, and the bar says "The other changes are applied; images were not switched."
+  with the reason; the images change stays staged, to be tried again.
 
 Two cases have no switch, and the line says why:
 
@@ -207,12 +229,14 @@ How an engine takes it differs, and the page follows the engine:
 | FreeToken | none | nothing: "FreeToken has no thinking setting at start. Apps can ask for thinking in each request, or the model decides." |
 
 For the engines that take a level, "Short" is the level `low` and "Thorough" the highest the engine
-has. vLLM knows only on and off: the page says "This engine knows thinking only as on or off, with no
-levels." It writes the keyword `enable_thinking`, which the chat templates of the Qwen3 family read;
-a template that reads another keyword is not moved by it, and a row that states its own keywords
-stays in Expert. A model whose row states nothing shows "Not set: the engine’s default", and the
-model decides. Apps can ask for thinking in each request on every engine; the request beats this
-default.
+has.
+
+vLLM knows only on and off: the page says "This engine knows thinking only as on or off, with no
+levels." It writes the keyword `enable_thinking`, which the chat templates of the Qwen3 family
+read; a template that reads another keyword is not moved by it, and a row that states its own
+keywords stays in Expert. A model whose row states nothing shows "Not set: the engine’s default",
+and the model decides. Apps can ask for thinking in each request on every engine; the request beats
+this default.
 
 ## The memory estimate
 
@@ -222,9 +246,18 @@ the graphics card and the system memory, beside what other programs use. Its ver
 | Verdict | Meaning |
 | --- | --- |
 | Fits | Everything fits on the card, with … free. |
-| Not enough free now | It fits the empty card, but other programs use too much right now. For a model that keeps part of itself in system memory (Strata, PolyStrata, Edge0) the same words say the system memory is short: "needs … of system memory · … free now, … must stay free · the system may otherwise close other programs". The PC keeps 4 GiB of its system memory free, or 5 % of it where that is more, and the line appears when the programs running now leave the model less than that. At a long memory, such as 1M on Strata, the cache the engine pins in system memory is part of what it needs. |
+| Not enough free now | It fits the empty card, but other programs use too much right now. Detail below |
 | Larger than the graphics card | The engine moves the rest to system memory. It runs, slower. |
 | Does not fit | … too much. |
+
+Detail of the rows marked "Detail below", one per row:
+
+- Not enough free now: For a model that keeps part of itself in system memory (Strata, PolyStrata,
+  Edge0) the same words say the system memory is short: "needs … of system memory · … free now, …
+  must stay free · the system may otherwise close other programs". The PC keeps 4 GiB of its system
+  memory free, or 5 % of it where that is more, and the line appears when the programs running now
+  leave the model less than that. At a long memory, such as 1M on Strata, the cache the engine pins
+  in system memory is part of what it needs.
 
 The card follows the memory slider a moment after the last key press or drag, not at every step; until
 then its figures are for the memory before, and the bar's buttons (**Apply and restart**, **Save**) wait for

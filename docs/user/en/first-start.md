@@ -67,9 +67,20 @@ with a warning (see below).
 | Memory (context) | How much text the model keeps in view, in tokens. "lowered from … to fit" means the setup chose less so that it fits your card. |
 | Runs on | "Graphics card · X of Y" when it fits the card, "X GB graphics card · Y GB system memory" when part of it stands in system memory (the experts of a large model, or the share a Basalt pack pins there from 4 GB), "Processor · X of Y system memory" when it runs on the processor. "Low-memory mode" means part of the model is read from the SSD while it answers, which can slow it down. |
 | Download | The size of the files still to download. "None · the model is on this PC" when it is already here. |
-| Images | Only for a model that can read images. "Reads images (Vision) · picture reader …, in the download" means the setup turns images on and fetches the picture reader with the model; "… picture reader already on this PC" means it is here. "Off at first · …" says why not: with the picture reader the memory would drop from … to …, it does not fit beside the model on this PC, or there is no room on the disk for it. Images can then be switched on on the model's page. A suggestion with images on carries the tag "Images". Edge0's picture reader runs on the processor and takes nothing of the card or of the memory the model needs, so the setup turns images on for an Edge0 suggestion on every PC; only a disk without room for the picture reader leaves them off. |
+| Images | Only for a model that can read images. Detail below |
 | Engine | The engine and whether it "installs by itself" or is already installed. |
 | Licence | The licence the model's author states. Read it before you use the model. |
+
+Detail of the rows marked "Detail below", one per row:
+
+- Images: "Reads images (Vision) · picture reader …, in the download" means the setup
+  turns images on and fetches the picture reader with the model; "… picture reader already on this
+  PC" means it is here. "Off at first · …" says why not: with the picture reader the memory would
+  drop from … to …, it does not fit beside the model on this PC, or there is no room on the disk for
+  it. Images can then be switched on on the model's page. A suggestion with images on carries the
+  tag "Images". Edge0's picture reader runs on the processor and takes nothing of the card or of the
+  memory the model needs, so the setup turns images on for an Edge0 suggestion on every PC; only a
+  disk without room for the picture reader leaves them off.
 
 ### Estimated or measured: the speed labels
 

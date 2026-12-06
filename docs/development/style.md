@@ -14,13 +14,18 @@ How the rules are held:
 - **The gate** is `scripts/check.sh` (rule 16). It is the only gate, and it runs locally. The one hosted
   workflow, `.github/workflows/windows-build.yml`, builds Windows packages and gates nothing.
 - **The style gate** is `tests/test_style_gate.py`, a step of the gate. It reads the source of `src/`
-  and of `desktop/src-tauri/src/` for the rules that are a pattern, in nine checks: lock-guard unwraps (rule 2), a discarded
-  result without `// best effort` (rule 8), `include!`, `#[path]` and blanket
-  `allow(dead_code)` (rule 13), `unsafe` outside `src/platform/` (rule 4), the `//!` header
-  (rule 17), `Result<_, String>` in a signature (rule 3), a missing `// SAFETY:` (rule 4), a
-  bare process call (rule 6) and a `/proc`, `/sys` or `/dev` path literal (rule 6). Each of
-  those rules names its check. `tests/test_style_gate_timing.py` holds the timing budgets of
-  rule 15.
+  and of `desktop/src-tauri/src/` for the rules that are a pattern, in nine checks:
+  - lock-guard unwraps (rule 2);
+  - a discarded result without `// best effort` (rule 8);
+  - `include!`, `#[path]` and blanket `allow(dead_code)` (rule 13);
+  - `unsafe` outside `src/platform/` (rule 4);
+  - the `//!` header (rule 17);
+  - `Result<_, String>` in a signature (rule 3);
+  - a missing `// SAFETY:` (rule 4);
+  - a bare process call (rule 6);
+  - a `/proc`, `/sys` or `/dev` path literal (rule 6).
+  Each of those rules names its check. `tests/test_style_gate_timing.py` holds the timing budgets
+  of rule 15.
 - **Review** holds the rest. A rule with neither a lint nor a gate check is checked by reading
   the diff for the question under "Check".
 
@@ -111,7 +116,20 @@ Check: no `kill`, `killpg` or `TerminateProcess` outside `platform::process`. Re
 
 Every spawn is owned (`platform::process::spawn_owned`); each thread has a stored `JoinHandle` or a documented lifetime. A child whose parent has to choose its process group itself (backends, the protected runner) arms `platform::process::die_with_owner` and is forked through `spawn_child` or on the main thread. Every backend is started through `process_lifecycle`, the context probe's included. The only kind of unowned spawn allowed is `platform::process::spawn_detached`, for the terminal, file-manager (`xdg-open`) and desktop windows (`inference-brain`) the tray opens for the user and that must outlive it; the daemon is never started that way. The same boundary holds the operating system's own facts: a process's start time, name, group or read counter, the boot id, the host's memory, the sysfs root and the controlling terminal are functions of `platform::process`, `platform::machine` and `platform::tty`, and no other module names a `/proc`, `/sys` or `/dev` path.
 
-Check: check 8 of `tests/test_style_gate.py` fails on a `.spawn()`, `.output()` or `.status()` on a `Command` outside `src/platform/`; its ratchet `BARE_PROCESS_CALLS` holds the one exception (the protected runner of `host_performance`, with its reason). A short-lived helper is run with `OwnedProcess::wait_with_output_within`, which caps its output at 1 MiB a stream and kills it with its group at the deadline (`secret-tool`, the engine probes, `nvidia-smi`); a caller that keeps nothing of the process uses `output_within`, which hands a helper that outlived its kill to a background reaper (`OwnedProcess` has no `Drop` that kills or waits); `nvidia-smi` adds the admission queue of `gpu` (`take_pending`: one helper at a time, a killed one reaped by the next call). Check 9 fails on a string literal that names a path below `/proc`, `/sys` or `/dev` outside `src/platform/` (`OS_PATH_LITERALS`, empty). A `thread::spawn` whose handle is dropped carries a comment saying when it ends ("ends when the channel closes"). A `Drop` that tears down a process states the longest it may block.
+Check: check 8 of `tests/test_style_gate.py` fails on a `.spawn()`, `.output()` or `.status()` on a
+`Command` outside `src/platform/`. Its ratchet `BARE_PROCESS_CALLS` holds the one exception (the
+protected runner of `host_performance`, with its reason). A short-lived helper is run with
+`OwnedProcess::wait_with_output_within`, which caps its output at 1 MiB a stream and kills it with
+its group at the deadline (`secret-tool`, the engine probes, `nvidia-smi`). A caller that keeps
+nothing of the process uses `output_within`, which hands a helper that outlived its kill to a
+background reaper (`OwnedProcess` has no `Drop` that kills or waits). `nvidia-smi` adds the
+admission queue of `gpu` (`take_pending`: one helper at a time, a killed one reaped by the next
+call).
+
+Check 9 fails on a string literal that names a path below `/proc`, `/sys` or `/dev` outside
+`src/platform/` (`OS_PATH_LITERALS`, empty). A `thread::spawn` whose handle is dropped carries a
+comment saying when it ends ("ends when the channel closes"). A `Drop` that tears down a process
+states the longest it may block.
 
 ### 7. State files are written atomically
 
@@ -209,7 +227,13 @@ wait_until("the socket", PATIENCE, || socket.exists());   // a ceiling, not a de
 
 A test that asserts nothing happens cannot wait for the absence of an event: it keeps one short fixed sleep marked `// negative assertion: bounded observation window`.
 
-Timing budgets: a test that waits for an event takes `PATIENCE` (`wait_until`, `wait_for`, `recv_timeout(PATIENCE)`), not a guessed `Duration::from_millis(100)`, and a test does not assert `elapsed < Duration::from_*(..)`: assert on what held the operation back (a release the test controls), not on the clock. `tests/test_style_gate_timing.py` holds two ratchets, `FIXED_UPPER_BOUNDS` and `FIXED_WAITS`, that count the existing sites per file and may only fall, and a hard zero on `temp_dir().join(format!(..))`. A new site fails the gate; a converted one lowers its entry.
+Timing budgets: a test that waits for an event takes `PATIENCE` (`wait_until`, `wait_for`,
+`recv_timeout(PATIENCE)`), not a guessed `Duration::from_millis(100)`. A test does not assert
+`elapsed < Duration::from_*(..)`: assert on what held the operation back (a release the test
+controls), not on the clock. `tests/test_style_gate_timing.py` holds two ratchets,
+`FIXED_UPPER_BOUNDS` and `FIXED_WAITS`, that count the existing sites per file and may only fall,
+and a hard zero on `temp_dir().join(format!(..))`. A new site fails the gate; a converted one
+lowers its entry.
 
 ### 16. The gate is local
 
@@ -219,9 +243,82 @@ Check: run `scripts/check.sh` once before handing work over; targeted tests whil
 
 Each `cargo test` step and each Python step runs with `TMPDIR` pointing at a fresh directory and **fails if that directory is not empty afterwards**, printing the entries. A leak means a test wrote outside its `TempDir`, or leaked the `TempDir` itself. `CHECK_KEEP_TMP=1 scripts/check.sh` keeps the directory for inspection.
 
-**Blind spot:** the guard sees `TMPDIR` only. The product defaults are per user and outside it (the slot cache and the staging area are `/tmp/inference-brain-<uid>/{slot-cache,cache-staging}`, the control socket is in `$XDG_RUNTIME_DIR/inference-brain`, `/run/user/<uid>/inference-brain` or `/tmp/inference-brain-<uid>`), and a running app of the same user uses the same paths. A test config therefore sets the cache directories into its `TempDir` itself (`testkit::backend::config_with_fake_server`, `isolate_cache_dirs` for any other parsed config, `cache_dir_settings` for a catalog written to disk and reloaded), and no test binds the default control socket. A test of code that makes a default directory (`platform::paths::ensure_default_directory`) names the locations itself with `platform::paths::use_roots`, and a test of a resolver passes the environment as arguments (`control_directory_in`), so none depends on the real `XDG_RUNTIME_DIR` or creates anything below the real `/tmp`. A test of an owner check cannot create a directory or a socket of a second account, so it names another user id for the calling thread with `platform::fs::use_effective_uid` (test builds only) and runs the check on a real directory or socket of its own.
+**Blind spot:** the guard sees `TMPDIR` only. The product defaults are per user and outside it (the slot
+cache and the staging area are `/tmp/inference-brain-<uid>/{slot-cache,cache-staging}`, the control socket is in `$XDG_RUNTIME_DIR/inference-brain`, `/run/user/<uid>/inference-brain` or `/tmp/inference-brain-<uid>`), and a running app of
+the same user uses the same paths. A test config therefore sets the cache directories into its `TempDir`
+itself (`testkit::backend::config_with_fake_server`, `isolate_cache_dirs` for any other parsed config, `cache_dir_settings` for a catalog written to disk and reloaded), and
+no test binds the default control socket.
 
-The person's own directories are the same kind of place: `~/.config/autostart` (a "Start at login" entry written there names the test binary and starts it at the next login), `~/.config/inference-brain/app.toml` and the state directory with the owner's `app.lock`. The code that uses them takes the path as a parameter (`desktop::start::Tuning::autostart_dir` and `state_dir`, `DesktopOptions::{app_config, state_dir, data_root, autostart_dir}` for a test under `tests/` or a portable install, the product service's `with_autostart_dir`) and a test passes a `TempDir` (the desktop `Harness` always does). The resolvers of the real places refuse a test process, which is the library's own unit-test build (`cfg(test)`) and every Cargo test binary, recognized by its place in `<profile>/deps` or a matching test fingerprint in Cargo’s per-unit build directory (`platform::paths::test_process`): `app::config::{app_config_path, app_state_dir, xdg_autostart_dir}` panic with what to pass instead, and the product service's writer answers `NoAutostartDirectory`. Integration tests under `tests/` and the desktop shell's tests link the library as it ships, so only this runtime check reaches them; `tests/session_guard.rs` pins it from an integration binary. The product data root is guarded the same way: `ProductPaths::default_for_user` (`$XDG_DATA_HOME/inference-brain`, else `~/.local/share/inference-brain`; Windows `%LOCALAPPDATA%\InferenceBrain`) refuses a test process, so a `Tuning::data_root` left at `None`, or a service opened on the default, fails at the call; the rule that picks the root (`data_root_in`) takes its environment as an argument and is tested that way, and a test builds `ProductPaths::from_root` on a `TempDir`. The keyring is guarded in the same way: `credentials::secret_tool` (the one place that names `secret-tool`, behind every read, store and removal of a credential) refuses a test process that installed no fake, so a test of code that reads a credential installs `testkit::credentials::FakeSecretTool` (or hands the code a `Keyring::standing_in` / `StandInSource`), and a fake reaches only the thread that installed it. The systemd user manager is guarded too: `platform::scope::Surroundings::manager` answers `Unavailable::TestProcess` in a test process, before any socket is opened, so the placement of a backend or of the daemon (a transient scope in the person's session) is never made by a test; a test of the placement hands `place` a fake `UserManager`, a test of the supervisor uses the fake host (`FakeHost::on_place_in_scope`), and the wire is tested against a fake manager on a socket of the test's own (`scope/bus_tests.rs`). Every `cargo test` and Python step of the gate — the plain and headless runs, the desktop crate's run and the optional Windows run under wine — runs with `DBUS_SESSION_BUS_ADDRESS` set to a bus that is not running (`unix:path=/nonexistent/ib-test-bus`; left unset, the variable would fall back to the person's own `$XDG_RUNTIME_DIR/bus`), so a test that reaches for the session bus fails at once, and with `INFERENCE_BRAIN_SYSTEMD_SCOPES=off`, so that a daemon or an app a test starts as a real program makes no systemd scope in the person's session. So is the Windows registry writer of the "Start at login" value: `platform::windows::registry::set_value` and `remove_value` (every writer goes through them) refuse a test process when the value is the product's own, `InferenceBrain` under the `Run` key, and the wrappers' own tests use a value name of their own. Integration tests that link the library as it ships reach the data root through `tests/session_guard.rs`; the registry has no integration test. Every other resolver of a person's own place carries the same guard: `platform::paths::default_socket_path` (the live daemon socket), `default_log_dir`, `default_last_model_file`, `hibernation_policy::default_policy_path` and `tui::cockpit::config::config_path` (the dashboard's `tui.toml`, beside the tray app's `app.toml`; a test uses `config_path_from` with its own variables) refuse a test process that names no value of its own (`INFERENCE_BRAIN_SOCKET`, `INFERENCE_BRAIN_LOG_DIR`, `INFERENCE_BRAIN_LAST_MODEL_FILE` and `INFERENCE_BRAIN_HIBERNATION_FILE` name a place of the test's own), and a test process that names the old shared default control socket by a setting is refused the mapping, which would take it to the live socket of the person's session. And so do the defaults `AppConfig::load` fills into a partial `app.toml`: serde reads a full `Default` while deserializing, so a test that loads an `app.toml` of the shipping library (the integration tests) names `INFERENCE_BRAIN_{SOCKET,LOG_DIR,LAST_MODEL_FILE}` in its own environment, and the test build's `AppConfig::default` names a directory of the test's own instead of resolving; a test that saves an `app.toml` names only `INFERENCE_BRAIN_SOCKET`, the single default the comparison that keeps the socket out of a saved file makes, and `autostart::setting_in` resolves none at all. The user catalog is a read-only layer with no parameter to pass instead, so a test process is answered none: `host_config::process_environment` answers the configuration-directory variables of a test process with a directory that does not exist, while a program the test starts reads the one its environment names. The daemon's places the doctor's report names come from the caller (`doctor::DaemonPlaces`), and the product service's in-process validator takes them from the daemon it manages, so a report in a test process never resolves the person's own. `tests/in_process_validator.rs` pins the in-process report against `ib doctor` from an integration binary, including the refusal and the absence of the user catalog.
+A test of code that makes a default directory (`platform::paths::ensure_default_directory`) names
+the locations itself with `platform::paths::use_roots`, and a test of a resolver passes the
+environment as arguments (`control_directory_in`), so none depends on the real `XDG_RUNTIME_DIR`
+or creates anything below the real `/tmp`. A test of an owner check cannot create a directory or a
+socket of a second account, so it names another user id for the calling thread with
+`platform::fs::use_effective_uid` (test builds only) and runs the check on a real directory or
+socket of its own.
+
+The person's own directories are the same kind of place: `~/.config/autostart` (a "Start at login" entry written there
+names the test binary and starts it at the next login), `~/.config/inference-brain/app.toml` and the state directory with the owner's
+`app.lock`. The code that uses them takes the path as a parameter (`desktop::start::Tuning::autostart_dir` and `state_dir`, `DesktopOptions::{app_config, state_dir, data_root, autostart_dir}` for a test under `tests/` or
+a portable install, the product service's `with_autostart_dir`) and a test passes a `TempDir` (the desktop `Harness` always
+does).
+
+The resolvers of the real places refuse a test process, which is the library's own unit-test build
+(`cfg(test)`) and every Cargo test binary, recognized by its place in `<profile>/deps` or a matching test fingerprint in
+Cargo’s per-unit build directory (`platform::paths::test_process`): `app::config::{app_config_path, app_state_dir, xdg_autostart_dir}` panic with what to pass instead, and the product
+service's writer answers `NoAutostartDirectory`. Integration tests under `tests/` and the desktop shell's tests link the
+library as it ships, so only this runtime check reaches them; `tests/session_guard.rs` pins it from an integration
+binary.
+
+The product data root is guarded the same way: `ProductPaths::default_for_user` (`$XDG_DATA_HOME/inference-brain`, else `~/.local/share/inference-brain`; Windows `%LOCALAPPDATA%\InferenceBrain`) refuses a test
+process, so a `Tuning::data_root` left at `None`, or a service opened on the default, fails at the call. The rule that
+picks the root (`data_root_in`) takes its environment as an argument and is tested that way, and a test builds
+`ProductPaths::from_root` on a `TempDir`.
+
+The keyring is guarded in the same way: `credentials::secret_tool` (the one place that names `secret-tool`, behind every read, store
+and removal of a credential) refuses a test process that installed no fake. So a test of code that
+reads a credential installs `testkit::credentials::FakeSecretTool` (or hands the code a `Keyring::standing_in` / `StandInSource`), and a fake reaches only the thread
+that installed it.
+
+The systemd user manager is guarded too: `platform::scope::Surroundings::manager` answers `Unavailable::TestProcess` in a test process, before any socket is
+opened, so the placement of a backend or of the daemon (a transient scope in the person's session)
+is never made by a test. A test of the placement hands `place` a fake `UserManager`, a test of the supervisor uses
+the fake host (`FakeHost::on_place_in_scope`), and the wire is tested against a fake manager on a socket of the test's own
+(`scope/bus_tests.rs`).
+
+Every `cargo test` and Python step of the gate — the plain and headless runs, the desktop crate's run and the
+optional Windows run under wine — runs with `DBUS_SESSION_BUS_ADDRESS` set to a bus that is not running (`unix:path=/nonexistent/ib-test-bus`; left unset,
+the variable would fall back to the person's own `$XDG_RUNTIME_DIR/bus`). So a test that reaches for the session bus
+fails at once, and with `INFERENCE_BRAIN_SYSTEMD_SCOPES=off`, so that a daemon or an app a test starts as a real program makes no
+systemd scope in the person's session.
+
+So is the Windows registry writer of the "Start at login" value: `platform::windows::registry::set_value` and `remove_value` (every writer goes
+through them) refuse a test process when the value is the product's own, `InferenceBrain` under the `Run` key, and
+the wrappers' own tests use a value name of their own. Integration tests that link the library as it
+ships reach the data root through `tests/session_guard.rs`; the registry has no integration test.
+
+Every other resolver of a person's own place carries the same guard: `platform::paths::default_socket_path` (the live daemon socket),
+`default_log_dir`, `default_last_model_file`, `hibernation_policy::default_policy_path` and `tui::cockpit::config::config_path` (the dashboard's `tui.toml`, beside the tray app's `app.toml`; a test uses `config_path_from` with its own
+variables) refuse a test process that names no value of its own.
+
+`INFERENCE_BRAIN_SOCKET`, `INFERENCE_BRAIN_LOG_DIR`, `INFERENCE_BRAIN_LAST_MODEL_FILE` and `INFERENCE_BRAIN_HIBERNATION_FILE` name a place of the test's own. A test process that names the old shared
+default control socket by a setting is refused the mapping, which would take it to the live socket
+of the person's session.
+
+And so do the defaults `AppConfig::load` fills into a partial `app.toml`: serde reads a full `Default` while deserializing, so
+a test that loads an `app.toml` of the shipping library (the integration tests) names `INFERENCE_BRAIN_{SOCKET,LOG_DIR,LAST_MODEL_FILE}` in its own
+environment, and the test build's `AppConfig::default` names a directory of the test's own instead of resolving. A
+test that saves an `app.toml` names only `INFERENCE_BRAIN_SOCKET`, the single default the comparison that keeps the socket out
+of a saved file makes, and `autostart::setting_in` resolves none at all.
+
+The user catalog is a read-only layer with no parameter to pass instead, so a test process is
+answered none: `host_config::process_environment` answers the configuration-directory variables of a test process with a directory
+that does not exist, while a program the test starts reads the one its environment names.
+
+The daemon's places the doctor's report names come from the caller (`doctor::DaemonPlaces`), and the product service's
+in-process validator takes them from the daemon it manages, so a report in a test process never
+resolves the person's own. `tests/in_process_validator.rs` pins the in-process report against `ib doctor` from an integration binary,
+including the refusal and the absence of the user catalog.
 
 ### 17. Every module has a header
 
@@ -319,9 +416,31 @@ The register is complete: every `allow` of a rule-10 lint in the tree has a row 
 
 | File | Function | Lint | Kind | Reason |
 |---|---|---|---|---|
-| `src/desktop/dashboard.rs`, `src/desktop/core.rs`, `desktop/src-tauri/src/commands/core.rs` | `DashboardView::component`, `DashboardView::part`, `DashboardView::document`, `DashboardView::document_without_models`, `DesktopCore::telemetry_history`, and the shell's `telemetry_history` command | rule 9 (a review check, no lint: `#[allow]` has no lint to name) | pass-through | The desktop shell hands the webview the dashboard components the daemon publishes with no DTO of their own (`runtime`, `events`, `telemetry`, `gpu`, `host`, `context_probe`, `requests`) and the hour of chart samples, as the JSON they are. The shell's command is one call that forwards
-what the core read, so no second parse is added on the way: the TypeScript schema of the webview is their single parse (`desktop/ui/src/api/schemas.ts`, with the contract test that deserializes the same fixtures into the daemon's own types, so a change on one side fails the other). Rust decodes only what it reads itself — `status`, for the notices, the paces and the ownership of the model groups. The row is the exception's home. |
-| `src/product/service/diagnostics.rs`, `src/product/service/diagnostics/config_view.rs`, `src/product/service/diagnostics/config_view/typed.rs`, `src/product/service/diagnostics/fault.rs`, `src/product/service/scrub.rs`, `src/product/service/scrub/json.rs` | `read`, `project`, `json_part`, `request_history_part`, `without_sources`, `failed`, `view`, `Walk::table`, `reduce_daemon_error`, `scrub_json`, `Walk` | rule 9 (a review check, no lint: `#[allow]` has no lint to name) | pass-through | The diagnostic package carries the daemon's documents to a person who will read them on another machine. `GET /requests` has no DTO (`protocol::telemetry::RequestsDto` is written by the daemon, never read back), so the history part is the JSON the daemon answered, scrubbed field by field; `GET /gateway` is kept to the five keys of `GatewayDto` by name for the same reason, and the model rows are built from `ModelsDto` and then filtered to the keys of `PublicModelRow`. The configuration is a `toml::Table` cut to the keys and the types of a schema at every level (`config_view/schema.rs`) and scrubbed as a tree, the daemon's `configuration.last_error` is replaced in the `Value` of its status by a typed summary, and the doctor report is a serialised typed report whose strings are rewritten. The scrubbing is the module's whole job, so it runs on the `Value` it is given — no part parses into a type it does not have to. The product's typed-JSON surface is the debt architecture.md names for `product`; these modules stay inside it. |
+| `src/desktop/dashboard.rs`, `src/desktop/core.rs`, `desktop/src-tauri/src/commands/core.rs` | `DashboardView::component`, `DashboardView::part`, `DashboardView::document`, `DashboardView::document_without_models`, `DesktopCore::telemetry_history`, and the shell's `telemetry_history` command | rule 9 (a review check, no lint: `#[allow]` has no lint to name) | pass-through | The desktop shell hands the webview the dashboard components the daemon publishes with no DTO of their own (`runtime`, `events`, `telemetry`, `gpu`, `host`, `context_probe`, `requests`) and the hour of chart samples, as the JSON they are. Detail below |
+| `src/product/service/diagnostics.rs`, `src/product/service/diagnostics/config_view.rs`, `src/product/service/diagnostics/config_view/typed.rs`, `src/product/service/diagnostics/fault.rs`, `src/product/service/scrub.rs`, `src/product/service/scrub/json.rs` | `read`, `project`, `json_part`, `request_history_part`, `without_sources`, `failed`, `view`, `Walk::table`, `reduce_daemon_error`, `scrub_json`, `Walk` | rule 9 (a review check, no lint: `#[allow]` has no lint to name) | pass-through | The diagnostic package carries the daemon's documents to a person who will read them on another machine. Detail below |
+
+Detail of the rows marked "Detail below", one per row:
+
+- `src/desktop/dashboard.rs`, `src/desktop/core.rs`, `desktop/src-tauri/src/commands/core.rs`: The shell's command is
+  one call that forwards what the core read, so no second parse is added on the way. The TypeScript schema of the
+  webview is their single parse (`desktop/ui/src/api/schemas.ts`, with the contract test that deserializes the same
+  fixtures into the daemon's own types, so a change on one side fails the other). Rust decodes only what it reads
+  itself — `status`, for the notices, the paces and the ownership of the model groups. The row is the exception's
+  home.
+- `src/product/service/diagnostics.rs`, `src/product/service/diagnostics/config_view.rs`,
+  `src/product/service/diagnostics/config_view/typed.rs`, `src/product/service/diagnostics/fault.rs`,
+  `src/product/service/scrub.rs`, `src/product/service/scrub/json.rs`:
+  - `GET /requests` has no DTO (`protocol::telemetry::RequestsDto` is written by the daemon, never read back), so
+    the history part is the JSON the daemon answered, scrubbed field by field.
+  - `GET /gateway` is kept to the five keys of `GatewayDto` by name for the same reason, and the model rows are
+    built from `ModelsDto` and then filtered to the keys of `PublicModelRow`.
+  - The configuration is a `toml::Table` cut to the keys and the types of a schema at every level
+    (`config_view/schema.rs`) and scrubbed as a tree, the daemon's `configuration.last_error` is replaced in the
+    `Value` of its status by a typed summary, and the doctor report is a serialised typed report whose strings are
+    rewritten.
+  - The scrubbing is the module's whole job, so it runs on the `Value` it is given — no part parses into a type it
+    does not have to. The product's typed-JSON surface is the debt architecture.md names for `product`; these modules
+    stay inside it.
 
 No function of the library carries a rule-10 `allow`: the table's two rows are both rule-9
 pass-throughs, which have no lint to name at the function. The last
@@ -340,7 +459,7 @@ These exceptions are wider than a function. They are not counted against the bud
 | `desktop/src-tauri/src/lib.rs` | the same line at the root of the desktop shell crate | `too_many_lines` | the test build of the shell walks policy tables — the render rows, the tray entries — one case per line |
 | `tests/cli_error_output.rs` | the same line at the root of the integration test crate | `too_many_lines` | linear scenario bodies |
 | `desktop/src-tauri/src/commands/core.rs` | one module-level `#![allow(clippy::needless_pass_by_value)]` | `needless_pass_by_value` | the argument type of a `#[tauri::command]` is the toolkit's (`State<'_, T>` is a newtype over a reference with no way to consume it), and every command of the shell is a wrapper that borrows the core out of it; taking it by reference is not an option the macro accepts |
-| `src/platform/paths/test_process.rs` | one `assert!` in `refuse_in_test_process` | rule 1 (no lint: `clippy::panic` is not denied, `assert!` is a panic in shipped code) | it can fire only when the running executable is a Cargo test binary (the shared `deps` directory or the per-unit test fingerprint); it stops a test that reaches the person's real autostart dir, `app.toml`, state dir, product data root (`product::paths`), `Run` value (`platform::windows::registry`) or keyring (`credentials::secret_tool`) before anything is written, which a returned error could not guarantee at the call sites |
+| `src/platform/paths/test_process.rs` | one `assert!` in `refuse_in_test_process` | rule 1 (no lint: `clippy::panic` is not denied, `assert!` is a panic in shipped code) | it can fire only when the running executable is a Cargo test binary (the shared `deps` directory or the per-unit test fingerprint). It stops a test that reaches the person's real autostart dir, `app.toml`, state dir, product data root (`product::paths`), `Run` value (`platform::windows::registry`) or keyring (`credentials::secret_tool`) before anything is written, which a returned error could not guarantee at the call sites |
 
 ## Known second homes (rule 11)
 

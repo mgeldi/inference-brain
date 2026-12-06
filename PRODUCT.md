@@ -24,7 +24,7 @@ Existing installations and weights can be large and must stay in place. Setup ma
 
 ## Capabilities and Constraints
 
-The existing adapters are llama.cpp, vLLM, NInfer, FreeToken, Strata and PolyStrata. Preserve readiness, ownership, cache, hibernation and GPU lease contracts. An external backend's Windows route is qualified separately; a Windows GUI around a Linux-only supervisor is insufficient. A person's existing installations and models are adopted in place, never moved or taken over without asking. See docs/requirements.md for authoritative requirement IDs and acceptance.
+The existing adapters are llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata, Edge0 and Basalt. Preserve readiness, ownership, cache, hibernation and GPU lease contracts. An external backend's Windows route is qualified separately; a Windows GUI around a Linux-only supervisor is insufficient. A person's existing installations and models are adopted in place, never moved or taken over without asking. See docs/requirements.md for authoritative requirement IDs and acceptance.
 
 ## Brand Commitments
 

@@ -31,18 +31,26 @@ change stops or replaces it: the gate is put back on the launch that runs and
 is ready. A wake asked for while a ready model runs stops nothing, and a start
 whose stop of the old model failed leaves the gate on the model that still
 serves, so a model a refused request named is never the one a later request
-wakes. A launch whose
-exporter was not prepared at its start (the policy came on later) cannot keep
-its conversation until the next explicit start or switch; until then it sleeps
-as a backend without an exporter, as the policy's `unsupported_backend` says
-(`unload`, the default: unloaded after the idle time and loaded cold on the next
-request; `keep_loaded`: it stays loaded, and the status says why). A sleeping
-model is unloaded, not ready. The hibernation status (`/status`, `/hibernation`)
-carries `conversation_kept: true` while the model sleeps after a capture that
-kept its conversation; the field is left out otherwise (a cold reload, an engine
-that refused the save, a launch that had nothing to keep), and the window then
-says the model reloads on the next request instead of "memory saved". Wake loads the exact selection and waits for
-available state restoration before forwarding inference.
+wakes.
+
+A launch whose exporter was not prepared at its start (the policy came on
+later) cannot keep its conversation until the next explicit start or switch.
+Until then it sleeps as a backend without an exporter, as the policy's
+`unsupported_backend` says:
+
+- `unload`, the default: unloaded after the idle time and loaded cold on the
+  next request;
+- `keep_loaded`: it stays loaded, and the status says why.
+
+A sleeping model is unloaded, not ready. The hibernation status (`/status`,
+`/hibernation`) carries `conversation_kept: true` while the model sleeps after
+a capture that kept its conversation. The field is left out otherwise: a cold
+reload, an engine that refused the save, a launch that had nothing to keep. The
+window then says the model reloads on the next request instead of "memory
+saved".
+
+Wake loads the exact selection and waits for available state restoration
+before forwarding inference.
 
 ## Activity and wake
 
@@ -101,40 +109,46 @@ conversation formats, failed exports, and oversize state are reported as limits.
 An engine that answers a save in words that say it **cannot snapshot** has
 refused the snapshot of that launch: `501` (a llama-server without a slot
 directory: not supported), `404`, or a `500` whose body is the snapshot
-builder's error (a Strata build answered every save of a launch with `500`
-"conversation snapshot: invalid K/V extent"). Any other answer is one save that
-failed — `503` (the slot is busy), `400`, a `500` of a write that failed such as
-a full disk — and is asked again at the next sleep, as is a save that got no
-answer. The refusal does
-not keep the model awake: the sleep goes on as the sleep of a backend without an
-exporter (`unsupported_backend`; by default the model is unloaded and loaded cold
-on the next request, `restore_mode` turns `cold_reload`), and a
-`conversation_capture_unrecorded` event says so. The launch is not asked for a
-snapshot again, at a sleep or a switch away, and neither is a later launch of the
-same command until the daemon restarts; the switch cache of such a launch is
-skipped without an event. A save that got no answer (a deadline, a refused
-connection) says nothing about the engine and keeps blocking the sleep as before.
-A save the engine answered but that Inference Brain cannot keep (the export
-cannot be read, flushed or published, or it is empty) is no refusal of the
-engine: that one sleep goes on cold the same way and the event names the cause,
-but nothing is remembered and the next launch is asked again. A request whose
-change of conversation needs such a save, or a restore that fails, is served
-without the archive (cold) and a `conversation_capture_unrecorded` event says
-so; the request is never refused for it.
-Native validation may still require processing a new suffix. Exporting KV state
-does not persist process-local HTTP response/session IDs.
+builder's error. A Strata build answered every save of a launch with `500`
+"conversation snapshot: invalid K/V extent".
+
+Any other answer is one save that failed — `503` (the slot is busy), `400`, a
+`500` of a write that failed such as a full disk — and is asked again at the
+next sleep, as is a save that got no answer. The refusal does not keep the model awake: the sleep goes on as the sleep of a
+backend without an exporter (`unsupported_backend`; by default the model is
+unloaded and loaded cold on the next request, `restore_mode` turns
+`cold_reload`), and a `conversation_capture_unrecorded` event says so. The
+launch is not asked for a snapshot again, at a sleep or a switch away, and
+neither is a later launch of the same command until the daemon restarts. The
+switch cache of such a launch is skipped without an event.
+
+A save that got no answer (a deadline, a refused connection) says nothing
+about the engine and keeps blocking the sleep as before. A save the engine
+answered but that Inference Brain cannot keep (the export cannot be read,
+flushed or published, or it is empty) is no refusal of the engine. That one
+sleep goes on cold the same way and the event names the cause, but nothing is
+remembered and the next launch is asked again.
+
+A request whose change of conversation needs such a save, or a restore that
+fails, is served without the archive (cold), and a
+`conversation_capture_unrecorded` event says so. The request is never refused
+for it.
+
+Native validation may still require processing a new suffix. Exporting KV
+state does not persist process-local HTTP response/session IDs.
 
 ## Parallel streams and the slot ledger
 
 The gateway admits the streams of a multi-slot launch one slot at a time
 ([the inference endpoint](control-api.md#parallel-streams-the-slot-ledger)). That
-is an admission count and nothing else: it advances no epoch, keeps no fence, and
-leaves the gate's counters the lifecycle authority, so an idle unload, a manual
-unload and a routed switch see every request the ledger is holding, and the
-serial rule of a native-cache launch (`hibernation`) is untouched by it. A
-request takes its place in the ledger's line only **after** the gate has given it
-its turn: the ledger numbers no slot for a request the gate has not
-started, the gate's serial rule therefore never waits on a place the ledger is
+is an admission count and nothing else: it advances no epoch, keeps no fence,
+and leaves the gate's counters the lifecycle authority. So an idle unload, a
+manual unload and a routed switch see every request the ledger is holding, and
+the serial rule of a native-cache launch (`hibernation`) is untouched by it.
+
+A request takes its place in the ledger's line only **after** the gate has
+given it its turn: the ledger numbers no slot for a request the gate has not
+started. The gate's serial rule therefore never waits on a place the ledger is
 holding back, and a request that waits for a slot is one the gate counts as
 running, which is what the fence and the `uncertain` accounting read.
 
@@ -146,16 +160,18 @@ launch is prepared from the launch's own facts, which is why nothing is written
 to the archive.
 
 **The port writes a slot number where the archive is not living.** A launch the
-port pins is one that **states** two slots or more, and a launch that
-states several slots has no conversation cache at all: it is given no slot-save
-path, is not snapshotted, and the archive is never asked for its requests. So the
-number the port splices — into a body of a pinned launch that named no slot, wrote
-`-1` or wrote `null` — rides a request the host prepares, and the preparation of
-such a launch answers `None` before the archive's own rules are read. The spliced
-number is not nothing: it stands in the body the request key is built from, and
-`id_slot` is one of the sampling options that key is built **without**
-(`conversation_cache.rs`, `SAMPLING_OPTIONS`), so a request pinned to slot 0 keeps
-the identity of the same request with no pin.
+port pins is one that **states** two slots or more, and a launch that states
+several slots has no conversation cache at all: it is given no slot-save path,
+is not snapshotted, and the archive is never asked for its requests.
+
+- So the number the port splices — into a body of a pinned launch that named no
+  slot, wrote `-1` or wrote `null` — rides a request the host prepares, and the
+  preparation of such a launch answers `None` before the archive's own rules
+  are read.
+- The spliced number is not nothing: it stands in the body the request key is
+  built from, and `id_slot` is one of the sampling options that key is built
+  **without** (`conversation_cache.rs`, `SAMPLING_OPTIONS`), so a request
+  pinned to slot 0 keeps the identity of the same request with no pin.
 
 **No room in the body budget is a refusal, not a skipped preparation** — and only
 a preparation that is going to happen can be refused. The conversation identity of
@@ -170,40 +186,48 @@ more, and is forwarded: no tree, no tree room, no refusal.
 
 **A body the count refuses is answered before any of that, as a body the
 archive cannot parse** (C-N1): the count pass reads the same thing the parse
-would read — the one JSON value, and the blank space behind it — and a body
-that fails that read is not counted, so there is no counted peak to ask room
-for. The preparation asks no room and runs no parse, and the request is
-forwarded as an unparseable body; its identity cannot be built, so the
-endpoint's activity is declared unknown, as for a body the archive cannot
-parse.
+would read — the one JSON value, and the blank space behind it. A body that
+fails that read is not counted, so there is no counted peak to ask room for.
 
-For a tree the host **is** about to build, a budget with no room for the counted
-peak takes nothing and answers the client the 503 of a full buffer with
-`Retry-After: 1` (`body_buffer_full`, or `body_share_full` for a remote address):
-the request is not forwarded, the archive is never asked, no conversation is
-prepared, and the endpoint's activity is **not** declared unknown. Warm
-hibernation is left alone, because the condition is a capacity that is soon free
-and not a fact about the request's identity; the budget's own event is the record
-. The launch admits nothing of a request that is never forwarded: the
-flag that says an inference request reached the backend is set only after the
-room, where the preparation knows the request will be (M-O2). The causes that
-**do** record `unknown_activity` are the shape of the request itself: no
-restart-safe native prompt identity — a path that generates nothing, a body that
-continues a stored response, a body whose identity cannot be built, and a body
-the count refuses — and a client's own `id_slot` above 0 on a launch admitted by
-count (`SlotNotZero`), listed below.
+The preparation asks no room and runs no parse, and the request is forwarded
+as an unparseable body. Its identity cannot be built, so the endpoint's
+activity is declared unknown, as for a body the archive cannot parse.
 
-**The archive's live context shares its identity, and is charged for as long as it
-lives.** The request's completion and the archive's live context hold **one**
-`RequestContext` behind an `Arc`, and every clone of the archive's live entry —
-the capture of a predecessor, the retirement into `suspended`, the park of a
-legacy write — copies that pointer, never the digest chain or a kept prompt text
-. The room the gateway's body budget holds for it is therefore the room
-of the memory, and it is long-lived: the charge stands while the context is the
-live one, while it is retired into `suspended` through a whole hibernation sleep
+For a tree the host **is** about to build, a budget with no room for the
+counted peak takes nothing and answers the client the 503 of a full buffer
+with `Retry-After: 1` (`body_buffer_full`, or `body_share_full` for a remote
+address). The request is not forwarded, the archive is never asked, no
+conversation is prepared, and the endpoint's activity is **not** declared
+unknown. Warm hibernation is left alone, because the condition is a capacity
+that is soon free and not a fact about the request's identity. The budget's
+own event is the record.
+
+The launch admits nothing of a request that is never forwarded: the flag that
+says an inference request reached the backend is set only after the room,
+where the preparation knows the request will be (M-O2).
+
+The causes that **do** record `unknown_activity` are the shape of the request
+itself:
+
+- no restart-safe native prompt identity: a path that generates nothing, a
+  body that continues a stored response, a body whose identity cannot be
+  built, and a body the count refuses;
+- a client's own `id_slot` above 0 on a launch admitted by count
+  (`SlotNotZero`), listed below.
+
+**The archive's live context shares its identity, and is charged for as long
+as it lives.** The request's completion and the archive's live context hold
+**one** `RequestContext` behind an `Arc`. Every clone of the archive's live
+entry — the capture of a predecessor, the retirement into `suspended`, the
+park of a legacy write — copies that pointer, never the digest chain or a
+kept prompt text.
+
+The room the gateway's body budget holds for it is therefore the room of the
+memory, and it is long-lived. The charge stands while the context is the live
+one, while it is retired into `suspended` through a whole hibernation sleep
 (`discard_live` clears only the live entry), and while a legacy SAVE waits in
-`pending_legacy` for its import. A big prompt keeps its retained part of
-the budget for that whole time, by design: it is resident for that whole time.
+`pending_legacy` for its import. A big prompt keeps its retained part of the
+budget for that whole time, by design: it is resident for that whole time.
 
 **What reaches the archive's refusal is a client's own `id_slot`.** A launch that
 states one slot, and a pin-capable launch that states none, are admitted **by

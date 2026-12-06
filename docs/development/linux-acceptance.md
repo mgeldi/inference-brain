@@ -134,24 +134,31 @@ against tests (set 1), and 12 counting and number-theory items with 10 harder Py
 
 **Verdict.** The shipped row is within 5 % of the best configuration found, so its arguments stay:
 `du=q8`, `ple-io=direct` and a 4096 MiB reserve. The reserve is required, not tuning: without one the
-engine fails on a 32 GiB card that also draws a desktop. `du=q4` is the one real speed option (+4.8 %
-decode, about 1.5 GB less resident memory) and lost nothing measurable with thinking on (58/66 against
-58/66 over the three runs of set 2); with thinking off it scored 37/52 against 40/52, which 52 items
-cannot call a difference. Thinking is the lever that matters for quality; the sampling made no
-measurable difference. Not measured: the NVFP4 folder, the 120B model, context above 131072 in real
-use, concurrent requests and long sessions.
+engine fails on a 32 GiB card that also draws a desktop.
+
+`du=q4` is the one real speed option (+4.8 % decode, about 1.5 GB less resident memory) and lost
+nothing measurable with thinking on (58/66 against 58/66 over the three runs of set 2); with
+thinking off it scored 37/52 against 40/52, which 52 items cannot call a difference.
+
+Thinking is the lever that matters for quality; the sampling made no measurable difference.
+
+Not measured: the NVFP4 folder, the 120B model, context above 131072 in real use, concurrent
+requests and long sessions.
 
 ### Edge0 145B NVFP4, added from the Hugging Face tab
 
 Native run, 2026-11-16, same PC (RTX 5090 32 GiB, driver 620.70.06, CUDA Toolkit 13.4, Edge0 `0.2.0`
 built by the installer): the folder `Edge0/Edge0-145B-NVFP4` (20 files, 106 GB on disk) was downloaded
 and added through "Add a model", "Hugging Face", "Download and set up" in the real window on a scratch
-home; every file was verified, the row was added without arguments and the model started. From the
-click to "Ready": about 22 minutes at about 117 MB/s. Through the gateway, 5 answers of 2000 tokens at
-temperature 0: 122.3, 113.2, 118.4, 112.8, 118.1 tokens/s (wall time after the first token), with
-29,061 MiB on the card including about 1.4 GB of desktop. The Q3_K folder decodes 138 tokens/s on the
-same card and settings. Answer quality of the two formats was not compared, and the folder's fit shown
-before the download is an estimate, not a measurement.
+home. Every file was verified, the row was added without arguments and the model started.
+
+From the click to "Ready": about 22 minutes at about 117 MB/s. Through the gateway, 5 answers of 2000
+tokens at temperature 0: 122.3, 113.2, 118.4, 112.8, 118.1 tokens/s (wall time after the first token),
+with 29,061 MiB on the card including about 1.4 GB of desktop. The Q3_K folder decodes 138 tokens/s on
+the same card and settings.
+
+Answer quality of the two formats was not compared, and the folder's fit shown before the download is
+an estimate, not a measurement.
 
 ## Engines built from source
 
@@ -200,10 +207,11 @@ archives and fake tools and say nothing about a real compiler.
 - **Edge0 0.3.0, 2026-11-17.** After the pin moved to `v0.3.0` (commit `bc2dc409`), the same PC (driver
   620.70.06, CUDA Toolkit 13.5) installed it through the Engines screen of the real window, in a fresh
   home on a private display: 356 s from the click to the published runtime (482 MB), while a Swift 1.5
-  model was loaded and answering on Strata, so the time is not comparable with the 256 s above. The job
-  log has the three checks passing (`strata` reporting 0.1.55). PolyStrata (185 s) and NInfer (240 s)
-  were installed in the same session under the same load, as were llama.cpp, Strata, vLLM and FreeToken:
-  all seven engines read "Tested, pinned". No model was started on Edge0 0.3.0.
+  model was loaded and answering on Strata. So the time is not comparable with the 256 s above.
+  - The job log has the three checks passing (`strata` reporting 0.1.55).
+  - PolyStrata (185 s) and NInfer (240 s) were installed in the same session under the same load, as
+    were llama.cpp, Strata, vLLM and FreeToken: all seven engines read "Tested, pinned".
+  - No model was started on Edge0 0.3.0.
 
 **Not verified:** a PC without the toolchain or with an old CMake or toolkit (unit tests with fake tools
 only); a driver as old as 580.65; a PC with several cards (the list of capabilities such as `86;120`

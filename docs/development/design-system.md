@@ -629,8 +629,60 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 - **Helper:** one line 12 `fg-3` translating the value into plain consequence (“About 150,000 words, per request”).
 - **States:** hover adds a 4 px `hover` ring to the thumb; focus is a 1 px `iris` ring + 4 px `iris-soft` halo; disabled 45 %; overridden = disabled + `Set by raw arguments` badge + the header shows the raw value.
 - Steps snap to named stops; arrow keys step, PageUp/PageDown jump two, Home/End to the ends. Every value change re-renders dependent readouts live (memory estimate).
-- **As built (Model detail, Simple):** a full page `models/:key`: settings on the left, a sticky estimate rail (`--ib-rail-w`) on the right from 760 px of content width, and below that width the rail follows the settings. The bar under the page is sticky and holds the one consequence line (the changes, then what a restart costs, taken from how long the daemon's last start took, then "the conversation is saved first" when the catalog saves it) and the two buttons; a refusal's words replace the line, and a memory that does not fit turns it into the reason and disables the primary button. The Memory slider has stops (4K to 256K, the saved and the running value added when they are off the ladder), everyday anchors under them and a small dot above the stop the running launch uses. The estimate is the library's own (`profile_preview`): the window only places its parts, carves the part that does not fit out of the end of the rail (the legend keeps the true figures) and asks the preview for the largest stop that fits. A choice the engine cannot take is dimmed with the library's reason, never hidden. The Simple/Expert tabs set the one global preference; the Simple card keeps its place when Expert adds below it. Additive props: `Slider` `anchors`, `markerIndex` and `onCommit`; `Verdict` state `unknown` and `wrapMeta`; the shared `ArgvDiffDialog` (the one-time change of a model's arguments, before and after, with what the profile takes over struck).
-- **As built (Model detail, Expert):** the Expert section sits above the Simple card in Expert mode. Rows are a 200 px name column and a control column (one column below 520 px of the section's own width): memory placement, cache precision, speculative decoding, slots, reasoning budget, sampling, vision projector, then the raw arguments. A choice among a few words is the segmented control sized by its labels (`sizing="content"`), and it becomes a select in the same place when a language or a width cannot fit the labels (it measures; no special case per language). Every setting an engine cannot take stays in its row, dimmed, with the library's reason and the way out (a link to the raw arguments, or to Engines); a setting a raw argument also states is locked with the `Set by raw argument` badge and names the argument, and the Simple memory slider follows. The raw arguments show the conflicts the preview reports and the effective command (open until folded; what a raw argument states is marked `warn`, what it replaces is struck). The context probe card reads the daemon's state, adopts a recommendation only by moving the slider, and starts a probe only after a dialog that says it occupies the model. Findings of the model file (R-02, R-10, ...) are listed above the profile with the library's own words, and only when there are some. Under the Memory slider the Expert view adds an exact-size field (`Exact size (tokens)`): any positive whole number up to the model's own ceiling where the preview states one (`max_context`), else up to what the catalog can hold; a draft is taken over when the field is left, on Enter or after a short rest, the slider gains it as a stop and the estimate is asked for it as for any stop, and a draft that is not a size is named under the field (`error` tone) and holds the bar's apply. Below the profile a `Names` card has two text rows, `Name` (`display_name`; the key when left empty) and `Name for apps` (`alias`, comma-separated), staged like every other edit and written by the same `edit_model` save; a name for apps that another model, a role or the id another model reports under already has is named under the field before anything is sent (the daemon's own refusal still lands in the bar in its words), and a new name alone saves without a restart. Above the profile, an `Engine` section (UI8) names the build that reads the model file: a select of every registered runtime that can read it — managed, adopted, configured — each with its label and version, a runtime whose program is gone listed disabled with `Program missing` / `Programm fehlt`. It is not bar-staged: the choice opens its own confirm ("Run this model on {engine}? Its speed history starts fresh on the new engine."), saves through `set_model_engine`, and for a running model follows with a restart confirm in the bar's restart words. Additive prop: `SegmentedControl` `sizing`.
+- **As built (Model detail, Simple):** a full page `models/:key`: settings on the left, a
+  sticky estimate rail (`--ib-rail-w`) on the right from 760 px of content width, and below that
+  width the rail follows the settings.
+  - The bar under the page is sticky and holds the one consequence line (the changes, then what a
+    restart costs, taken from how long the daemon's last start took, then "the conversation is
+    saved first" when the catalog saves it) and the two buttons. A refusal's words replace the
+    line, and a memory that does not fit turns it into the reason and disables the primary button.
+  - The Memory slider has stops (4K to 256K, the saved and the running value added when they are
+    off the ladder), everyday anchors under them and a small dot above the stop the running launch
+    uses.
+  - The estimate is the library's own (`profile_preview`): the window only places its parts, carves
+    the part that does not fit out of the end of the rail (the legend keeps the true figures) and
+    asks the preview for the largest stop that fits. A choice the engine cannot take is dimmed with
+    the library's reason, never hidden.
+  - The Simple/Expert tabs set the one global preference; the Simple card keeps its place when
+    Expert adds below it.
+  - Additive props: `Slider` `anchors`, `markerIndex` and `onCommit`; `Verdict` state `unknown` and
+    `wrapMeta`; the shared `ArgvDiffDialog` (the one-time change of a model's arguments, before and
+    after, with what the profile takes over struck).
+- **As built (Model detail, Expert):** the Expert section sits above the Simple card in Expert mode.
+  - Rows are a 200 px name column and a control column (one column below 520 px of the section's
+    own width): memory placement, cache precision, speculative decoding, slots, reasoning budget,
+    sampling, vision projector, then the raw arguments. A choice among a few words is the segmented
+    control sized by its labels (`sizing="content"`), and it becomes a select in the same place when
+    a language or a width cannot fit the labels (it measures; no special case per language).
+  - Every setting an engine cannot take stays in its row, dimmed, with the library's reason and the
+    way out (a link to the raw arguments, or to Engines). A setting a raw argument also states is
+    locked with the `Set by raw argument` badge and names the argument, and the Simple memory slider
+    follows. The raw arguments show the conflicts the preview reports and the effective command
+    (open until folded; what a raw argument states is marked `warn`, what it replaces is struck).
+  - The context probe card reads the daemon's state, adopts a recommendation only by moving the
+    slider, and starts a probe only after a dialog that says it occupies the model. Findings of the
+    model
+    file (R-02, R-10, ...) are listed above the profile with the library's own words, and only when
+    there are some.
+  - Under the Memory slider the Expert view adds an exact-size field (`Exact size (tokens)`): any
+    positive whole number up to the model's own ceiling where the preview states one (`max_context`),
+    else up to what the catalog can hold. A draft is taken over when the field is left, on Enter or
+    after a short rest. The slider gains it as a stop and the estimate is asked for it as for any
+    stop. And a draft that is not a size is named under the field (`error` tone) and holds the bar's
+    apply.
+  - Below the profile a `Names` card has two text rows, `Name` (`display_name`; the key when left
+    empty) and `Name for apps` (`alias`,
+    comma-separated), staged like every other edit and written by the same `edit_model` save. A name
+    for apps that another model, a role or the id another model reports under already has is named
+    under the field before anything is sent (the daemon's own refusal still lands in the bar in its
+    words), and a new name alone saves without a restart.
+  - Above the profile, an `Engine` section (UI8) names the build that reads the model file: a select
+    of every registered runtime that can read it — managed, adopted, configured — each with its
+    label and version, a runtime whose program is gone listed disabled with `Program missing` /
+    `Programm fehlt`. It is not bar-staged: the choice opens its own confirm ("Run this model on
+    {engine}? Its speed history starts fresh on the new engine."), saves through `set_model_engine`,
+    and for a running model follows with a restart confirm in the bar's restart words.
+  - Additive prop: `SegmentedControl` `sizing`.
 
 ### Memory rail and legend
 - One rail per memory pool (GPU, system memory, context). 8 px, radius 4, track `mem-free`, segments in component order **weights → cache → engine → other**, 2 px gaps, widths proportional to the pool's capacity.
@@ -638,7 +690,12 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 - **Legend:** 8 px swatches (radius 2) + label (12 `fg-2`) + value (tabular `fg`, right). One column in the rail, two columns in the side panel.
 - **Verdict** (estimates): `lg` box on `surface` with glyph + 13 / 500 statement + right meta: `ready` “Fits on the GPU · 3.9 GB to spare”, `half` “Fits, partly in system memory · slower”, `failed` “Does not fit · 1.1 GB over” (the over part is a `mem-over` segment and the rail rescales to the total).
 - `role="img"` with an `aria-label` that reads the numbers; the legend repeats them as text.
-- **A loaded model is always `mem-weights`.** Its share of the card and of system memory is the daemon's `model_share_mib` / `model_ram_share_mib` (the host's per-process figure, else the rise of the launch's load, else its estimate), so the sidebar meter, the Home memory card and the model page draw the same model part, and "Other apps" is the use less it (less a loan). The head figure, the segments and "Fits · X free" are one sum. No sentence about the driver stands in for the model's part.
+- **A loaded model is always `mem-weights`.** Its share of the card and of system memory is the
+  daemon's `model_share_mib` / `model_ram_share_mib` (the host's per-process figure, else the rise
+  of the launch's load, else its estimate). So the sidebar meter, the Home memory card and the model
+  page draw the same model part, and "Other apps" is the use less it (less a loan). The head figure,
+  the segments and "Fits · X free" are one sum. No sentence about the driver stands in for the
+  model's part.
 
 ### Fit bar
 - Placement of a whole model: GPU portion (`mem-weights`) then RAM portion (`mem-offload`, or `mem-over` when this engine cannot run it), 6 px, radius 3, track `mem-free`.
@@ -654,21 +711,87 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 - **Footer:** 40 px `panel` legend with the scale note right-aligned.
 - Semantics: a `<table>`; the whole row opens the side panel on click, the name cell holds the focusable button. Group rows are `<th scope="rowgroup">`.
 
-- **As built (Recipes):** a recipe is a measurement on one machine, and every place that shows its values shows where they were measured, on the line beside them: "Measured, not guaranteed", the date, the hardware and the engine with its revision (an example says "An example, not measured"); the method is that line's tooltip. A recipe measured on a larger card arrives adjusted to this PC and says so in words (the card it was measured on, this PC's, what changed); one that needs a build the standard engine lacks says which and whether the library names values for the standard one. *Models:* "Suitable for this PC" is a table under the legend (the mockup's rows: name and summary, format, size, fit verdict, one action) with the provenance, adjustment and build lines as a full-width line under each row; it is drawn as a grid with table roles so that the line can span the columns a narrow window leaves. A model that is not here is downloaded through the Hugging Face panel of "Add model"; one that is here opens its page. *Model page:* the recipe block sits under the settings in both views, in the place the page keeps for it: setting, the recipe's value, what the model has now, the reason under a setting that cannot be applied; the switch for the upstream values is on by default where the library names them. "Use these settings" only stages: the preview, the bar and its one-time change of the arguments are the page's own, and nothing is written before Apply. A size, a German summary or any figure the library does not give shows as unknown or in its own language, never as an estimate.
+- **As built (Recipes):** a recipe is a measurement on one machine, and every place that shows its
+  values shows where they were measured, on the line beside them: "Measured, not guaranteed", the
+  date, the hardware and the engine with its revision (an example says "An example, not measured").
+  The method is that line's tooltip.
+  - A recipe measured on a larger card arrives adjusted to this PC and says so in words (the card it
+    was measured on, this PC's, what changed); one that needs a build the standard engine lacks says
+    which and whether the library names values for the standard one.
+  - *Models:* "Suitable for this PC" is a table under the legend (the mockup's rows: name and
+    summary, format, size, fit verdict, one action) with the provenance, adjustment and build lines
+    as a full-width line under each row. It is drawn as a grid with table roles so that the line can
+    span the columns a narrow window leaves. A model that is not here is downloaded through the
+    Hugging Face panel of "Add model"; one that is here opens its page.
+  - *Model page:* the recipe block sits under the settings in both views, in the place the page
+    keeps for it: setting, the recipe's value, what the model has now, the reason under a setting
+    that cannot be applied. The switch for the upstream values is on by default where the library
+    names them. "Use these settings" only stages: the preview, the bar and its one-time change of
+    the arguments are the page's own, and nothing is written before Apply. A size, a German summary
+    or any figure the library does not give shows as unknown or in its own language, never as an
+    estimate.
 
 ### Model card
 - For a curated set of six or fewer (first-run suggestions in Simple mode). Everywhere else use rows.
 - Radius `xl`, `surface`, `line`, `--ib-hi`, padding 16, gap 12: state glyph + name (14 / 500) + repo (mono `fg-3`, ellipsis) · fit bar · verdict line · tags and one action (secondary sm).
 - **States:** hover `line-strong` border; selected `iris-soft` fill and iris border at 55 %; downloading replaces the action row with a progress header and bar; does not fit shows the verdict in `bad-fg` and disables the action.
 
-- **As built (Models screen):** cards by default, the list a toggle that `ui.toml` remembers (`models_view`); the card's name is the one button, stretched over the card, and the action sits above it. The verdict comes from the daemon's published figure (`vram_estimate_mib`, or the recorded peak) set beside the card the machine reports: it fits, or it does not, and there is no "tight" step because the daemon publishes no threshold. A launch that offloads weights has no published split, so its bar is a bare track with the capacity mark and the verdict says "uses system memory". Two more fit tones exist beside the four: `missing` (a part that is not installed, `warn-fg` words) and `idle` (nothing to judge yet, `fg-3`). The list gives up Context and Engine below 1360 px, Size below 1280 px and Format below 1100 px (`ROW_COLUMN_HIDING`), earlier than the breakpoint table says because the fit column is wider in German.
+- **As built (Models screen):** cards by default, the list a toggle that `ui.toml` remembers
+  (`models_view`); the card's name is the one button, stretched over the card, and the action sits
+  above it.
+  - The verdict comes from the daemon's published figure (`vram_estimate_mib`, or the recorded peak)
+    set beside the card the machine reports: it fits, or it does not, and there is no "tight" step
+    because the daemon publishes no threshold. A launch that offloads weights has no published
+    split, so its bar is a bare track with the capacity mark and the verdict says "uses system
+    memory". Two more fit tones exist beside the four: `missing` (a part that is not installed,
+    `warn-fg` words) and `idle` (nothing to judge yet, `fg-3`).
+  - The list gives up Context and Engine below 1360 px, Size below 1280 px and Format below 1100 px
+    (`ROW_COLUMN_HIDING`), earlier than the breakpoint table says because the fit column is wider
+    in German.
 
 ### Engine badge
 - A tag: 20 px, padding 0 6, radius `sm`, 1 px `line-strong`, 12 / 500 `fg-2`. Text: engine name, optionally “· runtime” (`llama.cpp · CUDA 13`, `vLLM 0.11`).
 - **States:** installed (default); update available (6 px `iris` dot after the name, `aria-label` says it); not installed (dashed border, `fg-3`); broken (`failed` glyph 12 px + “needs repair”).
 - Engines get no colours or logos of their own.
-- **As built (Engines screen):** one table, families as group rows (`th scope="rowgroup"`, the name in `fg` 600 and the one-line description in `fg-3`) with the builds beneath; the side column holds the chosen engine and the version switch, 380 px from 1440 px of window, 340 px from 1240 px, below the table under that. The status column says in words how far a build is known (`Tested, pinned`, `Untested` with the warning triangle, `Not checked yet`), a newer version as an iris dot with its words (`b6912 newer, untested`), and an engine that reports no request figures says so with its reason. The glyph of a row is the state of the build: `ready` while a model of it runs, `stopped` while it is installed and idle, `failed` with the cause under the name, `none` for an engine that is not installed. The "Runs on" column goes first (below 1440 px of window), and a selected row moves its `fg-3` lines to `fg-2` (and the failure's red toward `fg`) to keep 4.5:1 on the `iris-soft` tint. An action that has nothing behind it (testing a build, checking a WSL install) is drawn dimmed at its place, stays in the tab order and says why on hover and focus. The facts come from the product (`engine_facts`): the screen is the same, and where the product cannot tell it draws less rather than something else — no "Runs on" column while no build states where it runs, no "since" line, and the version switch held back with its reason while the product has no source of newer versions.
-- **As built (Roles screen):** a table of the roles in the Home grid (the rail on the right, one column below 1100 px): the name apps send in `model` (mono, the one focusable element, stretched over the row), the model with the state glyph it has and a line of the mode asked and the state it is in, what a request to the role costs, and the requests of the day. The cost is read from the routing view the dashboard carries (which model runs, in which mode, whether the model can be started at all) and has one glyph and one sentence per kind: `ready` for a request served as it is and for the sidecar's own port, the warning triangle for a restart into another mode (with the seconds the last start took when the daemon says), a still `loading` arc for a switch or a start, `sleeping` for a wake, `none` for a role that cannot be served (weights still downloading or missing, no engine, no such mode, the GPU lent). The editor under the table is a card with Name, Model and Mode in three columns from 720 px of its own width; an existing role keeps its name (a rename would be two writes). The warning of two roles that share a model and not its mode sits between the fields and the buttons, with "Use the same mode as ..." as the way out. The mode is a select, not the mockup's three segments: the daemon's tables hold five mode words and a model has some of them. The mockup's description field and the role's line under its name have no place in the catalog and are left out. The example request is drawn in mono on the field fill with the role's name in `fg`, breaks only after a slash, and says `<key>` where the port's key would go.
+- **As built (Engines screen):** one table, families as group rows (`th scope="rowgroup"`, the name
+  in `fg` 600 and the one-line description in `fg-3`) with the builds beneath; the side column holds
+  the chosen engine and the version switch, 380 px from 1440 px of window, 340 px from 1240 px,
+  below the table under that.
+  - The status column says in words how far a build is known (`Tested, pinned`, `Untested` with the
+    warning triangle, `Not checked yet`), a newer version as an iris dot with its words
+    (`b6912 newer, untested`), and an engine that reports no request figures says so with its
+    reason. The glyph of a row is the state of the build: `ready` while a model of it runs,
+    `stopped` while it is installed and idle, `failed` with the cause under the name, `none` for an
+    engine that is not installed.
+  - The "Runs on" column goes first (below 1440 px of window), and a selected row moves its `fg-3`
+    lines to `fg-2` (and the failure's red toward `fg`) to keep 4.5:1 on the `iris-soft` tint. An
+    action that has nothing behind it (testing a build, checking a WSL install) is drawn dimmed at
+    its place, stays in the tab order and says why on hover and focus.
+  - The facts come from the product (`engine_facts`): the screen is the same, and where the product
+    cannot tell it draws less rather than something else — no "Runs on" column while no build states
+    where it runs, no "since" line, and the version switch held back with its reason while the
+    product has no source of newer versions.
+- **As built (Roles screen):** a table of the roles in the Home grid (the rail on the right, one
+  column below 1100 px):
+  - the name apps send in `model` (mono, the one focusable element, stretched over the row);
+  - the model with the state glyph it has and a line of the mode asked and the state it is in;
+  - what a request to the role costs;
+  - and the requests of the day.
+  - The cost is read from the routing view the dashboard carries (which model runs, in which mode,
+    whether the model can be started at all) and has one glyph and one sentence per kind: `ready`
+    for a request served as it is and for the sidecar's own port. The warning triangle for a restart
+    into another mode (with the seconds the last start took when the daemon says), a still `loading`
+    arc for a switch or a start, `sleeping` for a wake, `none` for a role that cannot be served
+    (weights still downloading or missing, no engine, no such mode, the GPU lent).
+  - The editor under the table is a card with Name, Model and Mode in three columns from 720 px of
+    its own width; an existing role
+    keeps its name (a rename would be two writes). The warning of two roles that share a model and
+    not its mode sits between the fields and the buttons, with "Use the same mode as ..." as the way
+    out. The mode is a select, not the mockup's three segments: the daemon's tables hold five mode
+    words and a model has some of them. The mockup's description field and the role's line under its
+    name have no place in the catalog and are left out.
+  - The example request is drawn in mono on the field fill with the role's name in `fg`, breaks only
+    after a slash, and says `<key>` where the port's key would go.
 
 ### Status pill
 - 22 px, radius `full`, padding 0 8 0 6, 1 px `line-strong`, state glyph 12 px + label 12 / 500 `fg`.
@@ -699,7 +822,16 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 
 ### Model picker
 - **Where:** every place a model is chosen: the Roles editor, "Switch model" on the start page, the approval sidecar's model. One component (`components/domain/ModelPicker.tsx`), never a `Select` of the catalog.
-- **Anatomy:** a field like the Select trigger (state glyph, name, mark) that opens a popover: a search field, a listbox and, when some rows cannot start, a toggle row below. The popover is modal in the Radix sense, so its list scrolls with the wheel inside a dialog or a side panel too, and it is drawn at `--ib-z-popover`, above the scrim. Its height is `min(36rem, the room the window has left)`, or less for a short catalog, and it does not change while a search narrows the list: a panel that shrinks is placed again a frame or more later, may swap sides of the field, and moves the row from under the pointer. What a search leaves is drawn at the top, and the toggle row stays while any row is behind it. The list scrolls inside the panel and opens with the chosen row in the middle. The trigger says `aria-haspopup="dialog"`: what it opens is a popover that holds the combobox.
+- **Anatomy:** a field like the Select trigger (state glyph, name, mark) that opens a popover: a
+  search field, a listbox and, when some rows cannot start, a toggle row below.
+  - The popover is modal in the Radix sense, so its list scrolls with the wheel inside a dialog or a
+    side panel too, and it is drawn at `--ib-z-popover`, above the scrim. Its height is
+    `min(36rem, the room the window has left)`, or less for a short catalog, and it does not change
+    while a search narrows the list: a panel that shrinks is placed again a frame or more later, may
+    swap sides of the field, and moves the row from under the pointer.
+  - What a search leaves is drawn at the top, and the toggle row stays while any row is behind it.
+    The list scrolls inside the panel and opens with the chosen row in the middle.
+  - The trigger says `aria-haspopup="dialog"`: what it opens is a popover that holds the combobox.
 - **Keys:** the search field keeps the focus and drives the list with `aria-activedescendant`; a click on a row or on the toggle does not take the focus from it. Up and Down move (and wrap, skipping rows that cannot be chosen), Page Up and Page Down move by 8 and stop at the ends, Enter chooses, Esc empties the search and then closes. The field opens on Down.
 - **A choice is one choice:** the list fades out for 160 ms and takes no click while it does, and it keeps its rows until it is gone (the search is emptied when the list opens). A double click never takes the row that slid under the pointer.
 - **Search:** every word must be in the row's name, key, quant, memory (context) or engine; `Q4_K_M`, `q4 k m` and `q4km` are the same. A search that keeps nothing says so in a sentence under the field; there is no empty listbox.
@@ -731,17 +863,55 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 
 ### Stopping state
 - **Base:** a modal dialog that cannot be closed (Esc and the scrim do nothing) while a Quit runs; title `Stopping Inference Brain`, a loading glyph, the elapsed time in `fg-2` tabular (`Stopping for 1 min 15 s`), and one way out: the danger button **Force stop**.
-- **Words:** it says what is happening, and nothing it cannot back. “The model's memory is saved first so that it can come back warm” appears only when the shell says the stop has one to save (the model is ready, no switch is in flight, and its catalog row keeps its prompt cache: `prompt_cache_enabled`, which is the setting, the row's consent and `BackendKind::capabilities()`), together with the force hint that a memory still being saved is lost. Any other Quit that asks the daemon to stop is “The background service is shutting down.” and the hint “Ends everything now without waiting.” A Force stop is never a save. A shell that does not say is a plain stop.
+- **Words:** it says what is happening, and nothing it cannot back.
+  - “The model's memory is saved first so that it can come back warm” appears only when the shell
+    says the stop has one to save (the model is ready, no switch is in flight, and its catalog row
+    keeps its prompt cache: `prompt_cache_enabled`, which is the setting, the row's consent and
+    `BackendKind::capabilities()`). Together with the force hint that a memory still being saved is
+    lost.
+  - Any other Quit that asks the daemon to stop is “The background service is shutting down.” and
+    the hint “Ends everything now without waiting.” A Force stop is never a save. A shell that does
+    not say is a plain stop.
 - A Quit that leaves the daemon alone (`--attach-only`) shows nothing at all: the shell sends no progress for it, so the dialog never opens, and the service is not said to be shutting down because it is not.
 
-- **As built (Add a model, Hugging Face):** the side panel gains two underline tabs, "On this PC" (the file form) and "Hugging Face". The Hugging Face tab is one panel that the setup wizard's model step shows too (opened in place under a card beside "Choose a file", where a suggestion that is not on the PC opens it already searching for its repository). Order: a one-sentence notice that it contacts huggingface.co, the search field (a form: Enter and the button search, typing never does), an optional token disclosure, then the state. Results are hairline rows in one `surface` frame (name, licence tag, owner · downloads · likes, a fit bar at the one fixed scale with the card's mark and the legend under the list, the verdict in words and the chosen quant with its size). A repository replaces the list (back button, heading takes the focus): licence, then the versions as option cards with the one the library chose first and its reason in a reason block under it, then the one action. In the sheet the action lives in the footer: the summary says what happens or, when the button is off, why (no licence recorded, no checksum published, no engine); in the wizard it sits under the files, as a secondary button because the step bar already has the one primary. A download takes the whole panel: the stage as a status, the determinate `dl` glyph, a 4 px progress bar with the percent and the amount in text, and "Cancel download"; the end is a statement, not a toast: verified and added, cancelled (the partial file is deleted), failed the checksum (the file is deleted), stopped. A download that is still running is found again when the panel is opened. The token field is a masked mono field that is emptied the moment it is sent and never shown again. The sentences of the library (why a quant was chosen, what the hub answered) are shown as they stand, in English. Additive prop: `Legend` `scale` (the note at its right).
+- **As built (Add a model, Hugging Face):** the side panel gains two underline tabs, "On this PC"
+  (the file form) and "Hugging Face".
+  - The Hugging Face tab is one panel that the setup wizard's model step shows too (opened in place
+    under a card beside "Choose a file", where a suggestion that is not on the PC opens it already
+    searching for its repository).
+  - Order: a one-sentence notice that it contacts huggingface.co, the search field (a form: Enter
+    and the button search, typing never does), an optional token disclosure, then the state.
+  - Results are hairline rows in one `surface` frame (name, licence tag, owner · downloads · likes,
+    a fit bar at the one fixed scale with the card's mark and the legend under the list, the verdict
+    in words and the chosen quant with its size).
+  - A repository replaces the list (back button, heading takes the focus): licence, then the
+    versions as option cards with the
+    one the library chose first and its reason in a reason block under it, then the one action.
+  - In the sheet the action lives in the footer: the summary says what happens or, when the button
+    is off, why (no licence recorded, no checksum published, no engine); in the wizard it sits under
+    the files, as a secondary button because the step bar already has the one primary.
+  - A download takes the whole panel: the stage as a status, the determinate `dl` glyph, a 4 px
+    progress bar with the percent and the
+    amount in text, and "Cancel download"; the end is a statement, not a toast: verified and added,
+    cancelled (the partial file is deleted), failed the checksum (the file is deleted), stopped. A
+    download that is still running is found again when the panel is opened.
+  - The token field is a masked mono field that is emptied the moment it is sent and never shown
+    again. The sentences of the library (why a quant was chosen, what the hub answered) are shown as
+    they stand, in English.
+  - Additive prop: `Legend` `scale` (the note at its right).
 
 ### Toast
 - **Base:** Radix Toast (or Sonner) with timers owned by the app (see Motion: pause contract).
 - Bottom right, 16 px inset from the panel edge, 360 px wide, newest on top, 8 px apart, at most three visible. While a dialog or a side panel is open they stand at the top right under the top bar instead: the primary buttons of those sit at the bottom right, and a toast never covers them. In the wizard and on a model's page they stand above the bar along the bottom edge (the top right holds the page head's buttons).
 - **Anatomy:** glyph 16 (state glyph or Lucide icon in its status colour) · title 13 / 500 · optional description 12 / 18 `fg-2` · optional ghost sm action · dismiss icon button 26. `surface-2`, radius `lg`, pop shadow, padding 12.
 - **Kinds:** neutral (`check`/`info` in `fg-2`), good (`ready` glyph), warn (`triangle-alert` in `warn`), bad (`failed` glyph, `role="alert"`).
-- Neutral and good toasts, and a warn or bad one that reports a refusal which changed nothing, dismiss after a hold that grows with their words, one rule for all of them (`holdMs`): 70 ms a character of title and description, at least `--ib-hold-toast` (5 s), at most 20 s, so two sentences of a refusal stay about 12 s. Other warn and bad toasts persist until dismissed, or until the situation they told of is over (a refused start's model runs, a model that stopped from outside is followed by a model that runs again, or by another process of it). Timers pause on hover, on focus and while the window is hidden.
+- Neutral and good toasts, and a warn or bad one that reports a refusal which changed nothing,
+  dismiss after a hold that grows with their words, one rule for all of them (`holdMs`): 70 ms a
+  character of title and description, at least `--ib-hold-toast` (5 s), at most 20 s. So two
+  sentences of a refusal stay about 12 s. Other warn and bad toasts persist until dismissed, or
+  until the situation they told of is over (a refused start's model runs, a model that stopped from
+  outside is followed by a model that runs again, or by another process of it). Timers pause on
+  hover, on focus and while the window is hidden.
 - Toasts report outcomes that happen while the user looks elsewhere (load finished, lease ended). Copy confirmations stay inline at the copy button.
 
 ### Empty state
@@ -752,8 +922,64 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 - **Tooltip:** shadcn `Tooltip`, 300 ms delay, `surface-2`, radius `md`, pop shadow, 12 / 16, padding 6 8; may include a kbd. Icon buttons always have one.
 - **Info bubble:** a 16 px focusable `info` button (14 px icon, `fg-3`) opening a 260 px bubble, 12 / 18 `fg-2`, padding 8 10. Plain-language explanation of one setting; no links inside.
 - **Chart tooltip:** value 600 tabular + unit + relative time in `fg-3`, positioned 12 px above the point.
-- **As built (Activity screen):** speed and energy side by side under one time range (5 min, 1 h, 24 h). The speed ranges are the data's: 24 h only when the daemon keeps a persisted speed history, otherwise the speed card keeps its frame and says it keeps the last hour; the hour and the day are also offered while the energy ledger holds ten minutes. The hero of a card is 20 / 600, not the 44 px of Start. The speed chart lays the samples on an even time grid anchored on the newest sample, so a stretch the daemon wrote nothing for (a lease) is a break in the line, and every break a lease left has a note under the chart naming the holder and the time. **The energy card shows Total, CPU and GPU from the daemon's ledger**, chosen by a small segmented control in its header (Total is the default; a part this PC does not report is disabled with a tooltip). The hero is the cost at the daemon's price with the `Estimate` pill beside it, or the energy when no price is set (one quiet sentence and a "Set price" button then); under it the energy, the split by part and how much of the range was measured. The chart is **one line of the chosen part in `series-3`** (the Copper Rule: no second series), and **it has no lease gaps**: the ledger records while the card is lent, so a break in the energy line means that nothing was measured then, and the legend says so. Every figure is a field of the ledger's answer; the window adds nothing up (the one ratio it takes is the share of a model in the by-model card). A number the daemon does not report is a dash or a sentence, never a zero: the sidecar's counts (the daemon publishes request counts for the main model only), an engine's speed ("not reported" with the reason under the row), a part without a sensor, the lease history (a note instead of an empty list). The log is `fg-2` mono on `field`, newest first, capped at 300 lines; while the list is scrolled away from its top the lines on screen are held and a button says how many came in.
-- **As built (Energy screen):** the cost history, a page of its own under Advanced after Activity (icon `Zap`). The head holds the period picker (a `md` segmented control: Day, Week, Month, Year, Custom; ‹ and › to step, and a "This …" ghost button back to the period that holds now; Month, this month, is the default; two native date fields for Custom, from the year 2000 to today and at most ten years, each wrong entry named in its own words). Below it a summary card with Total, CPU and GPU as three columns of hero numbers (no tiles, the cost above the energy, `Estimate` in the header while priced), how much of the period was measured and the electricity price the figures were made at (from the daemon's price timeline: a month in the past shows the price of that time, never the price in force now, and a month that holds a change shows both with their dates); then a chart card, and a pair of cards: who had the machine (by model, no model, GPU lent) and the average cost per million answer tokens of each model. **The chart is a `BarChart`:** one series in `series-3`, the same frame as `LineChart` (y ticks at the right edge, labels at the two ends), the frame of the whole period (a month that has only begun still shows thirty days, the last ones empty). **A bucket nothing was measured in has no bar, and the table says "not measured"; a measured 0 is a 1 px mark on the baseline**, so the two never look alike. A part this PC does not report (no CPU sensor) is "not reported", never "not measured", with a sentence that says the total is the other part alone, and the legend follows. A daemon whose dashboard has no `energy` component (older than the ledger) gets one sentence in the card and the page, no price to set and no period to pick; a read that fails is an error with "Try again", never that sentence, and a period in the past is asked again every minute until it is answered. The part switch (Total, CPU, GPU) and the unit switch (Cost, Energy; only while a price is set) sit in the card header as `sm` segments. `Estimate` marks every cost and the two attributions, the split by model and the average per model, in kWh as in money (they are worked out from who was loaded and from the time spent answering); a plain total of kWh is never an estimate. One `PriceDialog` sets the price from every screen: the first price applies to the whole history, a later one "from now on" or "for the whole history", a new currency always for the whole history, and removing the price asks twice.
+- **As built (Activity screen):** speed and energy side by side under one time range (5 min, 1 h,
+  24 h).
+  - The speed ranges are the data's: 24 h only when the daemon keeps a persisted speed history,
+    otherwise the speed card keeps its frame and says it keeps the last hour; the hour and the day
+    are also offered while the energy ledger holds ten minutes. The hero of a card is 20 / 600, not
+    the 44 px of Start. The speed chart lays the samples on an even time grid anchored on the newest
+    sample, so a stretch the daemon wrote nothing for (a lease) is a break in the line, and every
+    break a lease left has a note under the chart naming the holder and the time.
+  - **The energy card shows Total, CPU and GPU from the daemon's ledger**, chosen by a small
+    segmented control in its header
+    (Total is the default; a part this PC does not report is disabled with a tooltip). The hero is
+    the cost at the daemon's price with the `Estimate` pill beside it, or the energy when no price
+    is set (one quiet sentence and a "Set price" button then); under it the energy, the split by
+    part and how much of the range was measured.
+  - The chart is **one line of the chosen part in `series-3`** (the Copper Rule: no second series),
+    and **it has no
+    lease gaps**: the ledger records while the card is lent, so a break in the energy line means
+    that nothing was measured then, and the legend says so. Every figure is a field of the ledger's
+    answer; the window adds nothing up (the one ratio it takes is the share of a model in the
+    by-model card).
+  - A number the daemon does not report is a dash or a sentence, never a zero: the sidecar's counts
+    (the daemon publishes request counts for the main model only), an engine's speed ("not reported"
+    with the reason under the row), a part without a sensor, the lease history (a note instead of an
+    empty list).
+  - The log is `fg-2` mono on `field`, newest first, capped at 300 lines; while the list is scrolled
+    away from its top the lines on screen are held and a button says how many came in.
+- **As built (Energy screen):** the cost history, a page of its own under Advanced after Activity
+  (icon `Zap`).
+  - The head holds the period picker (a `md` segmented control: Day, Week, Month, Year, Custom; ‹
+    and › to step, and a "This …" ghost button back to the period that holds now. Month, this month,
+    is the default; two native date fields for Custom, from the year 2000 to today and at most ten
+    years, each wrong entry named in its own words).
+  - Below it a summary card with Total, CPU and GPU as three columns of hero numbers (no tiles,
+    the cost above the energy,
+    `Estimate` in the header while priced), how much of the period was measured and the electricity
+    price the figures were made at (from the daemon's price timeline. A month in the past shows the
+    price of that time, never the price in force now, and a month that holds a change shows both
+    with their dates). Then a chart card, and a pair of cards: who had the machine (by model, no
+    model, GPU lent) and the average cost per million answer tokens of each model.
+  - **The chart is a `BarChart`:** one series in `series-3`, the same frame as `LineChart` (y ticks
+    at the right
+    edge, labels at the two ends), the frame of the whole period (a month that has only begun still
+    shows thirty days, the last ones empty). **A bucket nothing was measured in has no bar, and the
+    table says "not measured"; a measured 0 is a 1 px mark on the baseline**, so the two never look
+    alike.
+  - A part this PC does not report (no CPU sensor) is "not reported", never "not measured", with a
+    sentence that says the total is the other part alone, and the legend follows. A daemon whose
+    dashboard has no `energy` component (older than the ledger) gets one sentence in the card and
+    the page, no price to set and no period to pick; a read that fails is an error with "Try again",
+    never that sentence, and a period in the past is asked again every minute until it is answered.
+  - The part switch (Total, CPU, GPU) and the unit switch (Cost, Energy; only while a price is set)
+    sit in the card header as `sm` segments.
+  - `Estimate` marks every cost and the two attributions, the split by model and the average per
+    model, in kWh as in money (they are worked out from who was loaded and from the time spent
+    answering); a plain total of kWh is never an estimate.
+  - One `PriceDialog` sets the price from every screen: the first price applies to the whole
+    history, a later one "from now on" or "for the whole history", a new currency always for the
+    whole history, and removing the price asks twice.
 
 ### Note, verdict, activity row, progress, skeleton
 - **Note:** `info` 14 `fg-3` + 12 / 18 `fg-3` text with a 500 `fg-2` lead sentence. No box, no stripe.
@@ -814,7 +1040,14 @@ Motion reports a state change; it never decorates. Nothing animates when a view 
 - **Stroke:** 1.5 px absolute at every size: `<Icon size={16} strokeWidth={1.5} absoluteStrokeWidth />`. Round caps and joins (Lucide default).
 - **Sizes:** 16 default (nav, buttons, rows, status lines), 14 inside dense rows, info buttons, menus and field messages, 12 inside pills and tags, 20 for empty states. Icons sit in a box their own size; never scale an icon with font size.
 - **Colour:** `currentColor`. Icons inherit the text tier of their label; only status icons (`triangle-alert` in `warn`) take a status colour.
-- **Model-state glyphs are not Lucide.** They are the custom set from the mockup, drawn on a 16 px grid at 1.5 px, shipped as an inline SVG sprite or React components: `none` (dashed ring), `loading` (quarter arc on a faint ring), `restoring` (three-quarter arc + centre dot), `ready` (filled disc + check), `sleeping` (filled crescent), `lent` (ring + out-arrow), `failed` (filled disc + cross), plus `stopped` (plain ring), `dl` (determinate arc), `half` (half disc). The check and cross are cut out in `panel`.
+- **Model-state glyphs are not Lucide.** They are the custom set from the mockup, drawn on a 16 px
+  grid at 1.5 px, shipped as an inline SVG sprite or React components:
+  - `none` (dashed ring), `loading` (quarter arc on a faint ring),
+    `restoring` (three-quarter arc + centre dot);
+  - `ready` (filled disc + check), `sleeping` (filled crescent), `lent` (ring + out-arrow),
+    `failed` (filled disc + cross);
+  - plus `stopped` (plain ring), `dl` (determinate arc), `half` (half disc). The check and cross
+    are cut out in `panel`.
 - **Brand mark:** brain hemisphere with wing on a 20 px badge. In the app it is ink on the ground; in the tray it takes the state colour (`good` ready, `bad` failed, `fg-2` otherwise).
 
 | Mockup icon | Lucide |
@@ -855,8 +1088,22 @@ Seven lifecycle states. Each is a glyph (silhouette), a label (from i18n) and a 
 | Restoring cache | three-quarter arc + centre dot | `fg-2` | rotates | Reported between loaded and ready; the token count is in the text. Ready means warm. |
 | Ready | filled disc + check | `good` | none | The only green state. Address, model id and token are live. |
 | Sleeping | filled crescent | `fg-2` | none | GPU memory released, cache saved; “Wake” is the primary action. |
-| GPU lent | ring + out-arrow | `fg-2` | none | Another app holds a lease. Not a fault, so not coloured; shows who and how long. While none of the daemon's own models is loaded the lease is the page head's subject ("GPU lent to voice-agent") and the model last asked for stands on a line of its own under the state line ("Last requested: Aster 35B-A3B · not loaded"): a model from the daemon's transition record is never the name of what is on the card, and the sidebar card says the same. The same rule holds on every screen that draws a model's state: while a borrower holds the card and none of the daemon's own models is loaded, the Models list (cards, rows, picker), the model page's head and the requests card read the model last asked for as a model that is not loaded (its normal stopped state, a Load button, no endpoint), never as lent, paused or running; only a model that was loaded when the lease began keeps the "GPU lent" wording on its row (`borrowerHoldsGpu`). |
+| GPU lent | ring + out-arrow | `fg-2` | none | Another app holds a lease. Not a fault, so not coloured; shows who and how long. Detail below |
 | Failed | filled disc + cross | `bad` | none | The label names the cause; the primary action names the recovery (“Retry at 128K context”). |
+
+Detail of the row marked "Detail below":
+
+- While none of the daemon's own models is loaded the lease is the page head's subject
+  ("GPU lent to voice-agent") and the model last asked for stands on a line of its own under the
+  state line ("Last requested: Aster 35B-A3B · not loaded"). A model from the daemon's transition
+  record is never the name of what is on the card, and the sidebar card says the same. The same
+  rule holds on every screen that draws a model's state:
+  - while a borrower holds the card and none of the daemon's own models is loaded, the Models list
+    (cards, rows, picker), the model page's head and the requests card read the model last asked
+    for as a model that is not loaded (its normal stopped state, a Load button, no endpoint),
+    never as lent, paused or running;
+  - only a model that was loaded when the lease began keeps the "GPU lent" wording on its row
+    (`borrowerHoldsGpu`).
 
 - The state appears in four places with the same glyph and label: page head status line, sidebar live-model card, status pill, activity row. Tray uses the brand mark in the state colour.
 - Supporting glyphs (not states): `stopped` for “on this PC, not loaded”, `dl` determinate arc for downloads, `half` for “uses system memory”, Lucide `triangle-alert` in `warn` for “tight”.
@@ -875,7 +1122,7 @@ Seven lifecycle states. Each is a glyph (silhouette), a label (from i18n) and a 
 - **Text never wears a series colour.** Labels, values and legends use `fg` tiers; a coloured mark beside them carries identity.
 - **Status colours are not series.** A chart that encodes good/bad uses status tokens and then has no categorical series.
 - **Accessibility:** charts are `role="img"` with an `aria-label` summary (current, average, peak); every chart offers a table view; rails repeat their numbers in the legend.
-- **Bars:** a quantity that belongs to a period (the cost of each day) is a `BarChart`: one series in `series-3`, bars at 70 % of their band and at most 28 px wide, a 1 px mark for a measured zero and no bar for a value that was not measured; the hover, the summary and the table view are the line chart's.
+- **Bars:** a quantity that belongs to a period (the cost of each day) is a `BarChart`: one series in `series-3`, bars at 70 % of their band and at most 28 px wide, a 1 px mark for a measured zero and no bar for a value that was not measured. The hover, the summary and the table view are the line chart's.
 - **Hidden window:** the chart ticker stops (pause contract) and catches up from the data on resume without animating the gap.
 
 ## Accessibility
@@ -937,7 +1184,10 @@ What the system normalised while extracting B. Values on the left are B as built
 10. Data series 3–5 are new (B had two series hues); validated for CVD in both themes.
 
 **Type**
-11. Sizes 11 / 11.5 / 12 / 12.5 / 13 / 13.5 / 15 / 17 / 20 / 44 → 11 / 12 / 13 / 14 / 16 / 20 / 44. 11.5 (nav header, pill, tag) → 12; 11.5 slider ticks → 11 like chart ticks; 12.5 (command field, small button, group header) → 12; 12.5 segments → 13; 13.5 model name → 14; 15 palette query → 14; 17 side-panel and placeholder titles → 16.
+11. Sizes 11 / 11.5 / 12 / 12.5 / 13 / 13.5 / 15 / 17 / 20 / 44 → 11 / 12 / 13 / 14 / 16 / 20 / 44.
+    - 11.5 (nav header, pill, tag) → 12; 11.5 slider ticks → 11 like chart ticks;
+    - 12.5 (command field, small button, group header) → 12; 12.5 segments → 13;
+    - 13.5 model name → 14; 15 palette query → 14; 17 side-panel and placeholder titles → 16.
 12. Mono 12 and 12.5 → one size, 12 / 20. Geist Mono at 12 matches Inter 13's x-height.
 13. `font-feature-settings: "cv11", "ss01"` removed (no effect with the Google build the mockup was drawn with; would change glyphs once Inter is bundled).
 14. The test-reply timing (“0.38 s · 12 tok · 121 tok/s”) moved from mono to sans tabular: it is a measurement, not a literal.
@@ -945,7 +1195,12 @@ What the system normalised while extracting B. Values on the left are B as built
 **Size and shape**
 15. Control heights unified on 22 / 26 / 30 / 36: command field 32 → 30; icon buttons 28 → 30 (they sat next to 30 px buttons in the page head), 26 in dense rows; segmented items 28 (34 total) → 24 (30 total); small segments 22 (28 total) → 20 (26 total).
 16. Radius names moved to the Tailwind/shadcn scale: B `r-sm 6` → `md`, `r-md 8` → `lg`, `r-lg 12` → `xl`; tags 5 → 4; palette 14 → 12; small segmented track/item 7 / 5 → 6 / 4 (concentric rule).
-17. Off-grid spacing: 9 → 8 or 10 (workspace gap 8, small-button padding 10, activity rows 10), 7 → 6 (button gap, tag padding), 14 → 12 or 16 (command field margin 12, nav header top 16), 18 → 20 (side-panel header top), 26 → 24 (side-panel section gap), 14 → 16 (settings rows), 18 → 20 (resource blocks) and 18 → 16 (legend gaps), tooltip padding 9 → 8, pill padding 9 / 7 → 8 / 6, toast inset 14 → 12, palette footer 14 → 16.
+17. Off-grid spacing:
+    - 9 → 8 or 10 (workspace gap 8, small-button padding 10, activity rows 10), 7 → 6 (button gap,
+      tag padding), 14 → 12 or 16 (command field margin 12, nav header top 16);
+    - 18 → 20 (side-panel header top), 26 → 24 (side-panel section gap), 14 → 16 (settings rows),
+      18 → 20 (resource blocks) and 18 → 16 (legend gaps);
+    - tooltip padding 9 → 8, pill padding 9 / 7 → 8 / 6, toast inset 14 → 12, palette footer 14 → 16.
 18. Chart line 1.75 → 2 px: crisp at 100 % and 200 % scaling.
 
 **Depth and motion**

@@ -44,11 +44,14 @@ refuse a socket served by a user who is neither the caller nor root (`refusing t
 have made the directory, name a socket of your own.
 
 The read answers `listening`, `address`, `port`, `auth` and `lan_exposed` — the base URL and
-the mode of the port — and never the token. `ib gateway token` prints the value to the
-operator's terminal, from the OS keyring; the harness keeps it in its own secret store, sends
-it as `Authorization: Bearer <token>`, and writes it into no prompt, log, trace, metric,
-transcript, fixture, report or commit. A harness that logs its configuration logs a secret:
-log the base URL, the mode and the model names, and the token's absence or presence.
+the mode of the port — and never the token.
+
+`ib gateway token` prints the value to the operator's terminal, from the OS keyring; the
+harness keeps it in its own secret store, sends it as `Authorization: Bearer <token>`, and
+writes it into no prompt, log, trace, metric, transcript, fixture, report or commit.
+
+A harness that logs its configuration logs a secret: log the base URL, the mode and the model
+names, and the token's absence or presence.
 
 Then read the list, which is the gateway's own and answers in every phase of the launch —
 sleeping, loading, stopped, leased — without waking anything, without a place in the queue
@@ -59,7 +62,9 @@ and without a lifecycle lock
 curl -sS http://127.0.0.1:8081/v1/models -H "Authorization: Bearer $INFERENCE_BRAIN_TOKEN"
 ```
 
-What a harness builds from the keys of a row (one row for each served id, then one for each role name; a shared id is the entry of the member that runs, or else of the member the port would send it to, and a role name is an entry with the facts of the row the role routes to):
+What a harness builds from the keys of a row (one row for each served id, then one for each
+role name). A shared id is the entry of the member that runs, or else of the member the port
+would send it to, and a role name is an entry with the facts of the row the role routes to:
 
 | The key | The harness's use |
 | --- | --- |
@@ -91,21 +96,22 @@ the model that runs.
 
 - **A role is the harness's word.** `{"model": "coder"}` is a job: the port routes to that
   role's model and, when the running launch is not in the role's mode, **switches it into
-  that mode** — the pair rides the fence, the drain and the dwell like any other switch, and
-  the model's backoff window is the same one a mode change arms (keyed by endpoint and
-  model) — and the next request of the same role is served by that launch and relaunches
-  nothing. A mode the model cannot apply is 409 `mode_not_applied`, and nothing is stopped
-  for it.
+  that mode**.
+  - The pair rides the fence, the drain and the dwell like any other switch, and the model's
+    backoff window is the same one a mode change arms (keyed by endpoint and model).
+  - The next request of the same role is served by that launch and relaunches nothing.
+  - A mode the model cannot apply is 409 `mode_not_applied`, and nothing is stopped for it.
 - **A key asks for no mode.** `{"model": "example-gguf"}` is served in the mode the launch
   that runs is in, including a mode some role gave it earlier. A harness that wants a mode
   asks for a role: a model-and-mode pair comes from `[roles]` and from nowhere else in a
   request.
 - **No `model` at all is the follow-the-port shape**, and it is the right one for a harness
-  that runs one model at a time: the request goes to the model this port answers for — the
-  loaded one, else the one the gate would wake, else the catalog's `default_model` — the body
-  reaches the backend byte for byte, and no switch is asked for **while the port answers
-  for a model**, loaded or wakeable: with neither, the request carries the catalog's
-  default, and a default the port does not answer for is the switch.
+  that runs one model at a time.
+  - The request goes to the model this port answers for — the loaded one, else the one the
+    gate would wake, else the catalog's `default_model`.
+  - The body reaches the backend byte for byte, and no switch is asked for **while the port
+    answers for a model**, loaded or wakeable: with neither, the request carries the
+    catalog's default, and a default the port does not answer for is the switch.
 - **A 404 is the port telling the harness its table is stale.** `model_not_found` carries the
   whole public list in `data`: re-read, re-pick, send again. A name the harness invented is
   never answered by the loaded model, and a JSON body the port cannot read is
@@ -150,11 +156,16 @@ What that means for a plan:
 
 ## The fan-out: slots and `id_slot`
 
-The row states the capacity, and a harness opens at most that many streams at one port: the
-slots a launch **states** for a pinned launch, its `effective_slots` for a launch the engine
-places itself (a llama.cpp row with no `-np` runs four it never stated), the gateway's quota
-of **4** for a worker pool, and no limit where the launch names no count — all capped by the
-256 connections the port may hold. Above the capacity stands a line of 64 waiting places:
+The row states the capacity, and a harness opens at most that many streams at one port:
+
+- the slots a launch **states** for a pinned launch;
+- its `effective_slots` for a launch the engine places itself (a llama.cpp row with no `-np`
+  runs four it never stated);
+- the gateway's quota of **4** for a worker pool;
+- no limit where the launch names no count — all capped by the 256 connections the port may
+  hold.
+
+Above the capacity stands a line of 64 waiting places:
 
 - Full line, every place running: 503 `slots_full` with `Retry-After: 1`. A place frees when
   a stream ends, and when a queued request's client goes away. The bound is **hard**: a place
@@ -166,12 +177,14 @@ of **4** for a worker pool, and no limit where the launch names no count — all
   that abandons a queued request costs nobody its place.
 
 `slot_admission` decides what a harness's `id_slot` is worth, and the rule is one sentence:
-**send `id_slot` only to a `pinned` row.** On `count`, `emulated` and `unbounded` launches
-the port never rewrites a body and the number names the ledger nothing — and a client's own
-`id_slot` above 0 on a launch of one slot is the conversation archive's refusal, which
-records the endpoint's activity as **unknown** and blocks automatic warm hibernation until a
-validated request or an explicit launch
+**send `id_slot` only to a `pinned` row.**
+
+On `count`, `emulated` and `unbounded` launches the port never rewrites a body and the number
+names the ledger nothing. And a client's own `id_slot` above 0 on a launch of one slot is the
+conversation archive's refusal, which records the endpoint's activity as **unknown** and
+blocks automatic warm hibernation until a validated request or an explicit launch
 ([Parallel streams and the slot ledger](../hibernation.md#parallel-streams-and-the-slot-ledger)).
+
 On a `pinned` launch, whose row states two slots or more:
 
 | You send | The ledger |
@@ -182,12 +195,14 @@ On a `pinned` launch, whose row states two slots or more:
 
 For a multi-turn harness the rest is the names it sends: `X-Inference-Brain-Conversation-ID`
 is the harness's own id for a conversation, and a value that is not text is 400
-`invalid_conversation_header`; the slot number is one of the sampling options the conversation
+`invalid_conversation_header`. The slot number is one of the sampling options the conversation
 identity is built **without**, so a request pinned to slot 0 keeps the identity of the same
-request with no pin. A **worker pool** (`worker_pool: true`) is a launch of unequal slots:
-it shares its context, is admitted by the gateway's quota, and has no slot-save path, no
-snapshot when it is switched away, no switch cache and no prompt cache
-([Worker pools](../configuration.md#worker-pools), [What can be saved](../hibernation.md#what-can-be-saved)).
+request with no pin.
+
+A **worker pool** (`worker_pool: true`) is a launch of unequal slots: it shares its context,
+is admitted by the gateway's quota, and has no slot-save path, no snapshot when it is switched
+away, no switch cache and no prompt cache ([Worker pools](../configuration.md#worker-pools),
+[What can be saved](../hibernation.md#what-can-be-saved)).
 
 ## Streaming, and the lease over the stream
 
@@ -211,15 +226,15 @@ request's place on the model, and the lease that place rides on, outlive the cli
   dies mid-stream keeps the place it holds and marks nothing.
 - **A switch drains a running stream; a lease does not.** The fence never cuts a stream and
   waits for it: 60 s of drain, polled every 20 ms, and a port that will not drain inside the
-  bound answers 503 `model_switching` with `Retry-After: 30` and lets the streams finish. A
-  GPU lease takes the card: the first lease blocks the gate and **stops the model**, so a
-  stream running at that moment ends mid-body, and that is all the lease does to the
-  request: the step advances the launch's epoch, and a permit of a launch that is gone
-  writes no *uncertain* mark ([GPU leases](../operation.md#gpu-leases)). While a lease
-  owns the card every inference request is 503 `gpu_lease_active` with `Retry-After: 30`,
-  refused before its body is read, and the model resumes after the last lease ends, when
-  the card has settled. A harness that streams long turns is a harness whose work a lease
-  cuts short.
+  bound answers 503 `model_switching` with `Retry-After: 30` and lets the streams finish.
+  - A GPU lease takes the card: the first lease blocks the gate and **stops the model**, so a
+    stream running at that moment ends mid-body, and that is all the lease does to the
+    request: the step advances the launch's epoch, and a permit of a launch that is gone
+    writes no *uncertain* mark ([GPU leases](../operation.md#gpu-leases)).
+  - While a lease owns the card every inference request is 503 `gpu_lease_active` with
+    `Retry-After: 30`, refused before its body is read, and the model resumes after the last
+    lease ends, when the card has settled.
+  - A harness that streams long turns is a harness whose work a lease cuts short.
 
 ## The answers a harness acts on
 
@@ -257,24 +272,27 @@ what it costs a harness is concrete:
   own users, its own keys to its own clients — and treats this token as one shared
   machine secret.
 - **The loopback is the address the port trusts, and a proxy dissolves it.** A reverse proxy
-  on the daemon's machine puts every client of the world behind `127.0.0.1`: the per-address
-  body share (128 MiB) and connection cap (32) stop applying per client, and `gateway_auth =
-  off` behind such a proxy is a port that demands no token from anyone who can reach the
-  proxy. Keep the port on the loopback in `token` mode; put access control in front of a
-  proxy, not in it. A non-loopback bind **with** a token is published, and `GET /gateway`
-  says so in `lan_exposed` and `address`: a harness that reads `lan_exposed: true` knows its
-  base URL is reachable beyond the machine, and protects the token accordingly.
+  on the daemon's machine puts every client of the world behind `127.0.0.1`.
+  - The per-address body share (128 MiB) and connection cap (32) stop applying per client,
+    and `gateway_auth = off` behind such a proxy is a port that demands no token from anyone
+    who can reach the proxy.
+  - Keep the port on the loopback in `token` mode; put access control in front of a proxy,
+    not in it.
+  - A non-loopback bind **with** a token is published, and `GET /gateway` says so in
+    `lan_exposed` and `address`: a harness that reads `lan_exposed: true` knows its base URL
+    is reachable beyond the machine, and protects the token accordingly.
 - **The body is bounded, counted.** `[settings].gateway_max_body_mib` (64 MiB) per body,
   512 MiB of bodies held at once by the port and 128 MiB by one remote address, and the
-  parse of a JSON body is **counted** from its shape and charged on top of its bytes
-  — where the daemon prepares conversation contexts, that is with hibernation
-  on and a backend whose context is prepared. There the rule is the budget's: a counted
-  peak that does not fit is 503 `body_buffer_full` with `Retry-After: 1` — for a client on
-  this machine, the 512 MiB of the whole port, since the loopback has no share of its own —
-  forwarded to no backend, parsed not at all, and asked to be tried again. With hibernation
-  off, which is the default, a request is forwarded as the body it is, and no tree is
-  charged for it. Plan prompts against `context_window`, and split work across
-  streams rather than into one enormous body.
+  parse of a JSON body is **counted** from its shape and charged on top of its bytes.
+  - Where the daemon prepares conversation contexts, that is with hibernation on and a
+    backend whose context is prepared. There the rule is the budget's: a counted peak that
+    does not fit is 503 `body_buffer_full` with `Retry-After: 1` — for a client on this
+    machine, the 512 MiB of the whole port, since the loopback has no share of its own —
+    forwarded to no backend, parsed not at all, and asked to be tried again.
+  - With hibernation off, which is the default, a request is forwarded as the body it is,
+    and no tree is charged for it.
+  - Plan prompts against `context_window`, and split work across streams rather than into
+    one enormous body.
 - **No browser surface.** No `Access-Control-*` header is ever sent and no preflight is
   answered: a harness that fronts a web page terminates the token on its own side and never
   puts it in a page.
@@ -293,11 +311,14 @@ what it costs a harness is concrete:
 
 ## A worked sequence
 
-One port, two roles, and a plan that wants both. The answers are the interesting part. The
-catalog of the example is the starter one, with a `runtime_mode_profile` on the row — a
+One port, two roles, and a plan that wants both. The answers are the interesting part.
+
+The catalog of the example is the starter one, with a `runtime_mode_profile` on the row — a
 llama.cpp row whose modes are applied by restarting, which is what makes a mode a legal ask
-of it — the row's arguments stating `-np 4` (a stated count of two slots or more is what makes
-a launch `pinned`), and two roles added in the shape
+of it.
+
+The row's arguments state `-np 4` (a stated count of two slots or more is what makes a
+launch `pinned`), and two roles are added in the shape
 `coder = { model = "example-gguf", mode = "thinking" }` and
 `fast = { model = "example-gguf", mode = "fast" }` under `[roles]`
 ([`[roles.<name>]`](../configuration.md#rolesname)).
