@@ -3,12 +3,7 @@ type: subsystem
 title: "Gateway access control and body budget"
 description: Who may ask the public inference port (bearer token, Host and Origin rules, the loopback-only open mode, the token's life in the OS keyring) and how the port bounds the memory a request can make it hold (the body budget, per-address shares and the counted parse cost).
 tags: [gateway, authentication, token, host-origin, body-budget, parse-cost, keyring]
-verified:
-  - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
 sources:
-  - id: openwiki-source-1d56747fa12f2635d5bc2fb0
-    resource: repo://src/config/gateway.rs
   - id: openwiki-source-ee532a2b9376c7c5550fd8cf
     resource: repo://src/daemon/gateway_token.rs
   - id: openwiki-source-006be1a9545446fc62000c7b
@@ -25,17 +20,22 @@ sources:
     resource: repo://src/inference_gateway/catalog.rs
   - id: openwiki-source-add2ac2afabd0b1a06b47f0f
     resource: repo://src/inference_gateway/context.rs
+  - id: openwiki-source-9c399dd5be3b89912b504543
+    resource: repo://src/inference_gateway/error.rs
   - id: openwiki-source-7e865391201c1d09c57d48ed
     resource: repo://src/inference_gateway/limits.rs
   - id: openwiki-source-eb801f84e7653ab2f978196d
     resource: repo://src/inference_gateway/peers.rs
+  - id: openwiki-source-acdf39f071e65d9874416045
+    resource: repo://src/inference_gateway/reply.rs
   - id: openwiki-source-bd395c49df9cb9a68e87526e
     resource: repo://src/protocol/gateway.rs
   - id: openwiki-source-aac647f79370d45b5574f183
     resource: repo://src/supervisor/gateway_host.rs
-  - id: openwiki-source-bc155b88d1847ccb203f29ab
-    resource: repo://src/telemetry/events.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
+verified:
+  - by: openwiki/0.6.1
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Gateway access control and body budget
@@ -54,8 +54,10 @@ a request may make the gateway hold. Both run in the gateway layer
 head and before the body is read** (BC-11). A peer the port will not serve never
 charges the body budget, takes a queue place or dials the backend. An early 401,
 403 or token-less 503 carries `Connection: close`, because the body was never
-read. The policy (`Auth`) is built once by the daemon, shared by `Arc`, read and
-never locked.
+read. The policy (`Auth`) is built once by the daemon and shared by `Arc`; the
+token alone can change under it, taken up at once from the keyring through `POST
+/gateway/token` (`Auth::replace_token`), and it sits behind an `RwLock` taken for
+one statement.
 
 In order, `check` does this:
 
@@ -82,8 +84,9 @@ In order, `check` does this:
 `[settings].gateway_auth` is `token` (the default) or `off`. `off` drops the
 token and **nothing else**: the Host and Origin rules still hold in both modes
 (R-M3-45). Because an open port is only safe on the loopback, `Auth::can_publish`
-lets a non-loopback bind through only in token mode; `GatewayPorts::ensure_host`
-asks it at every bind, and a refused bind is `ListenError::NotPublished` naming the
+lets a non-loopback bind through only in token mode; `GatewayPorts::publishable`
+asks it for every path — the bind of `ensure_host`, the hand-over of `serve_on`
+and the bind itself — and a refused bind is `ListenError::NotPublished` naming the
 key (D-003: LAN exposure is explicit). Behind a local reverse proxy every client
 looks like `127.0.0.1`, so `off` there demands no token from anyone who reaches
 the proxy and `token` is one credential shared by the proxy's clients; the docs
@@ -140,9 +143,10 @@ plan, identity, `Debug`, `Display` or `GET /gateway` document; `GatewayToken`'s
 
 ## `GET /gateway` (`catalog.rs`, `protocol/gateway.rs`)
 
-`GatewayPorts::dto` answers the local read from the gateway's own leaf for one
-statement and asks no DNS: `listening`, the bound `address`, the `port` (the
-listener of the lowest port), the `auth` word (`token` or `off`) and `lan_exposed`
+`GatewayPorts::dto` answers the local read from the gateway's own state for one
+statement and asks no DNS: `listening`, the bound `address`, the `port` (the port
+of the model that runs, or the catalog's default, when it listens; else the lowest
+one), the `auth` word (`token` or `off`) and `lan_exposed`
 (any listener whose bind is not a loopback). The idle value, for a daemon that has
 bound no public port, is `listening: false` with `auth: token`, the mode the port
 is built in. `GatewayCatalog` is how the daemon hands the gateway its config: the

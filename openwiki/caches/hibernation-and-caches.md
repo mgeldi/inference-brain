@@ -28,10 +28,12 @@ sources:
     resource: repo://src/prompt_cache/staging.rs
   - id: openwiki-source-0252274ce609d55442b76584
     resource: repo://src/supervisor/hibernation.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+  - id: openwiki-source-87493e0005976fe38501bed1
+    resource: repo://src/supervisor/snapshot_refusal.rs
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Hibernation, prompt cache and conversation cache
@@ -84,7 +86,8 @@ The `Phase` enum has nine values: `Stopped`, `Loading`, `Loaded`, `Saving`,
 
 `RestoreMode` says how a remembered model comes back: `NativeCache` (conversation
 exported before unload, restored on wake), `ColdReload` (loads from scratch),
-`UnavailableNativeCache` (reported as `none`; sleeping not offered) and `None`.
+`None` (nothing is remembered to restore: the target stands for a launch that is
+still loading). The enum has these three variants; only `None` cannot sleep.
 `RestoreMode` and `BlockReason` (the reasons admission is blocked) live in
 `src/hibernation/words.rs`; their `Display` and `as_str` words are the exact
 texts that `/status` carries and that the gateway answers a refused request with.
@@ -155,6 +158,15 @@ the restart-intent stop and parks the stopped launch's kept secrets in
 the error as the block reason (`capture_failed`) and records a
 `HibernationBlocked` event.
 
+A capture the engine **refused**, or a save the archive could not keep, no longer
+keeps the model awake (`src/supervisor/snapshot_refusal.rs`). The refusal is
+remembered for the daemon's life, so neither this launch nor a later launch of
+the same command is asked again; the target becomes a `ColdReload` and the
+policy's `unsupported_backend` decides: `unload` parks the model without its
+conversation, `keep_loaded` keeps it loaded and the status says why. Only a
+failure that says the engine may be busy (its slot is processing, or its
+idleness cannot be proven) goes back to `Loaded`.
+
 A wake (`Supervisor::wake_hibernated`) is triggered by the first request that
 finds the phase `Sleeping` (`RequestPermit::claim_wake`, which moves the phase to
 `Waking`); requests arriving during sleep share one wake. It takes the parked
@@ -178,6 +190,10 @@ activity unknown, which **blocks automatic warm hibernation** until a validated
 request or an explicit launch. A client's own `id_slot` above 0 on a launch
 admitted by count has the same effect (`SlotNotZero`). The archive's metadata
 stores digests, never caller ids or message text.
+
+A save or restore the archive cannot do never refuses the request: the live
+conversation is let go and the request is served without the archive, cold
+(`serve_without_archive`).
 
 The memory of that preparation is bounded by the gateway's body budget. The host
 counts the body in one pass that builds no tree and, **only where it will build a
@@ -215,7 +231,9 @@ down" and restore before announcing readiness.
   a per-model file name, then publishes a `.state.json` sidecar holding the owner
   marker, model key, fingerprint, time and bytes. `restore_launch` posts the slot
   restore. A save that cannot write its sidecar is dropped, since an
-  unverifiable state is not kept.
+  unverifiable state is not kept. A launch whose engine has already refused a
+  snapshot is skipped without asking again, and a state the budget no longer
+  holds is reported as `saved state exceeds cache budget`.
 - **Ownership of files.** In the default directory every cache file is Inference
   Brain's to manage. In an operator's own `--slot-save-path` only entries whose
   sidecar carries the owner marker are touched; other state is never chmodded,
@@ -275,6 +293,7 @@ directory should be set through the machine-local overlay.
 | llama.cpp | Native slot state with a compatible single-slot launch |
 | Strata | Native KV and recurrent state with a compatible engine and a safe slot configuration |
 | vLLM, NInfer, FreeToken, PolyStrata | No native exporter in these adapters: reload and prefill, or keep loaded according to policy |
+| vLLM, NInfer, FreeToken, PolyStrata, Edge0, Basalt | No native exporter in these adapters: reload and prefill, or keep loaded according to policy |
 
 The capability flags `prompt_cache` and `conversation_cache` in
 [backends](../backends/backends.md) are the source of this table. Strata keeps a

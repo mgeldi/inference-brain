@@ -20,10 +20,10 @@ sources:
     resource: repo://src/daemon/mod.rs
   - id: openwiki-source-ece84a26a1c13f4e5f7ba37c
     resource: repo://src/supervisor/mod.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Daemon, control plane and published snapshot
@@ -42,18 +42,20 @@ take it.
 the [system overview](../architecture/overview.md)). The pieces that matter here:
 
 - **Binding** (`daemon/listener.rs`, `daemon/lock.rs`). `prepare_daemon_listener`
-  creates a missing runtime directory with mode 0700, forces 0700 and checks
-  ownership for a directory it created and for the default
-  `/tmp/inference-brain`, refuses a runtime path that is a link, takes the daemon
-  lock (one daemon per socket), refuses to start if the socket still accepts
-  connections, removes only a stale socket that the current user owns, binds and
-  sets the socket to 0600. The brief gap between `bind` and `chmod` is an
-  accepted residual risk because the 0700 directory makes the socket unreachable
-  to other users; an existing directory chosen with `--socket` is not re-moded,
-  so keep it private.
-- **Accept loop** (`daemon/connections.rs`). Non-blocking accept with a 50 ms
-  pause; one handler thread per connection, at most 64 (`MAX_CONNECTION_TASKS`);
-  beyond the cap the connection is answered 503. Handlers are joined at shutdown.
+  makes the socket's directory and refuses one somebody else could stand in for
+  the daemon in: a per-user default location is created and verified link by link
+  and must be exactly private; a directory the operator named is created private
+  when it is missing, and an existing one must be a real directory (never a link),
+  owned by this user or root, and not writable by the group or others unless it
+  is sticky. Neither is repaired. It refuses to start if the socket still accepts
+  connections, takes the daemon lock (one daemon per socket) and checks again,
+  removes only a stale socket that the current user owns, binds and sets the
+  socket to 0600. Every connection is checked for who serves it
+  (`platform/ipc/peer`) before a byte is sent.
+- **Accept loop** (the loop in `daemon/mod.rs`, its bookkeeping in
+  `daemon/connections.rs`). Non-blocking accept with a 50 ms pause; one handler
+  thread per connection, at most 64 (`MAX_CONNECTION_TASKS`); beyond the cap the
+  connection is answered 503. Handlers are joined at shutdown.
 - **Exit watchdog** (`supervisor::spawn_exit_watchdog_until`, every second). Under
   the Supervisor lock it runs `recover_exited_model`, `maintain_gpu_lease`,
   `maintain_approval_sidecar` and `maintain_hibernation`. It recovers a poisoned
@@ -95,7 +97,13 @@ the refresher.
 `gateway: GatewayDto` (the public inference port as the gateway last stood, the
 body of `GET /gateway`; the supervisor fills it from the gateway's own leaf at
 every publish, a daemon with no gateway publishes the idle value, and the token
-is never in it) and the `generation`, `revision` and `sampled_at_ms` counters.
+is never in it), `role_usage: RoleUsageDto` (what the port counted of the current
+local day, the body of `GET /gateway/usage`; nothing is persisted, so a restart
+starts the day again), `energy: EnergyDto` (the energy ledger's own state: the
+tariff in force, the sensors, whether it can keep what it records), the
+`fit_ledger` and `rate_ledger` (the passes that changed a row's verdict or rate,
+which move the revision the dashboard serves) and the `generation`, `revision`
+and `sampled_at_ms` counters.
 
 - **Publish.** `ControlPlane::publish` calls
   `Supervisor::control_snapshot` under the Supervisor lock to get the
@@ -120,7 +128,9 @@ is never in it) and the `generation`, `revision` and `sampled_at_ms` counters.
   life (supervisor, plane, observer) whose merge order decides where keys stand,
   and `events` borrows the event log's text. Everything else is a typed DTO.
 - **`models_rev`.** `/dashboard?models_rev=N` replaces `models` with
-  `{"unchanged": true}` when `models_revision` still equals `N`.
+  `{"unchanged": true}` when the revision the dashboard serves still equals `N`:
+  the cache's `models_revision` plus the passes that changed a row's fit verdict
+  or its rate.
 
 ### The observer
 
@@ -139,10 +149,13 @@ ledger (see [telemetry](../observability/telemetry-and-performance.md)).
 The module header fixes the order, outermost first: the Supervisor mutex, then
 `configuration` (a reload installs under both), then `transition`; and the
 Supervisor mutex, then `published`, then `llama_requests`, `telemetry_history`
-and `active_energy`, then the model history's locks. `host_cpu`, `load_progress`,
-`events`, `logs` and `last_panic` are leaves held for one statement. A read holds
-at most `configuration` and then `transition`. Every lock is taken with a
-`*_recover()` method.
+`request_history` and `active_energy`, then the model history's locks.
+`host_cpu`, `load_progress`, `events`, `logs` and `last_panic` are leaves held
+for one statement. A read holds at most `configuration` and then `transition`.
+The energy ledger takes its `writer` and then its `state`, a leaf, and the plane
+copies what it needs from it before it takes `published`; the energy sampler
+takes neither the Supervisor lock nor `published` for writing. Every lock is
+taken with a `*_recover()` method.
 
 ### Catalog reload
 

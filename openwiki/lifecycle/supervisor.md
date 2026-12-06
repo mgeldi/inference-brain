@@ -16,12 +16,20 @@ sources:
     resource: repo://src/credentials.rs
   - id: openwiki-source-ec349e2d81d402bcd4fded57
     resource: repo://src/process_lifecycle.rs
+  - id: openwiki-source-00ffa57459b0d2573d2625e8
+    resource: repo://src/readiness.rs
+  - id: openwiki-source-ac4d6bc0a1bc4f8b253884d6
+    resource: repo://src/supervisor/error.rs
+  - id: openwiki-source-77112266d377e9db00771e34
+    resource: repo://src/supervisor/failed_load.rs
   - id: openwiki-source-aac647f79370d45b5574f183
     resource: repo://src/supervisor/gateway_host.rs
   - id: openwiki-source-0252274ce609d55442b76584
     resource: repo://src/supervisor/hibernation.rs
   - id: openwiki-source-ead9498e8b1b3f98ce7fbef3
     resource: repo://src/supervisor/lease.rs
+  - id: openwiki-source-ea1441856155dd25b57c7014
+    resource: repo://src/supervisor/lifecycle.rs
   - id: openwiki-source-8d7dfbcc992ecd7e15bfcced
     resource: repo://src/supervisor/managed.rs
   - id: openwiki-source-ece84a26a1c13f4e5f7ba37c
@@ -38,10 +46,10 @@ sources:
     resource: repo://src/supervisor/stop.rs
   - id: openwiki-source-5b1fad98f7b3082039d72750
     resource: repo://src/sync.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Supervisor: state, locking and kept secrets
@@ -124,7 +132,8 @@ three heavy host calls:
 - `routing_view` builds the catalog's routing view for the gateway's cache
   (`views.rs`); the supervisor also **publishes** a new version of it at every
   change of what the view describes: the gateway being configured, `start_plan`
-  completing (a start that fails earlier publishes nothing), a catalog reload in
+  completing (a start that fails before the primary is installed publishes
+  nothing, unless the failed load parks the model), a catalog reload in
   `replace_config`, and a model stopping, exiting or being reaped.
 - `switch_to` is the one host call of one routed switch round. It does its cheap
   state reads under a short lock, answers `Served` or `Waiting` without touching a

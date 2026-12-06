@@ -5,7 +5,7 @@ description: How the inference-brain library crate orders its modules into ten l
 tags: [architecture, layering, modules, dependency-rule, seams]
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:53:08.940Z
+    at: 2026-12-06T17:06:24.581Z
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
@@ -29,7 +29,7 @@ sources:
     resource: repo://tests/test_architecture.py
   - id: openwiki-source-a65d1613b18c54ac88d1c01d
     resource: repo://tests/test_docs_drift.py
-generated: { by: "claude-code", at: "2026-10-29T10:53:08.940Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 ---
 
 # Module map and layering rule
@@ -51,29 +51,29 @@ module.
 
 | Layer | Modules | Role |
 | --- | --- | --- |
-| L0 | `sync`, `clock`, `args`, `ident`, `human`, `units`, `identity`, `platform`, `backend_kind`, `http_lite`, `backend_http`, `control_error`, `performance`, `telemetry`, `telemetry_history`, `host_power`, `credentials`, `daemon_launch` | Foundations. Nothing here uses a higher layer. `platform` is the operating-system boundary and the only home of `unsafe`; `backend_kind` holds `BackendKind` and `EngineSpec`. |
-| L1 | `launch`, `config`, `host_config`, `config_edit`, `runtime_modes`, `model_slots`, `electricity`, `raw_logs`, `gpu_lease`, `hibernation_policy`, `control_http`, `last_model`, `protocol` | The catalog, the launch description and small state files. `protocol` is the control API contract (request bodies and the status and models documents). |
-| L2 | `backends`, `launcher`, `model_profile`, `model_history`, `active_energy`, `doctor`, `gpu`, `host_performance`, `process_lifecycle`, `backend_shutdown`, `pre_start_hook`, `prompt_cache`, `cache_writeback`, `conversation_cache`, `hibernation` | Adapters and services built on the catalog and launch types. |
+| L0 | `sync`, `clock`, `args`, `ident`, `human`, `units`, `identity`, `platform`, `backend_kind`, `http_lite`, `backend_http`, `control_error`, `performance`, `telemetry`, `telemetry_history`, `request_history`, `host_power`, `credentials`, `daemon_launch`, `model_file`, `preflight_facts` | Foundations. Nothing here uses a higher layer. `platform` is the operating-system boundary and the only home of `unsafe`; `backend_kind` holds `BackendKind` and `EngineSpec`; `model_file` reads a model file's facts without reading it whole. |
+| L1 | `launch`, `config`, `host_config`, `config_edit`, `profile_edit`, `runtime_modes`, `model_slots`, `electricity`, `raw_logs`, `gpu_lease`, `hibernation_policy`, `control_http`, `last_model`, `protocol` | The catalog, the launch description and small state files. `protocol` is the control API contract (request bodies and the status and models documents). |
+| L2 | `backends`, `launcher`, `model_profile`, `model_history`, `active_energy`, `energy`, `doctor`, `gpu`, `host_performance`, `process_lifecycle`, `backend_shutdown`, `pre_start_hook`, `prompt_cache`, `cache_writeback`, `conversation_cache`, `hibernation` | Adapters and services built on the catalog and launch types. |
 | L3 | `readiness`, `inference_gateway` | Startup readiness and the public inference port. |
 | L4 | `supervisor` | The model lifecycle owner. It also implements the gateway's host trait. |
 | L5 | `context_probe` | Context-size estimates and the measured search; restarts models through the supervisor. |
 | L6 | `control_plane` | The serial lifecycle worker and the published snapshots that serve reads. |
 | L7 | `control_protocol` | The routes of the control API. |
 | L8 | `daemon` | The control-socket server and its runtime. |
-| L9 | `app`, `tui`, `product`, `cli` | Front ends and the command line. |
+| L9 | `app`, `tui`, `product`, `cli`, `desktop` | Front ends, the command line and the desktop shell's core. |
 
-Outside the graph: `src/main.rs`, `src/bin/`, the `gui` module, `testkit` and
-`test_ports` (test builds only), and every `tests/` directory
+Outside the graph: `src/main.rs`, `src/lib.rs`, `src/test_ports.rs`, `src/bin/`,
+`testkit` and `test_ports` (test builds only), and every `tests/` directory
 (`EXCLUDED_FILES`, `EXCLUDED_DIRS` in the test).
 
 ## Public surface
 
-Only four modules are `pub`: `backend_kind`, `cli`, `product` and, behind the
-`gui` feature, `gui`. Every other module is `pub(crate)` (`src/lib.rs`).
+Only four modules are `pub`: `backend_kind`, `cli`, `desktop` and `product`.
+Every other module is `pub(crate)` (`src/lib.rs`).
 `unreachable_pub` is denied crate-wide in `Cargo.toml`, so a stray `pub` on an
-internal item fails the lint step. The practical consequence is that the desktop
-GUI and the command line reach the daemon only through `product`, `cli` and the
-control socket, never through internals.
+internal item fails the lint step. The practical consequence is that the Tauri
+shell and the command line reach the daemon only through `product`, `cli`,
+`desktop` and the control socket, never through internals.
 
 ## How the rule is enforced
 

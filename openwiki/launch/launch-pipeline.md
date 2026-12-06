@@ -47,7 +47,7 @@ sources:
 generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Launch pipeline: from request to process

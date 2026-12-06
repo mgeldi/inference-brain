@@ -26,10 +26,10 @@ sources:
     resource: repo://tests/test_architecture.py
   - id: openwiki-source-5885688e4b9766ee44e5dab5
     resource: repo://tests/test_repository_boundary.py
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Testing and the local gate
@@ -62,9 +62,9 @@ with `[check] ok`. In order (`docs/development.md` is the full description):
 1. `cargo fmt --check`.
 2. `cargo clippy --locked --all-targets -- -D warnings`, then `cargo test --locked`.
 3. The same two with `--no-default-features` (the headless build).
-4. A feature matrix: `cargo check` of `gui`, `tray` and `host-performance` each on
-   its own with defaults off (a new Cargo feature needs a line in the script;
-   `tests/test_check_script.py` fails without one).
+4. A feature matrix: `cargo check` of `tray`, `host-performance` and
+   `systemd-scope` each on its own with defaults off (a new Cargo feature needs a
+   line in the script; `tests/test_check_script.py` fails without one).
 5. Windows cross-check for target `x86_64-pc-windows-gnu`: clippy, and
    `cargo test --no-run` which compiles and links the tests without running them.
    These are skipped with a warning when the target or the mingw linker is
@@ -74,17 +74,21 @@ with `[check] ok`. In order (`docs/development.md` is the full description):
 6. `cargo deny check` (licences, advisories, registries per `deny.toml`) when
    cargo-deny is installed; it needs network for the advisory database.
 7. Python checks (Python 3.11 or newer, stdlib only):
-   `scripts/generate-tui-fixtures.py --check`, `unittest discover` over `tests/`
-   and over `src/backends/` (the Strata and PolyStrata adapter tests, run against
-   a synthetic runtime tree).
-8. `scripts/privacy-gate.sh`.
-9. With `--release`: both release builds.
+   `scripts/generate-tui-fixtures.py --check`, `scripts/generate-python-locks.py
+   --check` (the hash locks of the Python engines, offline), `unittest discover`
+   over `tests/` and over `src/backends/` (the Strata and PolyStrata adapter
+   tests, run against a synthetic runtime tree).
+8. `scripts/check-desktop.sh`, the desktop app's own gate; `CHECK_DESKTOP=auto|1|0`
+   (default `auto`) decides what a missing node, pnpm or WebKitGTK does.
+9. `scripts/privacy-gate.sh`.
+10. With `--release`: both release builds.
 
-Every `cargo test` step and every Python step runs with `TMPDIR` pointing at a
-fresh empty directory and fails if the tests leave anything in it. After each
-step the script reports how many tests it did not run (ignored) and which
-skipped themselves because the host lacks something (`testkit::skip` writes to
-the file `CHECK_SKIP_LOG` names).
+Each `cargo test` step of the local gate and each Python step (steps 2, 3 and 7
+above) runs with `TMPDIR` pointing at a fresh empty directory and fails if the
+tests leave anything in it; the optional Windows run under wine is not guarded
+that way. After each guarded step the script reports how many tests it did not
+run (ignored) and which skipped themselves because the host lacks something
+(`testkit::skip` writes to the file `CHECK_SKIP_LOG` names).
 
 ## The Python gate checks
 
@@ -122,7 +126,7 @@ page included, must pass it.
   process, a Unix socket, a signal, `/proc` or file permissions, or it runs bash
   fake backends; a lone Unix-only test in a portable module carries its own
   `#[cfg(unix)]`. A test that compiles on Windows but cannot pass there is marked
-  `#[cfg_attr(windows, ignore = "T-061: <reason>")]`, awaiting a native Windows
+  `#[cfg_attr(windows, ignore = "Windows: <reason>")]`, awaiting a native Windows
   run.
 - **`testkit`** (`src/testkit/`, test builds only) replaces hand-rolled helpers:
   `TempDir` (random, removed on drop and on panic; `new_in` below a disk-backed
@@ -178,9 +182,12 @@ page included, must pass it.
 Ignored tests are outside the gate and run on purpose with
 `cargo test --locked <name> -- --ignored`: live GPU and NVML tests, a test that
 reads the real `/sys`, a frame-budget timing test (run with `--release`),
-`regenerate_protocol_goldens`, and a subprocess fixture another test starts.
-Native Strata inspection uses an explicit `INFERENCE_BRAIN_STRATA_TEST_RUNTIME`
-and, like any native check or model load, needs explicit authorization.
+`regenerate_protocol_goldens`, the `regenerate_*_wire` tests that rewrite the
+desktop wire fixtures, the tests that install an engine from its pinned release,
+the D-Bus tests that spawn a real service, and a subprocess fixture another test
+starts. Native Strata inspection uses an explicit
+`INFERENCE_BRAIN_STRATA_TEST_RUNTIME` and, like any native check or model load,
+needs explicit authorization.
 
 ## Reporting
 

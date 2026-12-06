@@ -6,6 +6,12 @@ tags: [telemetry, events, performance, model-history, energy, observer]
 sources:
   - id: openwiki-source-f871f2f33635a0926a79d42c
     resource: repo://src/active_energy/mod.rs
+  - id: openwiki-source-c29bc6dfd886ca7eb984d7c8
+    resource: repo://src/backend_kind/basalt.rs
+  - id: openwiki-source-5c66c7317c0f1a35d79ee9b8
+    resource: repo://src/backend_kind/capabilities.rs
+  - id: openwiki-source-bb9e653235141527d9411077
+    resource: repo://src/backend_kind/telemetry.rs
   - id: openwiki-source-de84113ef6ebd87b4908a141
     resource: repo://src/daemon/mod.rs
   - id: openwiki-source-0fe471805ae166847f12c839
@@ -32,10 +38,10 @@ sources:
     resource: repo://src/telemetry.rs
   - id: openwiki-source-bc155b88d1847ccb203f29ab
     resource: repo://src/telemetry/events.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Telemetry, events and performance history
@@ -84,6 +90,7 @@ a fault of the deployment is recorded past the throttle. The kinds
 | `gateway_slots_admitted` | The slot ledger's capacity and shape, once per launch (info; no row for a launch that names no count). |
 | `gateway_switched`, `gateway_switch_failed` | A routed switch landed; the host refused it or the port did not drain (warn, throttled), or the host call ran past its deadline (error, not throttled). |
 | `gateway_auth_rejected`, `gateway_host_forbidden` | A request with a missing or wrong token, or a `Host`/`Origin` that names no address of the port. |
+| `gateway_image_refused`, `gateway_token_unavailable` | A request carried a picture to a model that runs without a picture reader (400 `vision_unavailable`); or the keyring could not be read when the daemon started, so the port holds no token and turns every request away. Both are throttled like the token refusals. |
 | `gateway_token_keyring` | The token was stored on a first start (info), or the keyring could not be read or refused the store (error). It names the keyring and the credential, never the value. |
 
 ## Per-backend performance
@@ -98,6 +105,7 @@ records the energy accounting uses. The source is chosen by the backend's
 | `LlamaCppMetrics` | `llama-cpp-metrics` | Polled `GET /metrics` (the launch carries `--metrics`) |
 | `FreeTokenStats` | `freetoken-stats` | Polled `GET /v1/stats` |
 | `StrataMetrics` | `strata-metrics` | Polled `GET /metrics` (Strata and PolyStrata) |
+| `BasaltMetrics` | `basalt-metrics` | Polled `GET /metrics` (Basalt) |
 | `NinferRequestLog` | `ninfer-request-log` | A JSONL request log the launch names, followed by `NinferLogCollector` |
 | `Unsupported` | `unsupported` | Nothing (vLLM) |
 

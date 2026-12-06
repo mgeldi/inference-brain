@@ -10,10 +10,14 @@ sources:
     resource: repo://src/gpu.rs
   - id: openwiki-source-006be1a9545446fc62000c7b
     resource: repo://src/inference_gateway.rs
+  - id: openwiki-source-7e865391201c1d09c57d48ed
+    resource: repo://src/inference_gateway/limits.rs
   - id: openwiki-source-acdf39f071e65d9874416045
     resource: repo://src/inference_gateway/reply.rs
-  - id: openwiki-source-d0192ac06598570f9b73e5b1
-    resource: repo://src/inference_gateway/switch_limit.rs
+  - id: openwiki-source-eb4e47abac298168e21cfdd4
+    resource: repo://src/inference_gateway/routing.rs
+  - id: openwiki-source-2f8c841f85ceaaf0ebf02cef
+    resource: repo://src/inference_gateway/switching.rs
   - id: openwiki-source-dc05199005cd62b553bfd624
     resource: repo://src/launcher/preflight.rs
   - id: openwiki-source-9dfc2e0af9c94e937e6cef82
@@ -26,10 +30,10 @@ sources:
     resource: repo://src/supervisor/start.rs
   - id: openwiki-source-d56a993eabd499454221ceae
     resource: repo://src/supervisor/stop.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # GPU leases, pre-start hooks and memory preflight
@@ -53,7 +57,8 @@ liveness answers are fed in) and the lifecycle in `src/supervisor/lease.rs`
 - On the first lease, remembers whether the model was sleeping, then blocks
   inference admission with phase `Leased` and reason "GPU lease is active" (so
   gateway requests get a 503 `gpu_lease_active` with `Retry-After: 30`, refused
-  from the head before the body is read; a routed switch that finds the endpoint
+  when the gateway asks the gate for admission, after the request body has been
+  read and scanned for a model name; a routed switch that finds the endpoint
   leased is answered with the lease's own words, starts no host call, arms no
   backoff and gives back its place in the switch rate-limit window, see
   [switching and slots](../gateway/switching-and-slots.md)).

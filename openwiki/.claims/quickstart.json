@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:924e52408e0dcb25c9dff931b41e537b117619dbfc4c2f13949527789a66fe54",
+  "pageVersion": "sha256:aae3bb6824840975f4a12e2eca3c7ee648ce7d50e5a58068c45dbb32cfac50d5",
   "claims": [
     {
       "id": "claim_350f64d17a354f80a51660dee5d915d5",
       "statement": "Inference Brain supervises one model server at a time on one GPU: a daemon owns the server process, a Unix-socket HTTP control API carries commands and reads, and a loopback gateway fronts the inference port; the tray app, GUI, terminal UI and ib CLI are front ends over the control API.",
       "evidence": [
         {
-          "resource": "repo://docs/architecture.md#L12-L22",
-          "version": "repo-lines-v1:sha256:56989e4d3d3b3f0d5ba5e4ad2152fedfd4253026285a857af88b7484de6eb393:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OWFhZDU4NDMyZjNkY2Y2NjRkZDIyMTZkYmU4ZjQ1ZWYxMWY4ZjlmNzI4Yjk4YzQ5Y2I2Nzc3YjIzNDdlZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYjhmNmI1YTRhMTM0NDE1MjU5YjBjYWViY2Q4ZDAxNzkxNDYyODE4Y2U3ZDM5OGExNzFmZTFmMjk0NWRjOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwZjM4NzZjNDZhOTQ2MWQzYTllM2U1ZWZiYWNiYWI0NGJlODg1NmViNGY3NzA5YzM5NjBmMjZmNmQwMDI1NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNjVjNzA0MjNhYjkyMzcyMTdhN2Y5YzZkNzBlYmY1MzcxNDBiMjYyZmI2YWJiYzljNzE4MTJhZWZiMWM5OTEifQ"
+          "resource": "repo://docs/architecture.md#L12-L17",
+          "version": "repo-lines-v1:sha256:e1e61247b32a11549c5b6a9ff107109841d81d2b9fdd7ec621eeb5ab085c1fdb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg5YWFkNTg0MzJmM2RjZjY2NGRkMjIxNmRiZThmNDVlZjExZjhmOWY3MjhiOThjNDljYjY3NzdiMjM0N2VlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjIxYWNjZDliNDk3ZjQ1NDUzODY0ODU2NDNkMzdhZTE4YWRhYTE4MDdmZTVmMWI0M2FkMjNjMzA3NzBlODY0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBmMzg3NmM0NmE5NDYxZDNhOWUzZTVlZmJhY2JhYjQ0YmU4ODU2ZWI0Zjc3MDljMzk2MGYyNmY2ZDAwMjU2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWZjY2ExNTllZDBhNzE4ODkwYTM3YWY3ZGRmMDI4NTE1OTEwYzhlNDBlYzcwOWExMGI4NGM2MDdlMjI3ZGRjYiJ9"
         },
         {
           "resource": "repo://src/lib.rs#L1-L12",
-          "version": "repo-lines-v1:sha256:80d291ba51a17a55952eb4d54e16037e773155441b0b4a869928a09390075f6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZlYjgzNWIyMjhlZTVlMDVkZWU0MDk4ZDA4MDJmNjgyMjYzNjc1OWY2OTQwMjE3ODA5ZGI0MzkzNWY1ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNzhmMjcyYjg3NDRjMjdkNTAyNWRiMmVhMTM5ZDFjMzBkZTMxYTNmMDNjNWZmNzliZmFhOGYxMjU4NDE5YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1ZjIxZmQ4YmMzYTk5Mzc3ZjE0ODBlOTk4OTBkYmJkZDI3MGUwNWFjYjNkOTdiNmQ2ODk2YzBmYzIzZGI3MWUifQ"
+          "version": "repo-lines-v1:sha256:d888b559720dd84f784379383ff740c7d8b3b5e06e8e1c854c1b8bb59482b136:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZlYjgzNWIyMjhlZTVlMDVkZWU0MDk4ZDA4MDJmNjgyMjYzNjc1OWY2OTQwMjE3ODA5ZGI0MzkzNWY1ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZjYwMTZkOTkxNGI0NDg4ZWY3OWZhZWJhMTkzNTIzMTk2ZGNiMWFkYTE2YTNlYjRiODkyZTJkY2IwZTg4ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlM2I0YWIyOTc4ZGZiNGRiM2MzNmY3ZGNlNjNmMTc3MzY2ZjNkMmNkYzA2OTRkODQ4MzA4MWE0NGQ0OGNhOTQifQ"
         }
       ]
     },
     {
       "id": "claim_cb431485fe5c42cb8c80ea99d5841621",
-      "statement": "The gate is local: scripts/check.sh is the only quality gate (no hosted CI), run once before handing work over, and live model launches, GPU tests, daemon restarts and installer actions need explicit authorization.",
+      "statement": "The gate is local and the only gate: scripts/check.sh, run once before handing work over; the one hosted workflow, .github/workflows/windows-build.yml, only builds Windows packages and checks nothing; live model launches, GPU tests, daemon restarts and installer actions need explicit authorization.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L72-L88",
-          "version": "repo-lines-v1:sha256:4f6abec06f1e31f4252e87f76709f605832660d256c940da9b29f2606ed284a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMjMwNGRmMGJhN2VmNDdmYmZlY2M1MmU4MTZkODljOThhMGFmYzgwNDI1ODI3MjVmYTY0NjI1NTlkMzUwMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYjE0YzJhOGM0YjlhYjNjMDJkNDkzMGEzN2Q3ODJlMzI2MDk4NWZkZmI3ZTIwNGFmOWFkNDcxNjY5OWYxZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZDBkMDEzNjgwNDNiYjBhY2ZmNmE4MDY4MTA3ODFlMzQ1OTZjYjgwNzk4NGZiNTg3MDhiNjc0NWFkZDU4OTYifQ"
+          "resource": "repo://AGENTS.md#L18-L22",
+          "version": "repo-lines-v1:sha256:bb4673c7d69644e98f78bc734818b63c8fb2671d36ae0455d3f2ed63946bebba:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODA3ODQxYzdlZjJhMjExZGJlYTdhM2NiYjQ0NzZmY2E5MTU2MjExMjk4MzU2MGQ0ZWY2NGYyNTFjNWNkZjljMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkwMzZiMzRiOWZjMWI1MjEyMDU0Njg3NGFlYTczYTljYjhhZTMxZjlhZWM1MTY5ODBmYjQ4OTkwYWEzMzUxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Y1MGE0YzQ0M2M2YmY3NmUzODljZjg4YTAyMWIyMTEwOGYwNjkyZThkYWMyZGRlN2NkMDE0ZjkzODRkMjg1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTgyZTVmZjI0M2NkMDkzOTAxMzAxM2FlZGE0MWMxNTdkNDVlNGI3ZDY5MGYwZDFlNTQyYjU5YThhMmU0MjFjYSJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L8-L20",
-          "version": "repo-lines-v1:sha256:16180a81916702e0a7737c0d3a3f1510ade701c54e280dfaaafbe0a09aaf59b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTJmNTMyOGVlNmU4MDUwZThhYWZkOGRjODY5YTA2OWNkOTU4NGVkYWFmNTRmZTU4OWQ3M2MzYjdkY2Q3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MDM2YjM0YjlmYzFiNTIxMjA1NDY4NzRhZWE3M2E5Y2I4YWUzMWY5YWVjNTE2OTgwZmI0ODk5MGFhMzM1MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZGNkN2VkMjVjOGFkOWI0NzA4ODE3MzE5N2NmNjhlNzNiOGU2NWNkN2E3YzZmYzA2MTg2MjYwMWZiYjNiZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MmU1ZmYyNDNjZDA5MzkwMTMwMTNhZWRhNDFjMTU3ZDQ1ZTRiN2Q2OTBmMGQxZTU0MmI1OWE4YTJlNDIxY2EifQ"
+          "resource": "repo://AGENTS.md#L79-L82",
+          "version": "repo-lines-v1:sha256:b26940128f9be9319b957f8400b8518858618382c4c57604aee0af515e55eb31:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU3ZjRiMzZhYzljZTBkMDZkY2Q3MmNjYzI0ZWIyOTBlY2NhM2RhZGNlZTM2Y2Q2NDE2ODlhMjgwNDhjODU0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRhODI2Y2I4MjYzMjRlMTRlZWYyOWU5YWViZGUyYmZiZmRiMTcwYmNjNTA0MzlhMzg1YzU0YmU2MDc0YjFhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmMyZDc2MDFmNWQ3YTkxYzlkYTllNDMxMWJlZDQwMTgyOGQyYzU1NjQzMTYwN2E0M2Q2NzVhNDNiNmY2Yzk5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ4OGM2ZDc2YjYyMTcxOTAwZDg0YmY4NjViN2NhNzVlYWQ0ODFkMTMzMzQ1Y2IyMjYyYzdhM2UyMmRmN2Q3YyJ9"
         }
       ]
     },
@@ -35,8 +35,8 @@
       "statement": "A change to a route, environment variable, catalog field, command or module must update its document in the same change, and tests/test_docs_drift.py fails on an undocumented environment variable, route or command, a catalog, overlay, app.toml or tui.toml key without a configuration.md row, and a broken relative link.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L50-L72",
-          "version": "repo-lines-v1:sha256:b9d3ffc49a0fec99f46c5770093e7614b3a361cda76936b683b0b475135a7952:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYWYxODI1NjNhMTg1MjY4YzZlZjFhMjg1YmM3NjU0NTdiMTQwMzc2YTk1YmEyMzMzMzcyODE5MjI4NzdjNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMjMwNGRmMGJhN2VmNDdmYmZlY2M1MmU4MTZkODljOThhMGFmYzgwNDI1ODI3MjVmYTY0NjI1NTlkMzUwMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3ZThlYjQxOGY2ZTRiMGU1Mjc3MzBlNjhjZmY1ODQ4ODFjZTBmYjU2MWUyNjAwM2E0MTExZDI2MTFiZWZhZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNmUzMjkxN2ZhYTI0NWQ4MzA5ZjNmZTc1ZWQzYjliNDM2MjZiMzViNmNmNmZmYjZmY2ViNDhlNGI4NTM5ZTYifQ"
+          "resource": "repo://AGENTS.md#L58-L77",
+          "version": "repo-lines-v1:sha256:d4bac33c4b70d0383d09413bf606deb937f4312dfc6e5781956e83ea5c895804:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5M2RmODgwZjE3ZDc1NDVhMjkyNWFhZTgzY2MzZjdmM2JiNmIzMWI4ZWQ1YzkwMTViNTJkMGY3NzM1MTg5YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMjMwNGRmMGJhN2VmNDdmYmZlY2M1MmU4MTZkODljOThhMGFmYzgwNDI1ODI3MjVmYTY0NjI1NTlkMzUwMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMmIxZThiMmM4YzdmNTEzZjhkZjM1Yzg2Njc3YmJiYzJmYzVhOTIxYjE5Mzg3Y2I5ODg0NjljZTlmOGE3YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNmUzMjkxN2ZhYTI0NWQ4MzA5ZjNmZTc1ZWQzYjliNDM2MjZiMzViNmNmNmZmYjZmY2ViNDhlNGI4NTM5ZTYifQ"
         },
         {
           "resource": "repo://tests/test_docs_drift.py#L1-L30",
@@ -49,22 +49,26 @@
       "statement": "AGENTS.md names files already past a reviewable size that must not grow, and requires new logic to go into a new module, with control_protocol/conditional_unload.rs as the pattern.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L86-L100",
+          "resource": "repo://AGENTS.md#L91-L105",
           "version": "repo-lines-v1:sha256:b2e5a35d82577d2c5586f3d422b471fc364d127a2af3891c146d99ce0ee61834:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlY2VlNjEyYTc4ZWJmNTYxZGVmMGNlOGQxMzU4OWQ1NTBhOTQxNGJiZjUyYTE3MDBkMjVmMzNkNDQwOTUyMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3NGM1ODhlMTlmOGRjNWU2OWRhNjdmNzRhOTY4N2RiNjBhYjllOTZhY2NjMWFhODI1MDA4MjIyZmIxYWU5NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YTlkMzQzZTA4YWRhYmY5MmUwMDFiNzkzZTQ0N2RiOGIyNzJlY2IyMGFmODU1YzQ0ZDdkMmFiOTcyZmRjZmQifQ"
         }
       ]
     },
     {
       "id": "claim_a1b95230fc7646e8a447dc1113300709",
-      "statement": "The repository ships no model weights or inference runtime, supports llama.cpp, vLLM, NInfer, FreeToken, Strata and PolyStrata adapters, and keeps machine paths, weights, credentials and logs outside Git.",
+      "statement": "The repository ships no model weights or inference runtime, supports llama.cpp, Strata, Edge0, vLLM, FreeToken, PolyStrata, NInfer and Basalt adapters, and keeps machine paths, weights, credentials and logs outside Git.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L28-L36",
-          "version": "repo-lines-v1:sha256:632be883b030626e6196deeb2a87dae11b1396082403fb1e1fc00713f3fbda40:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkxMDk0ZjFlNzExNDU5ZmExNzk5NjJiOTRhZWRmYjgzNWVjNTI5MjEwZjBkZDJiOTBiZDdmZTE3NzNkZGE2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcwYzkxNGJlMjMyMTI1YWVkMTVkOTNjODQ3ZmQ3ZDkxN2YxYjNmZWFmODI1MzgxZDI3MmJlYzk4Y2FhOWM1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODM5OGM1MTAyMzRkMDVhZDU5ODFlY2M1YTkxMzdmM2ZmZDY4ZDkxZDE5YWFhMzE2YWEzMzJkNjYzOTU3MDI1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU1OWEwNzlhNWRjM2E2YWNkZWVlZjlhMmE0MmEwZDMzMDhmMmU5NGM5Yjc1MTllNTUyZTU2Njg1MDIyYTQ2YyJ9"
+          "resource": "repo://AGENTS.md#L30-L33",
+          "version": "repo-lines-v1:sha256:a19532e9a420d6857a38a6652bd6b32fe62aed47217d82e440d4e9b825e6ace0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkxMDk0ZjFlNzExNDU5ZmExNzk5NjJiOTRhZWRmYjgzNWVjNTI5MjEwZjBkZDJiOTBiZDdmZTE3NzNkZGE2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTExM2MxYjBlZGIzYWE5NzU4OWE1ZjZmMGNmZjgxMmI1ZDgxNTM0NzI0MzUyYTE1MGViMGQyZDlmMDMzZGE2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODM5OGM1MTAyMzRkMDVhZDU5ODFlY2M1YTkxMzdmM2ZmZDY4ZDkxZDE5YWFhMzE2YWEzMzJkNjYzOTU3MDI1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRmOGM0YjA1N2JhYzcyYWI0Zjc5NzhkOWY4MDllYWI3NTM2MDViNWU5N2MzMDBhMzFjMWI5ZWU3ZmVlYzQxMiJ9"
         },
         {
-          "resource": "repo://README.md#L1-L30",
-          "version": "repo-lines-v1:sha256:48a908b3d242db2a9c83e5a36e428afb910e75e79293dbecd0588b0909881657:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YWU0ZmRhZGM1MjQxN2Y4Y2E1YTExMzk3MGU0YzBhY2YzZDE2Y2MzNjBkNDcyNzg3ZjBjMjA4NWQyMzA0ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNDg2MTI0Y2M4MTllMWQyYWE3YWJlMDUzYWEyODBjZDIwZjk3ZmM1ODY2MGE1YWI0OTZhYWFjMmYwODJlMDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwNWYwNjQ4YWE3ZTY3MTliZWVkMjFiMzc4ZWViNjA3NzRmZTRmNmVjZmQ4NWE4MjI5Y2M3ODU2NmEzMGY0MzMifQ"
+          "resource": "repo://README.md#L1-L11",
+          "version": "repo-lines-v1:sha256:8144053f17c896e46cdb40b74486b97dc5ea1ecb1f11c34737a1cb8e9d1a32e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YWU0ZmRhZGM1MjQxN2Y4Y2E1YTExMzk3MGU0YzBhY2YzZDE2Y2MzNjBkNDcyNzg3ZjBjMjA4NWQyMzA0ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlODEwNzUwNjFmZDdmYTkwZmYzYWUxZTQ4MTg3ZDc3ZGY4OTQ0OTNlYjdiNDE2YmY4OTNiNjNmMWNlN2YwNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNzYzNDdiOTkyNWM2YWQ1YjBmOGM5ZWMxZDY5MGQwOTczYzg4YTIyMjE4ZDFhMmMzZjdhNWRlMGY2ZDMyYzYifQ"
+        },
+        {
+          "resource": "repo://docs/architecture.md#L23-L25",
+          "version": "repo-lines-v1:sha256:7914472492b871e85fa73d8efd7ce9562e84a4e7c2a76dafda923878ac37fc02:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUyODMxMDM4NDRkMmQ0YmFiNjgyZGQzYTE3YWQzZWEyNzY3NDllYTVhOGVjNjg3OTliM2Q4YWFlODViNjc4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhiZjllNzlkNDUxMTJmMDFmYWY4NWRhMjE2ODRhNmUwZDA2YmRhOGQ1MDc3OTNlOTlmODQyNDhiNmNlYzhjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ2NzZjZDNjOGRiYTdkMWVmOGQ3NWJhZTU4ODc0ZWJhYTdhMGRiZTU4NzRlMDc3M2Q4MWJiZWYxZWE1ZTJlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBlNjdhNmY1MTNlZjc3OWRiODc4NTI4Mjg1M2U3NDI3NGU2ZjA1MDQ2YmNhYmMzOTViOGE1MzU0ZTg1NzE3ZiJ9"
         }
       ]
     },
@@ -73,12 +77,12 @@
       "statement": "The public inference gateway is documented across four wiki pages: the request path and limits, routing and the model list, the switch and slot ledger, and access control and the body budget; the client-facing guide is docs/integrations (an OpenAI-compatible chat client and an agent harness).",
       "evidence": [
         {
-          "resource": "repo://docs/integrations/README.md#L1-L20",
-          "version": "repo-lines-v1:sha256:01827539fc5e4743caae17801ab317934f84108c36b6b7f28a0fd5046797a226:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNDlkYTI3MTIxNDI1ODgxN2M4MTVjNDM1YTc3MmU5ZmRjYmYzYmY1ZWU4ZjczNmFhMzE3MDlhMDEwNzMzNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMDAxYTM5MzUwNmY0ZDM1NmJiYjNjNzQ1MTk0ZjE1OWFiZDU3MjcwMGViYTI4YWIwOWU5NzU5NzNlYTFmMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViYTlhMTBlMzlhZWQwMzQ0OTYwOWU3ZjhmNTNjODhhMGI0NDE3MTU3ZmFjZGVlZTIyOWU4ZWYyMjJiMzlhN2QifQ"
+          "resource": "repo://docs/integrations/README.md#L1-L14",
+          "version": "repo-lines-v1:sha256:6b99f1e378709f51358609eb8f340b57e1a75404a43b7458b32aa86d755568b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNDlkYTI3MTIxNDI1ODgxN2M4MTVjNDM1YTc3MmU5ZmRjYmYzYmY1ZWU4ZjczNmFhMzE3MDlhMDEwNzMzNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNmY1MGUxYjY4N2JkYjhlOGE4N2NiYzUwZmFhNjg0YjJjODk4YmU3YjM1NjNjNmZjYTU5NTUxMGM0YTRmOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZDc3MmU5MzVkZWVlNzAzYjIzYjZjMDAwZTMwOGQ3ZmUwNWYxNjJmZWZiNDkzNGYxODA1NGQ5NTcwYjRiNzUifQ"
         },
         {
-          "resource": "repo://src/inference_gateway.rs#L1-L40",
-          "version": "repo-lines-v1:sha256:30d0e8392f447a96f13413e2bb8208384d3c7abb10f619d39120799ebc7fcdb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYmQ3NmFjOWQ5ZTgxOWUzNTliODcyNDNkODkzYTU2ZTBjMTFhMjY5NTc0OWJhM2Q3NzM3YTYxNTRlMzk0NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMzAxNTU5Yzk1ZjUzNTVkNWE5MGI2NjUxNzRhYTI3ZTBiYTJlNzc0NmVkNmU4YjA5YTc1OGYyZTU0MTI1MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZDdlYWY5ZWQzNmQ5YTllZGI3Zjk0ZGZjMzVjMzhiMDUwZWQ1MGI2YjRiZGYwNzgxZDNmNWU5ZDQ4YmI2NzQifQ"
+          "resource": "repo://src/inference_gateway.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:ff807ec240bb791b98e8d5cc51415bb2c149d36e7b902466e95761117958029a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYmQ3NmFjOWQ5ZTgxOWUzNTliODcyNDNkODkzYTU2ZTBjMTFhMjY5NTc0OWJhM2Q3NzM3YTYxNTRlMzk0NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MWY4NDMzOTBkOGE2OGI2NTlhZjk1Y2RjYmUwYTNjN2Y0YmUwNjJlZThjM2ZkNDE3Yzk5OTg5ZmY4M2U5OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1MmU0YjUzZGFmM2NlMzkzMjY4ODFlMjJmZjI3ODMxNjYxODBkYjlhMjljOTUyYmYyNjRjMjg0ZjJjN2E5YmQifQ"
         }
       ]
     },
@@ -87,18 +91,18 @@
       "statement": "The public port checks the bearer token, Host and Origin before it reads a request body, and a tokenless (gateway_auth off) port is published on a loopback bind only.",
       "evidence": [
         {
-          "resource": "repo://src/inference_gateway.rs#L676-L693",
-          "version": "repo-lines-v1:sha256:79af916543a6b8c7e60bfc2619ed7eabb6cb1d4b8d69a6e36360928e95f6b67c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MWI4NDlhOWU5MDcxNDkyZTgzOTg0ZjYwY2I5M2FkMjg3ODQ4NzVlZmRjNTM5NTUyZDBhNDAzM2I0NTg0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzE3MmRjODQxYTk4OGU4ZjE4YTM3MzIxZGVmNjc5YTJjZGQ1NTQ0MjRmM2YwNTFkNjVkZjZlZTQ1OWIwN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhODRmNDNiYzY3ZWNhMGRkNjRmMDg1N2Y4NGYzMDQ0ZjY3MDc3Mzc4MDJjMGRjMDQxMDM5N2U2ZTc3MGU2MTQifQ"
+          "resource": "repo://src/inference_gateway.rs#L645-L662",
+          "version": "repo-lines-v1:sha256:660ab4f4c1e1ec6dbe7b1226300f9028a4a5cb2810f717abddccded0d6b7770e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MWI4NDlhOWU5MDcxNDkyZTgzOTg0ZjYwY2I5M2FkMjg3ODQ4NzVlZmRjNTM5NTUyZDBhNDAzM2I0NTg0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzE3MmRjODQxYTk4OGU4ZjE4YTM3MzIxZGVmNjc5YTJjZGQ1NTQ0MjRmM2YwNTFkNjVkZjZlZTQ1OWIwN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MjhjMTA2ODUwNGQyNmMzYTk4NjUyZWQ5OTQ0ZGRiYzEzNGFmMTczYjExYWU4YTE3YzYwNmY1N2UwYWFhMWQifQ"
         },
         {
-          "resource": "repo://src/inference_gateway/auth.rs#L184-L188",
-          "version": "repo-lines-v1:sha256:0628f6aba71e65990811b858b9893542d2afedf88d73ffbcd6bc13eacdc2b138:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiOTk0MzBiYjQ3MGZjZDQ1YjkzYWI4NGVkZTc5MzY0YTM5YmE5ZDE1NDM1ZTkyOTU0YzcxZTAwOWQ0NTdmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQwNzQxOGI5ZGYwMTYyZDVjMGFlODE5Y2EzYzFhODk1OTI5OGU1OWEzZDY0YjFjZWFjMTI2MWE3ODcxMDAxYyJ9"
+          "resource": "repo://src/inference_gateway/auth.rs#L204-L212",
+          "version": "repo-lines-v1:sha256:1d6e1dab23a60aea1fbd651d8a23211aa577501e509374bc6358a9c20b0681ef:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTUxMGVkYTlmZTdmZTM5ZmQ1MmVkNTNiZjY1MTBhMzIxMGZiOGFkNDNkMGQ1ZDk2MGNiZDBmZDI0NjM3ZmJmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzViNmJkZTJmMWY1Y2RlN2NlODg2YzhjMzcxZmI0YTZmYTJlMmEzY2M4NmM0YTY3NzBjNTRkOWNlMTljZmY4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQwNzQxOGI5ZGYwMTYyZDVjMGFlODE5Y2EzYzFhODk1OTI5OGU1OWEzZDY0YjFjZWFjMTI2MWE3ODcxMDAxYyJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.1",
-    "at": "2026-10-29T10:32:43.265Z"
+    "at": "2026-12-06T17:06:24.581Z"
   }
 }

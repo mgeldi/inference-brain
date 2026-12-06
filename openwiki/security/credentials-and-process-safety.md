@@ -34,10 +34,10 @@ sources:
     resource: repo://src/supervisor/start.rs
   - id: openwiki-source-214b90275b2b5e9b772a027d
     resource: repo://start-inference-brain.sh
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Credentials, secrets and process safety
@@ -151,8 +151,9 @@ agree.
 ## Files, sockets and permissions
 
 - **Control socket** (`daemon/listener.rs`): the runtime directory is created `0700`
-  (and forced to `0700` and owner-checked when the daemon created it or it is the
-  default `/tmp/inference-brain`), a link is refused, the daemon lock file is
+  (and forced to `0700` and owner-checked when the daemon just created it; a
+  directory in a per-user default location, `$XDG_RUNTIME_DIR/inference-brain` or
+  `/tmp/inference-brain-<uid>`, is checked whether just created or not), a link is refused, the daemon lock file is
   created `0600` with `O_NOFOLLOW`, the socket is `0600`, and only a stale socket
   owned by the current user is replaced. The window between `bind` and `chmod` is an
   accepted residual risk: the `0700` parent makes the socket unreachable to other

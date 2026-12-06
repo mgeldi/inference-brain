@@ -34,10 +34,10 @@ sources:
     resource: repo://src/platform/paths.rs
   - id: openwiki-source-ece84a26a1c13f4e5f7ba37c
     resource: repo://src/supervisor/mod.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Catalog, overlay, user catalog and schema versions
@@ -67,8 +67,11 @@ precedence first:
 3. **Local overlay**: `inference-brain.local.toml` beside the catalog, or the
    file `INFERENCE_BRAIN_LOCAL_CONFIG` names (which must exist). It sets the
    model and cache directories, host settings (`gpu`, `threads`,
-   `threads_batch`) and the `program` and `runtime_dir` of runtimes the catalogs
-   already declare, and nothing else. Keep it private and ignored by Git.
+   `threads_batch`, `backend_memory_high_mib`) and the `program` and
+   `runtime_dir` of runtimes the catalogs already declare, and nothing else. The
+   directories are `model_dir`, `prompt_cache_dir` and `prompt_cache_stage_dir`;
+   a `[backends.<id>]` table must set at least one of its two keys. Keep it
+   private and ignored by Git.
 4. **Environment**: `INFERENCE_BRAIN_MODEL_DIR`,
    `INFERENCE_BRAIN_PROMPT_CACHE_DIR`, `INFERENCE_BRAIN_PROMPT_CACHE_STAGE_DIR`,
    `INFERENCE_BRAIN_BACKEND_<ID>_PROGRAM` and `_RUNTIME_DIR`.
@@ -128,6 +131,7 @@ when the daemon starts (`daemon::configure_gateway`), so a change needs a restar
 | --- | --- | --- |
 | `gateway_max_body_mib` | `64` | Largest request body read; a larger one is a 413. Bounded above by the gateway's total (512 MiB) and per-address share (128 MiB). `0` is refused. |
 | `gateway_auth` | `token` | `token` demands the bearer token from every peer, loopback included; `off` is honoured for a loopback bind only. Anything else is refused at load (`SettingsGatewayAuth`). |
+| `gateway_routing` | `route` | What a request naming a model other than the one that runs does: `route` switches to it; `fixed` answers 409 `model_not_served` and starts and stops nothing; `loaded` serves the model that runs under any name. |
 | `gateway_allowed_hosts` | `[]` | Names a `Host` or `Origin` may carry beside the bound host, loopback names and `host:port`. An empty or blank entry is refused. |
 | `gateway_switch_dwell_secs` | `30` | A model ready for less than this and not idle is not switched away; `0` is no dwell. |
 | `gateway_switch_max_per_minute` | `6` | Routed switch attempts that may start in a minute; `0` is no limit. |
@@ -189,7 +193,9 @@ before lifecycle work:
   cannot be installed blocks affected lifecycle mutations with a conflict instead
   of silently using stale policy.
 - Installing a new catalog forgets every kept secret, because the values were
-  read for a catalog that is gone.
+  read for a catalog that is gone, and publishes a new routing view, so the
+  public port's knowledge of the models, their names and their roles moves with
+  the catalog and not with the next launch.
 
 ## Editing the catalog safely
 
@@ -217,21 +223,27 @@ fallback, plus the default or the named model; `--strict` gates every row) and
 checks composed arguments, local artifacts, projectors, split GGUF shards and
 runtime files. It starts no inference. Notes (preset arguments a backend ignores,
 a runtime directory holding the other Strata variant, the memory preflight's
-"may not fit" finding) go to stderr as `note:` lines and never fail the run.
+"may not fit" finding, a GGUF fact rule, a Strata row whose `--mtp` folder is
+not complete) go to stderr as `note:` lines and never fail the run.
 `--inventory` reports availability without failing for uninstalled optional
-models. `ib print-env` prints the resolved paths. Worker-pool rows are held to
-explicit slot-count, no-single-slot-option and `prompt_cache = false` rules.
+models and validates no launch; `--strict` and `--inventory` are mutually
+exclusive. `ib print-env` prints the resolved paths. Worker-pool rows are held
+to explicit slot-count, no-single-slot-option and `prompt_cache = false` rules.
 
 ## State and runtime files
 
-Defaults, all moved by the variables in `docs/configuration.md`: control socket
-`/tmp/inference-brain/control.sock`; logs under `$XDG_STATE_HOME/inference-brain/`;
-the last-model file under `$XDG_CACHE_HOME/inference-brain/`;
-`hibernation.json`, `app.toml` and `tui.toml` under
-`$XDG_CONFIG_HOME/inference-brain/`; prompt cache and staging under
-`/tmp/inference-brain/`. The desktop GUI keeps its own working catalog in its
-data directory, separate from the checkout's catalog. Machine paths, weights,
-credentials and logs stay out of Git; the repository boundary tests enforce it.
+Defaults, all moved by the variables in `docs/configuration.md`: the control
+socket is per user, `$XDG_RUNTIME_DIR/inference-brain/control.sock`, else the
+same under /run/user/<uid>, else /tmp/inference-brain-<uid>/control.sock`
+(the older shared /tmp/inference-brain/control.sock` counts as unset); logs
+under `$XDG_STATE_HOME/inference-brain/logs`; the last-model file is `last-model`
+in `$XDG_CACHE_HOME/inference-brain/`; `hibernation.json`, `app.toml` and
+`tui.toml` under `$XDG_CONFIG_HOME/inference-brain/`; the prompt cache under
+/tmp/inference-brain-<uid>/slot-cache` and its staging under
+/tmp/inference-brain-<uid>/cache-staging`. The desktop GUI keeps its own
+working catalog in its data directory, separate from the checkout's catalog.
+Machine paths, weights, credentials and logs stay out of Git; the repository
+boundary tests enforce it.
 
 Related: [extension recipes](../development/extension-recipes.md) (adding a
 catalog field), [backends](../backends/backends.md), and

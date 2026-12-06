@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fe1db0e49abfcf791c7a25082aa3450389bb2af94df90bab7b57145a6b30d0a9",
+  "pageVersion": "sha256:dfe39d43aaa9782fdc8993e1ab9cb890c3611f46ea383cdbd52ad5bc1843a42b",
   "claims": [
     {
       "id": "claim_14cdced859734e8fb036de80a2e20cf7",
-      "statement": "The crate is one library plus two binaries: ib (src/main.rs, a single call into cli::main) is the daemon, CLI, terminal UI and tray app, and inference-brain (src/bin/inference-brain.rs, feature gui) is the egui desktop window.",
+      "statement": "The root package is one library (inference_brain) and one binary, ib (src/main.rs, a single call into cli::main), which is the daemon, CLI, terminal UI and tray app; the desktop shell is a second workspace member, the Tauri crate inference-brain-desktop in desktop/src-tauri, whose binary is also named inference-brain.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L12-L26",
-          "version": "repo-lines-v1:sha256:06121e253ba21c77473f13beaf4207049a5bf2a5452ddd360f7afc20d082f13a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNDVmNjUzNzkyMDc5ZjRmODIxY2E2ODQwY2Y0M2IzMWM2MTNiZjI4MTA3YTY2Y2E3M2UyOWZlMTQ3NWE0MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMjcyYjRjMTUxMmQ4NTU3MmMwMjQ1YzRjN2I5MmE3MzAyNzkzMTRmNjNhNjRhMjc3ZWI4OWEwN2I4YmU1MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhN2NiNDYzMmQ1NjdjYjE3ZWZhNjUyODQ4ZDgzOGJjODE1OWRkOGVkNGRjZTAzOThkOWQ0YzMzYjEzOWQ3ZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MDVlNzJlNTZkNWU4ZWNiZWQ1MzIzYzE3MzI5NGEzZmY0ZTczMjA1OTBkZmM4NjIwZmU4YzMxNTk2NDk3YWYifQ"
+          "resource": "repo://Cargo.toml#L11-L24",
+          "version": "repo-lines-v1:sha256:2541e8c25d7182ba631ca9718a910b86b2f3ce62fd94b543264081d3d11e28fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNGUxMDJjODYxZjk5NGQyYWFjZTkxMTRkMzkyZGJjMTYyMTkwZTAwYmU4ZmUzNTdkNDcyMTUwY2E0Mzk2MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYWJiMmJhNWU2ZmI5MTQwMGQwNTdlOTMxY2U5MTk5OGI2ZjcwZmM1OGI3MzMwNTIxMzI2YTRlYzVlNWI2YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYWU1YjQxZDIwZDVhMDJkYzcxYWQ5Njc1YjAyZjQxYTlhY2RiNmViOTA4NGJiMWJhMmFiOTE5NGNmNGQzMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDM4NDE4NGM0OGIyMzM3Mjc5NTUyNmNlNjhmNzJmMjA5OGJlMTM0ODI5N2JhODI1OTQ5NWQ4NDY5MTBhOWIifQ"
         },
         {
-          "resource": "repo://src/bin/inference-brain.rs#L1-L8",
-          "version": "repo-lines-v1:sha256:6e42ee09d689a9119d07c58664d098dd031cbcb7e8bcca903e47feadf2687356:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZjYjVjNTBiYzMwNWQwNDJlMjE0ZGJiNmM4ZGMyOTUzNTMzOGZmNjE5MGFjYWRiNDVhZTQ0Y2QxOTg0NTNkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDViNGIyZjM3MTI0YjU2MjAxYmNlNzI4MzQ0MzQyNjIzMDk5N2RhMThiMjkwMzgyNGM4NzdhZmMyZDVjNGRkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk5MWViYmQ3NTk5YTk1NTk0YjljN2FkZTQyYWYzYzM3NDZlZGI4ZWQ4ZWQ2NDEwYjdkMzBhNmNiN2M1Y2QyOSJ9"
+          "resource": "repo://desktop/src-tauri/Cargo.toml#L1-L17",
+          "version": "repo-lines-v1:sha256:56c629af3add1c23f25229b949039693d042d03ce6e164bb4d04813c78624d92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0Y2VjMDNkMjI2NmNmMzdjYzI1YzE2NDk0NGYwMDM4Y2FjMzAxNWRkNWE3NWI1MjE5ZjIzYTI5ZTVjM2NlYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjOGZjNTIxMjBjM2MzYTQyMDZiYzc1Mjc5NmFkZTI5Zjg5YTYyN2Q0YWE5YmE5MDc5NDQ3N2YzZjgzYmFjNDYifQ"
         },
         {
           "resource": "repo://src/main.rs#L1-L6",
@@ -22,11 +22,11 @@
     },
     {
       "id": "claim_3d1157ef0b2c409cbca33625079e144d",
-      "statement": "The features tray, host-performance and gui are enabled by default; tray and gui bring in the D-Bus and egui dependencies, and host-performance keeps the D-Bus CPU guard in a headless build.",
+      "statement": "The features tray, host-performance and systemd-scope are enabled by default; tray and host-performance bring in the D-Bus dependencies, and systemd-scope puts each backend and a started daemon in a transient systemd user scope of its own.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L55-L65",
-          "version": "repo-lines-v1:sha256:dbc964cf34427de17ce0f43f96b4f7b6346e9b6c8ee35ac4d3004166c610c4ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMmE0MGIxNmU3M2Q5YTY3MGI2MWEzYWMwODI4NTJiZjNmNzNkMDZlZmI5ZmRhMGM2Mjk1ZmMzY2RmMTlhMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwYmYyNzExMmI2YmQyNjNjNDFjY2FiYTVhOWYxMzdkNjVlYzk4Y2FiMjBmMTM2ZjM5NzRmODJmZDYzYmJkNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MWU5YzRkYjZhMjVhZTYwYTU5YjQwNjEyOTA4ODNkMzVmNDhlNGEzMDM1Yjg4ODU3ZjhmZjg1MTg0MDc2MzMifQ"
+          "resource": "repo://Cargo.toml#L71-L83",
+          "version": "repo-lines-v1:sha256:834561a67b2ab3c02203e6133cf62acb0d61784836c9085677f365fe1b133f6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZjZjMWM3M2U0Njg1YjZmNTU3OTJhZTUzOTI1NTNmZjc5ZDNjYzA2N2IwYjc0ZTA2ODY5OGY2YjJjNzZiODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZWFmNmU4NGI5NDg0ZjkwYzE2NGQ5NjEzODcyYzZkYTUyMTAwNmFlNDk5MzBjYzI2YjNkOWM1ZjcyYzQyMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MDVlNDU1ZTMwMGY1ZTA3YmI0MGEwMzhhNTg5ZDk1ZDQyYjVmZDZkNTczOGU3ZGI5ZWMwMjZiY2JkZTExZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MmMyZDM5Y2EyNzVkNTQxZmNiNTAxNzZkNjVlZDY0MDM1MjlkYzI3NjY4OTNiNDBjOWQyMDcyNGNlZjBhODkifQ"
         }
       ]
     },
@@ -35,16 +35,24 @@
       "statement": "The tray app and the GUI start the idle daemon as an owned child via the shared daemon_launch::daemon_command (ib --config <c> daemon --idle --socket ...) and platform::process::spawn_owned, so the child leads its own process group or job object and dies with its owner.",
       "evidence": [
         {
-          "resource": "repo://src/app/daemon_child.rs#L135-L145",
-          "version": "repo-lines-v1:sha256:85c84a20a10a00febb66c805554936476df02883786189bac2ac9e3fc01871b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MzU1YmNjYzgwZjU5YTZiMDUzZjgwNzk5YjFlMzI1YTc1YzFiN2RjZDdmODczZWM1MTIyMGJlMjlmOThiZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZTYyMWIyMmU2NDIzMThmNWRhNWZlZmZkYjM5MzdlMTJiYzZhZGQzNzM5NTI3NGVhOTUzYTM1MTk5YmZiZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3YWQ2ODhjNjQxNThhNDBmOGU3M2IxNGE0ODc1ZjdiZTg0ZTVjYzVjZmZmMWVmZDc0OGJiNzY4ZmUxNTM5MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMmY0MzZiZWM3NDJjNTI4MjRiOTAxYmZhMjkxMGM2ODFjNzQ5NDRmNzVhMjI1N2FlNDM3YTQ3MzNjODZkZjgifQ"
+          "resource": "repo://src/app/daemon_child.rs#L100-L108",
+          "version": "repo-lines-v1:sha256:ca2cf219e7e027676a3e5d0481f212c4d787558f670f8cc35fc59998615fbeff:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTExZThiNjJlMzNiYzQ4NDFjODZhNTJiYmZkNDI0YWU0MWUwYmJlYTgyNDIyZDEwZTBkMjBiOWYzMDVmYjQwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgzZmIyODFiZDFjYWMxODhhNDg1NTM4NWU5NzQ3Y2I2YmU2YTk0YjgzYzJmYzUzZjhjY2I1MjdhNDQ0YmE2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJjNGJlNDgzMDJhYmI2ZWJjYjQ0ZTk0YTZhZjVmM2JiMjk1YWVjNzFlMmM1OThkZDllNWViYzcyZjEzNDQ1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTUxODdjNWFkMzlkMTU3M2U5YWQwYmUwMjA1YzMxYmEzOTE4MzE4NjgxMDkzMjI5NzU0MjU2MWMyZjY0YTNlNSJ9"
         },
         {
-          "resource": "repo://src/daemon_launch.rs#L1-L40",
-          "version": "repo-lines-v1:sha256:25071232ddd1dcbef7d1c74a3cfc5eace7926666d239b7802fc12b85c7fcee46:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjRiNTIyN2FjYTE5ZmVjMDYzM2M2NWIyOGFkMzU0ZjQ3ODgzZWM4ZDBjYjRiZDc1YTE1ZjY0MGE4ZTk2MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNTY5NzYzZGE5ZTlhOGE4MDYyMDkxNDdiMWE2YWRlMTY3NWNhNzE3NWE3NDEwMjRmMzY2ZjQxYTQ5YWE2ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMDVmMTA0ODMwYzE2OTMyZmNhZGMzYzA1NjM3NTgxMzY0MDZiMjg1MDM3M2M0ZjI1YWQxZDJjYzQyZTkzM2YifQ"
+          "resource": "repo://src/daemon_launch.rs#L1-L45",
+          "version": "repo-lines-v1:sha256:be2a4809c7a420bee2b8ad50401de6dffc177c2009c409dce642206941a86d31:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjRiNTIyN2FjYTE5ZmVjMDYzM2M2NWIyOGFkMzU0ZjQ3ODgzZWM4ZDBjYjRiZDc1YTE1ZjY0MGE4ZTk2MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NmQ1OGRkNzM0NTgwMmRlMWZkMWY1YTY5ZGI0MjFjMmI2OWYxYTEyM2U5ZDU2YWZkOTVkYTM3OGViY2U1Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNDJlY2IxMDlmYjkwNTRjOTBlNDA2YmEyMmY4MTk4NTMyMGY1ZmJiNWFiNGJlZmRjMjFlODEzNDEzOTQ1ODIifQ"
         },
         {
-          "resource": "repo://src/platform/process/mod.rs#L522-L530",
-          "version": "repo-lines-v1:sha256:275bf84188af88218b78b7b45dc3172cdc8eb321cf4ff2d2cb038bb0a382aa8d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY3NjhhMjE3NWU5NzZiMDI0MDdiNTJhMmE2ODY3ZjQzMWRlODNiZmFiYzgzNjcxNWQxM2EwMDkzZTQ2NWExZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3NWU5NGE5MDRhYzQ5YjMxNTRkNDY3MmE2NmU4NjI5Yjg2ZGFjNzRlM2UyOTM3YmU2OTI3YWUzZGExMWM1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTg3YmI4OWUzZDljNzQ1NGM3NGM3OTk4NjI2MzIzMWVkYjdjMGYxZTg1MmRjMTdlMmIzYjU0NjMwYmMwMDgzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGViMmUxMGRiY2IxMTg1ZjdiMDQwZTk1NjllZWVkNDg4YmQ2ZDRiODllNmMyOTY5MWNkZWExZDFmMGM2NWJiOSJ9"
+          "resource": "repo://src/daemon_launch.rs#L60-L84",
+          "version": "repo-lines-v1:sha256:750fd8119ec24bd595b5c4aacb9fee20e1066baf410f59bbb054b49080ac7287:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NmFkYTNkZGFiMjRhZDZiYjg0OTkwZmJjMzc4OTg0MjYyODFkOGRiNDg0OGVkYTUxNjY4MjlkOWY2NmQ0NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3ZGIzOWZhZWY5NjlkZjBhZmY3ZDM0N2I3NTRkM2Y3MThlYmJmNDNlYWMzMTAwNGE3YzA2YWI1YjYyYjZiMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMzZiMWJmYmJjZmE2MWFkMjZiMzRiOWY0YzI1NDlmM2Y2ZjkwOGZkM2M5MDYyNTlmZDI1OTAzN2I2ODkwNGYifQ"
+        },
+        {
+          "resource": "repo://src/platform/process/mod.rs#L539-L548",
+          "version": "repo-lines-v1:sha256:c31bcbb75b4389045dd3c4674ef633e21849b8d89bc4605d88e6cf5604f25c07:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNzY4YTIxNzVlOTc2YjAyNDA3YjUyYTJhNjg2N2Y0MzFkZTgzYmZhYmM4MzY3MTVkMTNhMDA5M2U0NjVhMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4N2JiODllM2Q5Yzc0NTRjNzRjNzk5ODYyNjMyMzFlZGI3YzBmMWU4NTJkYzE3ZTJiM2I1NDYzMGJjMDA4MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMzQ3YjUyZDNmMmNiM2RmNDUxODljYjkwNGM1YjAzYzdhYzMyMDZmZmEyN2VkNDAyYjY3OWY2NDAzOGFlNDIifQ"
+        },
+        {
+          "resource": "repo://src/product/service.rs#L409-L424",
+          "version": "repo-lines-v1:sha256:9fbaf0f585789c94530ba2fcaa145d54c5f0aea8c68d95f0484c182a55460308:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NmZjY2NmOTliNjhlMzY4MjU2MDIyMmJkZDM0ZTg0NjY3ODMzYWU4YWMwMDhmODhhYmYxODc0ZWZlNGVhMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkOWJiMWE4OTEwNzZiYmY3MDU4NjA1M2ZjM2RjY2EyNWM2OWRlNWM5NWI5NTkyN2JiZGVhOTA3MzBhMDI4ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyNDMxMDI0NmE2NzUxMzE0MWFhODgxMGQ1MDI5YzVlOTk3YmJhYzFlYTFkYTA1Nzc3NTRmODM1OGEyOTZmYzQifQ"
         }
       ]
     },
@@ -53,8 +61,8 @@
       "statement": "Quit in the tray app waits for the daemon up to QUIT_TIMEOUT of 150 seconds.",
       "evidence": [
         {
-          "resource": "repo://src/app/daemon_child.rs#L12-L22",
-          "version": "repo-lines-v1:sha256:0c041a2d12542674642babbf9e735ad3a9457e7fac12a1bb5217c716e0508865:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZmI2MWRlOWNiOWQ2ZDE1OGUyOWYyNjZjMjliOWFkNTYzYTMxOTY4NDg1ZTNjMGUxMWViZTk4MTJjZGVkM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmN2IzOTMzZmZiOWUzMzgzZWNmYmViNDViNzYwZDRkZjkwNjA2N2M4YTE0ZDI3Yjg0NTM1N2ExMjU1YjU0YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2OGY2YTFiYzViYmQwNTliYjczODcxNGZmYzdmYWIyZmRjZjdmNmRkN2IzNDQwY2YzZTRhNzE5YmU4ZDliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMzE1NThkZmM4MGY1OWY5ODYwZjFmYWQ0NGJlYzc3OGJiMWIwMjQ1MDgyNzUwNGVjNjk1MjQwOTRlY2I1YTIifQ"
+          "resource": "repo://src/app/daemon_child.rs#L19-L28",
+          "version": "repo-lines-v1:sha256:076b2d85355a5b8b6c9aa78d5bf07d06ca435f52c432a8cc9a2fcdefea7be990:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZDc3ZGNkMDE5MmI5NjAyNzQ4M2QwYjhlMjRhZmUyZjRjZTI2ZTIxN2U3NzNmMTRmYjI0ZTdkMDVkNmYzZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlM2IzNGJkZmZjOTU0MTUxNjQ5NmI1ZTgxNzgyMzc1NGFiM2RkYTU4MjE4NjczY2ZjYTNhNDM0ZmQyNjc0MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OGJiMTFjZjc3YmY0NmJjODY2ZmQ2NGM3YWJjZTk3OGEzYjExYWU5ODdkMGM4Njk1M2ViMjhmOGYwMjA1YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZTE0NDY2OWViODkwMjRlZTMzYjM1MjliMjg3NWQ1N2Y5NzVjMjk2OTY3N2FlYjNhOGI4MTE5OTliM2M5MmMifQ"
         }
       ]
     },
@@ -63,22 +71,30 @@
       "statement": "ib with no arguments attaches to a running daemon, or else hosts a daemon on a thread of its own process for the length of the terminal UI session by calling daemon::run_daemon.",
       "evidence": [
         {
-          "resource": "repo://src/cli/session.rs#L1-L35",
-          "version": "repo-lines-v1:sha256:9146cfbe0872f9082589f79e0b9805315e09f36293230de7e27be9b2291a4ca2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOTM1OWY1YzMxNmI3NjFkY2Y4MjkxZjNjZDRlZWUxODMzZDQzMThjY2E2YzAwMWZiYzUwNDQyMGIxODc5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTNjYTM2NDMwZDYyOTVmY2VhMmJjNGM3NmUxOWMxN2UxODAzMjUyNjU3OWNhZjNmZjc2ZjdhZWVmMDg5NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MjVhMDc0M2RiMTUzYzU4ZjVjZDg5MzAxMjc5OTJjYTY1YWFiMjMyNzQ4MjBlZjU0OGIxNTViNzAzYTM4MzYifQ"
+          "resource": "repo://src/cli/session.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:4e4fd8f6d0f99fc613b452ea2c39cc415bd758932446f52f431f4ff984a1faed:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOTM1OWY1YzMxNmI3NjFkY2Y4MjkxZjNjZDRlZWUxODMzZDQzMThjY2E2YzAwMWZiYzUwNDQyMGIxODc5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTNjYTM2NDMwZDYyOTVmY2VhMmJjNGM3NmUxOWMxN2UxODAzMjUyNjU3OWNhZjNmZjc2ZjdhZWVmMDg5NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MjVhMDc0M2RiMTUzYzU4ZjVjZDg5MzAxMjc5OTJjYTY1YWFiMjMyNzQ4MjBlZjU0OGIxNTViNzAzYTM4MzYifQ"
         }
       ]
     },
     {
       "id": "claim_85ff7436b9d941c4bfa5d8d20e35e6f0",
-      "statement": "daemon::run_daemon takes the daemon lock and binds the control socket non-blocking, builds the Supervisor behind one Mutex, configures the gateway from the hibernation policy file and the gateway keys of the catalog, then either records an idle start or starts the approval sidecar and the initial model.",
+      "statement": "daemon::run_daemon takes the daemon lock and binds the control socket non-blocking, builds the Supervisor behind one Mutex, configures the gateway from the hibernation policy file and the gateway keys of the catalog, then records an idle start (an idle daemon that resumes the remembered model hands the load back until it serves) or starts the approval sidecar and the initial model.",
       "evidence": [
         {
-          "resource": "repo://src/daemon/mod.rs#L177-L224",
-          "version": "repo-lines-v1:sha256:2b2f3fed7398be097ffb497a4b9a3769519a8cdd3e19cf18e004087f187ca4b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MDQ4NGRiZGMxMmQ4YTBkYTRjMmExYjEwZTgyOTVmY2FjOGQ1ZDVkMTg1YTg2ZTJjYzBiYTY0N2EyYWQxMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyODZmOGUzZjE1ODI4ZjkwNzRmMTNmOWNhOTFjYzAyYzBhMjcwZGRhYWU0NDMxYTYzZGVhZWZiOTk4OTg1MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NGZjYTU2MDIyZTg3MjJiNjk3NjM5MWY4ZjY5ZjdkMDQzNzE1YTkzNmZkMjA0YzMwMzFmYmI3YjcxNDI3NWMifQ"
+          "resource": "repo://src/daemon/mod.rs#L106-L176",
+          "version": "repo-lines-v1:sha256:295368a3f3cde1654657750b4977d65feab3d2a0be8a49f73dd4da666f5f1f28:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZDVhYmE3ODk4MGQ5ZGEyZjNjMWMxZTk0YmUxMTA3ZjNiMWM3ZGJjNzRiMTczODEyZDM5OTIzNTNlZmQxOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0YzY0NjkxZDU0YjM0YzRiNmI4MTlhMmUyZGMyNzUyMzFhNmQ1NWZkODU0OWRjM2RlMWM1MGQwNTk3MjZmMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNWY4ZGE3YTk4OTUyMGNkYTMzYTMzOGI1NGE5Y2ZkYTg0NzQ5YTI5NDMzOTM3MTBkMDg1ZmY0YmM1ZTdkYjcifQ"
         },
         {
-          "resource": "repo://src/daemon/mod.rs#L73-L129",
-          "version": "repo-lines-v1:sha256:256f37692362da59141cd420b1cd45083b9c9929ae14fb18b22161ac86ed4833:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmOWMyNDBjZTZlNDkzNzdlOTEzMmUyMjhiZTcxMzA3ODFjNDA0NGQwNGFiYTlhNDhlZjZkYTZlMjYyOGJmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NWNjMjVhNDQxMDllZTMxZjQ5Y2RhZjU3MWUxY2ZiM2Q0YzE0N2RjMzIzZjZmNWM2NmFlOTJjMmIwZTU3ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1Y2Q3ZTA5Y2NhYjMwODczYzllNWU4ZGI3NzU5ZGI2ZTIxMmZlMjYyYjQ3ZjA4ZWEwOTgzNTdlNjgyYjc3NjUifQ"
+          "resource": "repo://src/daemon/mod.rs#L210-L223",
+          "version": "repo-lines-v1:sha256:1914dec9e242b0480b10452c6b6cbbc30bf5d58c0f65d2d106cd71f2f559ffde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMzZmZjFjZTBiYzQ4MGNhNjVkOWU4MDNjOTgwNjk0NWFlMmM2NTJiN2Q1Y2Y0MGJkNGMwMWU0Mzg1MDg0YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0Y2FkZTc3NmMwZmUyNTg3NzMyYjMwMTRiYTQxY2U4OTI2MTdkMDQwOWVhNzJiMjNjZDk5ZjQyODRiNDBmZjEifQ"
+        },
+        {
+          "resource": "repo://src/daemon/mod.rs#L257-L312",
+          "version": "repo-lines-v1:sha256:4f7d1bf08c773c9d5c66bbf5810ad72004ee37950d4955974aa8aa998948a630:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjM2U4OTVlMTIxYWFkN2U2YTQ2NWQxNTY1MDZkZDEzMTU5OTNhNzk2ZTczYzE4Njc2MzAzNjRjZDgyM2RiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMmYyOWJiN2VjNDU2ODBlMTEzYjQwYjZlNzAxMWY5Mjg0NWYxNTlhMjJkYThlZmRiNTI2NTNmZjYwMjM2ZjIifQ"
+        },
+        {
+          "resource": "repo://src/daemon/mod.rs#L387-L432",
+          "version": "repo-lines-v1:sha256:e17e19d4588a273e6e20c84cad8236c538cf2c4cc60e09bfb870b964a2d7b6fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYmJhZTkxNTRiMTJiYmZhZTg2MjQyN2ZjOTYxOWFjYTYxMTVmYjgwNDM1MzM0YWU2NjE1ZDczOTg5NjM1MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyMzY2MGJmOTQ0N2YyYzcxZjA3M2FlOGZlZDgyYTUyMjJmMjUwNGJmOWIyYzM0YjUxODdhNjgwM2RlZjk1ZmMifQ"
         }
       ]
     },
@@ -87,22 +103,22 @@
       "statement": "The daemon accepts control connections on a 50 ms poll and runs at most 64 connection handlers; beyond that cap new connections are rejected.",
       "evidence": [
         {
-          "resource": "repo://src/daemon/connections.rs#L17-L17",
-          "version": "repo-lines-v1:sha256:fc39085ed3b778e2d49bea9bed3b5d4ccc726aac43e42b003e0e621fde3c9954:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMzOTA4NWVkM2I3NzhlMmQ0OWJlYTliZWQzYjVkNGNjYzcyNmFhYzQzZTQyYjAwM2UwZTYyMWZkZTNjOTk1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMzOTA4NWVkM2I3NzhlMmQ0OWJlYTliZWQzYjVkNGNjYzcyNmFhYzQzZTQyYjAwM2UwZTYyMWZkZTNjOTk1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjIxOWEzN2M0NzYwMjhkMTNiNDk5YTQ5ODc2ZGE4MzY0MGQ0YTM5ZDdmOWJjYjdhNWY0ODhlMDQ0OTdkYzY5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc0MGYyMDYxMTM1OGJkMDM3ZTU1NzQ1NDcwYTQ3ZTk0MDdkM2EzOTA5YjEyMDJiZjg0NDY2YzVlYmE0MGVlZiJ9"
+          "resource": "repo://src/daemon/connections.rs#L16-L18",
+          "version": "repo-lines-v1:sha256:4fe247b0d00298b1de0ba302f810bf1bc3b99d3b9c5711050b41975dd7b4e461:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzliY2VkZGM3NTAwOWYzMzhjMmI4ZWQzZTJjNWI1MjZhZDE4OTM2ZmE5YjU4NDRkOGRhZGUxODZkMzY4ZTFjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMzOTA4NWVkM2I3NzhlMmQ0OWJlYTliZWQzYjVkNGNjYzcyNmFhYzQzZTQyYjAwM2UwZTYyMWZkZTNjOTk1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTU0MzFmODZjZmMxYmRhZWQxZGExYzc3NWEzNzliOTAyMzJjNTY0NjU3YTRiYzZlY2Q0Y2IwMmFlZDNlZjRlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc0MGYyMDYxMTM1OGJkMDM3ZTU1NzQ1NDcwYTQ3ZTk0MDdkM2EzOTA5YjEyMDJiZjg0NDY2YzVlYmE0MGVlZiJ9"
         },
         {
-          "resource": "repo://src/daemon/mod.rs#L248-L278",
-          "version": "repo-lines-v1:sha256:a0e5be9df327a4defd4633af34b2e4f3c80e39f52a00bbd8adda97da8a31ebf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YjYyMjI5ZmM3YjRlNWVmMDU3ODNiMzE0NzI0YWFkZmNhZTJlYWNhYTNkZTI4YTNiYTI3ZDNkNjBlMDdiMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhOTdmNGFlMWQ4M2RiMWYzNDU4NDNkZjhkYjE4ODczOGNkNGRmYzUzOTQ3M2NkZmVmMWYyYTJkNTk5MDUwZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyZjY1ZDRhZDRmMGZjMjQ2ZmEyZGZmMTNhZWZkNTA5ZDBlNWIzMTQ5OGNkM2Y4ZTNiNWQ2NTFkNTBhMGYxYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNDQ4NjE3MGJlODIxZjE1MTU4YzRmYjc4MDI5YWY2MTFhYWJjNjY1ZjZiZjFiZjg4YjhhMjBjZjY0YjQ4ZWYifQ"
+          "resource": "repo://src/daemon/mod.rs#L434-L481",
+          "version": "repo-lines-v1:sha256:fc9adf821768bf35ad292d30eb62b8d90ad63d8ea753b595a989b46f0cfe0a15:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YzdiOTFiOGJmODkwOGYwMWYyZmZmMDliYmQ3NDRlYmY4ZjIzNGM4YTk2YzdmMzQ2MjEwMTM2NjAyYzYzMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ODEwMzY4YjEwNDQ4YTc2MjBlNGZlNmNiZGRkMTA5NDg0NGMwMGI1ZDU4ODcyNWZlYzM3MjkyMmM5NDc4MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZDk1MzJlMGYyMGU3M2UxYmUzZjVmMjU4OTRjYmFmNTBlNWM0YjJmZDMwYTU0YTY4MTNmZDJmNTkyNTUyODcifQ"
         }
       ]
     },
     {
       "id": "claim_7586b2c9cbb24b11a9fb835c41432d3d",
-      "statement": "Daemon shutdown (Running::stop) requests shutdown, runs Supervisor::shutdown to stop the model and then the sidecar, joins the watchdog, performance collector and connection tasks, flushes the model history, removes the socket file, and turns child-stop failures into a non-zero result.",
+      "statement": "Daemon shutdown (Running::stop) requests shutdown, runs Supervisor::shutdown to stop the model and then the sidecar, joins the watchdog, performance collector, energy sampler, resume thread and connection tasks, flushes the energy ledger and the model history, removes the socket file, and turns child-stop failures into a non-zero result.",
       "evidence": [
         {
-          "resource": "repo://src/daemon/mod.rs#L281-L390",
-          "version": "repo-lines-v1:sha256:72c6867bd56e366553ad0d7317bbf154d0e971843861578a3052aba47c1cd5a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MmZjYWVjMWJhMGIxMGUyNTE4ZmEzNjUzZDNmOTBiYzRlZTMxZDM5ODEyNDRmNDc0ZmEyMGEzM2YwNzc0ZmI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMGNkNzVhNWNhMzAwYmM1ZDUzM2ExNWE0ZGM2MzVmZTIxMWEwZmZjNTIzNzNmOGNmZDU1MTIzNmJiOTcyMTI3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/daemon/mod.rs#L483-L571",
+          "version": "repo-lines-v1:sha256:d3e0f2d2cdd047e8ce834400bfee1430ecba1ddfa307283c9741fee25521d318:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MzM5NzU0MDQyMDcwZDQ1OWMxZTIyYzMwOWUxYjI2MDk4ZDBkOGI5Y2QwNWFhYTNhNDhiYTg3OGI3ZmU3OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNWRhZjk4ZjRmYWVlMTMyODlhOGJlZjI2ZGFiOTEzZDQ0NmUzMWNjY2M2NWNmNmRkZGVhZDkyNjg5MWNkNmMifQ"
         }
       ]
     },
@@ -111,7 +127,7 @@
       "statement": "The recovery policy for an unexpected backend exit defaults to StayStopped; the Fallback policy is opt-in.",
       "evidence": [
         {
-          "resource": "repo://src/config/mod.rs#L48-L59",
+          "resource": "repo://src/config/mod.rs#L62-L73",
           "version": "repo-lines-v1:sha256:5da8bb6dad139bd71a9f3fc807c621934aacf95e8be13ea28935c3debe6d7685:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxZGI0NjQ2MGM3MjFhZTA1ZGU1NmM1ZjQ3ODIzNjNkYTkyOGMxMzk2Y2EzZDM3ZDhmOTM4MTBiN2VkODBiMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZDc2N2M3ZGFjY2U4MDRkNGE0MTI3MzdlOWFjMzNlYjFhOGFkOWQzYjI1YjkyYTM5ZmM0YzE2Njc2MzAwNDUifQ"
         }
       ]
@@ -121,12 +137,12 @@
       "statement": "Clients reach models through a public gateway port bound by the daemon while the backend listens on a private loopback port, so a model switch does not change the client's address; control is a separate Unix-socket HTTP API.",
       "evidence": [
         {
-          "resource": "repo://docs/architecture.md#L348-L349",
-          "version": "repo-lines-v1:sha256:2b9f5d63a2c4b1aa4a7fd5dc30249b072c80fe6b979c3e9d84c4fb44a78180c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAxMTI3MDkyNzViZDE5OWRlYzI4YjViMTk2ZGMwODExZDlhMjY3ZWIzNThiYjgwMmMyNjc3OWU4MGIzMThlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViZDIzNDQ1MjQ2YTZkOTM4Y2JhMmQzOWYxNjYyNGZiYjc1ZmE5ZTJmOGMyNGVlMzJiMDBlMjNlZDAyMTZiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTY0MTM4ZTViZDUyZTVjOTdhMDMzNzE5NmI3MWI3Y2VlNmE0NzYyODE2MGE1OTM2ZTNiY2UwNzAwZmRiODgxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYyNThhOTRjNGVhMjUyMjQ4MjIwNzAyMzRjMGM2YmQxNTBhYmY1YTQwMzM1MGUzZDQyYzI2YTZjMWQ4MWI5YyJ9"
+          "resource": "repo://docs/architecture.md#L12-L17",
+          "version": "repo-lines-v1:sha256:e1e61247b32a11549c5b6a9ff107109841d81d2b9fdd7ec621eeb5ab085c1fdb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg5YWFkNTg0MzJmM2RjZjY2NGRkMjIxNmRiZThmNDVlZjExZjhmOWY3MjhiOThjNDljYjY3NzdiMjM0N2VlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjIxYWNjZDliNDk3ZjQ1NDUzODY0ODU2NDNkMzdhZTE4YWRhYTE4MDdmZTVmMWI0M2FkMjNjMzA3NzBlODY0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBmMzg3NmM0NmE5NDYxZDNhOWUzZTVlZmJhY2JhYjQ0YmU4ODU2ZWI0Zjc3MDljMzk2MGYyNmY2ZDAwMjU2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWZjY2ExNTllZDBhNzE4ODkwYTM3YWY3ZGRmMDI4NTE1OTEwYzhlNDBlYzcwOWExMGI4NGM2MDdlMjI3ZGRjYiJ9"
         },
         {
-          "resource": "repo://src/daemon/mod.rs#L177-L224",
-          "version": "repo-lines-v1:sha256:2b2f3fed7398be097ffb497a4b9a3769519a8cdd3e19cf18e004087f187ca4b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MDQ4NGRiZGMxMmQ4YTBkYTRjMmExYjEwZTgyOTVmY2FjOGQ1ZDVkMTg1YTg2ZTJjYzBiYTY0N2EyYWQxMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyODZmOGUzZjE1ODI4ZjkwNzRmMTNmOWNhOTFjYzAyYzBhMjcwZGRhYWU0NDMxYTYzZGVhZWZiOTk4OTg1MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NGZjYTU2MDIyZTg3MjJiNjk3NjM5MWY4ZjY5ZjdkMDQzNzE1YTkzNmZkMjA0YzMwMzFmYmI3YjcxNDI3NWMifQ"
+          "resource": "repo://src/daemon/mod.rs#L257-L312",
+          "version": "repo-lines-v1:sha256:4f7d1bf08c773c9d5c66bbf5810ad72004ee37950d4955974aa8aa998948a630:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjM2U4OTVlMTIxYWFkN2U2YTQ2NWQxNTY1MDZkZDEzMTU5OTNhNzk2ZTczYzE4Njc2MzAzNjRjZDgyM2RiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMmYyOWJiN2VjNDU2ODBlMTEzYjQwYjZlNzAxMWY5Mjg0NWYxNTlhMjJkYThlZmRiNTI2NTNmZjYwMjM2ZjIifQ"
         }
       ]
     },
@@ -135,18 +151,54 @@
       "statement": "At daemon start the gateway keys of [settings] are read under one short lifecycle-lock statement, the bearer token is prepared by daemon::gateway_token::prepare only after that guard is released (the keyring is never touched under the lock), and Supervisor::configure_gateway publishes the first routing view.",
       "evidence": [
         {
-          "resource": "repo://src/daemon/mod.rs#L177-L224",
-          "version": "repo-lines-v1:sha256:2b2f3fed7398be097ffb497a4b9a3769519a8cdd3e19cf18e004087f187ca4b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MDQ4NGRiZGMxMmQ4YTBkYTRjMmExYjEwZTgyOTVmY2FjOGQ1ZDVkMTg1YTg2ZTJjYzBiYTY0N2EyYWQxMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyODZmOGUzZjE1ODI4ZjkwNzRmMTNmOWNhOTFjYzAyYzBhMjcwZGRhYWU0NDMxYTYzZGVhZWZiOTk4OTg1MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NGZjYTU2MDIyZTg3MjJiNjk3NjM5MWY4ZjY5ZjdkMDQzNzE1YTkzNmZkMjA0YzMwMzFmYmI3YjcxNDI3NWMifQ"
+          "resource": "repo://src/daemon/mod.rs#L257-L312",
+          "version": "repo-lines-v1:sha256:4f7d1bf08c773c9d5c66bbf5810ad72004ee37950d4955974aa8aa998948a630:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjM2U4OTVlMTIxYWFkN2U2YTQ2NWQxNTY1MDZkZDEzMTU5OTNhNzk2ZTczYzE4Njc2MzAzNjRjZDgyM2RiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMmYyOWJiN2VjNDU2ODBlMTEzYjQwYjZlNzAxMWY5Mjg0NWYxNTlhMjJkYThlZmRiNTI2NTNmZjYwMjM2ZjIifQ"
         },
         {
-          "resource": "repo://src/supervisor/hibernation.rs#L744-L766",
+          "resource": "repo://src/supervisor/hibernation.rs#L794-L816",
           "version": "repo-lines-v1:sha256:94f1f58cbc8132e562f9b8cc18f49f15609b4d7de26fd56ca40b73ba8b9cbabe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZmU1M2ZlMzYyOTE1OWQ2OTdmNDlhYTU3NzQxNTUwYWQ3YWIzYmZhNTYxOWM3YjNjMzVkOGRhNGU4NjE3NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNmYxZDM1OTVjOTJiMjkyNDZjYzJjOTc1MjljN2Q1MmNiNmI5NDljOTdhMTFmNzA1YjAwYWZmYzRiYjJmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMjg1NTk1YjJlNDNhNDU1YTJkODc4ZDExMDJiY2U1ZTJjNzljMmRkMGJhZmUyNWJhYTE0ZTYyMzBjZTI4ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_551cce27f2f04057ba419a54158a654b",
+      "statement": "On Linux with a systemd user manager, the daemon a tray app or the desktop shell starts is moved into a transient systemd user scope of its own right after it is spawned, so that an out-of-memory kill of the session's control group does not take the gateway down with the desktop.",
+      "evidence": [
+        {
+          "resource": "repo://src/daemon_launch.rs#L12-L18",
+          "version": "repo-lines-v1:sha256:7bca779ec98a2792853cf3d12ffa42780c997d0503b3af14d9b9f832b02abf90:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ExZDkwYjRkYWMyNGZkOWYyZTIwMGE0NGFlZjllMjA3MWRlNzIyYjQ0ZTNmMDYzZWZjNTk5NjNhMDE1MTFkNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc4YzZmZjQyYTY5NjM2ZTEwYjc0YTQ5Mjc4OGFmM2JhYWMyODM5MjM3ZGZmZjdhZDczMWE3M2JjNDU5NjFkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk1MmVkYjA5ZjI2ODcyYTU2ZGI1MGM1ODQwOGEwNmExNjMxYjcxODg5ZGI1M2EzZjRkOTNmZWZmMTc5Y2E5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjQ5MjQxODMyNWIyY2ViZmI2ODRiYjI4ODQ3Y2MzM2VhNThjMWVhNGI4NjE4NWIzN2VhYmVmZTlhOTlkMDJlZSJ9"
+        },
+        {
+          "resource": "repo://src/daemon_launch.rs#L86-L112",
+          "version": "repo-lines-v1:sha256:006baaa6f1093b8290d4d6870e0456c14f88edb114b76908d82e01105f8c6424:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNDlkNDYwN2JmOTU0NzFhMjI0Njc5ZWZjN2IyMzdiZjliYjE5N2Y4MThiMjcxYjU0ZTZjMzRiODI3ZmRhZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzM2MzZjhkOTIzZjk2MjU1MDAxNWM0NDkyN2QyMTcxODJiYTVhMmUzMjkzZDI0MDZkNTY2MDFhNTYyNDljMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3ZjZmNTRmZWQ4ZDdkOTBkYzkzNjg3ODQwMzdmMzk0ZmJhNjNkNjc2ZTM2ZTBkOWE3NWExYmM4ZDEzMGFlODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_64dba64304bc4d06ba8685b608e6478f",
+      "statement": "The daemon's default control socket is per user: on Unix the per-user runtime path, on Windows a SID-derived path; the older shared default /tmp/inference-brain/control.sock, set through INFERENCE_BRAIN_SOCKET or app.toml, is read as the per-user default and one notice is logged.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L203-L217",
+          "version": "repo-lines-v1:sha256:058a5103df881b766d2ee11eab9d5eb3e2f75dd56d39b777496ae1c54b60560b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMWY0Zjc2MWZhZWE4Yzk0MzMwYzFlZDhkOTQyNDA5N2I5MGQ5N2VhNjIzMTZlZDA5MjNiMmJlNTNkMjE4N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZDQ5ZDMzZGU5ZTA2OWNmMjBkMmE2NDhiYWRlY2I3NDExZWRjOGY4YjQ2ZGE3YjU4NGI0N2M0MjVlOWMxMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYjUyNjJjMmJiNmM2NTY3NDM3YWE1N2UwNDhkNzdiOTIwY2M0ZjU0NmJiOGQxOTY0ZDdiNzc2YjJiYjgwY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4YWY1NTAxMTRjOTIwMTIxYzllNmE1ZGRmNmM1ZWIzNjUyMmVjZGQzNzk0NzdlNmU5OTM0MzNjMDZhNGViMGUifQ"
+        },
+        {
+          "resource": "repo://src/platform/paths.rs#L243-L263",
+          "version": "repo-lines-v1:sha256:dff7fcc9cec6c7a463b1a4650d8f2619be22baf11ecca5d16e1bde3e87b3bbae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOGIyODYyYzhhYjE1ZmMxNWE3OGE4MGNmYmU1NWI0OWUxZGRjZTVmYjRiODA2MjZmOGY4NTNhNzE1NmRkZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZTRmNzNjNTZlOTZjMzUyNmM3YWM2ODYwYzYzYjZlNjNkMzU2YmJkYjQyYmVkZjcwMmU2OGFlZGRiODJhNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMWY4ZmViY2U2N2JjZDczOWZiNDIxY2IwMjdlM2Y4MTVhY2Q5Mzc1ZDU0OWNmNDkwM2RhMzJiMWM0MGU0MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZWEzNzFmZWE0YjlmYzE0NTBjOTgyY2JjOGQ3Nzg0YzZiNDBjMDc2MTg2MmE2MjYzYTY3NzFiYzhmMjdmYzIifQ"
+        },
+        {
+          "resource": "repo://src/platform/paths.rs#L9-L10",
+          "version": "repo-lines-v1:sha256:0e10fd9cad58496d45ffcb7af298c26241ed1306f2145da092dd50006e7ab069:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNmYjczZWZhMDhjMmUxMTk5MzNkMDY1YTkyYzhlMzc2M2JjMzllMGE5OThlZTZjMWI1ZWEwN2NlMmU2YWVkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNiNDNhOWFkODMzNjc1NzZiNjc1MjdlNjQ0ZTE5ZGI4MzQ3MGI0OTYxNDJkMGEwMTgyNTVkNjY4YjY0YWVhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2RiNjE3N2U0YTNiNzZhMzQwMzkwYWU3NDZmNjVjOTUzZjQ1MjlhMTkwODZjMmZiMDA4NjM3Y2Y2ZTgxMzdjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI1ZTg4OWY5ZjcyN2YxNzIzNzNhYTA1OWU2ZDI1OTRjNWIyMmQzYzk2YzM1Mzg3ZTg0NGRmNjdhZjcyMGZjMyJ9"
+        },
+        {
+          "resource": "repo://src/platform/paths/legacy_socket.rs#L57-L69",
+          "version": "repo-lines-v1:sha256:e4c3f0ef1dcbb5a80aa141eb91e7b5075a54cbc17fbafce7238b10b25e88efb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MDBjNDQ3NjMxMzgzODBhYTFlZDYzNjA3NzNkMDA5YzhkZmNlMzNmMTU2NzBiYzQ2ZDA0OTVjYTU5ZjI4OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OWUzZjhjYjc3MjkxZTFkNjAxOTE5NGYwY2IwOWQ1ZmQzNGVmZjY1N2JlYWQyOWViMTI5ZmYyZTRjZjRhY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.1",
-    "at": "2026-10-29T10:53:08.940Z"
+    "at": "2026-12-06T17:06:24.581Z"
   }
 }

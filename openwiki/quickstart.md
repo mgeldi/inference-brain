@@ -20,21 +20,22 @@ sources:
     resource: repo://src/lib.rs
   - id: openwiki-source-a65d1613b18c54ac88d1c01d
     resource: repo://tests/test_docs_drift.py
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Quickstart and task routing
 
 **Inference Brain** (`inference-brain`, one Rust crate with library
 `inference_brain`) is a local multi-backend inference manager. It supervises **one
-model server at a time on one GPU** for llama.cpp, vLLM, NInfer, FreeToken, Strata
-and PolyStrata. A daemon (`ib daemon`) owns the server process, a Unix-socket HTTP
+model server at a time on one GPU** for llama.cpp, Strata, Edge0, vLLM, FreeToken,
+PolyStrata, NInfer and Basalt. A daemon (`ib daemon`) owns the server process, a Unix-socket HTTP
 control API carries commands and reads, and a token-guarded gateway keeps one
-inference address across model switches, routing each request by the model it names. The tray app, the egui desktop window, the terminal
-UI and the `ib` command line are front ends over that API. The repository ships no
+inference address across model switches, routing each request by the model it names. The tray app, the desktop window, the terminal
+UI and the `ib` command line are front ends over the daemon: the desktop app speaks
+to the library's `desktop` module, the others talk to the control socket. The repository ships no
 model weights or inference runtime. Treat source code and tests as authoritative;
 these pages are a map, and each states what holds at HEAD with file references.
 
@@ -42,7 +43,7 @@ these pages are a map, and each states what holds at HEAD with file references.
 
 ```bash
 git config core.hooksPath .githooks                  # once per clone
-scripts/check.sh                                     # the full local gate (there is no hosted CI)
+scripts/check.sh                                     # the full local gate (one hosted workflow only builds Windows packages)
 cargo test --locked <name>                           # one test, or all whose path contains <name>
 cargo test --locked --no-default-features            # headless build: no GUI, tray, D-Bus guard
 cargo run --locked --bin ib -- doctor --inventory    # the CLI from source; reads ./inference-brain.models.toml

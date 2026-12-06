@@ -6,6 +6,10 @@ tags: [gateway, admission, inference, limits, hyper, hibernation]
 sources:
   - id: openwiki-source-006be1a9545446fc62000c7b
     resource: repo://src/inference_gateway.rs
+  - id: openwiki-source-5ea960a1339199dac811d8f2
+    resource: repo://src/inference_gateway/auth.rs
+  - id: openwiki-source-a7649200fa77a7e90f8dd8a7
+    resource: repo://src/inference_gateway/bind.rs
   - id: openwiki-source-cb05b9cdda9b8df4b1caa40f
     resource: repo://src/inference_gateway/body.rs
   - id: openwiki-source-3fa3d5abb58859d8f8bac4d1
@@ -16,8 +20,8 @@ sources:
     resource: repo://src/inference_gateway/forward.rs
   - id: openwiki-source-7e865391201c1d09c57d48ed
     resource: repo://src/inference_gateway/limits.rs
-  - id: openwiki-source-0bdb3ca0e23ffc6c7ef9d279
-    resource: repo://src/inference_gateway/relay.rs
+  - id: openwiki-source-1df26b050fbef35943200bc1
+    resource: repo://src/inference_gateway/listen.rs
   - id: openwiki-source-acdf39f071e65d9874416045
     resource: repo://src/inference_gateway/reply.rs
   - id: openwiki-source-fd6760d5923716e99b4ab85c
@@ -26,10 +30,10 @@ sources:
     resource: repo://src/inference_gateway/routing.rs
   - id: openwiki-source-2f8c841f85ceaaf0ebf02cef
     resource: repo://src/inference_gateway/switching.rs
-generated: { by: "claude-code", at: "2026-10-29T10:53:08.940Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:53:08.940Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Inference gateway: request path, admission and limits
@@ -119,15 +123,16 @@ host and port the row said (see the [launch pipeline](../launch/launch-pipeline.
    for `model`, `stream` and `id_slot`; the name is resolved; the `model` of the
    forwarded body is spliced to the id the backend serves. The result is forward,
    switch, refused (404, 409 `mode_not_applied`, 400) or unrouted.
-8. **Switch** (`switching::switch_to`) when the name is a routable model or mode
-   this port does not answer for: fence, drain, one host call per round, then the
+8. **Switch** (`switch_landing::switch`, on the attempt of `switching`) when the
+   name is a routable model or mode this port does not answer for: fence, drain,
+   one host call per round, then the
    request continues on the new launch ([switching](switching-and-slots.md)).
 9. **Admit.** `is_inference` marks every `POST` as inference except discovery and
    utility paths (`/tokenize`, `/detokenize`, `/apply-template`, `/props`,
    `/settings`, `/load`, `/unload`), so unknown POST dialects are conservatively
-   admitted and discovery does not wake an idle model. `routing::admit` returns a
-   `RequestPermit` carrying the lifecycle epoch, which must equal the epoch the
-   routing read.
+   admitted and discovery does not wake an idle model. `counters::admit_metered`
+   admits the request under the lifecycle epoch the routing read and returns a
+   metered `RequestPermit`.
 10. **Wait for the gate's turn** (`take_turn`, `wait_for_turn`). The loop polls
     every 20 ms for up to 1,800 s: it claims a wake if the model sleeps
     (`wake_hibernated` through the host on a blocking thread), asks the host to
@@ -209,23 +214,28 @@ and the token-less 503) carry `Connection: close`, and the 401 carries
 a model not served, a switch the host rejected and `mode_not_applied`; 404
 `model_not_found`; 401 and 403 for the head; 503 for admission, capacity, the
 switch words (`model_switching`, `switch_dwell`, `switch_backoff`,
-`switch_rate_limited`), a refused credential, a missing token and `slots_full`;
-408 upload timeout; 413 oversize; 400 for unreadable or malformed bodies, a
-repeated `model` key and a bad conversation header; 499 for a vanished client (log
-only, never on the wire); 504 queue timeout; 502 for backend failures and
-`identity_mismatch`; 500 for a host worker failure. The full table is in
+`switch_rate_limited`, `switch_failed`, `switch_fell_back`), a refused credential,
+a missing token, `slots_full` and a slot mutation while nothing is loaded; a
+switch refusal answers the status its own reason names; 408 upload timeout; 413
+oversize; 400 for unreadable or malformed bodies, a repeated `model` key, a bad
+conversation header, an invalid target, invalid messages and a vision projector
+the port has none of; 499 for a vanished client (log only, never on the wire); 504
+queue timeout; 502 for backend failures, a dispatch cancelled before it was sent
+and `identity_mismatch`; 500 for a host worker failure. The full table is in
 `docs/control-api.md`.
 
 ## Locking
 
 The host's lifecycle lock is outermost and is held inside every `GatewayHost`
 call (`refresh_readiness` uses `try_lock`). The gateway's own `listeners`,
-`connections`, `events`, `notices`, `peers`, `slots` ledger, `routing` cache and
-the `switches`, `switch_backoffs`, `switch_fences`, `switch_starts` and
-`switch_limit` leaves are leaves: each is taken for one statement, none is held
-while another is taken, and none across an `.await`, DNS, disk, network, a bind,
-the switch or the wait for a slot. The head policy `Auth` is an `Arc`, read and
-never locked. The body budget is an atomic counter. The routed switch's fence is the
+`connections`, `events`, `notices`, `peers`, `slots` ledger, `counters`,
+`role_usage` day figures, `routing` cache and the `switches`, `switch_backoffs`,
+`switch_fences`, `switch_starts` and `switch_limit` leaves are leaves: each is
+taken for one statement, none is held while another is taken, and none across an
+`.await`, DNS, disk, network, a bind, the switch or the wait for a slot. The head
+policy `Auth` is an `Arc` whose token sits behind an `RwLock` taken for one
+statement and swapped by `POST /gateway/token`. The body budget counts in an
+atomic and keeps its per-address map under a leaf lock. The routed switch's fence is the
 hibernation `State`, a leaf the gateway takes on the async side without the
 Supervisor lock. See [hibernation and caches](../caches/hibernation-and-caches.md)
 for the admission phases and the fence module, and the

@@ -6,6 +6,8 @@ tags: [contributing, recipes, backends, routes, style-rules, docs-drift]
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-f9a97df6afb4dd8c285f0b2c
+    resource: repo://docs/configuration.md
   - id: openwiki-source-7d0240bec24cca2745876e4e
     resource: repo://docs/development/style.md
   - id: openwiki-source-5c66c7317c0f1a35d79ee9b8
@@ -20,6 +22,8 @@ sources:
     resource: repo://src/config/mod.rs
   - id: openwiki-source-4ca5fd72b05540b817935a11
     resource: repo://src/control_plane/mod.rs
+  - id: openwiki-source-fcf4836f23cd5f86ff742598
+    resource: repo://src/control_plane/snapshot.rs
   - id: openwiki-source-682afe217703be0869922597
     resource: repo://src/control_protocol/mod.rs
   - id: openwiki-source-9c399dd5be3b89912b504543
@@ -32,10 +36,10 @@ sources:
     resource: repo://src/protocol/gateway.rs
   - id: openwiki-source-a65d1613b18c54ac88d1c01d
     resource: repo://tests/test_docs_drift.py
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Extension recipes and docs obligations
@@ -57,6 +61,9 @@ From `AGENTS.md`: update the docs in the same change as the behavior.
 | A catalog or overlay field | `docs/configuration.md` |
 | A command or option | `HELP_TEXT` in `src/cli/help.rs`, the usage text in `start-inference-brain.sh`, and the command tables in `docs/operation.md` |
 | A module or a process boundary | `docs/architecture.md` |
+| The Windows build workflow, its Tauri overlay or the NSIS hook | `docs/development.md#hosted-windows-build` and the Windows install section of `README.md` |
+| A screen, a flow, a label a person reads, or the installer and uninstaller | the matching page of the user manual in both `docs/user/en/` and `docs/user/de/`, with the labels quoted from the catalogs |
+| What a client of the public port meets (a route, a field, an error `code`, a limit) | `docs/integrations/for-agents.md` beside `docs/control-api.md`, and `llms.txt` when a page is added or renamed |
 
 `tests/test_docs_drift.py` enforces six text scans: every `INFERENCE_BRAIN_*`
 name the code reads is named under `docs/` (names only tests read go into
@@ -78,19 +85,23 @@ A backend touches four places today.
    catalog's `FromStr` and the product's backend list read `ALL`). Add artifact
    arguments in `artifacts.rs` if the backend validates any.
 2. **Capabilities and `EngineSpec`** (`src/backend_kind/capabilities.rs`,
-   `engine.rs`): add a `<KIND>_CAPABILITIES` constant (shutdown, slots, prompt
-   cache, parallel slots with their flags, limits, default and `disables`, slot
-   context policy, artifact policy, telemetry strategy, process group, weights in
-   VRAM, layer offload) and a `<KIND>_SPEC` static (family and variant, label,
-   `ReadinessSpec`, artifact arguments, listen flags, launch hooks, optional
-   `features`, `knobs`, `reserved`, `rules`, `telemetry_schemas`,
-   `qualified_versions`). Give `BackendKind::spec()` its arm; `capabilities()`
-   reads `spec().caps`. A difference between backends is a field here, never an
-   `if` at a call site (style rule 12).
+   `engine.rs`, or a module of its own as `edge0.rs` and `basalt.rs` are): add a
+   `<KIND>_CAPABILITIES` constant (shutdown, slots, prompt cache, parallel slots
+   with their flags, limits, default and `disables`, slot context policy, artifact
+   policy, telemetry strategy, process group, weights in VRAM, layer offload, the
+   placement rule `fit`, the memory `profile`, `vision`, `kernel_jit`, `inspect`
+   and `sample_thinking`) and a `<KIND>_SPEC` static (family and variant, label,
+   project URL, `ReadinessSpec`, artifact arguments, listen flags, launch hooks,
+   optional `features`, `knobs`, `reserved`, `rules`, `telemetry_schemas`,
+   `qualified_versions`, file rules, KV types and how the parser reads long
+   options). Give `BackendKind::spec()` its arm; `capabilities()` reads
+   `spec().caps`. A difference between backends is a field here, never an `if` at
+   a call site (style rule 12).
 3. **Adapter** (`src/backends/<name>.rs`, `backends/mod.rs`, `backends/adapter.rs`):
    write `build_command` using the shared steps in `backends/common.rs`, keep
    arguments in the order the real server expects, implement `EngineAdapter` with
-   `render(&RenderInput)`, and add the kind's arm to `adapter(kind)`. An adapter
+   `render(&RenderInput)`, `program()` (where the server program is and how it
+   names its version) and the kind's arm in `adapter(kind)`. An adapter
    reads typed knobs through `RenderInput::typed_knobs`, which refuses by name a
    typed knob the engine has no option for, and puts them before the row's raw
    arguments. If it leaves part of a source out and says so, implement
@@ -98,8 +109,11 @@ A backend touches four places today.
    request log), implement `prepare_telemetry`. Pin arguments and refusals in
    `src/backends/tests.rs`.
 4. **Product recipes** (`src/product/recipes.rs`): add the kind to the
-   artifact-description match; `support_matrix` lists `BackendKind::ALL`, so the
-   desktop product lists it.
+   `find_on` match for Linux and Windows x86_64 (a pinned archive, a Python
+   environment from its hash lock, or a pinned source built on the PC), to
+   `tested_version`, and to the plain-English sentence `notes` gives the support
+   matrix; `support_matrix` lists `BackendKind::ALL`, so the desktop product
+   lists it.
 
 Then add a starter or `examples/` catalog row with `backend_kind`, the support
 statement in `docs/backend-installers.md`, and, if the backend reports its own
@@ -206,7 +220,7 @@ most often:
   data (rule 12); library-first, binaries thin, internals `pub(crate)` (rule 13);
   newtypes `Pid`, `Port`, `Generation`, `Mib` and checked arithmetic (rule 14);
   tests use `testkit` (rule 15); every module starts with a `//!` header
-  (rule 17).
+  (rule 17); the gate is local (rule 16).
 
 **File size.** Several files are already past a reviewable size
 (`src/performance/mod.rs` over 5,000 lines; `src/context_probe.rs` over 3,000;

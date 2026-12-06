@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-29T10:55:49.140Z",
+  "updatedAt": "2026-12-06T18:14:27.049Z",
   "command": "update",
-  "gitHead": "8a15e23ef3a843d3fdc33cb3a8f7531a3b986663",
-  "model": "host-agent/claude",
+  "gitHead": "1c2d29b80642e90942f171b33fdccea63e915d34",
+  "model": "host-agent/dsh",
   "status": "complete",
   "language": "en"
 }

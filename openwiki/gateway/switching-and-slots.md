@@ -3,10 +3,9 @@ type: subsystem
 title: "Gateway model switch and slot ledger"
 description: How a request naming another routable model (or another mode of the loaded one) switches the endpoint with a fence, a drain and one host call per round under a deadline, dwell, backoff and a per-minute rate limit, and how the slot ledger admits parallel streams per slot and pins id_slot on llama.cpp-style launches.
 tags: [gateway, switch, fence, drain, rate-limit, slots, id-slot, admission]
-verified:
-  - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
 sources:
+  - id: openwiki-source-1d56747fa12f2635d5bc2fb0
+    resource: repo://src/config/gateway.rs
   - id: openwiki-source-ec936990c4b0348483afdd8c
     resource: repo://src/config/mod.rs
   - id: openwiki-source-d454449ed9eea93dd24be851
@@ -15,6 +14,8 @@ sources:
     resource: repo://src/inference_gateway/limits.rs
   - id: openwiki-source-50517dd5e6baafce74274f1f
     resource: repo://src/inference_gateway/pinning.rs
+  - id: openwiki-source-879d3eaf2d32842c38b3b1db
+    resource: repo://src/inference_gateway/routing/decide.rs
   - id: openwiki-source-4c86de5c06b4ff971837dbf8
     resource: repo://src/inference_gateway/slots.rs
   - id: openwiki-source-d0192ac06598570f9b73e5b1
@@ -26,6 +27,9 @@ sources:
   - id: openwiki-source-aac647f79370d45b5574f183
     resource: repo://src/supervisor/gateway_host.rs
 generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+verified:
+  - by: openwiki/0.6.1
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Gateway model switch and slot ledger

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:859cb9cb57d691d99bf8a37104ed0e0e540a421fe479e4f7e0290de4de224292",
+  "pageVersion": "sha256:b92c07fe3af146208839a72dfbcd1d76ac4bd93e2714c476e1c425b877c3794a",
   "claims": [
     {
       "id": "claim_d1aff05eddc443d794876b41a6f156d9",
@@ -11,8 +11,8 @@
           "version": "repo-lines-v1:sha256:d9599b7d4e20f4a2197723b284f8c7528d2dd1ec2254d8136f58c6a3fb5ce930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYjQ1Njc3NTI1ZDhmODAwMTQyNmJiYmM3YzI2MTc2YzVjN2U4MTdiMzg1YjViODkzNzFjZmQxOTNmNzFlZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMDUxZTYzMWY2ZDQyOWNkNGM5YjdiMTlmZjQ0NmM3ODI3YTg2MTcyY2M3MDJjMjk5ZGYwNDdjZjA3ZWJiZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNjQxOGQxYTU3MWVkZWQxOGFhZTlkMmZkOWRmZWVkMzhiYzg5MmU2MzYzZDhlZTgwZjk0OGY0OTIzYzBjMmYifQ"
         },
         {
-          "resource": "repo://tests/test_architecture.py#L34-L70",
-          "version": "repo-lines-v1:sha256:39a1a77eeee3848ee190dfa33069bd91ce84c31d038c89fc33b82d0f201dce4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMjQ4NTVhODQ1MWRhZjRkZTJlN2NjZTM4NzRkYTRmYzM2ZWIyZjdhZjYwYjQ0NjhiNGMxM2M5NzQyZjQ4YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOWJkZTk0YWIwMzc0OWUzYzY3ZGQ4ZWE0ZmE4ZjVhYjM5MjM1MmFiNzA0ZDAwOWExOTUyYzlkMDI0ZDRlNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjOGU1NjA4ZTIzM2EyYTA0MDFiZGY2MDgwY2FjMjkzYjUzYjk3OTk0N2M0ZThhZWY2ZGQ0ODRhNThhMjY3NjQifQ"
+          "resource": "repo://tests/test_architecture.py#L34-L72",
+          "version": "repo-lines-v1:sha256:aa4183c1505193435e5f93910a5f40ca192aa698402ffdeb6a6c4d41e4753c09:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMjQ4NTVhODQ1MWRhZjRkZTJlN2NjZTM4NzRkYTRmYzM2ZWIyZjdhZjYwYjQ0NjhiNGMxM2M5NzQyZjQ4YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOWJkZTk0YWIwMzc0OWUzYzY3ZGQ4ZWE0ZmE4ZjVhYjM5MjM1MmFiNzA0ZDAwOWExOTUyYzlkMDI0ZDRlNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI2YTNiNTk4YzBiNmVkNGNhYTE3YWZjODM0OWJhYzAzZTk2MDNjOWE5ZGUxYjJmNGU3ODYzMmEyZmFiYzcifQ"
         }
       ]
     },
@@ -31,40 +31,40 @@
       "statement": "The BASELINE of tolerated layering violations is empty and test_baseline_is_empty keeps it empty, so any cycle, upward edge or crate-root reach-up fails the gate.",
       "evidence": [
         {
-          "resource": "repo://tests/test_architecture.py#L466-L467",
+          "resource": "repo://tests/test_architecture.py#L469-L470",
           "version": "repo-lines-v1:sha256:529056e7736553784b5be338859ecf63d061b0c7bc119f9861d6b4c8a2c2a751:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmJhYzkxOWU3N2IzM2RiOWZlYWMwNzY5ZjhiYzllZWM4ZWIyMTVmZTY4MzAyMjc2YTk4N2Y0NDM1MTk1MmMxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU0NTU3YTcxMDgwNGM0Y2Y4YTAyMWI1MmE2ZjlhNTE5Y2ZkNjc5ZjM5Y2MzN2MyYzM0ZjFjMDFjOWE2MDhmYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWM1OTI1NzNiMGI3Y2M3MTdkYTMxYjU4MmU0ZDY3NzFhNjgwYjBkZDZkMTk3N2E1ZTdjODFkZWI0ZmYwNDczNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTkzOWNiODIzOTQ3YjYzYjY4MzRmYzdlMWVjN2NkOWY5ODlhZjJhZTMwZTc2Yjc0Njg5NWZmOGRjMDM1YmZjMCJ9"
         },
         {
-          "resource": "repo://tests/test_architecture.py#L73-L73",
+          "resource": "repo://tests/test_architecture.py#L76-L76",
           "version": "repo-lines-v1:sha256:f6ecf8e308be0f85ee61871acb50439ab6868f858834278af67234289a09be64:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZlY2Y4ZTMwOGJlMGY4NWVlNjE4NzFhY2I1MDQzOWFiNjg2OGY4NTg4MzQyNzhhZjY3MjM0Mjg5YTA5YmU2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZlY2Y4ZTMwOGJlMGY4NWVlNjE4NzFhY2I1MDQzOWFiNjg2OGY4NTg4MzQyNzhhZjY3MjM0Mjg5YTA5YmU2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUyYjZhM2I1OThjMGI2ZWQ0Y2FhMTdhZmM4MzQ5YmFjMDNlOTYwM2M5YTlkZTFiMmY0ZTc4NjMyYTJmYWJjNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTlkNjkxZmM1YTcxNGQzZjBlNTIzMWUwMzc1M2RmNjI3NTM1NGM2ZWQ5MDI5NzM2YTdmMDhjMjhmZGJiNTViMiJ9"
         }
       ]
     },
     {
       "id": "claim_0f30db7d283148389ff458aa40b93ba2",
-      "statement": "In the layer table, readiness and inference_gateway are L3, supervisor alone is L4, context_probe is L5, control_plane is L6, control_protocol is L7, daemon is L8, and app, tui, product and cli are L9; gui, bin, testkit and tests directories are outside the graph.",
+      "statement": "In the layer table, readiness and inference_gateway are L3, supervisor alone is L4, context_probe is L5, control_plane is L6, control_protocol is L7, daemon is L8, and app, tui, product, cli and desktop are L9; main.rs, lib.rs, test_ports.rs and the tests, testkit and bin directories are outside the graph.",
       "evidence": [
         {
-          "resource": "repo://tests/test_architecture.py#L34-L70",
-          "version": "repo-lines-v1:sha256:39a1a77eeee3848ee190dfa33069bd91ce84c31d038c89fc33b82d0f201dce4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMjQ4NTVhODQ1MWRhZjRkZTJlN2NjZTM4NzRkYTRmYzM2ZWIyZjdhZjYwYjQ0NjhiNGMxM2M5NzQyZjQ4YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOWJkZTk0YWIwMzc0OWUzYzY3ZGQ4ZWE0ZmE4ZjVhYjM5MjM1MmFiNzA0ZDAwOWExOTUyYzlkMDI0ZDRlNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjOGU1NjA4ZTIzM2EyYTA0MDFiZGY2MDgwY2FjMjkzYjUzYjk3OTk0N2M0ZThhZWY2ZGQ0ODRhNThhMjY3NjQifQ"
+          "resource": "repo://tests/test_architecture.py#L58-L72",
+          "version": "repo-lines-v1:sha256:aaac85ae0cd483cd8c19633f3a12ed665d92dfacd59002f0ce946ed5d0ad8251:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzljOTI2N2VmYmVhM2IzOGM2ODU3OWNmZjE4NTU0OGU4MTJiZjQ0ZGZhM2M4ZTZjODA3YTAwMzMwYTkyYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZTE2MDI4ZGQzOGM5ZGQzZGQ1NzNiNmU4MWE0ZjMyYmUxZmNjOWJmYjNkNTBlNjE2ZjZmYzI2OThiMGM1MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI2YTNiNTk4YzBiNmVkNGNhYTE3YWZjODM0OWJhYzAzZTk2MDNjOWE5ZGUxYjJmNGU3ODYzMmEyZmFiYzcifQ"
         },
         {
-          "resource": "repo://tests/test_architecture.py#L76-L77",
-          "version": "repo-lines-v1:sha256:75a35e8fdc2d1beb7ca1815c8802f6a5213993c0590f07ca5df9c8d196dd96c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGU4YjYxZGNjNzJmZTVlYmY4MzQ0NDFmZDEzOGY1MjViMTdlNzJjOTMyZGVhYzBkYWMzNTE1NGEzOTQ2ZmQ5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFlMDcyMzJkMGJiYWQ2ODc0NWI1ZTNlMGE2NTYxMmQ5NWQwM2JjOWI2ZGY5OTFlN2VjZDNiY2RlMjBhMWE5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWE2OThjZGMwY2MxYzE0YjViNjUwNjM3ZjY2OThlMzlkZjM3MDhkZjUxNDFiNDEzZDQ1MzFmZWYyN2M2NDJjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFjMDdiODAyMDdmYWQzNDRhODcyNzBjN2EzNjAwODhmZjY3YTMxNDdiYTdkZWI5YmFhMTAyZjU1OTVjNzk3NCJ9"
+          "resource": "repo://tests/test_architecture.py#L78-L80",
+          "version": "repo-lines-v1:sha256:2806627feb3887fa05d074978ca07a5ddd0bcb352b9d57a2461f68c97513add4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZmYTdkNDE0ZDE0ZTU0Y2U1NTVmMGQ0ZDhhNTg4MzEyYjA3YzVjM2JjZjdlNjFkODhjOTdkYTlmOTk3ZWI1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMyOTg1NDkxY2VlMzdjOTIzOTY1OGM5MzUzMjQxMzg4ODZkODM3ZjBhZWExNTA2MDZmNDFjMGViZTlmZjk0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI0YWYwOWU3MjNlMjFiOTIxODgxZmQ5MmQ2ZmJlNjcyZjZkMDIyNjk0MDk2ZWUwYjE5Y2YxNzVmMTcwY2JlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFjMDdiODAyMDdmYWQzNDRhODcyNzBjN2EzNjAwODhmZjY3YTMxNDdiYTdkZWI5YmFhMTAyZjU1OTVjNzk3NCJ9"
         }
       ]
     },
     {
       "id": "claim_c7250f3508a5402f8dc8f3125a6bc71b",
-      "statement": "Only backend_kind, cli, product and (behind the gui feature) gui are pub modules of the library; every other module is pub(crate), and unreachable_pub is denied crate-wide.",
+      "statement": "Only backend_kind, cli, desktop and product are pub modules of the library; every other module is pub(crate), and unreachable_pub is denied crate-wide.",
       "evidence": [
         {
-          "resource": "repo://Cargo.toml#L66-L75",
-          "version": "repo-lines-v1:sha256:3be9b969860c1eb704e54d459d522b92e2d3d0524e1176cc6a8e86af6ddff5ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZTFiNTVhYzJmNTFmOWFmYzRmMDllMzNhYjdjZGFkYzIyYzI4MmJiMTM1YzdkOTQ1NzQzODQwOGQ5NDFlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjI0N2NlMjMyZjIxNDBkMzcwNzM5Yjg0Y2RiOTc5ZjA1MzdkODljMDU4ODkyMWQxMDdiODA0MDU2MjdiNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZmU5OWFhZTMyMTVhZDg4ZTE5NjIyMzQxYmRmZDlkY2VjMmI0YTllNGFjNjc4MjVlYWQ4OTk4ZTlhNzIxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkMmEzMjRmMTFkMjZhODdjYmY2YTUyODhiNTFhMjI1MzJlZmE3YTJjYjI5ZjE2MWNiNGQ0ZDIwOWI0YWEzZDAifQ"
+          "resource": "repo://Cargo.toml#L88-L93",
+          "version": "repo-lines-v1:sha256:dc7ed917e27602de7dd1cbe80fef82c66b8c00223def26381f0590fa4efe620c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q1ZTE2NzY1OWFhMmQ3NTIzZDFjMTZjMTc2MDFjOTk5N2RlZDNkMDg5ZWM4MGQ5NTBhYTE2ZGM5NDBlN2UwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmYwMzU1NDE3NjQzNmFlMThhMzg5ZGViZmY0NDRhZTk3ZGVjNTg3MDJjY2VlZDM4M2FlNjAyNDAxNzRjNzYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzIyNWVhNzU0ZmQ4OTdmNzAwYjA4ZTJiODAwN2YzNDVjZDdlYTVlY2E5YzY2NzU2YTdmYmEwZDZjNmYzYmExZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTE2YTY4MjkwNzBiNjVhNzEwMGNkYzg5YzQyYjVkOWI2MDM3ZmZlNTU1OWJlMGQ2NTM2MTI0NTljZTQ1ZDMzMyJ9"
         },
         {
-          "resource": "repo://src/lib.rs#L20-L83",
-          "version": "repo-lines-v1:sha256:613b24764dd5f35c32fbe8c5d565c25171a1b7de1d71ada5ddd02ec3c1d7c097:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZDEwZTdjNTQwMzUxY2M4NzAyYmE5NDEwM2M0YTIyMWQyY2NhMzExMjI4YmI4NjFhZjJjOGY1YjIzZTg2OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMTJiMjkxZDhiNmFmYmViYTFmYzViMzU2NTAzMmU0YTc2MTZjZDAxMjlkOGQyMTRlMjViN2UxMzdjMmIxY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1NmU5ZjIwZGQzOWY2ZjNlMWU2NmRkYjA2NTRhNTBiZmIwYjk0YWU1OGM4NDc0ZTg2OWU2NzZkNTRiN2Q0NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:a0bdfe3fc2e4cf3a2bb67560d1a8ccdcb5d18843f7fd24e3d064ecc5b8af6294:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZlYjgzNWIyMjhlZTVlMDVkZWU0MDk4ZDA4MDJmNjgyMjYzNjc1OWY2OTQwMjE3ODA5ZGI0MzkzNWY1ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZjEyMzUyNjVkMTQ5YTM1ZDBhNjk5NWZmYzZhNWEzNmJiOTJhMmFkZjBkNGUxNmM2Yjc5OThiOTVmODc5MmYifQ"
         }
       ]
     },
@@ -73,7 +73,7 @@
       "statement": "The inference gateway (L3) declares the GatewayHost trait with six methods (prepare_context, complete_context, wake_hibernated, refresh_readiness, routing_view, switch_to) and the supervisor (L4) implements it for Mutex<Supervisor>; every call takes the lifecycle lock through lock_recover except refresh_readiness, which only try_locks because the gateway calls it from an async task.",
       "evidence": [
         {
-          "resource": "repo://src/inference_gateway.rs#L123-L141",
+          "resource": "repo://src/inference_gateway.rs#L149-L167",
           "version": "repo-lines-v1:sha256:69dedce22e2003441762701e2a3b96499209e168c9889037e1db2a8f54b1d1be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZjI5ZTJjYjYwZDI4ZDAzZWY0MDJmYWJiMzcwNTk4NjM4MGI0NjFjZjg4NjcxNzM2MTUwN2NlOGJjYjg4ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYjdiMzc4OTRlMTE2YmJiZjU1YmJkNDAxYjA4Zjc0ZTI5ZWU1MGI5ZGM4ZjFkZDhlNDQ3ZDlkNzM2ZTVkMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNDlmZDg3YWQ0ZGM0OWFmYjM4MGJlMzJkMjFmOGJhNjZhN2IwNDg3NTllNmI0YTk0YzIxMGFlZWFmMmY4YzAifQ"
         },
         {
@@ -101,11 +101,11 @@
       "statement": "control_plane gives the supervisor an electricity checkpoint closure so the lower-layer supervisor can save a launch's final energy readings without depending on control_plane.",
       "evidence": [
         {
-          "resource": "repo://src/control_plane/mod.rs#L744-L744",
+          "resource": "repo://src/control_plane/mod.rs#L729-L729",
           "version": "repo-lines-v1:sha256:d11a0c4c3b713779422357278f054943472c2f7351526a87bd0ce954dcbb7139:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDExYTBjNGMzYjcxMzc3OTQyMjM1NzI3OGYwNTQ5NDM0NzJjMmY3MzUxNTI2YTg3YmQwY2U5NTRkY2JiNzEzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDExYTBjNGMzYjcxMzc3OTQyMjM1NzI3OGYwNTQ5NDM0NzJjMmY3MzUxNTI2YTg3YmQwY2U5NTRkY2JiNzEzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQxYzBkOTc1MzhlM2RkZGEwNjQ5YTQ1OTM2Zjc2NjE0MWRhOGI4ZjQ1NjIxODNjNjk1MDI4NTViNGYyMGM5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWI4ZjkzZjAxYTVhMjk2ZGIzM2E4ZjhmYTgwZTg0ODRiMWJiNjVhMTU0NGFkMmYwMTZmNjZjZWJlYzVjMzhjYyJ9"
         },
         {
-          "resource": "repo://src/control_plane/mod.rs#L86-L100",
+          "resource": "repo://src/control_plane/mod.rs#L114-L128",
           "version": "repo-lines-v1:sha256:ae9a5673f56f88e1c72cd848fd530220cc86d3fc36eb8574237758515cc7bb27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2Njk5ZGQ0YWNhODBlMWFlZmM4Y2E2NWRmYTQwNGQwYzUzYjQ2YjEzY2YyNDRmMmI3OTZmODUyN2UxMTZlYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZjMzYzU5NTUxNjgzMTY2ZTQ1MzQ4ZmIwMmJkYjcwYmEyN2NjZDBiZDMwZWI2NGJhODc2ZjY3Yzg4MGZkODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MzcwMmIyYmYwMjc0M2MxMDY1OGQ4Nzk5YjM2N2I0ODhiNWRlYjY1MzliYTcyOGVmNzFlZWNiMWZmMzJlYmIifQ"
         }
       ]
@@ -115,12 +115,12 @@
       "statement": "tests/test_docs_drift.py requires docs/architecture.md to name every top-level module and its module table to give each module the same layer as LAYERS.",
       "evidence": [
         {
-          "resource": "repo://tests/test_docs_drift.py#L350-L393",
-          "version": "repo-lines-v1:sha256:6cba06a511506bf9ec308345e0eeeaab86fc6cc127f3c164c2b88bf41efed746:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNDg4YTU4ZGY2ZjhkMDFjMzYzNDY4YzAxYTIyNWFlYjgxMmQwZGU3MWQzMzVlM2U2NzU0MTlkMDI2MmNiODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YmNiMmQwNjkyNjRjNTYyZDUwYjdkZTRhYjg5YjllMDMzZDMyMGFlMzRkZDA2NGJiZTE4Y2ZiY2NmNTdlMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYjIxYmY4OTVmYWUyZDczOTIwZDkzMTc4Y2ZkNTg0MWNkZjhmOTUyNDUxNmM4YTU2NTg0MzZhNGFjNDhmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyOGE4ZDlkODJmZmM4MmYyZTUyNzBkZTlhMGIxMmE4NTI5ZDNhZTRkZGYxZDNlZjczOWJjZWVhOWJmMGNlOTIifQ"
+          "resource": "repo://tests/test_docs_drift.py#L353-L396",
+          "version": "repo-lines-v1:sha256:1a67c9bb73b6dc6cecb0791823e40e4777af2089876f557df57f0913261e5ad9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNDg4YTU4ZGY2ZjhkMDFjMzYzNDY4YzAxYTIyNWFlYjgxMmQwZGU3MWQzMzVlM2U2NzU0MTlkMDI2MmNiODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YmNiMmQwNjkyNjRjNTYyZDUwYjdkZTRhYjg5YjllMDMzZDMyMGFlMzRkZDA2NGJiZTE4Y2ZiY2NmNTdlMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYjIxYmY4OTVmYWUyZDczOTIwZDkzMTc4Y2ZkNTg0MWNkZjhmOTUyNDUxNmM4YTU2NTg0MzZhNGFjNDhmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyOGE4ZDlkODJmZmM4MmYyZTUyNzBkZTlhMGIxMmE4NTI5ZDNhZTRkZGYxZDNlZjczOWJjZWVhOWJmMGNlOTIifQ"
         },
         {
-          "resource": "repo://tests/test_docs_drift.py#L814-L818",
-          "version": "repo-lines-v1:sha256:01322f911522da2d8ac714910d901f7c7418703501703e3e1b1e0fc57ce1f100:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkzN2I3MGE1YmY3NTI5MDYxMmY1YWZjMTg4YWY1OGEyMzdjZjMxM2FmNDg4MzkxYjkwNDYyOTA4YmQzZWQ0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODgwODYyODY0ODQ5MTE1YWZkNjUxMGZmODZmZmYxYmZmMmI0OTQ2ODk2MThkZWY2OGVkODUyODllZWI5YWYwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM5ZTFhNWMwZjBlMTcwNThkZjE2MjdkYjYzZmNlZDI2ODE0N2E4YmQ3ZTUwNjZkNGUwMTA0NjQwY2FiNzFmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTkxOWM2OGU2OWI3MDFjZjMyYTg4NzRhZDMyY2Q1MjI3ZmVlYjkyNWQ5OGNkZTJkNmM3NWYzMjY1NGFjZGU3NiJ9"
+          "resource": "repo://tests/test_docs_drift.py#L859-L869",
+          "version": "repo-lines-v1:sha256:735d610bef903a105c87487f39032d4d9e33ec2ec66fb0fc9cda5d1f27571d22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MzdiNzBhNWJmNzUyOTA2MTJmNWFmYzE4OGFmNThhMjM3Y2YzMTNhZjQ4ODM5MWI5MDQ2MjkwOGJkM2VkNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4ODc5ZWMxMmE0OThlM2IyZjA4NWQ4NDg1OGZhOWZjNzg1NzEyMGRmMjVjM2NlNzk1MDRjMGUyZGM2YTZmZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzOWUxYTVjMGYwZTE3MDU4ZGYxNjI3ZGI2M2ZjZWQyNjgxNDdhOGJkN2U1MDY2ZDRlMDEwNDY0MGNhYjcxZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzZTZiMmJjNGJiNWE0ODY2OWJjNTFiZDY4MzZlZjkzYjg5ZjIzNTBkOTNiNjVjNGE3N2QwYWQyYWZmZDQ2ZWYifQ"
         }
       ]
     },
@@ -133,14 +133,18 @@
           "version": "repo-lines-v1:sha256:abe0c20cd8ce9b07eaa6867ea5cc3c6b8711c689c58ad108a5f37c5ef98622d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjM0NjMzMjQ5NjJhZjQ2OTVjN2EzYjlkNjllMGNmZjkyMzgzNzNiMTFjODJhZmM3NWU1NjJhYmQ0NDQ3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmODM3MjU3Y2FmNzUwNzQxMTVhZWQ3ZmZhNzIxOGQwMWMyMjliZTI3Yjg5OGM2MTAzOTBiNWU2ZjMwNmQxY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhOGY2NWFiMDQ0ZDQwZGI3Njc2ZDlmNmQwNmU3YjYxYmZkNzUzYWUzNzYzYTBkNmQ5ZWIwNmIyMjBjOWE5ZTkifQ"
         },
         {
-          "resource": "repo://src/protocol/routing.rs#L1-L50",
-          "version": "repo-lines-v1:sha256:49a1a27a17ea5bb04ad22894666715f92cf2e44b1899d308388ec1a45c321e30:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZTFjMWI1MmYyOWUxOWFjN2VlYmY5ZTE5NDQ3ZTQzMWY3NjFiNzdhZTVmOWQzMTA5MTFkYmE1M2RjMzJiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxM2M2YmY2NjFjZDcyMWNiZTdiNDA4Y2ExNmYxMjkwMGYyODBlNmE0ODQ1ZTA5NzkyMzQzNDM4ODNmMzJlZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNDIwNjg0NmEyMWQzYjUxNTJkOGE2YjBkYWEyOTdlYWQ1MzExMmJjZWU5ZGY5ZjlkODUyZjBhN2Y3NDY2ZTkifQ"
+          "resource": "repo://src/protocol/routing.rs#L565-L609",
+          "version": "repo-lines-v1:sha256:4f7b94990a76070e7c502801e95ceaf8aa0af417e38d8d97c1395331510cea6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZWI1MWUzZjc5NDkyMDlmMDQ4MmI4NjQwYWY4NWQ1ZjRjOTcwMmExMWRmYjU1M2U3N2U0MjllOTBiZjhiNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYjMyYjIwMjcyZmY3NDExMTNjNzFkOTA5ZjgwMTNlYTY2NDRiM2M5NmYyNTY5OTg3NmU3Y2Y1ZTc3OTY5ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L70-L110",
+          "version": "repo-lines-v1:sha256:d937fc9e47a9a8d1e2feaa98ccedbdcc09823e55e4969aa8d2de6cd836fa56ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZDg1ZTBjOGYyYzZmMzE0Yjc3OWEzMDJlZWIxM2UyMjM0M2E4Yzg1Yjk5NTRjZmRmYWJhMjEwZTBjYzM0NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZjU3MDMyOWZjYTczZjZiYmUxNWY0MTI3MmUwYTJkOWQwNmM3ZGUzOGY4YmI0NTk2YmVkYmYwZjQwZWVmZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmY2I0ODMyOWUxNTc4NzliNGEyZjMzYTIyOWQ4Y2Q1MWNkYmE2MGM3OWY5YTY2YjExYWZlYjRkMmQ0YzkxMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMmNkNTlhMjdmZTI0YmUwZDYwNjIyMTc3ZDgzNmFkZjNkZjE0Njg1OWEzNzE1N2RkMmJiMzZlYjE3YTg5YWIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.1",
-    "at": "2026-10-29T10:53:08.940Z"
+    "at": "2026-12-06T17:06:24.581Z"
   }
 }

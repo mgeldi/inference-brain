@@ -4,6 +4,8 @@ title: "Gateway routing: names, roles, family ids and the model list"
 description: How the public inference port resolves the model a request names (key, alias, served id, role, shared served id as a family name), reads and splices the body without building a tree, verifies the answer, and serves GET /v1/models and /v1/models/{id} from its own allowlisted routing view.
 tags: [gateway, routing, roles, model-list, routing-view, allowlist]
 sources:
+  - id: openwiki-source-1d56747fa12f2635d5bc2fb0
+    resource: repo://src/config/gateway.rs
   - id: openwiki-source-894a14c9e129dad4b0d51c68
     resource: repo://src/config/roles.rs
   - id: openwiki-source-006be1a9545446fc62000c7b
@@ -22,16 +24,24 @@ sources:
     resource: repo://src/inference_gateway/routing/view_cache.rs
   - id: openwiki-source-75c6595535198c24dce53d6e
     resource: repo://src/protocol/routing.rs
+  - id: openwiki-source-77112266d377e9db00771e34
+    resource: repo://src/supervisor/failed_load.rs
   - id: openwiki-source-0252274ce609d55442b76584
     resource: repo://src/supervisor/hibernation.rs
+  - id: openwiki-source-ea1441856155dd25b57c7014
+    resource: repo://src/supervisor/lifecycle.rs
   - id: openwiki-source-ece84a26a1c13f4e5f7ba37c
     resource: repo://src/supervisor/mod.rs
+  - id: openwiki-source-435f3af163b3a772d6911a4b
+    resource: repo://src/supervisor/recovery.rs
+  - id: openwiki-source-bc35cb44dafab7863fd0fd85
+    resource: repo://src/supervisor/start.rs
   - id: openwiki-source-ec03e652610d74126b8793f2
     resource: repo://src/supervisor/views.rs
-generated: { by: "claude-code", at: "2026-10-29T10:53:08.940Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:53:08.940Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Gateway routing: names, roles, family ids and the model list
@@ -39,10 +49,12 @@ verified:
 The gateway is a layer-3 module and never imports the supervisor or the catalog's
 owner. What the daemon knows of its models reaches the port as one typed value,
 the **routing view** (`src/protocol/routing.rs`, L1), and the port keeps the last
-one in a leaf cache. Routing (`src/inference_gateway/routing.rs` and its three submodules) reads that
+one in a leaf cache. Routing (`src/inference_gateway/routing.rs` and its submodules) reads that
 cache between the body and the admission: `routing/view_cache.rs` holds the cache,
-its publish and its refresh; `routing/scan.rs` reads the request body's own scalars;
-`routing/decide.rs` is the decision table; and `routing.rs` keeps the flow of one
+its publish and its refresh; `routing/scan.rs` reads the request body's own scalars
+and whether it carries a picture; `routing/decide.rs` is the decision table, with
+`routing/loaded.rs` for the `loaded` word, `routing/vision.rs` for pictures and
+`routing/messages.rs` for the messages check; and `routing.rs` keeps the flow of one
 routed request (the splice of the served id, the verified answer, admit, the gate's
 turn, the slot claim and the host's context preparation). The model list
 (`model_list.rs`) answers from the same cache. The request path around these steps is in
@@ -56,8 +68,9 @@ names of each, the slot facts of the launch that runs, and which model is loaded
 `supervisor::views` builds it (`Supervisor::routing_view`) from the published model
 list, the catalog's roles and the running plan, and the supervisor **publishes** it
 (`publish_routing_view`) when the gateway is configured, when a launch is
-installed, when a catalog reload replaces the config (`replace_config`), and when
-the model that ran stops, exits or is reaped. Every change takes the next version;
+installed, when a catalog reload replaces the config (`replace_config`), when
+the model that ran stops, exits or is reaped, and when a failed load parks the
+model. Every change takes the next version;
 the cache never takes a view of a lower version than the one it holds.
 
 The async path reads the cache (`view_cache::read_view`, and `read_list_view` for the
@@ -105,6 +118,14 @@ the model the gate would wake, takes no lock and runs on a blocking thread; its
 | `model` absent, `null` or not text | The model the port answers for: the loaded one, else the one the gate would wake, else the catalog default. The body is forwarded byte for byte. |
 | Two top-level `model` members | 400 `duplicate_model_key`; the port does not guess which the client meant. |
 | A JSON body whose top level cannot be read | 400 `malformed_json`; no fallback to the model it has. |
+| `messages` an engine would answer with invented text | 400 `invalid_request`, with the sentence that says why. |
+| A picture in `messages` or `input` for a model that reads none | 400 `vision_unavailable`, naming the catalog's key; nothing is forwarded and no switch is started. |
+| A routable name, with `[settings].gateway_routing = "fixed"` | 409 `model_not_served`; nothing is fenced, stopped or started. |
+| Any name, with `[settings].gateway_routing = "loaded"` | The model the port answers for serves it, whatever the name; the body it gets names the id that model serves. |
+
+`[settings].gateway_routing` chooses the table: `route` (the default) is the
+table above, `fixed` turns its one answer that moves the endpoint, the switch,
+into a refusal, and `loaded` leaves the table aside.
 
 What the port answers for is a **pair**: the model key, and the mode when the name
 is a role that asks one. The row's `mode` is the fact the table reads, and the
@@ -114,9 +135,10 @@ client's own that a refusal repeats is cut to 128 characters.
 ## Reading and splicing the body
 
 The scan (`routing/scan.rs`, `scan`) visits the **top level** of a JSON body once and keeps
-only three scalars the gateway owns: `model`, `stream` and `id_slot`. Every other
-member's value is read past by its bytes, so no tree of the request is built and
-no table of members or string per member exists. A body counts as JSON when its
+only three scalars the gateway owns — `model`, `stream` and `id_slot` — and whether
+a picture rides in its `messages` or `input`. Every other member's value is read
+past by its bytes, so no tree of the request is built and no table of members or
+string per member exists. A body counts as JSON when its
 `Content-Type` is `application/json` or an `application/...+json` structured type
 with a name before the `+` (parameters cut at the first `;`, case-free), or when
 there is no `Content-Type` and the body opens as an object. An empty body, any
@@ -168,11 +190,14 @@ for, is the 404 with the list under `data`; **nothing below `/v1/models/` reache
 backend**, whatever the method or phase.
 
 A row is **derived** (`PublicModelRow::of`, via `RoutingModel::public`), never
-written field by field. Its fourteen keys are the public contract: `id`, `object`
+written field by field. Its nineteen keys are the public contract: `id`, `object`
 (always `model`), `created` (the second the catalog was loaded, the same in every row
-of a publish), `owned_by` (always `inference-brain`), `model_key`, `context_window`,
-`aliases`, `roles`, the four slot facts `parallel_slots`, `slot_context`,
-`effective_slots` and `slot_policy`, `worker_pool` and `slot_admission`.
+of a publish), `owned_by` (always `inference-brain`), `model_key`, the context as
+`context_window`, `context_length` and `meta.n_ctx`, `engine` (the catalog's
+`backend_kind` word), `loaded`, `aliases`, `roles`, the four slot facts
+`parallel_slots`, `slot_context`, `effective_slots` and `slot_policy`,
+`worker_pool`, `slot_admission` and `vision` (`true`, `false`, or `null` when the
+engine decides by the model).
 `worker_pool` is true only when the catalog's pool token **and** a stated count of
 two or more slots both hold; `slot_admission` is `pinned`, `count`, `emulated` or
 `unbounded`, derived from the same facts and the backend's `pin` declaration. The

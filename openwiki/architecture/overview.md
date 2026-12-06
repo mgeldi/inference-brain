@@ -6,12 +6,14 @@ tags: [overview, process-model, daemon, ownership, features]
 sources:
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
+  - id: openwiki-source-bfb18881ea868cdaf85cf9bf
+    resource: repo://desktop/src-tauri/Cargo.toml
   - id: openwiki-source-115b2dad781e2a2c5b5a980d
     resource: repo://docs/architecture.md
+  - id: openwiki-source-f9a97df6afb4dd8c285f0b2c
+    resource: repo://docs/configuration.md
   - id: openwiki-source-f0187bff0fd12571ee76047b
     resource: repo://src/app/daemon_child.rs
-  - id: openwiki-source-394bd3458d95f9be16d30ad5
-    resource: repo://src/bin/inference-brain.rs
   - id: openwiki-source-5c1f426063dbbe63e892f4d3
     resource: repo://src/cli/session.rs
   - id: openwiki-source-ec936990c4b0348483afdd8c
@@ -24,14 +26,20 @@ sources:
     resource: repo://src/daemon/mod.rs
   - id: openwiki-source-b55a21a31ede1b56cd31a6a6
     resource: repo://src/main.rs
+  - id: openwiki-source-025dbaa499755e515e2d521b
+    resource: repo://src/platform/paths.rs
+  - id: openwiki-source-2efbb7029c55475dddc964e4
+    resource: repo://src/platform/paths/legacy_socket.rs
   - id: openwiki-source-4b37e39776b4e7957e75118a
     resource: repo://src/platform/process/mod.rs
+  - id: openwiki-source-9b07d66a9151ca861b37c98c
+    resource: repo://src/product/service.rs
   - id: openwiki-source-0252274ce609d55442b76584
     resource: repo://src/supervisor/hibernation.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:53:08.940Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # System overview and process model
@@ -45,25 +53,26 @@ socket.
 
 ## What the crate builds
 
-`Cargo.toml` defines one library, `inference_brain` (`src/lib.rs`), and two
-binaries:
+`Cargo.toml` defines one library, `inference_brain` (`src/lib.rs`), and one
+binary:
 
 | Binary | Source | What it is |
 | --- | --- | --- |
 | `ib` | `src/main.rs` | One call, `inference_brain::cli::main()`. It is the daemon (`ib daemon`), the command line, the terminal UI (`ib` with no arguments) and the tray app (`ib app`). |
-| `inference-brain` | `src/bin/inference-brain.rs` (feature `gui`) | The egui desktop window; argument parsing and one call into `inference_brain::gui`. Its header says it is being replaced by another desktop app. |
+| `inference-brain` | `desktop/src-tauri` | The Tauri desktop shell, a second workspace member (`inference-brain-desktop`) that links the same library; its core is the library's `desktop` module. |
 
-Logic lives in the library; `src/main.rs` and `src/bin/` stay thin (style rule
-13). The features `tray`, `host-performance` and `gui` are on by default;
-`--no-default-features` builds the headless daemon and command line, and
+Logic lives in the library; `src/main.rs` stays thin (style rule 13). The
+features `tray`, `host-performance` and `systemd-scope` are on by default;
+`--no-default-features` builds the headless daemon and command line,
 `host-performance` alone keeps the D-Bus CPU-performance guard in a headless
-build.
+build, and `systemd-scope` puts each backend and a started daemon in a
+transient systemd user scope of its own.
 
 ## Who owns whom
 
 ```mermaid
 flowchart LR
-    gui["GUI (inference-brain)"]
+    gui["Desktop shell (Tauri)"]
     tray["Tray app (ib app)"]
     cli["ib CLI and TUI"]
     clients["Local clients: lease holders, agents"]
@@ -82,14 +91,18 @@ flowchart LR
     daemon -.->|private backend port| backend
 ```
 
-- **The tray app or the GUI owns the daemon.** Each starts `ib daemon --idle` as
-  a child. The command line comes from `daemon_launch::daemon_command`, shared by
-  `app::daemon_child` and `product::service`, and the child is spawned with
+- **The tray app or the desktop shell owns the daemon.** Each starts
+  `ib daemon --idle` as a child. The command line comes from
+  `daemon_launch::daemon_command`, shared by `app::daemon_child` and
+  `product::service`, and the child is spawned with
   `platform::process::spawn_owned`, so it leads its own process group (Unix) or
   runs in a private job object (Windows) and dies with its owner
-  (`PR_SET_PDEATHSIG` on Linux, `KILL_ON_JOB_CLOSE` on Windows). If a daemon
-  already answers on the socket, the tray app attaches to it instead. Quit waits
-  up to `QUIT_TIMEOUT` (150 s) for the daemon.
+  (`PR_SET_PDEATHSIG` on Linux, `KILL_ON_JOB_CLOSE` on Windows). On Linux with a
+  systemd user manager the daemon is then moved into a transient scope of its
+  own, so an out-of-memory kill of the session's control group does not take
+  the gateway down. If a daemon already answers on the socket, the tray app
+  attaches to it instead. Quit waits up to `QUIT_TIMEOUT` (150 s) for the
+  daemon.
 - **The terminal UI attaches or hosts.** `ib` with no arguments attaches to a
   running daemon; when none runs it hosts one on a thread of its own process for
   the length of the session (`cli::session` calling `daemon::run_daemon`).
@@ -109,10 +122,13 @@ flowchart LR
 
 Control and inference are separate surfaces:
 
-- **Control socket.** HTTP over a local AF_UNIX socket (default
-  `/tmp/inference-brain/control.sock`, or `INFERENCE_BRAIN_SOCKET`,
-  `ib daemon --socket`). Filesystem access to it is the control boundary.
-  See [control API](../control/control-api.md).
+- **Control socket.** HTTP over a local AF_UNIX socket. Its default is per user:
+  `$XDG_RUNTIME_DIR/inference-brain/control.sock` on Linux (else the same under
+  `/run/user/<uid>`, else `/tmp/inference-brain-<uid>/control.sock`) and a
+  SID-derived path under `%ProgramData%` on Windows. `INFERENCE_BRAIN_SOCKET` or
+  `ib daemon --socket` names another one, and the older shared default
+  `/tmp/inference-brain/control.sock` counts as unset. Filesystem access to the
+  socket is the control boundary. See [control API](../control/control-api.md).
 - **Public inference port.** Bound by the gateway inside the daemon
   (`inference_gateway`). The backend listens on a private loopback port derived
   from it, so a switch does not change a client's address. By default every
@@ -144,15 +160,21 @@ Control and inference are separate surfaces:
    and the token, handed to `Supervisor::configure_gateway` with the
    hibernation policy file, and the supervisor publishes the first routing view
    (every model of the catalog named, none loaded).
-4. With `--idle`, record an idle start and load nothing; otherwise start the
-   approval sidecar and switch to the initial model. A failed initial start
-   serves nothing and forgets the remembered model.
-5. Spawn the exit watchdog (every second) and the performance collector (every 2
-   s), build the `ControlPlane`, and accept connections (50 ms poll, at most 64
-   handler threads) until a shutdown request or signal.
+4. With `--idle`, record an idle start and park the remembered model on its
+   endpoint, so the first request loads it, unless the owner unloaded it on
+   purpose. An idle daemon that resumes the remembered model
+   (`[settings].load_last_model`) hands the load back until it serves. Without
+   `--idle`, start the approval sidecar and load the initial model. A failed
+   initial start serves nothing and forgets the remembered model.
+5. Spawn the exit watchdog (every second), the performance collector (every 2
+   s) and the energy sampler, build the `ControlPlane`, start the load the idle
+   daemon handed back, and accept connections (an idle turn waits up to 50 ms,
+   at most 64 handler threads) until a shutdown request or signal.
 6. `Running::stop` requests shutdown, runs `Supervisor::shutdown` (stop model,
-   then sidecar), joins the helper threads, flushes the model history and
-   removes the socket file. Failures to stop children become a non-zero exit.
+   then sidecar), joins the helper threads (watchdog, performance collector,
+   energy sampler, the resumed load and the connection handlers), flushes the
+   energy ledger and the model history and removes the socket file. Failures to
+   stop children become a non-zero exit.
 
 ## Invariants across the system
 

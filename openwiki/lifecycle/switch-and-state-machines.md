@@ -4,6 +4,8 @@ title: Model switch sequence and state machines
 description: The step-by-step order of a POST /switch (credential read, validation and preflight, prepare, cache save, stop, GPU wait, spawn, readiness and restore), fallback and recovery behavior, and the three status state machines startup.state, transition.phase and the hibernation phase.
 tags: [switch, lifecycle, state-machine, readiness, fallback, recovery, transition]
 sources:
+  - id: openwiki-source-ec936990c4b0348483afdd8c
+    resource: repo://src/config/mod.rs
   - id: openwiki-source-682afe217703be0869922597
     resource: repo://src/control_protocol/mod.rs
   - id: openwiki-source-3516e37687109b5182b7d170
@@ -18,10 +20,10 @@ sources:
     resource: repo://src/supervisor/start.rs
   - id: openwiki-source-d56a993eabd499454221ceae
     resource: repo://src/supervisor/stop.rs
-generated: { by: "claude-code", at: "2026-10-29T10:32:43.265Z" }
+generated: { by: "dsh", at: "2026-12-06T17:06:24.581Z" }
 verified:
   - by: openwiki/0.6.1
-    at: 2026-10-29T10:32:43.265Z
+    at: 2026-12-06T17:06:24.581Z
 ---
 
 # Model switch sequence and state machines
@@ -76,6 +78,8 @@ the epoch. See [gateway switching](../gateway/switching-and-slots.md).
    here on leave nothing serving.
 5. **Wait for the GPU.** `await_gpu_release` publishes `releasing_gpu` and waits up to
    60 s for the outgoing model's device memory to return. It never fails a switch.
+   With the old model gone, `settle_backend_port` then settles the port the engine
+   listens on, since the one the old engine held may still linger.
 6. **Spawn.** `prepare_launch` decorates the plan twice from the built command (see
    [launch pipeline](../launch/launch-pipeline.md)), the prompt cache and performance
    telemetry are prepared, `spawn_primary` publishes `spawning`, settles the secrets

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:249b4cd592ddadc808265c9f3a85241d87e96ae9a2c95a6ea908812cdea73258",
+  "claims": [
+    {
+      "id": "claim_16a6a2fa472d49b0a90676e0ac9b7409",
+      "statement": "product::recipes holds pinned, platform-scoped installation recipes, and a recipe existing does not imply that a backend/model combination has been runtime-qualified; find_on answers the InstallPlan for one engine on one system and refuses any architecture but x86_64.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/recipes.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:6350f4606f0e5c20159319f9611ac39a1340e542818d9471d166b77c0e8c1787:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNWEwZTA4N2E4MGRhMzZhZWVjNmY5NDZkZmI5YzcxNDA2MzMxNDQ5NTg4ZGUzZGI3ODE5ODgxNWU3ZjY1ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YTkyYmIyMGJhYzliMGM5ZDMwNTI5OThhNzgyMjYyZDVmMGM0YTJiOGZjMzVlZDhhZDU2MTg5NTdmMmUxYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4Y2NkNDE0MGVmMzMxN2JmZjc1YWZjZjJkYzFmOWJkZmZjMGE1NDYyNjFjN2Q1MDkzMDM4YzZhOWQwODE0YmEifQ"
+        },
+        {
+          "resource": "repo://src/product/recipes.rs#L50-L86",
+          "version": "repo-lines-v1:sha256:4ca63c1f5ce0ce134a03a24a96d11117760640dbdf5f099d0c0b5e955ce93817:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZDRkYzdkYjI3ZjY5M2VhMDkwOTQ2MjA4OGQwY2I5MDMwZTIyODUyY2IwNDU5OTExZDRiOTFjMjBjZTg3ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNzhiYjJkZTQ2Y2U4ODY0ZDhmMWE3YzgxZTkyNDVkYjk4M2QzNjJkODBhYWUyOTgxYjU2MTFhOTU1YWMwOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhY2IzODRlZGE1M2I5OWJhZTNlNDQ3NjRjY2MwYmNmODYyY2JjY2MzMTg0NjFjYTE4MzhmMDNmMTA0ZDJlMjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4562adea72d640c193c617141ff6c91b",
+      "statement": "Every backend kind has a pinned install recipe on Linux and Windows x86_64: a pinned download for most, and a pinned source built on the PC (linux_source) for Edge0 and NInfer.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/recipes.rs#L87-L138",
+          "version": "repo-lines-v1:sha256:c00250f3c51d54718ea3c87232795724c6384e0eb6db85f6786316f9d002d7b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYTQ0ZGQwZThjYzBiMmM3MjU3ZWE0M2NmZWZjNjkyYTg5ODVjNDYzMDg5OWFkNzViNTk2NDVlZTJjYjJhZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjZmNjOTJiNmRiMTliMGRiYmIzNmNkMDc5NmIxMmVmZjcyMmNlNTQzZjhkNjYwNWQ4ZGI1MGI0MjNkMTU4ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3Y2I0ZTQyMDY3YjQ4MDVkN2YxNGFjZWY2M2I3NmQxNTRhOWQ0YWU5OGRmZGJkNTJiNTI2YjllMGYyMTUyMzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c18208a139845909b7bd3089de22493",
+      "statement": "An InstallPlan states the backend, version, platform, architecture, the InstallSource, argv-only validation arguments that are a version or help check and never inference, the known download size and requirements; a plan for an engine that comes in builds also carries the build choice and the variant that names the install folder.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/types.rs#L615-L643",
+          "version": "repo-lines-v1:sha256:9ec009b1cf2e4e69ca491e9dd50e5fad1d51441240d944e947df0dfa5f46a113:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwODNhZDQ0YTk5YzdiM2JlZjMzYTAxMWY3Mjc4NDM4ZWQ2ZWZiNmY2Y2VkZWM1YzRkOWEyNWIwYTFhNjM2YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZjJiOGZjN2U5MzA2MWM4ZmMwMDAxZWVmNTlmNDU4MDZjYjVkNDI2NzVjOTE2MmMxMjY4M2ZkNTg5MzNlMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyZDNiYTM5NTk2MTAwOGU3MTdjMzFlYjUyZDgzMTE1ZjNkYWZkMWFkMzJlZDU2MGQ0M2Q2ZWNkNTI2MWRiNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlYmQ5Y2MwMDFhODgzMjkxYmMxMDM5YzZmZWEzMTdiZDhkZmI4NTA4YmFjZjBmZGM3MWYyZTZjOGQ3MGI0ZWYifQ"
+        },
+        {
+          "resource": "repo://src/product/types.rs#L773-L808",
+          "version": "repo-lines-v1:sha256:63828699998fb0560a1308eb54bbb28b333c1d6ec3723a0f4338edb5f2b02707:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MTMyMjIyMmIwOWEzZTRlYmViNDJmNTI3MTcxNDAzNWJkYmIxY2Y0OTI5Yzc5YTY5YzMyNTBmNjQyNjRiYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3ZmE4ZDI4NGY1YzVhYTNkYzQwNjc2OGY1NjFkZTZmYmM1M2YxYWY4OTZlY2M0ZGQ3NmUwYTNkOTQyNjY2OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwYmFjYzFkZDM3OTYzYmUyNGNhYmU1NjRjYWQyMWU4MTdlMGY5OTdmZWE5OTFmOTVlYWNmNTFjMzhkZDkyZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9db574bd5f6411bb3eee0b9d2c5caab",
+      "statement": "The Python engines are installed from hash locks: every package of the closure at one version with the hashes of its files, generated by scripts/generate-python-locks.py from python-locks/spec.toml and embedded in the binary; the interpreter is chosen before anything is downloaded.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/recipes.rs#L54-L56",
+          "version": "repo-lines-v1:sha256:b86c7af942fab45fe7685af0b7d59752dfb29be50a9bec8d898b38c344a0b081:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBkNDY3MGVhMmViMDhiMzc1ZjA4MTZiM2MyZDk1Y2MwYzk1MDJhYTJkYTgyMjFhMGExNDkzY2QzM2M3Y2FmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2NGE4ODI3OGI0NjY3YzgwNGY1ZWZkN2E1YWJjODNiODY3OGFhNTdlN2ZjYTY3N2E5YmY2MTAyMDQyMjAyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFlODMzNTdlOTJhNWM3ZTg3ZWU3YjI0NzQ5MTYyYmQ1YmU0ZTA2OWY4YTMzMDdhNGY1NmI2ODY1NTFmMWEwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTU1OWQxYzMzZTAyNjViOTc0YTQxNDc2ODU5ZjJlMDU4MmMwYWM1YzcwNmE5YmQ1MDg2YmQ2NmI1NGE0ZjkyMiJ9"
+        },
+        {
+          "resource": "repo://src/product/recipes/python_choice.rs#L1-L6",
+          "version": "repo-lines-v1:sha256:c043e2be8c57726d3885e04aa7cdac23b957dde598737d146d61c5d0930b71da:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYzNDhkMWIwODA4Yzk2NmUyNDIwYzM0YTllNTQxNDhlMzQ0MGNmMDVhM2IzYTVjNzUwZmMxYWMwNDE1ZDk5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJmNjdmNGZjODI5ODRiMGNjYjBlZWExMTExYzMyMjAyNzRmYzU4ODc3NzBjNzJmMjQ2ZDlkNWI0NzI1M2FhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWE4NjNiMDM4Y2YyY2IzMTg0YTdlZTQzOWQ2MDc1M2IzOTU2Zjk4ZjdiY2RhODYyODVjYTU4ZDhlNGRlYThiOSJ9"
+        },
+        {
+          "resource": "repo://src/product/recipes/python_lock.rs#L1-L6",
+          "version": "repo-lines-v1:sha256:d671e482f8c24719b84d2167945de1ec34c8c9373b168621ce28d7d50eaa4c48:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UyODczYjJhNjEwNjM4YzU4OWFhMTA0NmMxMTUyNzFiM2FkZTU1MjJmOTIwODM2N2Y2NjAyY2I1ZWU2Y2Y2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWVlYTZjMTcwMjk1NjZmMWZhMWJlZjE3ZDQyMmIxYjU0NDg3ZDFjYjZlNzQ5Zjk1YWEzZDZlNGZiMTg2Mjc3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTUyMDZhMjQyNWEyMGIwMzZiZmVlZWIyOTJmYWQ0NzBhNTg1YjExMTc5ZWRhNTJlY2U1YjVhZThmZjBiYjUwMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_46b2a6d443c348c3b89fa2eaf68775d6",
+      "statement": "archive::install_with validates the plan and the host before anything is fetched, then installs by source: one archive, several archives into one tree, a source build or a Python environment; a downloaded archive is compared with its pinned SHA-256 in the download cache below the data root before a byte is extracted, and extraction treats the archive as hostile.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/archive.rs#L1-L28",
+          "version": "repo-lines-v1:sha256:3676470f2172bc87099d5f1dfa377ccdf99d66709f1ce460bc5cd7328df148ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NDY4MjU4YTU2ODEzYzZhZTI3MmMyYjg1NDY5YjExMDYzNjQ5OGM3ZTM1ZTg5YTA0MTQwOTEyZTY4YTY5NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZWFiMDMxZTU1MjQ1YzExMDVlMWRlNGM5MmZiYWQ3Y2EyZWUwMDVjZGMxZThiMDA3ODcwZTk0NzBmYmRiZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZDI4ZWFhOGE3OWUwMTBkYzRjNGJhZmFhZTlmMTQzNTZlN2ViMWQwODliOGM5MjI5MWQxNWQ0YzlkMzU1OTgifQ"
+        },
+        {
+          "resource": "repo://src/product/archive.rs#L100-L135",
+          "version": "repo-lines-v1:sha256:5f9de1eae0b9f4cf9e9369b00d57503d99e75bbc1b39f690285b664ac87df627:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNDA0ODFlYjk5NDkzOGFlN2JlYmE5ZThmM2YxZGU5ZTIyOGFkNTMwNTlkMjZkMWY2MGIzNmY3ODFjN2FjYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZjQyZWI2ODQ5ZmQyZWIwOTkwNDAzYTk1Zjk5ODQ1OWQyNGU0NDUwNWNlNGY1MGM4YzNmNmZkYmZjOTYzZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiZmVlNzBiZGMyYzNmMzZhYjE4MTNiYzA2MjBjMmE5NTE4ZjM0NmIxOTQyNTFmYmQyMmEwNmUwZjM1NjM3NDkifQ"
+        },
+        {
+          "resource": "repo://src/product/archive/cache.rs#L1-L6",
+          "version": "repo-lines-v1:sha256:8511990413badcda6fa5433aacbe4da74a6362ebd47762488c5a7ced1ebf43a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMxMTNhMGRlNmMwM2I1NWQ1MWMxYzM0ZTBhMDdlMWY0NzFhZDk5ZjgzZDkyOTgwN2ZkZTFiMWQxZGMwODYzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNhNjExODVjZWZkZWNhMjMyYmNkNDNjZTNkMzk1ZTI2M2RkMWY0NTYwOTljY2YyM2RhNzMxYzU1ZmYzNmY5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI3MWRhNzE3OGM3OGUyZWUzNTMyZDU2ZTRjZWIxZDBlZGIzZTUxZGNhYzJkYjUyMDJlYTVmOGVhODA1MjZkZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_19494d514c0f44988b2c562694849cd2",
+      "statement": "A source build judges the PC first (CMake, Ninja, a C++ compiler, the CUDA Toolkit, development libraries) and fetches nothing when a tool is missing or too old; every step is one run of the PC's cmake as an owned child with its own deadline.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/archive/source_build.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:0bf8bbc4f040eb5d4706b83dc166fea8fb484ad4beed719d7a0cd58e16225faa:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAzYzMzODRiMzE2OGRjN2M2NzVkNWFlNGY1NTgwZjIwOGMyMDhiNzgzNGEzNzc0MTgwMzRmMzYyMzFjYzQ1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzMTZhM2JjMjg0ZDhlYTQ0OTBlOGNmZGJkM2NmNzIzODFiOGE5NTNjNzBjZDQzNzkzOGZhOGFjMzg5M2MzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGVlYzUyNGUyMzQ2MWJhZDE4NDEyYWNjYjgxZmJkYWUxNGIyNTI5NGQ4NDZiMDNmMTE1MzY4NTFiNTRkMzY0NiJ9"
+        },
+        {
+          "resource": "repo://src/product/archive/toolchain.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:bbd314d5ffe3815f4975c70fcb1261e97e8e7e0c8754d58515159213bd4ff637:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUzNzFiODNiZGExNWIzMWI2MjY4OGMyM2RkNjlhZjQyMWFiZjYxMzIzMDlhNGRmYWViMDU1MzQ4OTdlMzhhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFiZWM2NDBjYzBmM2IzNTYzNDc0NjVhMDgwMzUyYTQzNzYyYzVhNDU2ZmE2MzY1MGQ3YWU4ZDY5YTk4ZjhmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjMyZjBhOWQ4N2Y4YjMxMjVjMWJmNDUzZDhkYWMwOWI1OWQ2ZWZhY2Y2YzczZTk3YWJmOTNjOTJkZGNhMmFkYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6002ab47ca254d72ba2a0a1fe84236fd",
+      "statement": "A Python environment is created from the lock with pip install --require-hashes --no-deps --only-binary=:all:, the engine is imported, and the console scripts are rewritten so they survive the move into place; every step is noted in the job's log, which the fault classifier reads back.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/archive/job_log.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:008e91c1d4d092182dace7468d86e58ecbc9c7a91464b38ca749ab1ed936c1f9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFkYWE1ZTc0MGNlNDUzMjk1MmRlZDExY2JhYTMwYzEyYzE2OTYxYWNmZTE0Y2M4NTcwY2I0OTQ0NDg0MmI5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc0ZGQwODdmNDZjYTBiMjgyOGE2ZmM4YmQ4MzVlYjgyZDkyZWU0NDlhN2Y4NGJiMWY5M2EyMzU4NjY5MzA1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTBjM2ZmMzk1ZjVlNjUyNTYwNDFjYzE2NDcxYzhjMzE0NDU3ZGMyOGI0NWYwYjM5MDg5YTY4N2UwNTA5NmM2ZiJ9"
+        },
+        {
+          "resource": "repo://src/product/archive/python_env.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:5a9b3fd3f57abbe4eeda925d05f951f95ac9d73134b3567a1d66c638b997b925:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM1M2NlNTcyOGUwYTEwZjA5ODU2MDZiMWIwMTJjODdhNmE4NDViZTI1YTg0MzZkMjMwMTc0MTFlNTI1ZjMzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA2NTczN2UwNzFmOWZiY2RmNTRiOGFkMzhlNjZlNGI2ZjFmOWZhMWMwMWVkNmFmOWQ5NjY0ZDIyMmE5NjQwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODc3MzRkZjk3ZjllMjY0NmM1M2QxNWEzMTllMDQyYWIzMjBkNmNiOTIzZTdjZDFmYzFlYTk3MmM0YzM1YWI0MCJ9"
+        },
+        {
+          "resource": "repo://src/product/archive/relocate.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:6927df28cfb0bb96dc7a97df1d66d7718e78c6eca5d9629818bd26a4983d32b2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzAwZWNmN2RkZjUxNjhiYmNlZmNmOTZkNTJmYjgwNDBlYjVlOGY2MTM3ZDZhNDAyNGY5OTk2ZjIxOWU5ODMwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmOGYyMzYxMWI1ZDViMTVkYzkzOGE0NWQyYThmZTZlZDhhYzE5YjhiYjVhMGNlMWYzN2Q2YTFhZjZlZGRlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ0N2NjMWVkMGI3N2RiMGM4YjZlNDdjYzE4ZGRlN2IzMTlkOTFhYThmZThiM2NiZGVhZTA3ZGY2ZmM2OWVjOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6411b3b0f657480bb8197d32781c4079",
+      "statement": "The runtime actions of ProductService adopt an existing installation, install a verified one, roll back to the previous revision and remove a registration; an install stages in the product's staging directory and downloads into the download cache below the data root, so a cancelled install leaves its bytes for the next one.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/service/runtime_actions.rs#L1-L15",
+          "version": "repo-lines-v1:sha256:eafea511141c2f52acd67e8c46eabd3c7c4582a815fa2c58c7c54d06b6d1dcde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZTg0NTE2Mjc4MjY5NTVmMGM3OTVkNmI5NGFkMDIzMGY3NzIzZmFjMmQ2NDU2MjdmZDE1YWFmOTJiZTg0NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZDZjN2ZiNDkxMjQxMTg4YTQ3MmMxODRkZDIxNjU5MjI5N2Q3MTljYWYyZWVkZWE3NGQ3ZWI2ZjE4Yjk3ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhY2U3OGM4ZTk1ZWNlM2Q5NGY3Mjk2ZjdlMmNjMGU5MjlkNTA3YjMyM2RlZDdiNmEzYmJjMWFmMDhlZmI3YjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7294b1ad45742d6a0fae91e66956a23",
+      "statement": "A registered runtime records its id, backend, label, version, program, runtime directory, ownership (managed, adopted or configured), source, integrity and previous revisions; a runtime the catalog configures itself is counted as installed and never changed or deleted by the product.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/types.rs#L369-L408",
+          "version": "repo-lines-v1:sha256:8fe15b283135a090fd02bc6e8aa4debfaf93e33a110bcde0371be76484c4b667:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwODNhZDQ0YTk5YzdiM2JlZjMzYTAxMWY3Mjc4NDM4ZWQ2ZWZiNmY2Y2VkZWM1YzRkOWEyNWIwYTFhNjM2YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3YTI5N2Q4ZTc0OTgyODNhNDUzNDA0YTgwYzgwMjg2YTIwN2E0OGRmZWYwMWRhNjZmY2Y0ZTBmNzIxYThmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZGE0MDQ4OWMzZWQ2ZjRhNGYyOWMwMjc3MzI1ZjViYjQwMGNmYmUzMTkwYTMwYmQyMTFlYjRkMDJhMzQ5ZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b85e91888f714aacbefb63e8bc613119",
+      "statement": "The version of an engine already on the PC is read in one place, files first and a program second; a program is started only when the adapter declares a way and the caller allows it, so the Engines screen reads files only and NInfer and vLLM are never started for their version.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/engine_version.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:1a322ecc25223fea36d6aaf4097547960802d048327164725feec16243518275:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZTY3YTIwODg5ODQ3ZmY0OGUyZGFjOTNhOGI4NDBiMDk2YzczNjgzZjg4NmE5MDYxYzAyOGE2MWJlMWU0ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1OTA2ZTJhZDI0YzU1ZjAxZGMwZTcyOTE4MDliZGYwODlmMTdiNmI3ZWRlMGM2YWQ2ZWYzODQ4MjNlMTRkYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTA4M2U1Mzk1Y2IzMWY0MjQ2OTFlYTQ5MzIwNWI1NDBhMmJlNmRlOGZhYmZkZGZlMjEzM2NiZTAzZGZiNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eaea01bfadf84c2ead28f59843567bec",
+      "statement": "The engine facts document states verification, the tried version, health, offers of newer versions and the guided route; verification is the daemon's own build reading, read now from the files with no program started and tied to the versions this release has tried, and a facts read touches no network.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/engine_facts.rs#L1-L34",
+          "version": "repo-lines-v1:sha256:a5625c5665b8524290d339f23d62cbfe2b983a532b30f10da05ff4f25f2b597b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMmY1ZjdkNGU5ZDJhNDI1MTI1NDYyNTgwNmFlZDg2YjQ3MGMyOTIyZjM5OWEzMDg5YWU1NjM3YTkxYmU2NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YTg2MjIzMzczMDc0NDNmOWZkOTE3Yzc2NWFmNzU0MDQxMTczM2ZjYmQ1ZDM5NTJhYjdkOGIyMDU3Y2U1ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MGFkNzhkZDg2Mjc1ZmZiZjhhNTBlOWYyMDQ5MzQ0ZmUwYzBmZGQyNjRjNDgzZGVlYjZkNTZkMTM4MTY1N2UifQ"
+        },
+        {
+          "resource": "repo://src/product/engine_facts/feed.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:4ea1e5f07a99574f4fa7b13f33c5ace875f59784ae985cc3d8d2a99346237c07:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBhMGUzZDA5OGJkYzE3Zjk3NWYyYzU3ZTNlMDIzNGZkY2JlZjNhY2Y2N2IzMDI1N2ZhMWUxNmUzZDlhMTExYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJiMDVlYjg2YzIyZTRkZWZiNDc3Njc0MjRkNzBjZmQ5YmY0ZGVkMTA2OGRlMDUxYTJhOTJhYTYzMjczMjJiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjRiOGMyM2NiZTI1MjNkZTAxNjA0MjdhM2ViNTEzODBhNDBjNDk2ZWJiMmY3ZDI4MDAwNzlmNDY1Y2E0ODdlZiJ9"
+        },
+        {
+          "resource": "repo://src/product/engine_facts/verification.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:91f936faa1c407eaadf2af5f2dc1ff977aa89713e30f67e04f96b13d10e0ce75:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM2MTczMTkxZjMwNTMwMjJiNTNiYWIxNjBiNjBkMzdjZTY2MzM5NGZlMzkxOGJmZmFiYmE5MDQxYWRjNWYxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA2NTczN2UwNzFmOWZiY2RmNTRiOGFkMzhlNjZlNGI2ZjFmOWZhMWMwMWVkNmFmOWQ5NjY0ZDIyMmE5NjQwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGIwYzY5YmRlMjhlZTU5NjI5ZGQ0ZDNiYzQzODc0M2MyZTljNzM1MDJmYjdkZWFmZGI3NWJkMDdiM2Y2MDNkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cae6c5d9055a4e3c82d9e6529e62d992",
+      "statement": "The engine recommendation is a pure function of the machine, what each engine declares and supports, and measured throughput from tuning recipes marked measured; the declared order comes first, a measurement reorders only the engines it compared, and no engine is named in the rule.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/engine_recommendation/mod.rs#L1-L19",
+          "version": "repo-lines-v1:sha256:d701986641870a59801caadd98301dd42d4b801dd704f44684480f0f45fdb5ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiODM3NjMyYzQ2MGE4YzA2MzFhMTM2MGJlYWE2ZmFmNWQxZmY1NTAyNzcwY2ZjYzgwOGQzZjMyMWU3YjNkMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZjI3MmVjZGNkMmUwYzdiOWZmZWQwMjAzNDRhZGNhOGI4OTc2ZDU1ODI0ZDZlZTllNzdhZmQ4MzVhZTc4ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1NzhiOTkxMDdkOGVhYTZhMDllZmRlODkxYjk2MmQ3MDY1NGJhMzM2ODUyZmMxMjIzYjFkY2YwOTFjZjE4OWQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-12-06T17:06:24.581Z"
+  }
+}
