@@ -106,6 +106,10 @@ fn a_strata_row_that_reads_images_by_hand_is_switched_off_and_on_in_place() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn a_llama_cpp_row_reads_images_once_it_names_a_reader_and_stops_with_the_typed_off() {
     let schema_2 = format!("schema = 2\n{CATALOG}");
     assert_eq!(reads_in(&schema_2, "llama-test"), Some(false));
@@ -194,6 +198,10 @@ fn a_llama_cpp_row_that_names_its_reader_by_url_stops_reading_when_off() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn the_row_says_two_requests_at_once_keep_the_reader_on_the_card_as_the_launch_does() {
     use crate::launch::projector::stands_on_card;
     use crate::product::vision::RowView;

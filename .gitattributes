@@ -6,3 +6,6 @@ desktop/ui/src/assets/fonts/*.txt text eol=lf
 /THIRD-PARTY-NOTICES.txt text eol=lf
 # Upstream's launch templates, compared byte for byte by launcher/reader_template_tests.rs.
 tests/fixtures/edge0/*.json text eol=lf
+# The catalog tables: a test reads the header comment of pairs/context.toml as it is written and
+# names its line break, so a checkout with CRLF line endings would break that phrase.
+pairs/*.toml text eol=lf

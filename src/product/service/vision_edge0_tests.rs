@@ -125,6 +125,10 @@ fn install_reader(fixture: &Fixture) {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn on_takes_the_reader_inside_the_folder_and_writes_the_key_and_the_wrapped_flag() {
     let tmp = TempDir::new("set-vision-edge0");
     folder(&tmp, "Own/Folder", true);

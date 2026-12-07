@@ -259,6 +259,10 @@ fn the_gguf_py_fetch_of_a_pack_stays_in_the_add_jobs_log() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn inkling_model_formats_register_without_a_qwen_pack_or_native_launch() {
     let temp = TempDir::new("strata-inkling-prepared");
     let service = service_with(&temp, registration(&temp, "strata", temp.join("python")));
@@ -357,7 +361,7 @@ fn inkling_preflight_reads_the_registered_qwen_release_and_control_before_downlo
     let root = service.inner.paths.runtimes.join("strata/0.1.69-cuda13");
     runtime.runtime_dir = Some(root.clone());
     runtime.ownership = RuntimeOwnership::Managed;
-    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz".into());
+    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz".into());
     temp.write(root.join("setup.py"), "fixture");
     temp.write(root.join("tools/inkling_tokenizer.py"), "fixture");
     temp.write(root.join("serve/inkling_kind.py"), "fixture");

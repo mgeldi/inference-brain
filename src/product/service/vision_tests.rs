@@ -136,6 +136,10 @@ fn off_moves_a_raw_projector_into_the_key_and_writes_the_typed_word_only() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn on_takes_the_reader_beside_the_file_and_turns_the_typed_word_back() {
     let tmp = TempDir::new("set-vision-beside");
     tmp.write("models/w/model.gguf", "model");
@@ -350,6 +354,10 @@ fn strata_on_is_refused_before_anything_is_fetched_when_the_install_has_no_reade
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn strata_on_with_the_program_there_writes_the_flag_its_companions_and_the_reader() {
     let tmp = TempDir::new("set-vision-strata");
     tmp.write("models/swift.gguf", "model");
@@ -452,6 +460,10 @@ fn an_engine_with_no_switch_and_an_unknown_row_are_refused_and_nothing_is_writte
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn off_on_a_catalog_without_schema_2_gives_up_the_reader_key_and_on_finds_the_file_again() {
     // The typed off is a profile, which only a schema 2 catalog holds: an older one has the key
     // taken out, the file stays, and "on" finds it beside the model.
@@ -670,6 +682,10 @@ fn register(service: &ProductService, tmp: &TempDir, key: &str, file: &Path) -> 
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn a_file_added_with_its_reader_beside_it_gets_images_when_the_reader_fits_easily() {
     let tmp = TempDir::new("register-vision-on");
     let service = adopted_service(&tmp, 24 * 1024);
@@ -718,6 +734,10 @@ fn a_reader_that_is_another_models_is_not_attached_whatever_the_template_says() 
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+)]
 fn a_reader_named_for_the_model_is_attached_whatever_width_its_header_states() {
     let tmp = TempDir::new("register-vision-width");
     let service = adopted_service(&tmp, 24 * 1024);

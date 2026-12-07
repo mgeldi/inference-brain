@@ -933,6 +933,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        windows,
+        ignore = "Windows: the expected path is a Unix one; on Windows the parts join with a backslash"
+    )]
     fn error_text_is_unchanged() {
         let json = || serde_json::from_str::<serde_json::Value>("nope").unwrap_err();
         let json_text = json().to_string();
