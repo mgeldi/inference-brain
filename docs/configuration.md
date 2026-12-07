@@ -535,7 +535,7 @@ only seeds the first start. The adapter keeps its learned expert counts in a pri
 `prompt_cache_dir/expert-profiles` and never edits the checkout's file.
 
 The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the PolyStrata
-runtime root). In 0.2.20-poly.10 the server, tokenizer tool and bundled seeds live under
+runtime root). In 0.2.20-poly.12 the server, tokenizer tool and bundled seeds live under
 `terminal/` inside that root. The engine executable stays in `engine-poly/`.
 
 Only a fixed set of engine options is accepted in `args`, in a preset, or in a launch request:
@@ -556,7 +556,7 @@ row.
 
 Options the engine has but the list leaves out are refused too, so a row runs with the engine's
 own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows
-engine is 0.2.20-poly.10):
+engine is 0.2.20-poly.12):
 
 - `--threads` left out now takes 70 % of the processors, where it took all of them
   (`--threads N` sets the count);
@@ -723,24 +723,31 @@ group, or the Job on Windows, owns both). An example catalog is
 
 ### Basalt models
 
-A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.6.2
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.7.1
 and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
 the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
 chat template and weights, plus any drafter and vision projector the pack was built with.
 The server reads them from the file. Upstream provides an offline converter for v1 packs.
-[Basalt 0.6.2 file format](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/model-file.md)
+[Basalt 0.7.1 file format](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/model-file.md)
 
 The measured pairs use Qwen3.8 packs. The release also reads DeepSeek-V4.1-Flash, Hy4-flash,
-Inkling 2 Mini, Gemma 4, ERNIE-5.5-Flash Preview, Qwen3.6-35B-A3B and GLM-5.3-Flash. The three Gemma IT packs (12B, 26B A4B and
-31B) and ERNIE have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
+Inkling 2 Mini, Gemma 4, ERNIE-5.5-Flash Preview, Qwen3.6-35B-A3B, Qwen4-35B-A3B and GLM-5.3-Flash. The three Gemma IT packs (12B, 26B A4B and
+31B), ERNIE and Qwen4 have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
 The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
-[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/models/index.md)
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/index.md)
+
+The Qwen4-35B-A3B pack (`jesdga/Qwen4-35B-A3B-Basalt`, file `Qwen4-35B-A3B-NVFP4.basalt`) needs
+Basalt 0.7.1 or later: the loader of that architecture came after 0.6.2. The pack holds the vision
+tower, the MTP drafter and the DFlash 2 drafter inside, so a row names no reader file and
+`--vision dynamic` is what turns images on. Upstream states 1,048,576 tokens as the model's own
+length and a 32 GB card as the class on which every expert is resident.
+[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/qwen4-35b-a3b.md)
 
 The official Inkling 2 Mini MX8 pack runs on Basalt 0.5.6 and later. The Uncensored MX8 pack
 by ykarout includes a DFlash2 drafter and requires 0.6.0 or later. The latter file declares
 1,048,576 positions. Basalt's Inkling guide gives a default of 8,192 and describes how KV memory
 grows as the prompt fills. The configured window and the prompt that fits on a particular GPU
-are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.6.2/docs/models/inkling2.md#memory)
+are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/inkling2.md#memory)
 and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
 
 Basalt 0.6 uses `--max-context` as the per-request limit, including with several slots.
@@ -2886,12 +2893,12 @@ with the better place in the engine ranking stays.
   - The Basalt measurements cover one cold decode run per pack at almost empty context on an RTX
     5090 with 91 GiB of RAM, at 232 tokens/s for 27B and 247 for Flash-Next.
   - The current pins are llama.cpp `b12977`, Strata 0.1.73 on Linux and Windows, Edge0 0.3.2 on
-    Linux and 0.3.1 on Windows and Basalt 0.6.2. The ranking shows when a measurement was taken on
+    Linux and 0.3.1 on Windows and Basalt 0.7.1. The ranking shows when a measurement was taken on
     another build.
   - **A pack of an engine's own format is never estimated**: it states neither the bytes a token
     reads nor a cache, so its speed is a measurement of a rig of this PC's class or nothing. A pack
-    placed on a PC no figure speaks for is listed with the pairs that fit nowhere
-    (`left_out.too_big`), with its needs, as it was before it could be placed.
+    placed on a PC no figure speaks for is offered without a speed; it fits, so it is not among the
+    pairs that fit nowhere (`left_out.too_big`).
   - The class of system memory of a pack's figure is **the pack's own floor** (`ram_mib` of its
     `floor`) and not a factor of two around the rig: the placement has checked the PC against the
     floor. So a figure measured on a PC with more memory speaks for every PC that meets the pack's

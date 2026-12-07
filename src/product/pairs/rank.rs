@@ -315,9 +315,11 @@ fn judge_all(world: &World<'_>, one_button: &[(usize, &Offer)], left_out: &mut L
 fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     let placement = judge::place(offer, &world.pools)?;
     let rate = speed::speed_of(offer, &placement, world);
-    // Native Strata tiers have publisher hardware recommendations, but no speed
-    // estimate. Keep the hardware fit without displaying a speed or claiming a speed lead.
-    if rate.is_none() && !offer.is_strata_pack() {
+    // The native packs of two engines (Strata's tiers, a Basalt pack) have publisher hardware
+    // recommendations, but no speed estimate: a pack states no shape to work the bytes of a
+    // token from, so its speed is a measurement or nothing. Keep the hardware fit without
+    // displaying a speed or claiming a speed lead.
+    if rate.is_none() && !offer.is_own_pack() {
         return None;
     }
     let tps = rate.as_ref().map_or(0.0, |rate| rate.tokens_per_second);

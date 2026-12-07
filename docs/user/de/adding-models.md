@@ -189,7 +189,7 @@ nennt.
 | Engine | Was sich hinzufügen lässt |
 | --- | --- |
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
-| PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.10 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.12 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter. Detail unten |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
 | Basalt | Eine `.basalt`-Datei. Detail unten |
@@ -207,11 +207,12 @@ Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
   unterstützt auch die separate Bilddatei und den optionalen DFlash-2-Drafter.
 - Basalt: Das offizielle Inkling-2-Mini-MX8-Pack läuft ab Basalt 0.5.6. Das Uncensored-MX8-Pack von
   ykarout braucht für seinen eingebetteten DFlash2-Drafter mindestens 0.6.0. Ab Basalt 0.6.1 ist
-  auch das offizielle NVFP4-Pack für Qwen3.6-35B-A3B verfügbar. Basalt 0.6 liest auch Gemma 4 IT in
-  den Größen 12B, 26B A4B und 31B sowie ERNIE 5.5 Flash Preview. Die Packs für 26B A4B und 31B
-  verarbeiten auch Bilder. Die 12B- und ERNIE-Packs verarbeiten nur Text. Der ERNIE-Download ist
-  rund 167 GB groß. Für eine Grafikkarte mit 16 bis 32 GB empfiehlt der Anbieter 192 GB
-  Arbeitsspeicher.
+  auch das offizielle NVFP4-Pack für Qwen3.6-35B-A3B verfügbar. Ab Basalt 0.7.1 ist auch das
+  offizielle NVFP4-Pack für Qwen4-35B-A3B verfügbar; es verarbeitet Bilder und braucht rund 21 GiB
+  auf der Grafikkarte. Basalt 0.6 liest auch Gemma 4 IT in den Größen 12B, 26B A4B und 31B sowie
+  ERNIE 5.5 Flash Preview. Die Packs für 26B A4B und 31B verarbeiten auch Bilder. Die 12B- und
+  ERNIE-Packs verarbeiten nur Text. Der ERNIE-Download ist rund 167 GB groß. Für eine Grafikkarte
+  mit 16 bis 32 GB empfiehlt der Anbieter 192 GB Arbeitsspeicher.
 
 Wenn vLLM ab Version 0.34 installiert ist, öffne **Modelle → Modell hinzufügen → Auf diesem PC**. Unter **„Modelle für vLLM 0.34“** kannst du eine Veröffentlichung auswählen. Die App trägt die Hugging-Face-ID ein. Beim ersten Start lädt vLLM die Gewichte herunter. Für bereits vorhandene Gewichte wähle **„Lokale Datei oder lokalen Ordner verwenden“**.
 

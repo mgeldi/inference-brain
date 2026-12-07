@@ -45,14 +45,14 @@ for (const lang of ['en', 'de'] as const) {
       await expect(dialog).toBeVisible();
       // The window did not fall back to its error screen, and the version field names what the facts pin for PolyStrata.
       await expect(page.getByText(/could not draw its window|konnte sein Fenster nicht zeichnen/)).toHaveCount(0);
-      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.2.20-poly.10');
+      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.2.20-poly.12');
       // Another engine of the same dialog reads its own pin.
       await dialog.getByRole('combobox').first().click();
       await page.getByRole('option', { name: /^vLLM$/ }).click();
       await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.34.0');
       await dialog.getByRole('combobox').first().click();
       await page.getByRole('option', { name: /^PolyStrata$/ }).click();
-      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.2.20-poly.10');
+      await expect(dialog.getByLabel('Version')).toHaveAttribute('placeholder', '0.2.20-poly.12');
       await answerPicker(page, '/opt/engines/polystrata');
       await dialog.getByRole('group').first().getByRole('button').first().click();
       await expect(dialog.getByLabel(lang === 'en' ? 'Program' : 'Programm')).toHaveValue(/\/opt\/engines\/polystrata\/.+/);

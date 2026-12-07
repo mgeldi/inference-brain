@@ -65,6 +65,20 @@ fn too_big<'a>(list: &'a PurposeList, id: &str) -> Option<&'a Pair> {
     list.too_big.iter().find(|pair| pair.id == id)
 }
 
+/// The pairs of the list that are placed on this PC: the top, the alternatives and each engine's
+/// pick and alternatives.
+fn placed<'a>(list: &'a PurposeList, id: &str) -> Option<&'a Pair> {
+    let picks = list
+        .by_engine
+        .iter()
+        .flat_map(|group| std::iter::once(&group.top).chain(&group.alternatives));
+    list.top
+        .iter()
+        .chain(&list.alternatives)
+        .chain(picks)
+        .find(|pair| pair.id == id)
+}
+
 /// The 27B on a 5090 with 32 GiB: recommended, placed on the card with its floor, and given the
 /// figure measured on the 91 GiB rig, shown with that rig and not as measured on this PC.
 #[test]
@@ -153,7 +167,12 @@ fn the_card_class_still_decides() {
     let place = judge::place(offer, &world.pools).expect("the floor is met");
     assert!(speed::speed_of(offer, &place, &world).is_none());
     let recommendation = recommend(&world, &shipped_offers());
-    assert!(too_big(general(&recommendation), SMALL).is_some());
+    // The pack fits and is offered; the class rule gives no figure on a card of another class and
+    // nothing is estimated in its place.
+    let list = general(&recommendation);
+    assert!(too_big(list, SMALL).is_none(), "the 27B fits");
+    let pair = placed(list, SMALL).expect("the 27B is offered");
+    assert!(pair.speed.is_none());
 }
 
 /// The door itself: for the same figure and the same PC, an engine's ordinary rule asks the system

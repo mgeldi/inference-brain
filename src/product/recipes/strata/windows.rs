@@ -11,9 +11,9 @@ use std::path::PathBuf;
 
 const CONTROL: Archive = Archive {
     tag: RELEASE_TAG,
-    name: "strata-control-0.1.75.0-windows-x86_64.zip",
-    sha256: "5cb7fcb867f56db78270b020a4fb3d8930136a409e28a42063ba752b0f38fa52",
-    bytes: 63_507_393,
+    name: "strata-control-0.1.75.2-windows-x86_64.zip",
+    sha256: "dbdf09a219a4bd9268a260120a38e49bd502fc1d3633a83bb60361e9c67c46f1",
+    bytes: 63_516_583,
 };
 const CUDA13: Archive = Archive {
     tag: ENGINE_TAG,

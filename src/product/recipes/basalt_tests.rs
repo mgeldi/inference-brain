@@ -122,14 +122,14 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     let urls = parts(&plan);
     assert_eq!(
         urls[0],
-        "https://github.com/jesdga95/basalt/releases/download/v0.6.2/basalt-v0.6.2-linux-x64.tar.gz",
+        "https://github.com/jesdga95/basalt/releases/download/v0.7.1/basalt-v0.7.1-linux-x64.tar.gz",
         "the release the brief pins"
     );
-    let release = part(&plan, "basalt-v0.6.2-linux-x64.tar.gz");
-    assert_eq!(release.bytes, Some(97_057_844));
+    let release = part(&plan, "basalt-v0.7.1-linux-x64.tar.gz");
+    assert_eq!(release.bytes, Some(116_262_205));
     assert_eq!(
         release.sha256,
-        "38bf309e4285b467b678baa8163281decb8a411e3da6b33e52019fc113e40af6"
+        "fe705db232cc5c79ca892654d883a2350acd5d9d451d6326186e9e8f57dbb332"
     );
     assert_eq!(
         urls.len(),
@@ -159,6 +159,7 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
             "cuda/libcublas.so.13",
             "cuda/libcublasLt.so.13",
             "python/lib/python3.12/site-packages/pypdf/__init__.py",
+            "data/profiles/qwen4exp-40x256.prof",
             "data/profiles/qwen4exp-48x512.prof",
             "data/profiles/hy4flash-42x512.prof",
             "data/profiles/inkling2-24x128.prof",
@@ -174,7 +175,7 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     );
     assert!(
         plan.known_download_bytes
-            .is_some_and(|bytes| bytes > 97_057_844 + 20_000_000),
+            .is_some_and(|bytes| bytes > 116_262_205 + 20_000_000),
         "{} bytes",
         plan.known_download_bytes.unwrap_or_default()
     );
@@ -323,6 +324,7 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
             "tools/model_file.py",
             "python/python.exe",
             "python/Lib/site-packages/pypdf/__init__.py",
+            "data/profiles/qwen4exp-40x256.prof",
             "data/profiles/qwen4exp-48x512.prof",
             "data/profiles/hy4flash-42x512.prof",
             "data/profiles/inkling2-24x128.prof",
@@ -336,12 +338,12 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
     let release = &parts[0];
     assert_eq!(
         release.url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.6.2/basalt-v0.6.2-windows-x64.zip"
+        "https://github.com/jesdga95/basalt/releases/download/v0.7.1/basalt-v0.7.1-windows-x64.zip"
     );
-    assert_eq!(release.bytes, Some(94_944_908));
+    assert_eq!(release.bytes, Some(113_947_537));
     assert_eq!(
         release.sha256,
-        "e45980cdf510930a87d23b555529834fd3aaebc4120b9d1661c141bb91742dc7"
+        "bc39b60e2929ca274f693b7c7a76e988698a052a37c36f90765d9bac1aebe65c"
     );
     let beside_the_program = parts
         .iter()

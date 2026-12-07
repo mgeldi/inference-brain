@@ -49,7 +49,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 30);
+    assert_eq!(shipped_offers().len(), 31);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
     // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one); the
     // Basalt packs lead where backed and are the balanced picks of their classes (Flash-Next on a
@@ -193,6 +193,22 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                         },
                         stated_on: "2026-11-18".to_owned(),
                         maintainer: true,
+                    }],
+                }
+            ),
+            // The Basalt Qwen4 pack: the class is an order agreed on and not a measurement of
+            // the maintainer, so the statement is labelled estimated and the pair reads as one.
+            "qwen4-35b-a3b-basalt" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: vec![Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 30_720,
+                        ram_mib: 20_480,
+                        stated_on: "2026-12-07".to_owned(),
+                        maintainer: false,
                     }],
                 }
             ),

@@ -7,7 +7,7 @@
 # `_source` to the file you built and the recipe works today.
 #
 #   makepkg -si                                        # from a release
-#   _source=file:///path/to/inference-brain-0.3.0-x86_64-linux.tar.gz makepkg -si
+#   _source=file:///path/to/inference-brain-0.4.0-x86_64-linux.tar.gz makepkg -si
 #
 # The engines (llama.cpp, vLLM, FreeToken, …) are not in this package and are not downloaded by
 # it: the app's recipes install them, and `optdepends` names what the app asks the desktop for.
@@ -15,7 +15,7 @@
 _pkgname=inference-brain
 pkgname=inference-brain-bin
 # makepkg uses an underscore for a prerelease. The tarball uses Cargo's hyphen.
-pkgver=0.3.0
+pkgver=0.4.0
 _version=${pkgver//_/-}
 pkgrel=1
 pkgdesc='Local model supervisor for multiple inference backends: the tray app, its window, the ib command'
@@ -60,6 +60,8 @@ conflicts=('inference-brain' 'inference-brain-git')
 # URL of the built tarball works too), and `_pkgrel` moves the recipe without a new version.
 _default_source="https://github.com/mgeldi/inference-brain/releases/download/v${_version}/${_pkgname}-${_version}-x86_64-linux.tar.gz"
 source=("${_source:-$_default_source}")
+# The digest of the built tarball of this version. The one below is the 0.3.0 tarball's: the
+# 0.4.0 Linux package is built after the tag, and its digest replaces this one then.
 sha256sums=('b40fedab16706d8eab31d1483f1d5427313822775b385679ecd42d5ac9ab486b')
 
 package() {

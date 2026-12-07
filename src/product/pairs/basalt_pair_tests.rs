@@ -128,7 +128,11 @@ fn a_pack_without_a_floor_states_no_need_and_a_shipped_pack_states_its_measured_
         .iter()
         .filter(|offer| offer.backend == BackendKind::Basalt)
         .collect();
-    assert_eq!(shipped.len(), 2, "the 27B pack and the Flash-Next pack");
+    assert_eq!(
+        shipped.len(),
+        3,
+        "the 27B, the Flash-Next and the Qwen4 pack"
+    );
     for offer in shipped {
         let floor = offer.floor.expect("a shipped pack states its floor");
         let needs = judge::needs(offer);

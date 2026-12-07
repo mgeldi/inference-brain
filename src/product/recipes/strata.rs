@@ -4,7 +4,7 @@
 //! runtime as two separate archives, and this recipe installs exactly those, each pinned by its
 //! SHA-256 (the release API's digests and sizes agree with feed sequence 147):
 //!
-//! - the **Control** bundle (`strata-control-0.1.75.0-linux-x86_64.tar.gz`): its own CPython 3.12
+//! - the **Control** bundle (`strata-control-0.1.75.2-linux-x86_64.tar.gz`): its own CPython 3.12
 //!   with the hash-locked wheels, the HTTP server (`serve/`), the command line (`bin/strata`),
 //!   the preparation tools and the data files. No top folder, so it unpacks at the runtime root;
 //! - the **engine** package of the PC's CUDA build (`strata-engine-0.1.73-linux-x86_64-cuda-cuda13`
@@ -74,12 +74,12 @@ struct Archive {
     bytes: u64,
 }
 
-/// `strata-control-0.1.75.0-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
+/// `strata-control-0.1.75.2-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
 const CONTROL: Archive = Archive {
     tag: RELEASE_TAG,
-    name: "strata-control-0.1.75.0-linux-x86_64.tar.gz",
-    sha256: "8be92728bffae583e0be9fe3ca597b5d586477bbec80005b845c8b6b204bd9cc",
-    bytes: 96_526_237,
+    name: "strata-control-0.1.75.2-linux-x86_64.tar.gz",
+    sha256: "f642c09664d6fc4fb8cfea597d933537c5cfc0626ac410881b36f1399ae4998b",
+    bytes: 96_533_474,
 };
 
 /// The engine package for the CUDA 13 build.

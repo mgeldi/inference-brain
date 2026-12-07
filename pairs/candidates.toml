@@ -1740,6 +1740,77 @@ card_mib = 31000
 ram_mib = 60000
 stated_on = "2026-11-18"
 
+# The third Basalt pack: Qwen4-35B-A3B, the model's own pack (jesdga/Qwen4-35B-A3B-Basalt), the
+# one the engine's guide for it names ("Pack | Download: Hugging Face
+# (jesdga/Qwen4-35B-A3B-Basalt)"; docs/models/qwen4-35b-a3b.md of Basalt 0.7.1). The shape is the
+# qwen4exp architecture at its own widths: 40 layers, 256 routed experts per layer (top-8) plus one
+# shared expert, hidden size 2,048, native context 1,048,576. The pack holds the vision tower, the
+# MTP drafter with its draft vocabulary and RadixArk's DFlash 2 block drafter inside, beside the
+# weights, the tokenizer and the chat protocol, so one file is all the model needs.
+#
+# The licence is "apache-2.0": the pack records "the Apache License 2.0" of the checkpoint it is
+# built from (Qwen/Qwen4-35B-A3B), and upstream's own page lists that licence for the model
+# (docs/model-file/qwen4-35b-a3b.md, the "vision/mmproj, vision/text_vocab, tokenizer/*, meta"
+# section: "the vision tower, the tokenizer and chat protocol, the checkpoint's geometry and the
+# Apache License 2.0").
+#
+# The loader for this architecture came to Basalt after 0.6.2, so the pair asks for 0.7.1 and up.
+#
+# The floor is the makers' own figures, not a load measured here. The published file is
+# 34,384,266,513 B (32.02 GiB), and its n-gram table (the "PLE", IQ4_NL) is "most of the file and
+# is read from the SSD": with the engine's default --ple-io direct the table takes no memory of
+# its own, so the card holds the rest of the pack. The size of the table follows from upstream's
+# figure for the same pack as a Q8_0 table ("about 10 GB larger, 20.3 GiB of RAM with --ple-io
+# ram"; docs/model-file/qwen4-35b-a3b.md), which puts the IQ4_NL table at about 10.99 GiB and the
+# card's share of the pack at about 21.0 GiB: 21,540 MiB of the 32,791 MiB the file is. The rest
+# of the floor is the engine's own host part (the Python server, the tokenizer and the CUDA
+# context), 2,048 MiB. What upstream states is that "on a 32 GB card every expert is resident, and
+# the n-gram table's rows are read from the SSD as they are needed" (docs/models/qwen4-35b-a3b.md,
+# "Memory and cards"), and that is the claim the card's share rests on.
+#
+# The context the pack names is its own (1,048,576, the architecture's native length); the offer
+# stays 32K, as every other candidate's but Edge0's.
+[[candidate]]
+id = "qwen4-35b-a3b-basalt"
+min_engine_version = "0.7.1"
+label = "Qwen4-35B-A3B NVFP4 (Basalt)"
+summary = "Qwen4-35B-A3B as the one Basalt pack, its NVFP4 experts with the MTP and DFlash 2 drafters and its picture reader inside; built from Qwen's Apache-2.0 checkpoint. Runs on NVIDIA Blackwell cards."
+summary_de = "Qwen4-35B-A3B als einzelnes Basalt-Pack mit NVFP4-Experten, MTP- und DFlash-2-Drafter sowie Bilderleser darin; gebaut aus Qwens Apache-2.0-Checkpoint. Läuft auf NVIDIA-Blackwell-Karten."
+backend = "basalt"
+quality = "very_strong"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "jesdga/Qwen4-35B-A3B-Basalt"
+file = "Qwen4-35B-A3B-NVFP4.basalt"
+quant = "NVFP4"
+licence = "apache-2.0"
+size_bytes = 34384266513
+sha256 = "82d6bdee6ec49ecf56ba38c55265d698d0954070ca8089c368820c14bfdd9371"
+
+[candidate.header]
+# The architecture's own length, up to which --max-context reaches (docs/models/qwen4-35b-a3b.md,
+# "Architecture": "native context 1,048,576"; --max-context default 8,192).
+context_length = 1048576
+
+[candidate.floor]
+ram_mib = 2048
+memory_mib = 23588
+
+# The recommendation of the Basalt Qwen4 pair, stated 2026-12-07: on a 32 GB Blackwell card (the
+# class the Strata Ultra pack is listed with) with 20 GiB of system memory or more the pack is the
+# balanced pick. The class is an estimate and not a measurement: the figures it rests on are
+# upstream's, read from the release's own guide, and no load of this pack was measured here.
+[[candidate.curated]]
+role = "balanced"
+label = "estimated"
+card_mib = 30720
+ram_mib = 20480
+stated_on = "2026-12-07"
+
 # Native text packs, tokenizer and checksums from strata-engine/Qwen4-35B-A3B-Strata
 # at e41f3637798568c4e0f7844bf14c217bbbe0f69e. Physical GPU classes follow
 # Strata v0.2.27 terminal/strata_control/qwen4_fit.py. Q4 PLE stays in host RAM.

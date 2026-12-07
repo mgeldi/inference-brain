@@ -110,11 +110,11 @@ fn the_download_of_each_plan_is_the_sum_of_its_pinned_files() {
     // archive that holds the picture reader
     assert_eq!(
         bytes("edge0"),
-        Some(38_567_152 + 37_513_049 + 96_526_237 + 191_964_205)
+        Some(38_567_152 + 37_513_049 + 96_533_474 + 191_964_205)
     );
     assert_eq!(
         bytes("polystrata"),
-        Some(56_898_792 + 96_526_237 + 91_051_204)
+        Some(58_791_425 + 96_533_474 + 92_154_259)
     );
     assert_eq!(bytes("ninfer"), Some(14_331_902));
 }
@@ -223,12 +223,12 @@ fn polystrata_installs_the_cuda_13_release_and_its_matching_server_without_a_com
     assert!(
         parts[1]
             .url
-            .ends_with("/df2c3ff3002cd8af4c914c7fe4ee21379a5210d3")
+            .ends_with("/461eeedf3863208539302fe731624cfc2dbfd16e")
     );
     assert!(parts[1].include.contains(&PathBuf::from("terminal/serve")));
     assert_eq!(
         parts[2].sha256,
-        "69a297b4cd44f4220faf582af410f9caf4d2f206c5daefffeb5054bb28362b8b"
+        "ab51d2677c1d518257a7ab624649d1370028f5e951fb27f3da0eebd3a3189e74"
     );
     assert_eq!(parts[2].dest, PathBuf::from("engine-poly"));
     assert_eq!(executable, PathBuf::from("python/bin/python3"));

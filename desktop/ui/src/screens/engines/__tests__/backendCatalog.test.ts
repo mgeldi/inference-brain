@@ -50,7 +50,16 @@ describe('the model catalog of each installed engine', () => {
       .toEqual(['UD-IQ2_XS', 'UD-Q2_K_XL', 'UD-Q3_K_XL', 'UD-Q4_K_XL', 'UD-Q4_K_XL']);
     expect(choices('ninfer', 'windows')).toHaveLength(0);
     expect(choices('ninfer')[0]?.target.release.defaults?.context).toBe(262144);
-    for (const backend of ['vllm', 'basalt', 'edge0']) expect(choices(backend)).toHaveLength(0);
+    // Basalt ships the pack of the model since 0.7.1; the loader came after 0.6.2. The entry
+    // takes the Hub path, where the release defaults give the row its own launch flags.
+    expect(choices('basalt').map(({ quant, route, pairId }) => [quant, route, pairId])).toEqual([
+      ['NVFP4', undefined, undefined],
+    ]);
+    expect(choices('basalt')[0]?.target.release.compatibleSince).toBe('0.7.1');
+    expect(releaseDefaults('basalt', 'jesdga/qwen4-35b-a3b-basalt', 'Qwen4-35B-A3B-NVFP4.basalt')).toMatchObject({
+      context: 8192, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
+    });
+    for (const backend of ['vllm', 'edge0']) expect(choices(backend)).toHaveLength(0);
   });
 
   it('uses the same artifact with the engine chosen by the user', () => {

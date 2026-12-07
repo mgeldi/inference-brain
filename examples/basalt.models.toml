@@ -1,5 +1,5 @@
 # Copy to the checkout root before use; all paths are relative to this catalog.
-# Basalt 0.6.2 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
+# Basalt 0.7.1 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
 # 12.0) and driver 580.95.05 or newer. The install puts the release, its `data/` folder, its Python
 # and the CUDA 13 runtime libraries it needs under `runtimes/basalt/`, and the launch names that
 # Python to the server and the libraries' folder to the loader; a `.basalt` file is one file that
@@ -68,6 +68,28 @@ args = [
   "--gpu", "0",
   "--vision", "dynamic",
 ]
+
+# The pack of Qwen4-35B-A3B itself, from jesdga/Qwen4-35B-A3B-Basalt on Hugging Face. It
+# needs Basalt 0.7.1 or later: the loader of that architecture came after 0.6.2. The pack holds
+# the vision tower, the MTP drafter and the DFlash 2 drafter inside, so no other file is named
+# and "--vision dynamic" is what turns images on. The row asks for 32768 of the model's own
+# 1,048,576 tokens.
+[[models]]
+key = "qwen4-35b-a3b"
+model_ref = "jesdga/Qwen4-35B-A3B-Basalt"
+display_name = "Qwen4-35B-A3B NVFP4"
+file = "Qwen4-35B-A3B-NVFP4.basalt"
+alias = "qwen4-35b-a3b"
+purpose = "general"
+context = 32768
+quant = "NVFP4"
+kv = "int8"
+hint = "The pack of Qwen4-35B-A3B itself, for Basalt 0.7.1 or later. It holds the vision tower, the MTP drafter and the DFlash 2 drafter inside, so no other file is named. The row asks for 32768 of the model's own 1048576 tokens. The pack needs about 21 GiB on the card and 2 GiB of system memory; the n-gram table it holds is read from the SSD."
+capabilities = ["reasoning", "vision"]
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+args = ["--kv", "int8", "--vision", "dynamic"]
 
 # Basalt 0.6.0 release packs. The default 8192-token context and one slot keep the
 # examples usable without the longer contexts and memory budgets of upstream's benchmarks.

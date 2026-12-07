@@ -11,7 +11,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 30] = [
+const IDS: [&str; 31] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -39,6 +39,7 @@ const IDS: [&str; 30] = [
     "edge0-145b-q3k",
     "qwen38-27b-basalt",
     "qwen38-flash-next-basalt",
+    "qwen4-35b-a3b-basalt",
     "qwen4-strata-compact",
     "qwen4-strata-balanced",
     "qwen4-strata-ultra",
@@ -96,8 +97,13 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
             (BackendKind::Edge0, "other")
         } else if basalt {
             // A Basalt pack carries its makers' own terms; its summary names the checkpoint the
-            // pack was built from, and the 27B's Apache-2.0 checkpoint with it.
-            (BackendKind::Basalt, "other")
+            // pack was built from, and the 27B's Apache-2.0 checkpoint with it. The Qwen4 pack
+            // records the Apache License 2.0 of the checkpoint it was built from.
+            if offer.id == "qwen4-35b-a3b-basalt" {
+                (BackendKind::Basalt, "apache-2.0")
+            } else {
+                (BackendKind::Basalt, "other")
+            }
         } else if offer.is_folder() {
             // A model folder runs on the engine that reads that layout.
             (offer.backend, "apache-2.0")
@@ -114,6 +120,7 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         assert!(!basalt || says("NVFP4"));
         assert!(offer.id != "qwen38-27b-basalt" || says("Apache-2.0"));
         assert!(offer.id != "qwen38-flash-next-basalt" || says("NVIDIA"));
+        assert!(offer.id != "qwen4-35b-a3b-basalt" || says("Apache-2.0"));
         // Edge0 offers 128K, measured on a 32 GB card at no cost in speed; every other candidate 32K.
         let context = if edge0 || offer.is_strata_pack() {
             131_072

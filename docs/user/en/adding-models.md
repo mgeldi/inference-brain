@@ -173,7 +173,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | Engine | What you can add |
 | --- | --- |
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
-| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.10 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.12 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer. Detail below |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
 | Basalt | One `.basalt` pack. Detail below |
@@ -191,9 +191,11 @@ Detail of the rows marked "Detail below", one per row:
   drafter.
 - Basalt: The official Inkling 2 Mini MX8 pack requires Basalt 0.5.6 or later. The Uncensored MX8
   pack by ykarout requires 0.6.0 for its embedded DFlash2 drafter. Basalt 0.6.1 adds the official
-  Qwen3.6-35B-A3B NVFP4 pack. Basalt 0.6 also reads Gemma 4 IT 12B, 26B A4B and 31B, and ERNIE 5.5
-  Flash Preview. The 26B A4B and 31B packs include vision. The 12B and ERNIE packs are text-only.
-  ERNIE downloads about 167 GB and upstream recommends 192 GB of system RAM with a 16–32 GB GPU.
+  Qwen3.6-35B-A3B NVFP4 pack. Basalt 0.7.1 adds the official Qwen4-35B-A3B NVFP4 pack, which reads
+  images and needs about 21 GiB on the graphics card. Basalt 0.6 also reads Gemma 4 IT 12B, 26B A4B
+  and 31B, and ERNIE 5.5 Flash Preview. The 26B A4B and 31B packs include vision. The 12B and ERNIE
+  packs are text-only. ERNIE downloads about 167 GB and upstream recommends 192 GB of system RAM
+  with a 16–32 GB GPU.
 
 With vLLM 0.34 or later installed, open **Models → Add model → On this PC** and choose a release under **“vLLM 0.34 models”**. This registers its Hugging Face model ID. vLLM downloads the weights on the first start. Choose **“Use a local file or folder”** for weights already on your PC.
 

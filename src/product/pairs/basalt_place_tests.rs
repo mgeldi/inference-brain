@@ -198,7 +198,7 @@ fn a_32_gb_card_that_is_not_blackwell_is_offered_neither_pack() {
                     "{name}: {id} is too big"
                 );
             }
-            assert_eq!(list.left_out.engine_unavailable, 2, "{name}: the engine");
+            assert_eq!(list.left_out.engine_unavailable, 3, "{name}: the engine");
         }
     }
 }
@@ -276,8 +276,9 @@ fn a_pack_is_never_estimated_and_no_figure_of_another_class_is_invented() {
     assert_eq!(speed::estimated_tps(offer, &place, &pools), None);
     assert_eq!(speed::estimated_tps_at(offer, &place, &pools, 0), None);
     // A card of 96 GB is more than a factor of two from the 32 GB the figure was taken on: the class
-    // rule gives no figure there, and nothing is estimated in its place, so the pair is not placed
-    // on a speed. (A PC with 32 GiB of system memory was a second case here until a pack's class of
+    // rule gives no figure there, and nothing is estimated in its place, so the pair is offered
+    // without a speed. It fits all the same (its floor is met), so it is not among the pairs that
+    // fit nowhere. (A PC with 32 GiB of system memory was a second case here until a pack's class of
     // system memory became its own floor: the 27B gets its figure there, see
     // `basalt_ram_class_tests`.)
     let strange = [(
@@ -297,7 +298,15 @@ fn a_pack_is_never_estimated_and_no_figure_of_another_class_is_invented() {
         let place = judge::place(offer, &world.pools).expect("the floor is met");
         assert!(speed::speed_of(offer, &place, &world).is_none(), "{id}");
         let list = recommend(&world, &shipped_offers());
-        assert!(listed_too_big(general(&list), id).is_some(), "{id}");
+        assert!(
+            listed_too_big(general(&list), id).is_none(),
+            "{id}: the pack fits, so it is not among the pairs that fit nowhere"
+        );
+        let pair = placed_pair(general(&list), id).expect("{id}: the pack is placed and offered");
+        assert!(
+            pair.speed.is_none(),
+            "{id}: no figure of another class is invented"
+        );
     }
 }
 

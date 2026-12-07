@@ -4,6 +4,38 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.4.0 (2026-12-07)
+
+Verified on Windows x86-64: `scripts/check.sh` ended with `[check] ok` on this code. Its
+optional advisory and licence step was skipped, the way the gate skips it when cargo-deny is
+not installed: the policy in deny.toml does not cover two crates that the dependency set
+already carried before this release (aws-lc-sys and webpki-root-certs), and that gap is not
+part of it. The Windows x86-64 installer, the portable zip and their checksums are built from
+this tag by the hosted workflow.
+
+The engine builds of this release are not runtime-qualified: each one was taken from its
+upstream release with the digest that release publishes, and no model was loaded from them
+here. Known issues: the Windows installer is not code-signed, so SmartScreen warns when it is
+started; AMD cards are offered but untested; the packages carry no engine, which the app
+installs on request; twelve tests that cannot pass on this platform are marked for a native
+Windows run and stay out of the gate here.
+
+- **Qwen4-35B-A3B on Basalt.** The model catalog of Basalt offers the model's own pack,
+  `Qwen4-35B-A3B-NVFP4.basalt` (NVFP4), built from Qwen's Apache-2.0 checkpoint with the MTP and
+  the DFlash 2 drafter and the picture reader inside. Its row starts with `--kv int8 --vision
+  dynamic`, so the model reads images from the first start. The pack needs about 21 GiB on the
+  card and 2 GiB of system memory; the n-gram table it holds is read from the SSD. The loader of
+  that architecture came to Basalt after 0.6.2, so the pack needs Basalt 0.7.1 or later.
+
+- Engine installation and updates now offer Basalt 0.7.1, PolyStrata 0.2.20-poly.12 and Strata
+  release 0.2.28 with Control 0.1.75.2 and the Qwen4 shape engine 0.1.75.1. llama.cpp b12977,
+  Edge0 0.3.2 on Linux and 0.3.1 on Windows, vLLM 0.34.0, FreeToken 0.2.4, Linux NInfer at
+  revision `22fefbb` and Windows NInfer at port 0.9.1 were already at their newest upstream
+  release and stay.
+
+- A pack of an engine's own format that fits but has no speed figure of this PC's class is now
+  offered without a speed, instead of being listed among the pairs that fit nowhere.
+
 ## 0.3.0 (2026-12-06)
 
 Verified on Linux x86-64: `scripts/check.sh --release` passed on this code, and the release package

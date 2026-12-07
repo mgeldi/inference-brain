@@ -46,9 +46,9 @@ Für Qwen4-35B-A3B mit Strata empfiehlt sich **Compact** bei 12–16 GB Grafiksp
 
 Unter **llama.cpp** findest du auch die Community-Varianten **Uncensored** (OpenUncensored, Q4_K_M) und **Uncensored Heretic** (OS-Software, UD-Q4_K_XL). Beide Herausgeber haben ihre Dateien mit llama.cpp getestet. FreeToken unterstützt ihr GGUF-Format. PolyStrata unterstützt die Heretic-Variante mit zwei Teildateien. Strata bereitet diese Variante aus der ersten Teildatei und der zugehörigen PLE-Tabelle auf. Du kannst diese Varianten unabhängig vom Originalmodell auswählen. Eine lokale GGUF-Datei darf anders heißen. Die App liest Tokenizer, Modellaufbau und native Kontextlänge aus dem Dateikopf und behält die dort festgelegten Sampling-Werte bei. [Modellkarte von OpenUncensored](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/blob/81a0b3d826fcfb27cdc3a04ee91df94218a451d7/README.md) · [Modellkarte von OS-Software](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md)
 
-Für PolyStrata nennt der Hersteller folgende Richtwerte für den Arbeitsspeicher. Die Vorauswahl ist UD-IQ2_XS bei 16 GB, UD-Q2_K_XL bei 20 GB, UD-Q3_K_XL bei 24 GB und UD-Q4_K_XL ab 32 GB. Für höhere Präzision kannst du ab 40 GB UD-Q6_K_XL und ab 48 GB UD-Q8_K_XL wählen. Wähle die erste Teildatei aus, um beide herunterzuladen. NInfer verwendet unter Linux die veröffentlichte Qwen4-Einzeldatei. FreeToken unterstützt Qwen4 als GGUF sowie die im Modellverzeichnis des Herstellers aufgeführten FP8- und NVFP4-Modellordner. [PolyStratas Speicherbedarf](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.10/docs/models/qwen4.md) · [FreeTokens Modellverzeichnis](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
+Für PolyStrata nennt der Hersteller folgende Richtwerte für den Arbeitsspeicher. Die Vorauswahl ist UD-IQ2_XS bei 16 GB, UD-Q2_K_XL bei 20 GB, UD-Q3_K_XL bei 24 GB und UD-Q4_K_XL ab 32 GB. Für höhere Präzision kannst du ab 40 GB UD-Q6_K_XL und ab 48 GB UD-Q8_K_XL wählen. Wähle die erste Teildatei aus, um beide herunterzuladen. NInfer verwendet unter Linux die veröffentlichte Qwen4-Einzeldatei. FreeToken unterstützt Qwen4 als GGUF sowie die im Modellverzeichnis des Herstellers aufgeführten FP8- und NVFP4-Modellordner. [PolyStratas Speicherbedarf](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.12/docs/models/qwen4.md) · [FreeTokens Modellverzeichnis](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
 
-Für Qwen4 stellt vLLM ein eigenes Container-Image bereit. Basalt hat ein Modellpaket veröffentlicht und den passenden Loader nach Version 0.6.2 in den Hauptzweig übernommen. Beide Varianten liegen außerhalb des verwalteten Modellkatalogs dieser Versionen. [vLLM-Anleitung](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b) · [Stand der Basalt-Unterstützung](https://github.com/jesdga95/basalt/issues/1256)
+Für Qwen4 stellt vLLM ein eigenes Container-Image bereit; das liegt außerhalb des verwalteten Modellkatalogs. Basalt bringt ein eigenes Paket des Modells mit: seit Version 0.7.1 bietet die App **Qwen4-35B-A3B** im Basalt-Katalog an, die Datei **NVFP4** `Qwen4-35B-A3B-NVFP4.basalt` mit MTP- und DFlash-2-Drafter sowie Bilderleser darin. Ihre Zeile startet mit `--kv int8 --vision dynamic`, das Modell liest also vom ersten Start an Bilder. Das Paket braucht rund 21 GiB auf der Grafikkarte und 2 GiB Arbeitsspeicher; die enthaltene N-Gram-Tabelle liest die Engine von der SSD. Der native Kontext des Modells beträgt 1.048.576 Tokens. [Basalt-Modellübersicht](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/qwen4-35b-a3b.md) · [vLLM-Anleitung](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
 
 Bei Qwen3.8 Flash Next für Strata erkennst du die unterstützte IQ3_S-Variante an der ersten Datei des geteilten Modells. Für Stratas Qwen3.6 und Ornith benötigst du die Einrichtung des Herstellers. Vorgefertigte mehrteilige Qwen-NVFP4- und Orca-Packs werden ebenfalls von Hand eingerichtet. Stratas Hy4-Packs SQ-64, SQ-96 und SQ-128 benötigen eine separate Engine und Engram-Daten. Basalts Hy4 in NVFP4 enthält diese Gewichte in seinem eigenen Format.
 
@@ -160,12 +160,12 @@ Das Menü der Zeile („Weitere Aktionen für …“) enthält:
   beides in einem Schritt.
 - **Programmpfad kopieren**.
 
-Das Strata-Update installiert Control 0.1.75.0 und die Qwen-CUDA-Engine 0.1.73 gemäß Release 0.2.28. Mit Strata 0.1.69 unter Linux und 0.1.70 unter Windows lassen sich die bisherigen Katalogeinträge weiter verwenden. Qwen4 benötigt die neuere Laufzeit und die eigene Qwen4-Engine.
+Das Strata-Update installiert Control 0.1.75.2 und die Qwen-CUDA-Engine 0.1.73 gemäß Release 0.2.28. Mit Strata 0.1.69 unter Linux und 0.1.70 unter Windows lassen sich die bisherigen Katalogeinträge weiter verwenden. Qwen4 benötigt die neuere Laufzeit und die eigene Qwen4-Engine.
 Vorhandene Modelldateien und vorbereitete Packs bleiben auf dem PC. Bei früheren
 Geschwindigkeitsmessungen steht die dafür verwendete Engine-Version. Für seine Varianten
 von Hy4-Flash und Inkling 2 Mini liefert Strata eigene ausführbare Programme.
 
-Die App installiert unter Linux und Windows die fertige Version 0.2.20-poly.10 von PolyStrata. Unter Linux werden die CUDA-13-Laufzeitbibliotheken (libcudart und cuBLAS), glibc ab 2.34 und eine NVIDIA-Karte der RTX-20-, 30-, 40- oder 50-Serie mit Treiber ab 580.65 benötigt. Mit „Aktualisieren“ installierst du sie neben der bisherigen Version. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
+Die App installiert unter Linux und Windows die fertige Version 0.2.20-poly.12 von PolyStrata. Unter Linux werden die CUDA-13-Laufzeitbibliotheken (libcudart und cuBLAS), glibc ab 2.34 und eine NVIDIA-Karte der RTX-20-, 30-, 40- oder 50-Serie mit Treiber ab 580.65 benötigt. Mit „Aktualisieren“ installierst du sie neben der bisherigen Version. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
 Die App installiert vLLM 0.34.0 unter Linux und Windows. Die Windows-Portierung enthält
 PyTorch 2.14. Ihre Entwickler haben sie auf einer RTX 3090 getestet. Die Anleitung für WSL2
@@ -174,7 +174,7 @@ und unter Windows die zugehörige Beta-Version. Unter Linux benötigt FreeToken 
 3.13 und vLLM Python 3.11 bis 3.14. Eine vorhandene Installation behält ihre Version, bis du
 „Aktualisieren“ drückst. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
-Basalt installiert die App in der Version 0.6.2, unter Linux wie unter Windows, aus dem Archiv der
+Basalt installiert die App in der Version 0.7.1, unter Linux wie unter Windows, aus dem Archiv der
 Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC.
 
 Das Archiv enthält weder eine
@@ -184,7 +184,9 @@ dem Programm, unter Linux die drei Bibliotheken in einem Ordner der Installation
 gestartet wird.
 
 Basalt braucht als Hauptkarte eine NVIDIA-Blackwell-GPU mit Compute Capability
-12.0. Für Inkling 2 Mini und Tencent Hy4-Flash gibt es eigene Basalt-Packs. Das Hy4-Pack
+12.0. Für Inkling 2 Mini, Tencent Hy4-Flash und Qwen4-35B-A3B gibt es eigene Basalt-Packs. Die
+Qwen4-Datei `Qwen4-35B-A3B-NVFP4.basalt` ist aus Qwens eigenem Checkpoint gebaut und enthält den
+Bilderleser sowie beide Drafter. Das Hy4-Pack
 `Hy4-flash-NVFP4.basalt` enthält auch die Engram-Tabelle, das Bildmodul und den Drafter.
 Die Bezeichnungen SQ-64, SQ-96 und SQ-128 gehören zu Stratas Hy4-Packs.
 

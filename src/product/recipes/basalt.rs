@@ -1,8 +1,8 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.6.2` of `jesdga95/basalt` attaches `basalt-v0.6.2-linux-x64.tar.gz` and
-//! `basalt-v0.6.2-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! Release `v0.7.1` of `jesdga95/basalt` attaches `basalt-v0.7.1-linux-x64.tar.gz` and
+//! `basalt-v0.7.1-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
 //! `basalt-bench`, `basalt-probe`, `basalt-vision`), `serve/`, `tools/`, `data/` and
 //! `requirements.txt`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
@@ -56,20 +56,20 @@ use crate::product::types::{
 use std::path::PathBuf;
 
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.6.2";
+pub(super) const VERSION: &str = "0.7.1";
 
 /// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/` and `requirements.txt`.
 const RELEASE_LINUX: Zip = Zip {
-    url: "https://github.com/jesdga95/basalt/releases/download/v0.6.2/basalt-v0.6.2-linux-x64.tar.gz",
-    sha256: "38bf309e4285b467b678baa8163281decb8a411e3da6b33e52019fc113e40af6",
-    bytes: 97_057_844,
+    url: "https://github.com/jesdga95/basalt/releases/download/v0.7.1/basalt-v0.7.1-linux-x64.tar.gz",
+    sha256: "fe705db232cc5c79ca892654d883a2350acd5d9d451d6326186e9e8f57dbb332",
+    bytes: 116_262_205,
 };
 
 /// The Windows release archive, the same tree.
 const RELEASE_WINDOWS: Zip = Zip {
-    url: "https://github.com/jesdga95/basalt/releases/download/v0.6.2/basalt-v0.6.2-windows-x64.zip",
-    sha256: "e45980cdf510930a87d23b555529834fd3aaebc4120b9d1661c141bb91742dc7",
-    bytes: 94_944_908,
+    url: "https://github.com/jesdga95/basalt/releases/download/v0.7.1/basalt-v0.7.1-windows-x64.zip",
+    sha256: "bc39b60e2929ca274f693b7c7a76e988698a052a37c36f90765d9bac1aebe65c",
+    bytes: 113_947_537,
 };
 
 /// The CUDA 13.5 runtime DLLs, the same pinned file the llama.cpp CUDA 13 Windows build puts
@@ -168,8 +168,11 @@ fn cuda_library_parts() -> [ArchivePart; 2] {
 /// The tree of the release, without the archive's own top folder.
 const RELEASE_INCLUDE: [&str; 5] = ["bin", "serve", "tools", "data", "requirements.txt"];
 
-/// Routing profiles the shipped Basalt model offers load from the managed runtime.
-const EXPERT_PROFILES: [&str; 5] = [
+/// Routing profiles the shipped Basalt model offers load from the managed runtime. The Qwen4
+/// pair of profiles is the Flash Next shape (48 layers, 512 experts) and the Qwen4-35B-A3B shape
+/// (40 layers, 256 experts), the one its pack names.
+const EXPERT_PROFILES: [&str; 6] = [
+    "data/profiles/qwen4exp-40x256.prof",
     "data/profiles/qwen4exp-48x512.prof",
     "data/profiles/hy4flash-42x512.prof",
     "data/profiles/inkling2-24x128.prof",

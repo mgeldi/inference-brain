@@ -1,9 +1,11 @@
-//! What a Basalt pack states as the memory its load needs, and what the judge makes of it. The two
-//! packs that ship are the files and the figures of the brief: the sizes and digests are the hub's
-//! (both files downloaded and checked against it on 2026-11-18), and each floor is the load
-//! measured on one RTX 5090 (32 GB) with 91 GiB of system memory on Basalt 0.4.1: the 27B pack
-//! 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5 GiB on the card and 40.3 GiB of
-//! page-locked RAM. Synthetic throughout: nothing reaches the hub and no engine is started.
+//! What a Basalt pack states as the memory its load needs, and what the judge makes of it. The
+//! three packs that ship are the files and the figures of the brief: the sizes and digests are the
+//! hub's (the first two files downloaded and checked against it on 2026-11-18), and each floor is
+//! the load measured on one RTX 5090 (32 GB) with 91 GiB of system memory on Basalt 0.4.1: the 27B
+//! pack 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5 GiB on the card and
+//! 40.3 GiB of page-locked RAM. The third, the Qwen4 pack, was not measured here: its floor is the
+//! makers' own figures (the published file less the n-gram table the engine reads from the SSD).
+//! Synthetic throughout: nothing reaches the hub and no engine is started.
 
 use super::check;
 use super::judge;
@@ -14,7 +16,7 @@ use crate::backend_kind::BackendKind;
 const GIB: u64 = 1024;
 
 /// (id, repository, file, bytes, SHA-256, RAM floor MiB, card plus RAM MiB) of each shipped pack.
-const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 2] = [
+const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 3] = [
     (
         "qwen38-27b-basalt",
         "jesdga/Qwen3.8-27B-Basalt",
@@ -37,6 +39,19 @@ const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 2] = [
         // 27.5 GiB on the card, and the RAM above.
         28_160 + 41_268,
     ),
+    (
+        "qwen4-35b-a3b-basalt",
+        "jesdga/Qwen4-35B-A3B-Basalt",
+        "Qwen4-35B-A3B-NVFP4.basalt",
+        34_384_266_513,
+        "82d6bdee6ec49ecf56ba38c55265d698d0954070ca8089c368820c14bfdd9371",
+        // 2.0 GiB: the engine's own host part (the Python server, the tokenizer, the CUDA
+        // context), the figures of the release's own guide.
+        2048,
+        // 21.0 GiB on the card: the published file less the n-gram table the engine reads
+        // from the SSD, and the RAM above.
+        21_540 + 2048,
+    ),
 ];
 
 fn basalt_offers() -> Vec<&'static Offer> {
@@ -47,10 +62,10 @@ fn basalt_offers() -> Vec<&'static Offer> {
 }
 
 #[test]
-fn the_two_packs_are_the_files_and_the_digests_the_hub_states() {
+fn the_three_packs_are_the_files_and_the_digests_the_hub_states() {
     let offers = basalt_offers();
     let ids: Vec<&str> = offers.iter().map(|offer| offer.id.as_str()).collect();
-    assert_eq!(ids, [PACKS[0].0, PACKS[1].0]);
+    assert_eq!(ids, [PACKS[0].0, PACKS[1].0, PACKS[2].0]);
     for (offer, (id, repo, file, bytes, sha256, _, _)) in offers.iter().zip(PACKS) {
         assert_eq!(offer.repo, repo, "{id}");
         assert_eq!(offer.file, file, "{id}");
@@ -78,17 +93,29 @@ fn each_pack_states_the_floor_it_was_measured_at_and_needs_answers_with_it() {
     }
 }
 
-/// The Flash-Next pack asks for much more system memory than the 27B pack, which is what makes the
-/// 27B pack the pick of a PC with less (the statements of the two are in `curation_tests`).
+/// The Flash-Next pack asks for much more system memory and card than the other two, which is
+/// what makes the 27B pack the pick of a PC with less (the statements of the three are in
+/// `curation_tests`).
 #[test]
-fn the_flash_next_pack_asks_more_of_system_memory_than_the_27b_pack() {
+fn the_flash_next_pack_asks_more_of_system_memory_and_card_than_the_two_others() {
     let offers = basalt_offers();
-    let [small, large] = offers.as_slice() else {
-        panic!("two packs: {}", offers.len());
+    let needs = |id: &str| {
+        judge::needs(
+            offers
+                .iter()
+                .find(|offer| offer.id == id)
+                .unwrap_or_else(|| panic!("{id}: a shipped pack")),
+        )
     };
-    let (small, large) = (judge::needs(small), judge::needs(large));
+    let (small, large, qwen4) = (
+        needs("qwen38-27b-basalt"),
+        needs("qwen38-flash-next-basalt"),
+        needs("qwen4-35b-a3b-basalt"),
+    );
     assert!(large.ram_mib > small.ram_mib);
     assert!(large.card_mib > small.card_mib);
+    assert!(large.ram_mib > qwen4.ram_mib);
+    assert!(large.card_mib > qwen4.card_mib);
 }
 
 const PACK: &str = r#"
