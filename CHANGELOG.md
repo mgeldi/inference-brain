@@ -13,7 +13,9 @@ hours here. The optional advisory and licence step was skipped, the way the gate
 cargo-deny is not installed: the policy in deny.toml does not cover two crates that the
 dependency set already carried before this release (aws-lc-sys and webpki-root-certs), and that
 gap is not part of it. The Windows x86-64 installer, the portable zip and their checksums are
-built from this tag by the hosted workflow.
+built from this tag by the hosted workflow. The Linux package of this release was built by the hosted workflow from the code of this
+tag, and it was installed, run and removed in Arch and Ubuntu 24.04 containers; it was not run
+natively on a Linux PC.
 
 The engine builds of this release were taken from their upstream release with the digest
 that release publishes. Basalt 0.7.1 was qualified on this machine: the Qwen4-35B-A3B pack of
@@ -36,6 +38,10 @@ of the runtime is the engine's and a new Control is not seen as an update.
 - **The project is under the Apache License 2.0 alone.** The MIT licence of the project ends
   with 0.3.0; the licences of the third-party code the programs ship and of the patched upstreams
   are unchanged.
+
+- The hosted workflow builds the Linux package now, next to the Windows installer and the portable
+  zip. The package of this release was installed, run and removed in Arch and Ubuntu 24.04
+  containers.
 
 - Engine installation and updates now offer Basalt 0.7.1, PolyStrata 0.2.20-poly.12 and Strata
   release 0.2.28 with Control 0.1.75.2 and the Qwen4 shape engine 0.1.75.1. llama.cpp b12977,

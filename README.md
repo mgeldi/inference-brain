@@ -165,8 +165,8 @@ From a checkout, `scripts/install-app.sh` builds and installs `ib` and the windo
 ([tray app](docs/operation.md#tray-app)).
 
 The Windows-era changes of this version have not been verified on Linux again yet. The package of
-the release was installed, run and removed in Arch and Ubuntu containers, without a GPU
-(see [Status](#status)).
+this release was built by the hosted workflow, and it was installed, run and removed in Arch and
+Ubuntu containers, without a GPU (see [Status](#status)).
 
 ## One address for every model
 
@@ -262,8 +262,10 @@ The project is pre-1.0.
   an unsigned preview.
 - **AMD cards: offered, untested (no AMD hardware).** This covers llama.cpp with Vulkan and its
   opt-in ROCm build.
-- **Linux:** the code targets it and a release package and a source install exist. The changes made
-  for Windows have not been verified on Linux again yet.
+- **Linux:** the code targets it and a release package and a source install exist. The release
+  package of 0.4.0 was built by the hosted workflow and installed, run and removed in Arch and
+  Ubuntu containers, without a GPU. The changes made for Windows have not been verified on Linux
+  again yet.
 
 Measured on that machine (RTX 5090 32 GB) with Strata 0.1.57 (cuda13), through the product's
 endpoint, warm, as the mean of 15 short prompts at temperature 0.7, before the draft layers (MTP) and
