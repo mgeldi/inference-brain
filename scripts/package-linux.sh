@@ -78,9 +78,15 @@ while [[ $# -gt 0 ]]; do
     *) die "unknown option $1" 2 ;;
   esac
 done
+# A relative path is resolved against the working directory, whether or not its parent
+# exists yet: the directory of the package is made below, and a path whose parent is
+# missing is no path at all.
 case $out in
   /*) ;;
-  *) out=$(cd -- "$(dirname -- "$out")" 2>/dev/null && pwd -P)/$(basename -- "$out") ;;
+  *)
+    parent=$(dirname -- "$out")
+    out=$(cd -- "$parent" 2>/dev/null && pwd -P || printf '%s/%s' "$PWD" "$parent")/$(basename -- "$out")
+    ;;
 esac
 
 # The version of the package is the version of the crate, read from Cargo.toml without a build.
