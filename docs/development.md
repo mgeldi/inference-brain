@@ -62,7 +62,7 @@ Detail of the rows marked "Detail below", one per row:
   - `packaging/linux/install.sh` and `uninstall.sh`: the installer the tarball carries and its manifest-following removal;
   - `packaging/linux/README.md`: the package's own short README, with the runtime libraries per distro;
   - `packaging/aur/`: the `inference-brain-bin` `PKGBUILD` and its `.SRCINFO`;
-  - `packaging/windows/`: the Tauri overlay `tauri-nsis.conf.json`, the NSIS hook `hooks.nsh`, and the installer bitmaps with `make-installer-art.py`, which draws them, of the hosted Windows build; the workflow itself is `.github/workflows/windows-build.yml`.
+  - `packaging/windows/`: the Tauri overlay `tauri-nsis.conf.json`, the NSIS hook `hooks.nsh`, and the installer bitmaps with `make-installer-art.py`, which draws them, of the hosted packages; the workflow itself is `.github/workflows/packages.yml`.
 
 This repository contains reusable product code and documentation. Keep private
 benchmark workspaces, research notes, captured logs/prompts, model artifacts,
@@ -72,8 +72,8 @@ models, and telemetry rather than captured workstation data.
 ## Checks
 
 Every quality gate runs locally through one script; no hosted workflow runs it
-(the one workflow only builds Windows packages, see
-[Hosted Windows build](#hosted-windows-build)). The
+(the one workflow only builds the packages, see
+[Hosted packages](#hosted-packages)). The
 pre-commit hook runs formatting and the privacy gate. Run `scripts/check.sh`
 once before handing work over, not after every edit; while iterating, run only
 the tests you touched (see [Tests](#tests)).
@@ -1629,11 +1629,12 @@ committed `.SRCINFO` after every change to the recipe, from the recipe's own dir
 cd packaging/aur && makepkg --printsrcinfo -p PKGBUILD > .SRCINFO
 ```
 
-## Hosted Windows build
+## Hosted packages
 
-`.github/workflows/windows-build.yml` is the one hosted workflow. It builds the files a person
+`.github/workflows/packages.yml` is the one hosted workflow. It builds the files a person
 installs on a Windows PC: an NSIS installer, a portable zip of `ib.exe` and `inference-brain.exe`,
-and `SHA256SUMS.txt`. It is a packaging step and **not a gate**: it runs no test and none of the
+and `SHA256SUMS.txt`; and the Linux package, the tarball a person unpacks, with its
+`SHA256SUMS`. It is a packaging step and **not a gate**: it runs no test and none of the
 steps of `scripts/check.sh`, which stays the only gate and runs locally. A green run says that the
 Windows files could be built, nothing more; a native Windows acceptance run is a separate task. The
 workflow uses no secret except the `GITHUB_TOKEN` of the run, which reads the repository
@@ -1658,6 +1659,21 @@ That is the profile of the Linux release builds. The feature is passed explicitl
 built front end (`desktop/ui/dist`) instead of loading the dev server (`desktop/src-tauri/Cargo.toml`),
 and a build without it is a dev build. The files are uploaded as one artifact,
 `inference-brain-windows-x64`, kept for 30 days.
+
+What the `linux` job does on `ubuntu-latest`, in order:
+
+  - it installs the toolchain of `rust-toolchain.toml` and the window build tools (a C toolchain,
+    `pkg-config`, the WebKitGTK development files, the appindicator library and the SVG one);
+  - it installs Node 24 and pnpm 12.23.0;
+  - it builds the package with `scripts/package-linux.sh`, the script a person runs on a Linux PC:
+    the release `ib`, the front end, the Tauri shell that embeds it, the layout, the tarball and
+    its `SHA256SUMS`;
+  - it tests the package with `scripts/test-package-linux.sh`, which unpacks the tarball into a
+    throw-away container on Arch and on Ubuntu, installs it, runs it and removes it again. That
+    test is the test of the package and not of the code, so it is no gate.
+
+The tarball and its checksums are uploaded as one artifact, `inference-brain-linux-x64`, kept for
+30 days, and the release job attaches the files of both platforms to the draft.
 
 **How `ib.exe` reaches the app.** The overlay `packaging/windows/tauri-nsis.conf.json` switches the
 bundler on for this build only (`tauri.conf.json` keeps `"bundle": {"active": false}`, so a Linux
@@ -1731,15 +1747,17 @@ asserts the overlay entries and the zip step; what a built installer contains is
 **Running it.** Start a build from the Actions tab ("Run workflow") or from a terminal:
 
 ```bash
-gh workflow run windows-build.yml                 # the default branch; --ref BRANCH for another
-gh run list --workflow windows-build.yml          # find the run
+gh workflow run packages.yml                 # the default branch; --ref BRANCH for another
+gh run list --workflow packages.yml          # find the run
 gh run watch RUN_ID                               # follow it
 gh run download RUN_ID -n inference-brain-windows-x64
+gh run download RUN_ID -n inference-brain-linux-x64
 ```
 
 GitHub lists and starts a workflow only when its file is on the default branch. Pushing a tag `v*`
 (`git tag v0.1.0 && git push origin v0.1.0`) runs the same build and then creates a
-**draft prerelease** with the three files, which only people with access to the repository see; a
+**draft prerelease** with the files of both platforms, which only people with access to the
+repository see; a
 warning in the log says when the tag does not match the crate version. Publishing the draft is a
 decision of the owner. The files are not code-signed, so Windows SmartScreen warns when they are
 run.
@@ -1779,8 +1797,8 @@ cargo build --locked -p inference-brain-desktop --profile desktop-release --feat
 
 `inference-brain.exe` looks for `ib.exe` beside itself, so copy `target\release\ib.exe` next to it
 (or set `INFERENCE_BRAIN_CONTROL_BIN`). The installer itself is made by the Tauri bundler; the steps
-are in [hosted Windows build](#hosted-windows-build) and in
-[`windows-build.yml`](../.github/workflows/windows-build.yml). Where the data of a built copy lives is
+are in [hosted packages](#hosted-packages) and in
+[`packages.yml`](../.github/workflows/packages.yml). Where the data of a built copy lives is
 in [Runtime data](operation.md#runtime-data).
 
 **The gate on Windows.** `scripts/check.sh` is a bash script; run it from Git Bash in the checkout.
@@ -1851,10 +1869,12 @@ retain raw experiments and private operational history elsewhere.
 4. `CHANGELOG.md` has the section of the version, with its date, the platforms it was verified on
    and the known issues.
 5. The README's pictures in `docs/images/` show the current app (see
-   [hosted Windows build](#hosted-windows-build)), and every speed the README states names its
+   [hosted packages](#hosted-packages)), and every speed the README states names its
    hardware, engine build, configuration and method.
 6. Push the tag `v<version>`. The workflow makes a draft prerelease with the installer, the
-   portable zip and `SHA256SUMS.txt`; install it on a clean Windows account, check the hashes, and
-   publish the draft with the changelog section as its notes.
+   portable zip, the Linux package and one `SHA256SUMS.txt` for the files of both platforms; install
+   it on a clean Windows account, check the hashes, and publish the draft with the changelog section
+   as its notes.
 7. A Linux package, when one is published, comes from `scripts/package-linux.sh`, tested with
-   `scripts/test-package-linux.sh`, with its `SHA256SUMS`.
+   `scripts/test-package-linux.sh`, with its `SHA256SUMS`. The AUR recipe carries the digest of that
+   tarball; it is filled in after the release, as its own commit.

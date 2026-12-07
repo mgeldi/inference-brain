@@ -1,7 +1,7 @@
 """Text-level checks of `scripts/check.sh`, the local quality gate.
 
-The gate is local, and no hosted workflow runs it (the one workflow, `windows-build.yml`, only builds
-Windows packages), so the script is the only place a missing check can hide. These tests read
+The gate is local, and no hosted workflow runs it (the one workflow, `packages.yml`, only builds
+the packages), so the script is the only place a missing check can hide. These tests read
 the script and `Cargo.toml` as text, in the way the other gate tests read the sources, and pin
 three things:
 

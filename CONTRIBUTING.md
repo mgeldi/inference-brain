@@ -87,7 +87,7 @@ Update the documentation in the same change as the behaviour:
 | A catalog or overlay field | [docs/configuration.md](docs/configuration.md) |
 | A command or option | `HELP_TEXT` in `src/cli/help.rs`, the usage text in `start-inference-brain.sh`, and the command tables in [docs/operation.md](docs/operation.md) |
 | A module or a process boundary | [docs/architecture.md](docs/architecture.md) |
-| The Windows build workflow, its Tauri overlay or the NSIS hook | [docs/development.md](docs/development.md#hosted-windows-build) and the Windows install section of [README.md](README.md) |
+| The Windows build workflow, its Tauri overlay or the NSIS hook | [docs/development.md](docs/development.md#hosted-packages) and the Windows install section of [README.md](README.md) |
 | Something a user notices | the version's section in [CHANGELOG.md](CHANGELOG.md) |
 
 `tests/test_docs_drift.py` is part of the gate. It fails on an undocumented
@@ -159,12 +159,12 @@ project's own code and documentation, not the external patches under
 there. Only submit work that you wrote or that you are allowed to license this
 way.
 
-## The hosted Windows workflow
+## The hosted package workflow
 
-`.github/workflows/windows-build.yml` is the only hosted workflow. It builds the
-Windows installer and a portable zip, and it runs no test. A green run says the
-files could be built, nothing more, and it is not a substitute for
-`scripts/check.sh`. See [Hosted Windows build](docs/development.md#hosted-windows-build).
+`.github/workflows/packages.yml` is the only hosted workflow. It builds the
+Windows installer, a portable zip and the Linux package, and it runs no test. A
+green run says the files could be built, nothing more, and it is not a substitute
+for `scripts/check.sh`. See [Hosted packages](docs/development.md#hosted-packages).
 
 ## Security
 

@@ -149,12 +149,13 @@ themselves are not limited to NVIDIA: Strata, for example, also runs on AMD and 
 FreeToken starts only models whose kernels it ships prebuilt, unless a
 CUDA Toolkit and the C++ build tools are present. An engine install checks the engine, not every
 model. Please report problems with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`. How the
-installer is built is in [development](docs/development.md#hosted-windows-build); building the app
+installer is built is in [development](docs/development.md#hosted-packages); building the app
 yourself is under [build from source](#build-from-source).
 
 ## Install on Linux
 
-x86-64. The release carries `inference-brain-<version>-x86_64-linux.tar.gz` with its `SHA256SUMS`.
+x86-64. The release carries `inference-brain-<version>-x86_64-linux.tar.gz`; the checksums of the
+files of the release are in its `SHA256SUMS.txt`.
 Unpack it, run `./install.sh --user`, and `./uninstall.sh --user` takes it off again; nothing is
 compiled. The libraries it needs are listed in
 [the package README](packaging/linux/README.md), the steps in

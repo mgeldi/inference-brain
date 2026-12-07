@@ -1194,7 +1194,7 @@ The long lines of the table, in detail:
   daemon (quit the app first); the gateway key in the keyring or Credential Manager
   stays, and so does a model file added from another folder. The Windows uninstaller
   runs it when its box "Also delete models, engines and settings" is ticked, see
-  [Hosted Windows build](development.md#hosted-windows-build).
+  [Hosted packages](development.md#hosted-packages).
 - `doctor`, `print-env`:
   - `doctor` prints one `request_telemetry=` line per catalog row after its `model`
     line: `  model <key> request_telemetry=engine request_telemetry_source=<source>`

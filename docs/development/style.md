@@ -12,7 +12,8 @@ How the rules are held:
   say `[lints] workspace = true`) with thresholds in `clippy.toml`. Every lint is
   `deny` crate-wide except the five that are `allow` for good: see [Ramp](#ramp).
 - **The gate** is `scripts/check.sh` (rule 16). It is the only gate, and it runs locally. The one hosted
-  workflow, `.github/workflows/windows-build.yml`, builds Windows packages and gates nothing.
+  workflow, `.github/workflows/packages.yml`, builds the Windows and the Linux packages and gates
+  nothing.
 - **The style gate** is `tests/test_style_gate.py`, a step of the gate. It reads the source of `src/`
   and of `desktop/src-tauri/src/` for the rules that are a pattern, in nine checks:
   - lock-guard unwraps (rule 2);
@@ -237,7 +238,7 @@ lowers its entry.
 
 ### 16. The gate is local
 
-The gate is local: `scripts/check.sh` (fmt, clippy `-D warnings` on three targets, tests, privacy gate). It is the only gate. The hosted workflow `.github/workflows/windows-build.yml` is a packaging step (an installer for Windows): it runs no test and no step of the gate, and a green run says nothing about the gate.
+The gate is local: `scripts/check.sh` (fmt, clippy `-D warnings` on three targets, tests, privacy gate). It is the only gate. The hosted workflow `.github/workflows/packages.yml` is a packaging step (the installer for Windows and the package for Linux): it runs no test and no step of the gate, and a green run says nothing about the gate.
 
 Check: run `scripts/check.sh` once before handing work over; targeted tests while iterating. The three clippy targets are the default features, `--no-default-features` and `x86_64-pc-windows-gnu` (skipped with a warning when that target is not installed). The pre-commit hook runs only formatting and the privacy gate.
 

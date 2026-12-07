@@ -1106,7 +1106,7 @@ Four rules hold for every NVIDIA engine the setup installs on Windows:
 
 1. Each engine brings its own CUDA libraries; the engines do not share one.
 2. The setup checks the NVIDIA driver and the card, nothing else, before it downloads.
-3. It installs per user, without administrator rights (see [the hosted Windows build](development.md#hosted-windows-build)).
+3. It installs per user, without administrator rights (see [the hosted packages](development.md#hosted-packages)).
 4. It installs no CUDA Toolkit and no build tools, and no recipe asks the system for one.
 
 | Engine | CUDA libraries come from | Driver floor | Below the floor |

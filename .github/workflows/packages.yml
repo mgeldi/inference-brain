@@ -1,13 +1,21 @@
-# Windows packages of Inference Brain: an NSIS installer, a portable zip and their checksums.
+# The packages of Inference Brain: an NSIS installer, a portable zip and their checksums for
+# Windows, and the Linux package with its checksums.
 #
 # This is a packaging step, not a gate. The only quality gate is `scripts/check.sh`, run locally
-# (docs/development.md, "Hosted Windows build"). Nothing here runs tests; it builds what a person
-# installs on a Windows PC. Start it from the Actions tab or with `gh workflow run windows-build.yml`;
-# a pushed tag `v*` also builds and puts the files in a draft prerelease.
-name: Windows build
+# (docs/development.md, "Hosted packages"). Nothing here runs the gate; the Linux job runs the
+# container test of its own package, because that is the test of the package and not of the code.
+# Start it from the Actions tab or with `gh workflow run packages.yml`; a pushed tag `v*` also
+# builds and puts the files in a draft prerelease.
+name: Packages
 
 on:
   workflow_dispatch:
+    inputs:
+      source_date_epoch:
+        description: "The epoch (seconds since 1970) of the mtime of every member of the Linux package; empty uses the commit that was built"
+        required: false
+        default: ""
+        type: string
   push:
     tags: ["v*"]
 
@@ -17,7 +25,7 @@ permissions:
 
 # A newer run of the same ref replaces a running one, except for a tag: a release build finishes.
 concurrency:
-  group: windows-build-${{ github.ref }}
+  group: packages-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 env:
@@ -28,6 +36,8 @@ env:
   TAURI_CLI_VERSION: "2.12.6"
   # Name of the one artifact the build uploads and the release job downloads.
   ARTIFACT_NAME: inference-brain-windows-x64
+  # The name of the artifact of the Linux package.
+  ARTIFACT_LINUX_NAME: inference-brain-linux-x64
 
 jobs:
   build:
@@ -183,25 +193,123 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  linux:
+    name: Linux x64 package
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Keep line endings as committed: the runner's Git would turn LF into CRLF on checkout.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Install the toolchain rust-toolchain.toml pins.
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml | tr -d '\r')
+          test -n "$channel" || { echo "::error::no channel in rust-toolchain.toml"; exit 1; }
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          rustc -Vv
+          cargo -V
+
+      # The window needs the WebKitGTK development files and a C toolchain; the tray icon needs
+      # the appindicator library, the file picker the GTK one.
+      - name: Install the window build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential pkg-config libssl-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev file wget
+
+      # pnpm 12.23.0 is the version desktop/ui/package.json pins in "packageManager".
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.23.0
+
+      # Node 24 is the LTS line the front end needs (engines: node >= 24).
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: desktop/ui/pnpm-lock.yaml
+
+      # The package itself: the release ib, the front end, the Tauri shell that embeds it, the
+      # layout and the tarball with its checksums. The script is the one a person runs on a
+      # Linux PC; the build paths of the machine are remapped, so the shipped files carry none.
+      - name: Build the release package
+        env:
+          # The mtime of every member of the tarball. A dispatch can name the epoch of the
+          # commit that was tagged, so the package of a release is the package its tag builds.
+          SOURCE_DATE_EPOCH: ${{ inputs.source_date_epoch }}
+        run: scripts/package-linux.sh --out target/package
+
+      # The package a person who does not build installs, runs and removes again: in a
+      # throw-away container, on Arch and on Ubuntu, never on the machine that built it.
+      - name: Test the package in containers
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1 | tr -d '\r')
+          scripts/test-package-linux.sh --tarball "target/package/inference-brain-$version-x86_64-linux.tar.gz"
+
+      # The tarball and the checksums of it, with the names they carry in the release.
+      - name: Collect the files
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1 | tr -d '\r')
+          mkdir -p dist
+          cp "target/package/inference-brain-$version-x86_64-linux.tar.gz" dist/
+          cp target/package/SHA256SUMS dist/
+          ls -l dist
+
+      - name: Upload the files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_LINUX_NAME }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: Draft prerelease
     # Only a pushed tag makes a release; a manual run ends with the artifact.
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [build, linux]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # The one place with write access: it creates the draft release and attaches the files.
     permissions:
       contents: write
     steps:
-      # Fetch the files the build job uploaded.
-      - name: Download the files
+      # Fetch the files the build jobs uploaded.
+      - name: Download the Windows files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: dist
 
+      - name: Download the Linux files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.ARTIFACT_LINUX_NAME }}
+          path: dist
+
       # Create the release as a draft prerelease, or add the files to the draft of an earlier run.
+      # One checksum file for the release: the files of both platforms, in the format of
+      # `sha256sum -c`. The two per-platform files of the build jobs are replaced by it.
+      - name: Write the checksums of the release
+        working-directory: dist
+        run: |
+          rm -f SHA256SUMS
+          sha256sum -- *.exe *.zip *.tar.gz | tee SHA256SUMS.txt
+          ls -l
+
       - name: Create the draft prerelease
         env:
           GH_TOKEN: ${{ github.token }}
@@ -212,6 +320,6 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
               --draft --prerelease --verify-tag \
-              --title "Inference Brain $GITHUB_REF_NAME (Windows preview)" \
-              --notes "Unsigned Windows preview build of $GITHUB_REF_NAME: the NSIS installer, a portable zip and SHA256SUMS.txt. Windows SmartScreen warns about an unsigned installer. See the README, section Install on Windows (preview)."
+              --title "Inference Brain $GITHUB_REF_NAME (preview)" \
+              --notes "Unsigned preview build of $GITHUB_REF_NAME: the NSIS installer, a portable zip, the Linux package and their checksums. Windows SmartScreen warns about an unsigned installer. See the README, section Install on Windows (preview)."
           fi

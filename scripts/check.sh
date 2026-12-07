@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Local quality gate for inference-brain. No hosted workflow runs it (the one
-# workflow, windows-build.yml, only builds Windows packages): this script is
+# workflow, packages.yml, only builds the packages): this script is
 # the gate. The pre-commit hook runs only formatting and the privacy gate, so run
 # this script before handing work over.
 #
