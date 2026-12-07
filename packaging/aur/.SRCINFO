@@ -5,7 +5,6 @@ pkgbase = inference-brain-bin
 	url = https://github.com/mgeldi/inference-brain
 	arch = x86_64
 	license = Apache-2.0
-	license = MIT
 	depends = glibc
 	depends = gcc-libs
 	depends = gtk3
