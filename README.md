@@ -1,4 +1,8 @@
-# Inference Brain
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-header-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/readme-header-light.png">
+  <img src="docs/images/readme-header-light.png" alt="Inference Brain: eight engines, one address." width="1440">
+</picture>
 
 A local inference manager for one PC. It installs and supervises eight inference engines:
 **llama.cpp**, **Strata**, **Edge0**, **vLLM**, **FreeToken**, **PolyStrata**, **NInfer** and
