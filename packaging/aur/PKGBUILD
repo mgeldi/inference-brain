@@ -3,8 +3,8 @@
 #
 # The Linux release package of Inference Brain, built from the release tarball of
 # `scripts/package-linux.sh`: the tray app, its desktop window and the `ib` command, with no
-# compile step. The source URL is a placeholder until a GitHub release carries the tarball: set
-# `_source` to the file you built and the recipe works today.
+# compile step. The source URL is the tarball of the matching release; set `_source` to a local
+# file to build without it.
 #
 #   makepkg -si                                        # from a release
 #   _source=file:///path/to/inference-brain-0.4.0-x86_64-linux.tar.gz makepkg -si
@@ -55,14 +55,14 @@ optdepends=(
 provides=('inference-brain')
 conflicts=('inference-brain' 'inference-brain-git')
 
-# The release tarball, named for the version and the platform. A placeholder until the release
-# exists: `_source=https://example.com/inference-brain-$_version-x86_64-linux.tar.gz` (a `file://`
-# URL of the built tarball works too), and `_pkgrel` moves the recipe without a new version.
+# The release tarball, named for the version and the platform. A different source is set with
+# `_source=https://example.com/inference-brain-$_version-x86_64-linux.tar.gz` (a `file://` URL of a
+# built tarball works too), and `_pkgrel` moves the recipe without a new version.
 _default_source="https://github.com/mgeldi/inference-brain/releases/download/v${_version}/${_pkgname}-${_version}-x86_64-linux.tar.gz"
 source=("${_source:-$_default_source}")
-# The digest of the built tarball of this version. The one below is the 0.3.0 tarball's: the
-# 0.4.0 Linux package is built after the tag, and its digest replaces this one then.
-sha256sums=('b40fedab16706d8eab31d1483f1d5427313822775b385679ecd42d5ac9ab486b')
+# The digest of the built tarball of this version: the Linux package of the 0.4.0 release,
+# built by the hosted workflow and tested in Arch and Ubuntu containers.
+sha256sums=('65914d8ddc40693c7002883b85a532a388beb2178579f741d587ee7fced1c041')
 
 package() {
   cd "$srcdir/$_pkgname-$_version-x86_64-linux"
