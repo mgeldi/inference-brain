@@ -1717,14 +1717,14 @@ The installer and uninstaller icon is `desktop/src-tauri/icons/icon.ico`; the he
 on white, drawn by `packaging/windows/make-installer-art.py` from `icons/icon.png` with the standard
 library only. Run it after the icon changes and commit the two files.
 
-**Licence files.** The project is dual-licensed (`Apache-2.0 OR MIT`), so the overlay lists
-`LICENSE-APACHE` and `LICENSE-MIT` of the repository root in `bundle.resources` (paths relative to
-`desktop/src-tauri`, like `installerHooks`; the map form installs them under their own names),
+**Licence files.** The project is licensed under `Apache-2.0`, so the overlay lists
+`LICENSE-APACHE` of the repository root in `bundle.resources` (paths relative to
+`desktop/src-tauri`, like `installerHooks`; the map form installs it under its own name),
 with `THIRD-PARTY-NOTICES.txt`, the licences of the crates, npm packages and fonts the programs
 include ([Third-party notices](#third-party-notices)). The
-installer puts the three beside `inference-brain.exe`, and the uninstaller removes them with the other
+installer puts the two beside `inference-brain.exe`, and the uninstaller removes them with the other
 program files. There is no licence page in the installer (`bundle.licenseFile` is not set), so the
-dialog stays short. The portable zip carries the same three files. `tests/test_desktop_config.py`
+dialog stays short. The portable zip carries the same two files. `tests/test_desktop_config.py`
 asserts the overlay entries and the zip step; what a built installer contains is checked by hand
 (`7z l` on the setup file).
 
@@ -1797,7 +1797,7 @@ with a warning, as on Linux.
 The binaries link Rust crates, the window runs a bundle built from npm packages, and the bundle
 carries the Inter and Geist Mono fonts. Their licences ask that their texts and copyright notices go
 with the program, so the installer, the portable zip and the Linux package ship
-`THIRD-PARTY-NOTICES.txt` beside `LICENSE-APACHE` and `LICENSE-MIT`. The file is committed and
+`THIRD-PARTY-NOTICES.txt` beside `LICENSE-APACHE`. The file is committed and
 written by `scripts/generate-third-party-notices.py` (Python standard library only), which reads:
 
 - `cargo metadata --locked --all-features` of the workspace, following the normal dependencies of
@@ -1822,9 +1822,9 @@ the privacy gate does not read a file of this name for e-mail addresses; every o
 
 ## Public release preparation
 
-The project is released as open source under `Apache-2.0 OR MIT`
-([LICENSE-APACHE](../LICENSE-APACHE), [LICENSE-MIT](../LICENSE-MIT)), and
-contributions are accepted under the same terms. The patches under `patches/`
+The project is released as open source under `Apache-2.0`
+([LICENSE-APACHE](../LICENSE-APACHE)), and contributions are accepted under the
+same terms. The patches under `patches/`
 change upstream engines and are offered under each upstream's licence
 ([patches/README.md](../patches/README.md#licences-and-attribution)); the
 third-party code the packages ship is listed with its licences in

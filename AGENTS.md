@@ -110,7 +110,7 @@ Keep product code, portable examples, synthetic tests and reusable documentation
 here. Keep workstation experiments, captured conversations, benchmark artifacts
 and private operational notes elsewhere. Record published measurements with their
 hardware, backend revision, configuration and method. Release preparation,
-including the dual license, is documented in
+including the licence, is documented in
 [docs/development.md](docs/development.md).
 
 <!-- OPENWIKI:START -->

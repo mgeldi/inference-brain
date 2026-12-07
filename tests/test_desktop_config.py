@@ -759,7 +759,7 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
         overlay = json.loads((self.PACKAGING / "tauri-nsis.conf.json").read_text(encoding="utf-8"))
         resources = overlay["bundle"]["resources"]
         workflow = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(encoding="utf-8")
-        for name in ("LICENSE-APACHE", "LICENSE-MIT", "THIRD-PARTY-NOTICES.txt"):
+        for name in ("LICENSE-APACHE", "THIRD-PARTY-NOTICES.txt"):
             self.assertTrue((ROOT / name).is_file())
             # Relative to desktop/src-tauri, installed under its own name beside the program.
             self.assertEqual(resources.get("../../" + name), name)

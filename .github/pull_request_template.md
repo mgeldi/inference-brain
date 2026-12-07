@@ -23,5 +23,5 @@
 
 ## Licence and privacy
 
-- [ ] I submit this under the project's terms: Apache-2.0 OR MIT, as in CONTRIBUTING.md.
+- [ ] I submit this under the project's terms: Apache-2.0, as in CONTRIBUTING.md.
 - [ ] The change contains no personal paths, tokens, captured conversations, logs or model files.

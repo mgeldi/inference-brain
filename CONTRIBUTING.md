@@ -149,12 +149,11 @@ contributor licence agreement is required.
 
 ## Licence of contributions
 
-Inference Brain is licensed under either of the Apache License, Version 2.0
-([LICENSE-APACHE](LICENSE-APACHE)) or the MIT license ([LICENSE-MIT](LICENSE-MIT)),
-at your option. Unless you explicitly state otherwise, any contribution you
-intentionally submit for inclusion in the work, as defined in the Apache-2.0
-license, is dual licensed as above, without any additional terms or conditions:
-what comes in is under the same terms as what goes out. This covers the
+Inference Brain is licensed under the Apache License, Version 2.0
+([LICENSE-APACHE](LICENSE-APACHE)). Unless you explicitly state otherwise, any
+contribution you intentionally submit for inclusion in the work, as defined in
+the Apache-2.0 license, is licensed as above, without any additional terms or
+conditions: what comes in is under the same terms as what goes out. This covers the
 project's own code and documentation, not the external patches under
 [patches/](patches/README.md), whose provenance and licensing are described
 there. Only submit work that you wrote or that you are allowed to license this

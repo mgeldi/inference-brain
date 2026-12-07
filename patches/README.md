@@ -48,14 +48,14 @@ missing cumulative fields cannot support the same completed-work averages.
 A patch changes files of its upstream project and is a derivative of them, so each patch is
 offered under the licence of the upstream project it changes. The changes the patches add are
 the work of Inference Brain's contributors and are additionally offered under this project's own
-terms, Apache-2.0 OR MIT ([LICENSE-APACHE](../LICENSE-APACHE), [LICENSE-MIT](../LICENSE-MIT)).
+terms, Apache-2.0 ([LICENSE-APACHE](../LICENSE-APACHE)).
 Every upstream below is under a permissive licence.
 
 | Directory | Upstream project | Upstream licence | The patch is offered under |
 | --- | --- | --- | --- |
-| `llama-cpp-slot-checkpoints/` | [llama.cpp](https://github.com/ggml-org/llama.cpp), `tools/server/server-context.cpp` | MIT, Copyright (c) 2023-2026 The ggml authors | MIT (upstream); the added lines also Apache-2.0 OR MIT |
-| `ninfer/` | [NInfer](https://github.com/Neroued/ninfer) | Apache-2.0 | Apache-2.0 (upstream); the added lines also Apache-2.0 OR MIT |
-| `freetoken/` | [FreeToken](https://github.com/FlashML-org/FreeToken) | Apache-2.0 | Apache-2.0 (upstream); the added lines also Apache-2.0 OR MIT |
+| `llama-cpp-slot-checkpoints/` | [llama.cpp](https://github.com/ggml-org/llama.cpp), `tools/server/server-context.cpp` | MIT, Copyright (c) 2023-2026 The ggml authors | MIT (upstream); the added lines also Apache-2.0 |
+| `ninfer/` | [NInfer](https://github.com/Neroued/ninfer) | Apache-2.0 | Apache-2.0 (upstream); the added lines also Apache-2.0 |
+| `freetoken/` | [FreeToken](https://github.com/FlashML-org/FreeToken) | Apache-2.0 | Apache-2.0 (upstream); the added lines also Apache-2.0 |
 
 The context lines of each hunk are the upstream authors' code, quoted from the revision the
 patch was made against; they remain under the upstream licence and copyright. The licence

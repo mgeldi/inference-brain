@@ -50,7 +50,6 @@ def expected_layout(version: str) -> list[str]:
         f"{root}/uninstall.sh",
         f"{root}/README.md",
         f"{root}/LICENSE-APACHE",
-        f"{root}/LICENSE-MIT",
         f"{root}/THIRD-PARTY-NOTICES.txt",
         f"{root}/share/applications/inference-brain.desktop.in",
         f"{root}/share/applications/io.github.mgeldi.inference-brain.desktop.in",

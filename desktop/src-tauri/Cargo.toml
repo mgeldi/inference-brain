@@ -4,7 +4,7 @@ version = "0.4.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Desktop shell for Inference Brain: a Tauri window around the React front end"
-license = "Apache-2.0 OR MIT"
+license = "Apache-2.0"
 repository = "https://github.com/mgeldi/inference-brain"
 publish = false
 

@@ -27,6 +27,10 @@ Windows run and stay out of the gate here.
   card and 2 GiB of system memory; the n-gram table it holds is read from the SSD. The loader of
   that architecture came to Basalt after 0.6.2, so the pack needs Basalt 0.7.1 or later.
 
+- **The project is under the Apache License 2.0 alone.** The MIT licence of the project ends
+  with 0.3.0; the licences of the third-party code the programs ship and of the patched upstreams
+  are unchanged.
+
 - Engine installation and updates now offer Basalt 0.7.1, PolyStrata 0.2.20-poly.12 and Strata
   release 0.2.28 with Control 0.1.75.2 and the Qwen4 shape engine 0.1.75.1. llama.cpp b12977,
   Edge0 0.3.2 on Linux and 0.3.1 on Windows, vLLM 0.34.0, FreeToken 0.2.4, Linux NInfer at

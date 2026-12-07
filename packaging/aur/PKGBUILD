@@ -24,7 +24,7 @@ pkgdesc='Local model supervisor for multiple inference backends: the tray app, i
 # so the recipe is x86_64-only by its source, not by the building machine.
 arch=('x86_64')
 url='https://github.com/mgeldi/inference-brain'
-license=('Apache-2.0' 'MIT')
+license=('Apache-2.0')
 # The libraries the two binaries name, plus the tray host and the credential helper they reach at
 # run time: `readelf -d` of the release binaries gives the first list (libc, libm, libgcc_s,
 # gtk3, gdk-pixbuf, cairo, glib2, dbus, webkit2gtk-4.1, javascriptcoregtk, libsoup3), the
@@ -84,6 +84,5 @@ package() {
   done
 
   install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
-  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

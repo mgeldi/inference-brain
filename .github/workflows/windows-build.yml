@@ -164,7 +164,7 @@ jobs:
           $name = "inference-brain-$env:VERSION-x86_64-windows"
           $stage = Join-Path $env:RUNNER_TEMP $name
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item target/release/ib.exe, target/desktop-release/inference-brain.exe, LICENSE-APACHE, LICENSE-MIT, THIRD-PARTY-NOTICES.txt -Destination $stage
+          Copy-Item target/release/ib.exe, target/desktop-release/inference-brain.exe, LICENSE-APACHE, THIRD-PARTY-NOTICES.txt -Destination $stage
           Compress-Archive -Path $stage -DestinationPath "dist/$name-portable.zip"
 
       # One SHA256SUMS.txt in the format of `sha256sum -c`, with LF line endings.
