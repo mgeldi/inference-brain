@@ -6,18 +6,20 @@ release notes say so.
 
 ## 0.4.0 (2026-12-07)
 
-Verified on Windows x86-64: `scripts/check.sh` ended with `[check] ok` on this code. Its
-optional advisory and licence step was skipped, the way the gate skips it when cargo-deny is
-not installed: the policy in deny.toml does not cover two crates that the dependency set
-already carried before this release (aws-lc-sys and webpki-root-certs), and that gap is not
-part of it. The Windows x86-64 installer, the portable zip and their checksums are built from
-this tag by the hosted workflow.
+Verified on Windows x86-64: `scripts/check.sh` passed on this code. The two Windows cross
+steps were skipped, because the x86_64-pc-windows-gnu target is not installed on this machine,
+and the Playwright step ran in four shards with one worker each, because the whole suite needs
+hours here. The optional advisory and licence step was skipped, the way the gate skips it when
+cargo-deny is not installed: the policy in deny.toml does not cover two crates that the
+dependency set already carried before this release (aws-lc-sys and webpki-root-certs), and that
+gap is not part of it. The Windows x86-64 installer, the portable zip and their checksums are
+built from this tag by the hosted workflow.
 
 The engine builds of this release are not runtime-qualified: each one was taken from its
 upstream release with the digest that release publishes, and no model was loaded from them
 here. Known issues: the Windows installer is not code-signed, so SmartScreen warns when it is
 started; AMD cards are offered but untested; the packages carry no engine, which the app
-installs on request; twelve tests that cannot pass on this platform are marked for a native
+installs on request; eleven tests that cannot pass on this platform are marked for a native
 Windows run and stay out of the gate here.
 
 - **Qwen4-35B-A3B on Basalt.** The model catalog of Basalt offers the model's own pack,
