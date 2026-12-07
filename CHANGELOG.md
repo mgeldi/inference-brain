@@ -15,12 +15,16 @@ dependency set already carried before this release (aws-lc-sys and webpki-root-c
 gap is not part of it. The Windows x86-64 installer, the portable zip and their checksums are
 built from this tag by the hosted workflow.
 
-The engine builds of this release are not runtime-qualified: each one was taken from its
-upstream release with the digest that release publishes, and no model was loaded from them
-here. Known issues: the Windows installer is not code-signed, so SmartScreen warns when it is
-started; AMD cards are offered but untested; the packages carry no engine, which the app
-installs on request; eleven tests that cannot pass on this platform are marked for a native
-Windows run and stay out of the gate here.
+The engine builds of this release were taken from their upstream release with the digest
+that release publishes. Basalt 0.7.1 was qualified on this machine: the Qwen4-35B-A3B pack of
+the catalog was downloaded, its digest checked, the model loaded on an RTX 5090, and it answered
+a text and an image request. The other engines were installed and their installation checked,
+but no model was loaded from them here. Known issues: the Windows installer is not code-signed,
+so SmartScreen warns when it is started; AMD cards are offered but untested; the packages carry
+no engine, which the app installs on request; eleven tests that cannot pass on this platform
+are marked for a native Windows run and stay out of the gate here; a Strata install that is
+already on the PC keeps its Control bundle until it is reinstalled by hand, because the version
+of the runtime is the engine's and a new Control is not seen as an update.
 
 - **Qwen4-35B-A3B on Basalt.** The model catalog of Basalt offers the model's own pack,
   `Qwen4-35B-A3B-NVFP4.basalt` (NVFP4), built from Qwen's Apache-2.0 checkpoint with the MTP and
