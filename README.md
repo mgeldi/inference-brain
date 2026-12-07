@@ -307,8 +307,8 @@ comparison of the engines, since every row runs a different model.
 
 | | |
 | --- | --- |
-| ![The setup downloads and checks the model while the engine is already installed](docs/images/setup-progress.png) | ![The Models screen with two installed models and a list of further models that suit this PC](docs/images/models.png) |
-| ![The Engines screen with all seven engines installed, their builds and versions](docs/images/engines.png) | ![A model's page with the context length and the memory it needs](docs/images/model-detail.png) |
+| ![The setup downloads and checks the model while the engine is already installed](docs/images/setup-progress.png) | ![The Models screen with the installed model and a list of further models that suit this PC](docs/images/models.png) |
+| ![The Engines screen with the eight engines, their builds and versions](docs/images/engines.png) | ![A model's page with the context length and the memory it needs](docs/images/model-detail.png) |
 
 ## Build from source
 
