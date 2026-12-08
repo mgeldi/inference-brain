@@ -1756,7 +1756,7 @@ gh run download RUN_ID -n inference-brain-linux-x64
 
 GitHub lists and starts a workflow only when its file is on the default branch. Pushing a tag `v*`
 (`git tag v0.1.0 && git push origin v0.1.0`) runs the same build and then creates a
-**draft prerelease** with the files of both platforms, which only people with access to the
+**draft release** with the files of both platforms, which only people with access to the
 repository see; a
 warning in the log says when the tag does not match the crate version. Publishing the draft is a
 decision of the owner. The files are not code-signed, so Windows SmartScreen warns when they are
@@ -1871,10 +1871,10 @@ retain raw experiments and private operational history elsewhere.
 5. The README's pictures in `docs/images/` show the current app (see
    [hosted packages](#hosted-packages)), and every speed the README states names its
    hardware, engine build, configuration and method.
-6. Push the tag `v<version>`. The workflow makes a draft prerelease with the installer, the
+6. Push the tag `v<version>`. The workflow makes a draft release with the installer, the
    portable zip, the Linux package and one `SHA256SUMS.txt` for the files of both platforms; install
    it on a clean Windows account, check the hashes, and publish the draft with the changelog section
-   as its notes.
+   as its notes. The published release is a release, not a prerelease.
 7. A Linux package, when one is published, comes from `scripts/package-linux.sh`, tested with
    `scripts/test-package-linux.sh`, with its `SHA256SUMS`. The AUR recipe carries the digest of that
    tarball; it is filled in after the release, as its own commit.

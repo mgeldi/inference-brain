@@ -5,7 +5,7 @@
 # (docs/development.md, "Hosted packages"). Nothing here runs the gate; the Linux job runs the
 # container test of its own package, because that is the test of the package and not of the code.
 # Start it from the Actions tab or with `gh workflow run packages.yml`; a pushed tag `v*` also
-# builds and puts the files in a draft prerelease.
+# builds and puts the files in a draft release.
 name: Packages
 
 on:
@@ -277,7 +277,7 @@ jobs:
           retention-days: 30
 
   release:
-    name: Draft prerelease
+    name: Draft release
     # Only a pushed tag makes a release; a manual run ends with the artifact.
     if: github.ref_type == 'tag'
     needs: [build, linux]
@@ -300,7 +300,8 @@ jobs:
           name: ${{ env.ARTIFACT_LINUX_NAME }}
           path: dist
 
-      # Create the release as a draft prerelease, or add the files to the draft of an earlier run.
+      # Create the release as a draft, or add the files to the draft of an earlier run. The
+      # draft is a release, not a prerelease: publishing it publishes the version.
       # One checksum file for the release: the files of both platforms, in the format of
       # `sha256sum -c`. The two per-platform files of the build jobs are replaced by it.
       - name: Write the checksums of the release
@@ -310,7 +311,7 @@ jobs:
           sha256sum -- *.exe *.zip *.tar.gz | tee SHA256SUMS.txt
           ls -l
 
-      - name: Create the draft prerelease
+      - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -319,7 +320,7 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
-              --draft --prerelease --verify-tag \
-              --title "Inference Brain $GITHUB_REF_NAME (preview)" \
-              --notes "Unsigned preview build of $GITHUB_REF_NAME: the NSIS installer, a portable zip, the Linux package and their checksums. Windows SmartScreen warns about an unsigned installer. See the README, section Install on Windows (preview)."
+              --draft --verify-tag \
+              --title "Inference Brain ${GITHUB_REF_NAME#v}" \
+              --notes "Unsigned build of $GITHUB_REF_NAME: the NSIS installer, a portable zip, the Linux package and their checksums. Windows SmartScreen warns about an unsigned installer. See the README, section Install on Windows (preview)."
           fi
