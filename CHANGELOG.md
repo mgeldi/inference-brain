@@ -4,7 +4,31 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## Unreleased
+## 0.5.0 (2026-12-09)
+
+Verified on Windows x86-64: the steps of `scripts/check.sh` that run on this platform were run
+one by one and passed, the Unix-tool steps among them with the Git Bash of this machine on the
+PATH. The steps that need tools this platform does not have could not run here: the Playwright
+step needs a browser and hours, the `shellcheck` and `makepkg` steps need tools that are not
+installed on Windows, and the optional advisory and licence step was skipped, the way the gate
+skips it when cargo-deny is not installed. The Windows x86-64 installer and the portable zip are
+built from this tag by the hosted workflow. The Linux package of this release is built by the
+same workflow from the code of this tag, and it is installed, run and removed in Arch and Ubuntu
+24.04 containers there; it was not run natively on a Linux PC.
+
+The release feed was read against the real GitHub API on this machine before this release: Basalt
+v0.7.2, NInfer v0.9.1 and Strata v0.2.29 (the Control bundle 0.1.78 and the engine package 0.1.73
+of the older `v0.2.25` release) were found with the sizes and digests the releases publish, which
+are the ones the pinned recipes use. The offer itself was shown on this machine with a newer build
+of Basalt, and was taken back afterwards.
+
+Known issues: the Windows installer is not code-signed, so SmartScreen warns when it is started;
+AMD cards are offered but untested; the packages carry no engine, which the app installs on
+request; the tests that cannot pass on this platform are marked for a native Windows run and stay
+out of the gate here; a Strata install that is already on the PC keeps its Control bundle until it
+is reinstalled by hand, because the version of the runtime is the engine's and a new Control is
+not seen as an update; PolyStrata is not part of the release feed, because its release publishes
+no digest for the Python server that would have to be installed beside the engine.
 
 The managed engine builds move to their newest upstream releases, in place, with the digests
 those releases publish:

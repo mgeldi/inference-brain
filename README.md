@@ -263,7 +263,7 @@ The project is pre-1.0.
 - **AMD cards: offered, untested (no AMD hardware).** This covers llama.cpp with Vulkan and its
   opt-in ROCm build.
 - **Linux:** the code targets it and a release package and a source install exist. The release
-  package of 0.4.0 was built by the hosted workflow and installed, run and removed in Arch and
+  package of 0.5.0 was built by the hosted workflow and installed, run and removed in Arch and
   Ubuntu containers, without a GPU. The changes made for Windows have not been verified on Linux
   again yet.
 
