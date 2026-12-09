@@ -184,6 +184,12 @@ export const EngineBackendFactSchema = z.object({
   backend: str,
   /** The version a new install gets, the one this release has tried; `null` when it has no recipe on this system. */
   pinned_version: maybe(str),
+  /**
+   * Whether the product has a source of newer versions for this engine (a release feed that covers
+   * it). `false`: nothing is looked up for this engine, so the screen must not claim of it that a
+   * check found nothing newer.
+   */
+  newer_source: flag,
   /** Where it would run once set up (`WSL2`). */
   runs_on: list(str),
   guided: maybe(GuidedSetupSchema),

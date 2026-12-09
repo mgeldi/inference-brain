@@ -1080,6 +1080,9 @@ export const de: Catalog = {
       offersNone: 'Geprüft um {time}: keine neuere Version',
       offersFound: 'Neuere Version {version} für {engine} verfügbar',
       offersNoEngines: 'Gilt nur für Engines, die Inference Brain installiert hat — hier keine',
+      // Die Engine des Panels hat keine Quelle für neuere Versionen: für sie wurde nichts gesucht,
+      // deshalb sagt die Karte nicht, dass eine Prüfung nichts Neueres gefunden hat.
+      noSource: 'Für diese Engine werden keine neueren Versionen gesucht.',
       noteLinuxLead: 'Unter Linux',
       noteLinux: 'installiert Inference Brain vLLM selbst in eine eigene Umgebung.',
       noteWindowsLead: 'Unter Windows',

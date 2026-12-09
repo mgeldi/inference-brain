@@ -11,7 +11,7 @@ import { offersOf, offersState, versionsNote } from '../offers';
 // feed found, that it is still looking, and which engines the switch applies to at all. The card is
 // pure logic here, so the states are proved without a browser.
 
-async function scene(platform: 'linux' | 'windows', options: { readonly offers?: boolean; readonly checking?: boolean; readonly feed?: boolean; readonly offersFound?: boolean; readonly configured?: boolean; readonly checkedAtMs?: number | null } = {}) {
+async function scene(platform: 'linux' | 'windows', options: { readonly offers?: boolean; readonly checking?: boolean; readonly feed?: boolean; readonly offersFound?: boolean; readonly configured?: boolean; readonly checkedAtMs?: number | null; readonly source?: boolean } = {}) {
   const scenario = await loadScenario('ready');
   const product: ProductSnapshot = withPlatform(scenario.product, platform);
   const runtimes = options.configured === true ? withConfigured(product, 'configured') : product;
@@ -22,7 +22,15 @@ async function scene(platform: 'linux' | 'windows', options: { readonly offers?:
     view,
     applies,
     found,
-    state: offersState({ enabled: facts.offers_enabled, checking: options.checking ?? false, applies, offers: found, checkedAtMs: options.checkedAtMs ?? null }),
+    state: offersState({
+      enabled: facts.offers_enabled,
+      checking: options.checking ?? false,
+      applies,
+      offers: found,
+      checkedAtMs: options.checkedAtMs ?? null,
+      // Whether the engine of the panel has a source of newer versions; llama.cpp has one.
+      source: options.source ?? true,
+    }),
   };
 }
 
@@ -59,6 +67,14 @@ describe('what the Versions card says of the switch', () => {
     expect(none.state).toEqual({ state: 'none', checkedAtMs: 1_700_000_000_000 });
   });
 
+  it('says that nothing is looked up for an engine without a source, and not that nothing newer was found', async () => {
+    // The feed of the product covers llama.cpp only; for every other engine nothing was looked up,
+    // so the card must not claim that a check found nothing newer.
+    const none = await scene('linux', { offers: true, offersFound: false, source: false, checkedAtMs: 1_700_000_000_000 });
+    expect(none.applies).toBeGreaterThan(0);
+    expect(none.state).toEqual({ state: 'noSource' });
+  });
+
   it('says the switch applies to no engine here when the PC has none that Inference Brain installed', async () => {
     const configured = await scene('linux', { offers: true, configured: true, checkedAtMs: 1_700_000_000_000 });
     expect(configured.applies).toBe(0);
@@ -74,8 +90,16 @@ describe('what the Versions card says of the switch', () => {
 
 describe('the systems the card informs about', () => {
   it('shows the Windows sentence on Windows only, and the Linux one on Linux only', () => {
-    expect(versionsNote('windows')).toBe('windows');
-    expect(versionsNote('linux')).toBe('linux');
-    expect(versionsNote('other')).toBeNull();
+    expect(versionsNote('windows', 'vllm')).toBe('windows');
+    expect(versionsNote('linux', 'vllm')).toBe('linux');
+    expect(versionsNote('other', 'vllm')).toBeNull();
+  });
+
+  it('tells the sentences of vLLM in the panel of vLLM only', () => {
+    // The sentences are about vLLM's two routes; in the panel of another engine they would be words
+    // about an engine that is not there.
+    expect(versionsNote('windows', 'basalt')).toBeNull();
+    expect(versionsNote('linux', 'basalt')).toBeNull();
+    expect(versionsNote('windows', null)).toBeNull();
   });
 });

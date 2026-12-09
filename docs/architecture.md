@@ -2020,11 +2020,19 @@ The layers, lowest first:
     `kept`, since installing a registered folder is refused.
   - Offers of newer, untested versions are listed only while the setting is on
     (`offer_untested_engines` in `product-state.json`, `ProductService::set_engine_offers`),
-    only for a build the product installed, and only from a `ReleaseFeed`. The product's
-    feed is `engine_facts::feed::llama`, which offers the build of the newest **stable**
-    llama.cpp release — a `vX.Y.Z` release whose only file, `nightly-tag.txt`, names the
-    `bNNNNN` build it stands for; the nightly prereleases in between are never offered —
-    and pins every file by the SHA-256 the release publishes.
+    only for a build the product installed, and only from a `ReleaseFeed`. The product has
+    two feeds, opened together (`engine_facts::feed::CachedFeeds`): `feed::llama`, which
+    offers the build of the newest **stable** llama.cpp release — a `vX.Y.Z` release whose
+    only file, `nightly-tag.txt`, names the `bNNNNN` build it stands for; the nightly
+    prereleases in between are never offered — and pins every file by the SHA-256 the
+    release publishes; and `feed::releases`, which reads the engines that publish release
+    archives of their own (Basalt, NInfer, Strata) and names the newest release upstream
+    has, pinned by the digest the release publishes.
+  - A feed names the engines it covers (`FeedReads::covers`), and the facts carry that per
+    engine (`newer_source` of `EngineBackendFact`). The product's feeds cover llama.cpp and
+    the engines whose releases carry what the product installs: Basalt and Strata on both
+    systems, NInfer on Windows. For every other engine nothing is looked up, and the window
+    says that instead of claiming that a check found nothing newer.
   - `ProductService::check_engine_releases` asks three constants and nothing else:
     `GET https://api.github.com/repos/ggml-org/llama.cpp/releases/latest` (whose answer must
     be `draft: false`, `prerelease: false` and a `v…` tag), the `browser_download_url` of
@@ -2037,26 +2045,44 @@ The layers, lowest first:
     client over rustls (`service::hf`'s judge-every-hop-first rule, no second TLS setup).
     And every refusal is a typed `feed::FeedError` that names a host, a status or the shape
     that was not there and keeps no body.
+  - The release archives of the engines that publish them are read through the same client
+    (`engine_facts::feed::github`, the one home of the hosts, the caps and the hops):
+    `GET /repos/<owner>/<repo>/releases?per_page=10` for each repository, and for Strata the
+    feed of the release (`strata-feed.json`, the file the release publishes beside its
+    archives) plus the release that carries the engine package it names — which may be an
+    older release than the Control beside it. The digest of every file is the one the
+    **release** publishes; a feed that states another digest than the release is refused.
   - What a check answers is written atomically (`storage::write_json_atomic`, private) to
-    `<data root>/feeds/llama-cpp.json` (`ProductPaths::feeds`), and `CachedLlamaFeed` reads
-    **that file** (opened by `platform::fs::open_regular_within`, 1 MiB at most).
+    `<data root>/feeds/llama-cpp.json` and `<data root>/feeds/releases.json`
+    (`ProductPaths::feeds`), and `CachedLlamaFeed` and `CachedReleasesFeed` read
+    **those files** (opened by `platform::fs::open_regular_within`, 1 MiB at most).
     `available()` is whether the recipes install llama.cpp on this system
     (`recipes::llama_installable`), so a fresh install can turn the switch on before any
     check has run. And `newer()` is a comparison of build numbers over it — the document's
     build must be greater than the registration's version **and** greater than the recipe's
     `LLAMA_RELEASE`, and the document must pin a file for the variant of the installed
-    build, which `engine_facts::compute::installed` reads from its folder.
+    build, which `engine_facts::compute::installed` reads from its folder. The release
+    archives are compared the same way, part by part (`feed::releases::newer`): the
+    version of the release must be greater than the registration's version **and** greater
+    than the recipe's pin, and the file must be the one of the build the installed runtime
+    runs, which its folder names (`0.1.73-cuda13` is the CUDA 13 build).
   - The plan is `recipes::llama_plan`, the one home of llama.cpp's URL, layout, requirements
     and label that the pinned recipe and the feed both call, with the release, the file
     name, its digest and its size taken from the document. The URL is the recipe's own
     (`recipes::llama_url`), never the one the document records, and the label is the
-    recipe's, the window wording the untested state.
+    recipe's, the window wording the untested state. The engines that publish archives have
+    the same shape: `recipes::basalt_release_plan`, `recipes::ninfer_release_plan` and
+    `recipes::strata_release_plan` build the plan of a release from the file the release
+    published and the recipe's own address (`https://github.com/<owner>/<repo>/releases/
+    download/<tag>/<file>`), and the card rule of the PC is not asked again — an offer
+    exists only for an engine that is installed on this PC.
   - A check runs only while the setting is on: the facts read starts one when the document
     is missing, unreadable, older than 24 hours or dated in the future,
     `set_engine_offers(true)` does the same, and the service's slot keeps at most one at a
     time (`service::engines` owns the thread and its handle, which ends with the requests).
     The facts read answers from the file it has and never waits for a request, a refused
-    check keeps the old document and leaves one line in `logs/engine-releases.log`, and
+    check keeps the old document and leaves one line in `logs/engine-releases.log` (the
+    llama.cpp feed) or `logs/engine-archives.log` (the release archives), and
     nothing installs without the person's click on the Engines screen. No test process asks
     anything (`platform::paths::is_test_process`), and a test starts a check thread only
     when it hands in its own runner.

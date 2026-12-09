@@ -1,10 +1,10 @@
 //! Strata's install recipe for Linux x86-64 with an NVIDIA card: the runtime without a model.
 //!
-//! The stable feed for Strata `v0.2.28` lists the Qwen
+//! The stable feed for Strata `v0.2.29` lists the Qwen
 //! runtime as two separate archives, and this recipe installs exactly those, each pinned by its
-//! SHA-256 (the release API's digests and sizes agree with feed sequence 147):
+//! SHA-256 (the release API's digests and sizes agree with feed sequence 154):
 //!
-//! - the **Control** bundle (`strata-control-0.1.75.2-linux-x86_64.tar.gz`): its own CPython 3.12
+//! - the **Control** bundle (`strata-control-0.1.78-linux-x86_64.tar.gz`): its own CPython 3.12
 //!   with the hash-locked wheels, the HTTP server (`serve/`), the command line (`bin/strata`),
 //!   the preparation tools and the data files. No top folder, so it unpacks at the runtime root;
 //! - the **engine** package of the PC's CUDA build (`strata-engine-0.1.73-linux-x86_64-cuda-cuda13`
@@ -35,13 +35,14 @@
 //!
 //! Start at [`plan`]. Pure: reads the inventory it is given, nothing else.
 
+use super::windows_optional::Release;
 use super::{PcFacts, RecipeError, StrataVariant, notes, strata_variant::variant_with_floor};
 use crate::backend_kind::GpuVendor;
 use crate::product::DriverVersion;
 use crate::product::engine_recommendation::Machine;
 use crate::product::types::{
     ArchiveFormat, ArchivePart, GpuDevice, InstallPlan, InstallSource, ProductPlatform,
-    SystemRequirement, ValidationCheck,
+    ReleaseFile, SystemRequirement, ValidationCheck,
 };
 use std::path::PathBuf;
 
@@ -50,7 +51,7 @@ mod windows;
 /// The version recorded in the Linux Qwen engine’s `BUILD.json`.
 pub(super) const VERSION: &str = "0.1.73";
 /// The release the archives are published in: a tag folder, which never moves.
-const RELEASE_TAG: &str = "v0.2.28";
+const RELEASE_TAG: &str = "v0.2.29";
 /// The stable feed reuses the Qwen engine packages from this release.
 const ENGINE_TAG: &str = "v0.2.25";
 /// Windows Qwen engine version.
@@ -62,44 +63,32 @@ const GLIBCXX_MINIMUM: &str = "3.4.30";
 /// The import line of the third-party layer of the bundle, run with its own interpreter.
 const IMPORT_LINE: &str = "import numpy, jinja2, regex, yaml, psutil, requests, PIL";
 
-/// One archive of the release.
-struct Archive {
-    /// The release that actually carries this archive.
-    tag: &'static str,
-    /// The file name in the release.
-    name: &'static str,
-    /// The SHA-256 of the file, from the release.
-    sha256: &'static str,
-    /// The size of the file.
-    bytes: u64,
-}
-
-/// `strata-control-0.1.75.2-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
-const CONTROL: Archive = Archive {
+/// `strata-control-0.1.78-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
+const CONTROL: Release = Release {
+    name: "strata-control-0.1.78-linux-x86_64.tar.gz",
     tag: RELEASE_TAG,
-    name: "strata-control-0.1.75.2-linux-x86_64.tar.gz",
-    sha256: "f642c09664d6fc4fb8cfea597d933537c5cfc0626ac410881b36f1399ae4998b",
-    bytes: 96_533_474,
+    sha256: "5b240a63b304ef15f5d02eb7997ff4a3a58aaa01675b412de74243d9f169eaa8",
+    bytes: 96_682_154,
 };
 
 /// The engine package for the CUDA 13 build.
-const ENGINE_CUDA13: Archive = Archive {
-    tag: ENGINE_TAG,
+const ENGINE_CUDA13: Release = Release {
     name: "strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz",
+    tag: ENGINE_TAG,
     sha256: "cb26b74a4e62b0f820e600e3dad0d30d33bb69f8de0f2ad3916f9c882cee41a2",
     bytes: 612_551_028,
 };
 
 /// The engine package for the CUDA 12 build.
-const ENGINE_CUDA12: Archive = Archive {
-    tag: ENGINE_TAG,
+const ENGINE_CUDA12: Release = Release {
     name: "strata-engine-0.1.73-linux-x86_64-cuda-cuda12.tar.gz",
+    tag: ENGINE_TAG,
     sha256: "cd273b6d354f6e0cc96fe71fde543b5b18e484b7e407b964c2151d6b76de9676",
     bytes: 822_941_039,
 };
 
 /// The engine package of `variant`.
-const fn engine_of(variant: StrataVariant) -> &'static Archive {
+const fn engine_of(variant: StrataVariant) -> &'static Release {
     match variant {
         StrataVariant::Cuda13 => &ENGINE_CUDA13,
         StrataVariant::Cuda12 => &ENGINE_CUDA12,
@@ -111,15 +100,52 @@ const fn engine_of(variant: StrataVariant) -> &'static Archive {
 pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
     let variant = variant_for(facts, StrataVariant::oldest_driver())?;
     let engine = engine_of(variant);
-    Ok(InstallPlan {
+    Ok(linux_plan_of(
+        VERSION,
+        &CONTROL.file(),
+        &engine.file(),
+        variant,
+    ))
+}
+
+/// The install plan of a Strata release the release feed found: the Control bundle and the engine
+/// package of that release, for the build the installed runtime runs.
+///
+/// What the card of the PC must be is not asked here: an offer exists only for an engine that is
+/// installed on this PC, and the install it replaces met the rule.
+pub(crate) fn release_plan(
+    platform: &ProductPlatform,
+    version: &str,
+    control: &ReleaseFile,
+    engine: &ReleaseFile,
+    variant: StrataVariant,
+) -> Result<InstallPlan, RecipeError> {
+    match platform {
+        ProductPlatform::Linux => Ok(linux_plan_of(version, control, engine, variant)),
+        ProductPlatform::Windows => Ok(windows::windows_plan_of(version, control, engine, variant)),
+        ProductPlatform::Other => Err(RecipeError::NoInstaller {
+            backend: "strata",
+            platform: platform.clone(),
+        }),
+    }
+}
+
+/// The plan of a Strata build on Linux, with the Control bundle and the engine package it installs.
+fn linux_plan_of(
+    version: &str,
+    control: &ReleaseFile,
+    engine: &ReleaseFile,
+    variant: StrataVariant,
+) -> InstallPlan {
+    InstallPlan {
         id: "strata".into(),
         backend: "strata".into(),
-        label: format!("Strata {VERSION} ({variant})"),
-        version: VERSION.into(),
+        label: format!("Strata {version} ({variant})"),
+        version: version.into(),
         platform: ProductPlatform::Linux,
         architecture: "x86_64".into(),
         source: InstallSource::Archives {
-            parts: vec![part(&CONTROL, ""), part(engine, "engine")],
+            parts: vec![part(control, ""), part(engine, "engine")],
             executable: PathBuf::from("python/bin/python3"),
             required_files: [
                 "bin/strata",
@@ -137,11 +163,11 @@ pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
             }],
         },
         validation_args: Vec::new(),
-        known_download_bytes: Some(CONTROL.bytes + engine.bytes),
+        known_download_bytes: total_bytes(&[control, engine]),
         requirements: requirements(variant),
         build: None,
         variant: Some(variant.as_str().into()),
-    })
+    }
 }
 
 /// The build every NVIDIA card of the PC runs, or why there is none.
@@ -178,18 +204,32 @@ fn variant_for(
     })
 }
 
+/// Where a file of a Strata release is served from: the one home of that address, asked for
+/// by the release and the file's name. Nothing builds a Strata download address any other way, so
+/// a plan never points at a host the recipe did not choose.
+fn release_url(tag: &str, name: &str) -> String {
+    format!("{RELEASE_URL}/{tag}/{name}")
+}
+
 /// One part of the plan: the archive, unpacked below `dest` of the runtime root, with no folder of
 /// its own to strip.
-fn part(archive: &Archive, dest: &str) -> ArchivePart {
+fn part(file: &ReleaseFile, dest: &str) -> ArchivePart {
     ArchivePart {
-        url: format!("{RELEASE_URL}/{}/{}", archive.tag, archive.name),
-        sha256: archive.sha256.into(),
-        bytes: Some(archive.bytes),
+        url: release_url(&file.tag, &file.name),
+        sha256: file.sha256.clone(),
+        bytes: file.bytes,
         format: ArchiveFormat::TarGz,
         dest: PathBuf::from(dest),
         strip_components: 0,
         include: Vec::new(),
     }
+}
+
+/// The bytes of the files of a plan, when every one of them states its size.
+pub(super) fn total_bytes(files: &[&ReleaseFile]) -> Option<u64> {
+    files
+        .iter()
+        .try_fold(0u64, |sum, file| sum.checked_add(file.bytes?))
 }
 
 /// The Python of the Control bundle (`python/`: its own CPython 3.12 with the hash-locked wheels)
@@ -198,7 +238,7 @@ fn part(archive: &Archive, dest: &str) -> ArchivePart {
 pub(super) fn linux_python_part(dest: &str) -> ArchivePart {
     ArchivePart {
         include: vec![PathBuf::from("python")],
-        ..part(&CONTROL, dest)
+        ..part(&CONTROL.file(), dest)
     }
 }
 

@@ -135,6 +135,7 @@ describe('what the first step says of the PC', () => {
     const guided = (done: boolean): EngineFacts['backends'][number] => ({
       backend: 'vllm',
       pinned_version: null,
+      newer_source: false,
       runs_on: ['WSL2'],
       guided: { steps: [{ id: 'wsl', done, found: done ? 'WSL 2.6 with Ubuntu 24.04' : null }, { id: 'install', done: false, found: null }], command: null, version: null },
     });

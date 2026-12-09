@@ -4,6 +4,36 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## Unreleased
+
+The managed engine builds move to their newest upstream releases, in place, with the digests
+those releases publish:
+
+- **Basalt 0.7.2** on Linux and Windows x86-64. The release archive, its SHA-256 and its size
+  change; the CUDA 13 runtime libraries beside it and the Python it runs under stay as they
+  were.
+- **Strata Control 0.1.78**, from the `v0.2.29` release feed. The Qwen engine stays at 0.1.73
+  (`v0.2.25` still publishes it), and the Qwen4 shape component moves to `strata-q4-lite`
+  0.1.77.
+
+The Engines screen tells the truth about newer versions. The Versions card showed vLLM's Windows
+and Linux sentences in the panel of every other engine, and it said of every engine that a check
+had found nothing newer, although the release feeds of the product cover llama.cpp and the engines
+that publish release archives. Every
+engine now carries whether the feeds cover it: the card says that nothing is looked up for an
+engine they do not, and the vLLM sentences are told in vLLM's own panel only.
+
+The engines that publish release archives on GitHub are read like llama.cpp's releases are. A
+background check asks for the newest release of Basalt (`jesdga95/basalt`), of NInfer
+(`natpate/ninfer-windows`) and of Strata (`Niko1221/Strata`, whose own feed beside its archives
+names the Control bundle and the engine package of every platform and build), reads the SHA-256
+that the release publishes for each file, and writes what it found to `feeds/releases.json`. A
+release that is newer than the installed build **and** newer than the pinned one is offered in the
+row of that engine, and the person's click installs it: the plan is the engine's own recipe, with
+the release archive the release published and the download address the recipe builds. An engine
+whose release publishes no digest for the file is never offered, and a build that is not the
+product's own is never offered either.
+
 ## 0.4.0 (2026-12-07)
 
 Verified on Windows x86-64: `scripts/check.sh` passed on this code. The two Windows cross

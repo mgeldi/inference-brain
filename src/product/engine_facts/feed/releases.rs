@@ -1,0 +1,698 @@
+//! A release feed for the engines that publish release archives of their own: the newest
+//! release upstream offers, pinned by the digest the release published, installable on the
+//! person's click.
+//!
+//! Three engines publish what this feed reads, and each publishes it in its own way:
+//!
+//! - **Basalt** (`jesdga95/basalt`) names the archive of a build after its version
+//!   (`basalt-v0.7.2-windows-x64.zip`) and publishes its SHA-256;
+//! - **NInfer** (`natpate/ninfer-windows`) does the same
+//!   (`ninfer-windows-0.9.1-win64-cuda131.zip`);
+//! - **Strata** (`Niko1221/Strata`) publishes a feed of its own beside its archives
+//!   (`strata-feed.json`): it names the Control bundle and the engine package of every platform
+//!   and build, with their digests and sizes, and the engine package of a release may live in an
+//!   older release than the Control beside it.
+//!
+//! What a check answers goes to `<data root>/feeds/releases.json`: the service writes it
+//! atomically, private to the user ([`document_path`] says where, [`read_document`] reads it
+//! back). [`CachedReleasesFeed`] reads **that file** and nothing else, once per facts read
+//! ([`CachedReleasesFeed::reads`]), so a facts read never touches the network.
+//!
+//! An offer is a version **newer than the installed one and newer than the recipe's pin**, with
+//! the plan the engine's own recipe builds for the files the release published ([`offer`]). The
+//! plan's download address is the **recipe's**: the document names the file and the release that
+//! carries it, and the recipe builds the address from them, so no document — one a check wrote,
+//! one somebody wrote — can point an install at a host of its own. What the card of the PC must
+//! be is not asked again here: an offer exists only for an engine that is installed on this PC,
+//! and the install that is being replaced met the rule.
+//!
+//! A refusal is the refusal of the whole check: one engine whose releases cannot be read leaves
+//! the document that is there, with the time of the check that wrote it, so that the window never
+//! says of an engine that nothing newer was found when nothing was looked up.
+//!
+//! Start at [`CachedReleasesFeed::reads`] for what one facts read knows, [`check`] for the round
+//! trip and [`read_document`] for the file.
+
+use super::github::{AssetJson, GitHubApi, ReleaseJson, Target, sha256_hex};
+use super::{FeedError, FeedReads, NewerVersion, ReleaseFeed};
+use crate::backend_kind::BackendKind;
+use crate::clock;
+use crate::platform::fs::open_regular_within;
+use crate::product::paths::ProductPaths;
+use crate::product::recipes;
+use crate::product::types::{InstallPlan, ProductPlatform, ReleaseFile, RuntimeRegistration};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+
+/// The most bytes of the feed document this feed reads.
+const MAX_DOCUMENT_BYTES: u64 = 1024 * 1024;
+/// The most bytes of an upstream feed (Strata's `strata-feed.json`) this feed reads.
+const MAX_FEED_BYTES: u64 = 4 * 1024 * 1024;
+/// The name of the document under `ProductPaths::feeds`.
+const DOCUMENT_FILE: &str = "releases.json";
+/// How many releases of a repository a check reads: the newest ones are the ones a version is
+/// taken from.
+const RELEASES_PER_PAGE: u32 = 10;
+/// The name of the feed Strata publishes beside its archives.
+const STRATA_FEED: &str = "strata-feed.json";
+/// The backend the engine packages of Strata are built for, the one this product installs.
+const STRATA_BACKEND: &str = "cuda";
+
+/// One build of an engine: its version and the file of the release that carries it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct ReleaseBuild {
+    /// The version of the engine this build is.
+    pub(crate) version: String,
+    /// The file of the release.
+    pub(crate) file: ReleaseFile,
+}
+
+/// What one engine's newest release offers: the release it came from and the files of every build
+/// this platform runs.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct EngineRelease {
+    /// The release the files came from.
+    pub(crate) tag: String,
+    /// The engine's own archives, by the build they are for: `cuda13` for the CUDA 13 build of
+    /// Strata, and an empty name for an engine with one build.
+    pub(crate) engines: BTreeMap<String, ReleaseBuild>,
+    /// The control bundle, for an engine that has one beside its engine.
+    pub(crate) control: Option<ReleaseFile>,
+}
+
+/// What one check answered: the newest release of every engine the feed covers.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct ReleasesDocument {
+    /// The moment the check ended, in Unix milliseconds: the age the service judges.
+    pub(crate) checked_ms: u64,
+    /// One entry per engine, by `BackendKind::as_str`.
+    pub(crate) engines: BTreeMap<String, EngineRelease>,
+}
+
+/// How a release of one engine is read into the files a plan needs: the client it may ask, the
+/// platform it is read for, and the releases the API answered.
+type Reader =
+    fn(&GitHubApi, &ProductPlatform, &[ReleaseJson]) -> Result<Option<EngineRelease>, FeedError>;
+
+/// One engine the feed reads: where its releases live and how a release of it is read.
+struct Source {
+    /// The engine.
+    kind: BackendKind,
+    /// The repository it publishes its releases in.
+    repository: &'static str,
+    /// The platforms its releases serve: a platform it does not serve is never asked for.
+    platforms: &'static [ProductPlatform],
+    /// How a release of this engine is read into the files a plan needs.
+    reader: Reader,
+}
+
+/// The engines the feed reads, in the order it reads them.
+const SOURCES: [Source; 3] = [
+    Source {
+        kind: BackendKind::Basalt,
+        repository: "jesdga95/basalt",
+        platforms: &[ProductPlatform::Windows, ProductPlatform::Linux],
+        reader: basalt,
+    },
+    Source {
+        kind: BackendKind::NInfer,
+        repository: "natpate/ninfer-windows",
+        platforms: &[ProductPlatform::Windows],
+        reader: ninfer,
+    },
+    Source {
+        kind: BackendKind::Strata,
+        repository: "Niko1221/Strata",
+        platforms: &[ProductPlatform::Windows, ProductPlatform::Linux],
+        reader: strata,
+    },
+];
+
+/// The engines this feed can name a newer version of on `platform`: the ones whose releases
+/// carry what the product installs.
+pub(crate) fn sources_for(platform: &ProductPlatform) -> Vec<BackendKind> {
+    if *platform == ProductPlatform::Other {
+        return Vec::new();
+    }
+    let mut sources = vec![BackendKind::Basalt];
+    if *platform == ProductPlatform::Windows {
+        sources.push(BackendKind::NInfer);
+    }
+    sources.push(BackendKind::Strata);
+    sources
+}
+
+/// The newest release of every engine the feed covers, with the files its plan needs.
+///
+/// # Errors
+///
+/// Any [`FeedError]: a host the feed does not speak to, a status that is not an answer, an
+/// answer past a cap, and a shape that is not the feed's.
+pub(crate) fn check(
+    client: &GitHubApi,
+    platform: &ProductPlatform,
+) -> Result<ReleasesDocument, FeedError> {
+    let mut engines = BTreeMap::new();
+    for source in &SOURCES {
+        if !source.platforms.contains(platform) {
+            continue;
+        }
+        let releases = client.releases_of(source.repository, RELEASES_PER_PAGE)?;
+        let Some(found) = (source.reader)(client, platform, &releases)? else {
+            continue;
+        };
+        engines.insert(source.kind.as_str().to_owned(), found);
+    }
+    Ok(ReleasesDocument {
+        checked_ms: clock::unix_ms(),
+        engines,
+    })
+}
+
+// --- the readers, one per engine --------------------------------------------------------------------
+
+/// The newest release of Basalt, with the archive of the build this platform runs.
+///
+/// # Errors
+///
+/// A [`FeedError::Malformed`] for a release whose archive the release does not carry.
+pub(super) fn basalt(
+    _client: &GitHubApi,
+    platform: &ProductPlatform,
+    releases: &[ReleaseJson],
+) -> Result<Option<EngineRelease>, FeedError> {
+    let Some((version, release)) = newest(releases) else {
+        return Ok(None);
+    };
+    let name = match platform {
+        ProductPlatform::Windows => format!("basalt-v{version}-windows-x64.zip"),
+        ProductPlatform::Linux => format!("basalt-v{version}-linux-x64.tar.gz"),
+        ProductPlatform::Other => return Ok(None),
+    };
+    let Some(file) = pinned(&release.assets, &name, &release.tag_name) else {
+        return Ok(None);
+    };
+    Ok(Some(EngineRelease {
+        tag: release.tag_name.clone(),
+        engines: BTreeMap::from([(String::new(), ReleaseBuild { version, file })]),
+        control: None,
+    }))
+}
+
+/// The newest release of NInfer, with the archive of the build this platform runs. The repository
+/// publishes the Windows build only, so nothing is read on Linux.
+///
+/// # Errors
+///
+/// A [`FeedError::Malformed`] for a release whose archive the release does not carry.
+pub(super) fn ninfer(
+    _client: &GitHubApi,
+    platform: &ProductPlatform,
+    releases: &[ReleaseJson],
+) -> Result<Option<EngineRelease>, FeedError> {
+    if *platform != ProductPlatform::Windows {
+        return Ok(None);
+    }
+    let Some((version, release)) = newest(releases) else {
+        return Ok(None);
+    };
+    let name = format!("ninfer-windows-{version}-win64-cuda131.zip");
+    let Some(file) = pinned(&release.assets, &name, &release.tag_name) else {
+        return Ok(None);
+    };
+    Ok(Some(EngineRelease {
+        tag: release.tag_name.clone(),
+        engines: BTreeMap::from([(String::new(), ReleaseBuild { version, file })]),
+        control: None,
+    }))
+}
+
+/// The newest release of Strata, with the Control bundle and the engine package of every CUDA
+/// build this platform runs, read from the feed the release publishes beside its archives.
+///
+/// The engine package of a release may live in an **older** release than the Control beside it,
+/// which is what upstream's own feed names; the digest of such a file is read from the release
+/// that carries it, and the feed's own digest must agree with it.
+///
+/// # Errors
+///
+/// A [`FeedError::Malformed`] for a feed that is not the shape this reads, and a
+/// [`FeedError::Status`] for a release that cannot be read.
+pub(super) fn strata(
+    client: &GitHubApi,
+    platform: &ProductPlatform,
+    releases: &[ReleaseJson],
+) -> Result<Option<EngineRelease>, FeedError> {
+    let Some((_version, release)) = newest(releases) else {
+        return Ok(None);
+    };
+    let Some(asset) = release
+        .assets
+        .iter()
+        .find(|asset| asset.name == STRATA_FEED)
+    else {
+        return Ok(None);
+    };
+    let url = GitHubApi::absolute(&asset.browser_download_url)?;
+    let bytes = client.get(&url, Target::Release, Target::ReleaseHop, MAX_FEED_BYTES)?;
+    let feed: StrataFeed =
+        serde_json::from_slice(&bytes).map_err(|source| FeedError::Malformed {
+            detail: format!(
+                "the feed of Strata is not the shape this reads: {:?} at line {} column {}",
+                source.classify(),
+                source.line(),
+                source.column()
+            ),
+        })?;
+    let control = control_of(&feed, release, platform)?;
+    let mut cache = BTreeMap::new();
+    let engines = engines_of(client, &feed, platform, &mut cache)?;
+    Ok(Some(EngineRelease {
+        tag: release.tag_name.clone(),
+        engines,
+        control,
+    }))
+}
+
+/// The Control bundle of `platform`, taken from the release that carries it: the feed names the
+/// file and its digest, and the release must publish the same digest for it.
+///
+/// # Errors
+///
+/// A [`FeedError::Malformed`] for a file the release does not carry or a digest the two do not
+/// agree on.
+fn control_of(
+    feed: &StrataFeed,
+    release: &ReleaseJson,
+    platform: &ProductPlatform,
+) -> Result<Option<ReleaseFile>, FeedError> {
+    let Some(wanted) = platform_name(platform) else {
+        return Ok(None);
+    };
+    let Some(package) = feed
+        .control
+        .packages
+        .iter()
+        .find(|package| package.platform == wanted)
+    else {
+        return Ok(None);
+    };
+    let Some(file) = pinned(&release.assets, &package.url, &release.tag_name) else {
+        return Err(FeedError::Malformed {
+            detail: format!("the release carries no {} of its own feed", package.url),
+        });
+    };
+    if file.sha256 != package.sha256 {
+        return Err(FeedError::Malformed {
+            detail: format!(
+                "the feed of Strata states another digest for {} than the release publishes",
+                package.url
+            ),
+        });
+    }
+    Ok(Some(file))
+}
+
+/// The engine packages of `platform`, by the build they are for: the CUDA builds only, the
+/// ones this product installs. The file of a package may live in an older release, which is read
+/// for the digest the release publishes.
+///
+/// # Errors
+///
+/// A [`FeedError::Malformed`] for a package that names no file or no release, and a
+/// [`FeedError::Status`] for a release that cannot be read.
+fn engines_of(
+    client: &GitHubApi,
+    feed: &StrataFeed,
+    platform: &ProductPlatform,
+    cache: &mut BTreeMap<String, ReleaseJson>,
+) -> Result<BTreeMap<String, ReleaseBuild>, FeedError> {
+    let Some(wanted) = platform_name(platform) else {
+        return Ok(BTreeMap::new());
+    };
+    let mut builds = BTreeMap::new();
+    for package in &feed.engine.packages {
+        if package.platform != wanted || package.backend != STRATA_BACKEND {
+            continue;
+        }
+        let (tag, name) = file_of_release(&package.url)?;
+        let release = match cache.get(&tag) {
+            Some(release) => release.clone(),
+            None => {
+                let release = client.release_by_tag(STRATA_REPOSITORY, &tag)?;
+                cache.insert(tag.clone(), release.clone());
+                release
+            }
+        };
+        let Some(file) = pinned(&release.assets, &name, &release.tag_name) else {
+            return Err(FeedError::Malformed {
+                detail: format!("the release {tag} carries no {name}"),
+            });
+        };
+        if file.sha256 != package.sha256 {
+            return Err(FeedError::Malformed {
+                detail: format!(
+                    "the feed of Strata states another digest for {name} than the release publishes"
+                ),
+            });
+        }
+        builds.insert(
+            package.variant.clone(),
+            ReleaseBuild {
+                version: package.version.clone(),
+                file,
+            },
+        );
+    }
+    Ok(builds)
+}
+
+/// The repository Strata publishes in.
+const STRATA_REPOSITORY: &str = "Niko1221/Strata";
+
+/// The name of the platform in the packages of Strata's feed.
+fn platform_name(platform: &ProductPlatform) -> Option<&'static str> {
+    match platform {
+        ProductPlatform::Windows => Some("windows-x86_64"),
+        ProductPlatform::Linux => Some("linux-x86_64"),
+        ProductPlatform::Other => None,
+    }
+}
+
+/// The release and the file a package of Strata's feed names: the last two parts of its address.
+fn file_of_release(url: &str) -> Result<(String, String), FeedError> {
+    let parts: Vec<&str> = url.split('/').collect();
+    if parts.len() < 2 {
+        return Err(FeedError::Malformed {
+            detail: format!("{url} names no file of a release"),
+        });
+    }
+    let name = parts[parts.len() - 1];
+    let tag = parts[parts.len() - 2];
+    if name.is_empty() || tag.is_empty() {
+        return Err(FeedError::Malformed {
+            detail: format!("{url} names no file of a release"),
+        });
+    }
+    Ok((tag.to_owned(), name.to_owned()))
+}
+
+/// The newest release of the list by the version its tag names: GitHub lists the releases by the
+/// day they were made, and a version line that was patched after another release came out is the
+/// newer one.
+fn newest(releases: &[ReleaseJson]) -> Option<(String, &ReleaseJson)> {
+    let mut best: Option<(String, &ReleaseJson)> = None;
+    for release in releases {
+        let Some(version) = tag_version(&release.tag_name) else {
+            continue;
+        };
+        let better = match &best {
+            None => true,
+            Some((current, _)) => newer(&version, current),
+        };
+        if better {
+            best = Some((version, release));
+        }
+    }
+    best
+}
+
+/// The version a tag names: `v0.7.2` is `0.7.2`, and a tag that names no version is none.
+fn tag_version(tag: &str) -> Option<String> {
+    let version = tag.strip_prefix('v').unwrap_or(tag);
+    (!version.is_empty()).then(|| version.to_owned())
+}
+
+/// The file of a release that a SHA-256 digest pins: its name, the release that carries it, the
+/// digest and the size the release states. `None` when the release carries no such file or no
+/// digest for it: nothing pins it, so nothing installs it.
+fn pinned(assets: &[AssetJson], name: &str, tag: &str) -> Option<ReleaseFile> {
+    let asset = assets.iter().find(|asset| asset.name == name)?;
+    let sha256 = sha256_hex(asset.digest.as_deref()?)?;
+    Some(ReleaseFile {
+        name: name.to_owned(),
+        tag: tag.to_owned(),
+        sha256,
+        bytes: asset.size.filter(|bytes| *bytes > 0),
+    })
+}
+
+/// Whether `left` names a newer version than `right`: part by part, the number first and the
+/// text after it when the numbers are equal. A text that is no version at all never wins against
+/// one that is.
+pub(super) fn newer(left: &str, right: &str) -> bool {
+    let mut left = left.split('.').map(part);
+    let mut right = right.split('.').map(part);
+    loop {
+        match (left.next(), right.next()) {
+            (None, None) => return false,
+            (Some(part), None) => return part > (0, ""),
+            (None, Some(_)) => return false,
+            (Some(one), Some(other)) => {
+                if one != other {
+                    return one > other;
+                }
+            }
+        }
+    }
+}
+
+/// One part of a version: the number it starts with, and the text after it.
+fn part(text: &str) -> (u64, &str) {
+    let digits = text.len()
+        - text
+            .trim_start_matches(|byte: char| byte.is_ascii_digit())
+            .len();
+    let (head, tail) = text.split_at(digits);
+    (head.parse::<u64>().unwrap_or(0), tail)
+}
+
+// --- the document ------------------------------------------------------------------------------------
+
+/// The document of the last check, written atomically and private to the user.
+pub(crate) fn document_path(paths: &ProductPaths) -> PathBuf {
+    paths.feeds.join(DOCUMENT_FILE)
+}
+
+/// The document of the last check: `None` when there is none, when the path is not a regular file
+/// of at most [`MAX_DOCUMENT_BYTES`], and when its bytes are not the feed's shape.
+///
+/// The document is an edge, so it is judged on the way in: a file whose digest is no SHA-256 pins
+/// nothing, a version that is no version names no release, and a name or a tag that carries a
+/// path could point an install at another place than the release it names. An engine whose files
+/// are not all of that kind is left out of the document.
+pub(crate) fn read_document(path: &Path) -> Option<ReleasesDocument> {
+    let file = open_regular_within(path, MAX_DOCUMENT_BYTES).ok()?;
+    let mut bytes = Vec::new();
+    file.take(MAX_DOCUMENT_BYTES).read_to_end(&mut bytes).ok()?;
+    let mut found: ReleasesDocument = serde_json::from_slice(&bytes).ok()?;
+    found.engines.retain(|_, release| {
+        release.engines.values().all(|build| {
+            pinned_digest(&build.file.sha256)
+                && plain_version(&build.version)
+                && plain_name(&build.file.name)
+                && plain_name(&build.file.tag)
+        }) && release.control.as_ref().is_none_or(|control| {
+            pinned_digest(&control.sha256) && plain_name(&control.name) && plain_name(&control.tag)
+        })
+    });
+    Some(found)
+}
+
+/// Whether a text names a version: every part of it starts with a number.
+fn plain_version(text: &str) -> bool {
+    !text.is_empty()
+        && text.split('.').all(|part| {
+            part.chars()
+                .next()
+                .is_some_and(|byte| byte.is_ascii_digit())
+        })
+}
+
+/// Whether a text is a name of a file or a tag of a release: no path in it, so that the address
+/// the recipe builds from it stays the address of that release.
+fn plain_name(text: &str) -> bool {
+    !text.is_empty() && !text.contains('/') && !text.contains('\\') && !text.contains("..")
+}
+
+/// Whether a digest is one SHA-256: 64 lowercase hex characters.
+fn pinned_digest(text: &str) -> bool {
+    text.len() == 64
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+}
+
+// --- the feed the facts read: opened once per read, and no network -------------------------------------
+
+/// The product's feed of the newer releases of the engines that publish archives: what the last
+/// check wrote under the data root.
+///
+/// [`ReleaseFeed::reads`] answers the two questions of one facts read: `available` is whether
+/// this platform has an engine whose releases the product can install, and the offer comes from
+/// [`read_document`], opened **once** for every build that read answers. No network is read on
+/// this path, and a plan's download address is the recipe's own, never a URL the document holds.
+pub(crate) struct CachedReleasesFeed {
+    paths: ProductPaths,
+    platform: ProductPlatform,
+    sources: Vec<BackendKind>,
+}
+
+impl CachedReleasesFeed {
+    /// The feed of `paths`, offering the releases of `platform`.
+    pub(crate) fn new(paths: ProductPaths, platform: ProductPlatform) -> Self {
+        let sources = sources_for(&platform);
+        Self {
+            paths,
+            platform,
+            sources,
+        }
+    }
+
+    /// The engines this feed can name a newer version of.
+    pub(crate) fn sources(&self) -> Vec<BackendKind> {
+        self.sources.clone()
+    }
+}
+
+impl ReleaseFeed for CachedReleasesFeed {
+    fn reads(&self) -> FeedReads<'_> {
+        let found = read_document(&document_path(&self.paths));
+        let platform = &self.platform;
+        FeedReads::new(
+            !self.sources.is_empty(),
+            &self.sources,
+            move |kind, installed| {
+                found
+                    .as_ref()
+                    .and_then(|found| offer(platform, kind, found, installed))
+            },
+        )
+    }
+}
+
+/// The offer of one engine: a version newer than the installed one **and** newer than the
+/// recipe's pin, with the plan the engine's own recipe builds for the files the release
+/// published.
+///
+/// Nothing here installs: the plan goes to the window, and the person's click installs it.
+fn offer(
+    platform: &ProductPlatform,
+    kind: BackendKind,
+    found: &ReleasesDocument,
+    installed: &RuntimeRegistration,
+) -> Option<NewerVersion> {
+    let release = found.engines.get(kind.as_str())?;
+    let build = installed_build(installed)?;
+    let offered = release.engines.get(&build)?;
+    let pin = recipes::tested_version(kind, platform)?;
+    if !newer(&offered.version, &installed.version) || !newer(&offered.version, pin) {
+        return None;
+    }
+    let plan = plan_of(platform, kind, release, &build, offered)?;
+    Some(NewerVersion {
+        version: offered.version.clone(),
+        plan,
+    })
+}
+
+/// The build of the installed runtime, as the folder of the install names it: `0.1.73-cuda13` is
+/// the CUDA 13 build, and an engine with one build names none.
+fn installed_build(installed: &RuntimeRegistration) -> Option<String> {
+    let dir = installed.runtime_dir.as_ref()?;
+    let name = dir.file_name()?.to_str()?;
+    match name.split_once('-') {
+        Some((_, build)) => Some(build.to_owned()),
+        None => Some(String::new()),
+    }
+}
+
+/// The plan of one engine's release: the engine's own recipe, with the files the release
+/// published.
+fn plan_of(
+    platform: &ProductPlatform,
+    kind: BackendKind,
+    release: &EngineRelease,
+    build: &str,
+    offered: &ReleaseBuild,
+) -> Option<InstallPlan> {
+    match kind {
+        BackendKind::Basalt => {
+            recipes::basalt_release_plan(platform, &offered.version, &offered.file).ok()
+        }
+        BackendKind::NInfer => recipes::ninfer_release_plan(&offered.version, &offered.file).ok(),
+        BackendKind::Strata => {
+            let control = release.control.as_ref()?;
+            let variant = recipes::StrataVariant::from_key(build)?;
+            recipes::strata_release_plan(
+                platform,
+                &offered.version,
+                control,
+                &offered.file,
+                variant,
+            )
+            .ok()
+        }
+        _ => None,
+    }
+}
+
+// --- the feed Strata publishes ------------------------------------------------------------------------
+
+/// The feed Strata publishes beside its archives, in the shape it writes it.
+#[derive(Debug, Deserialize)]
+struct StrataFeed {
+    /// The Control bundle of every platform.
+    #[serde(default)]
+    control: StrataControl,
+    /// The engine packages of every platform and build.
+    #[serde(default)]
+    engine: StrataEngines,
+}
+
+/// The Control bundles of Strata's feed.
+#[derive(Debug, Default, Deserialize)]
+struct StrataControl {
+    /// The bundles, one per platform.
+    #[serde(default)]
+    packages: Vec<StrataControlPackage>,
+}
+
+/// One Control bundle of Strata's feed.
+#[derive(Debug, Deserialize)]
+struct StrataControlPackage {
+    /// The platform the bundle is for (`linux-x86_64`).
+    platform: String,
+    /// The name the release carries the bundle under.
+    url: String,
+    /// The SHA-256 the feed states for it.
+    sha256: String,
+}
+
+/// The engine packages of Strata's feed.
+#[derive(Debug, Default, Deserialize)]
+struct StrataEngines {
+    /// The packages, one per platform and build.
+    #[serde(default)]
+    packages: Vec<StrataEnginePackage>,
+}
+
+/// One engine package of Strata's feed.
+#[derive(Debug, Deserialize)]
+struct StrataEnginePackage {
+    /// The version of the engine.
+    version: String,
+    /// The platform the package is for.
+    platform: String,
+    /// The backend the package is built for (`cuda`).
+    backend: String,
+    /// The build the package is for (`cuda13`).
+    #[serde(default)]
+    variant: String,
+    /// Where the package is served from.
+    url: String,
+    /// The SHA-256 the feed states for it.
+    sha256: String,
+}

@@ -1,4 +1,4 @@
-//! Strata's install recipe against the shape of the v0.2.28 feed, and a launch from what it
+//! Strata's install recipe against the shape of the v0.2.29 feed, and a launch from what it
 //! installs (Z1-4 and Z1-5). The archives are the synthetic copy of the release's layout
 //! (`archive::strata_layout_tests`: no top folder, the interpreter stub, the terminfo links, the
 //! engine's nine files) served by loopback servers; the plan is the **recipe's own**, with only

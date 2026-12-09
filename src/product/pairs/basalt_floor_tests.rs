@@ -44,7 +44,7 @@ const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 3] = [
         "jesdga/Qwen4-35B-A3B-Basalt",
         "Qwen4-35B-A3B-NVFP4.basalt",
         34_384_266_513,
-        "82d6bdee6ec49ecf56ba38c55265d698d0954070ca8089c368820c14bfdd9371",
+        "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0",
         // 2.0 GiB: the engine's own host part (the Python server, the tokenizer, the CUDA
         // context), the figures of the release's own guide.
         2048,

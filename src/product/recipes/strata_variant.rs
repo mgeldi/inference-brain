@@ -18,7 +18,7 @@
 //! driver that cannot report a capability is told to update) or a card below 6.0. A figure that
 //! could not be read is a refusal as well; it is never guessed.
 //!
-//! The archs and floors are the pins of the engine release the recipe installs (v0.2.28, Qwen engine
+//! The archs and floors are the pins of the engine release the recipe installs (v0.2.29, Qwen engine
 //! 0.1.73 on Linux and 0.1.73 on Windows), so a new release changes the two lists below and the table of the tests, nothing
 //! else. `strata update` is the fallback for a card this function refuses.
 
@@ -94,6 +94,16 @@ impl StrataVariant {
         match self {
             Self::Cuda13 => DriverVersion::new(580, 65),
             Self::Cuda12 => DriverVersion::new(575, 51),
+        }
+    }
+
+    /// The build a name states: `cuda12` or `cuda13`, the words the packages of a release
+    /// carry. `None` for any other name.
+    pub fn from_key(key: &str) -> Option<Self> {
+        match key {
+            "cuda12" => Some(Self::Cuda12),
+            "cuda13" => Some(Self::Cuda13),
+            _ => None,
         }
     }
 

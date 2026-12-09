@@ -456,10 +456,10 @@ method = "native"
 max_context = 1048576
 engines = ["basalt"]
 basis = "engine"
-source = "https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/qwen4-35b-a3b.md"
+source = "https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/qwen4-35b-a3b.md"
 quote = "Partial rotary (a quarter of each head) with interleaved M-RoPE, native context 1,048,576."
-checked = "2026-12-07"
-note = "The engine's guide for the model, read in the docs of the v0.7.1 release archive. The Basalt pack records the same length in its own metadata (the qwen4exp architecture's context_length), which is what the family is matched on."
+checked = "2026-12-09"
+note = "The engine's guide for the model, read in the docs of the v0.7.2 release archive. The Basalt pack records the same length in its own metadata (the qwen4exp architecture's context_length), which is what the family is matched on."
 
 [[family]]
 id = "qwen4-35b-a3b-strata"

@@ -809,8 +809,18 @@ The app asks in the background, and only while the switch is on: a check starts 
 facts are read and the answer kept on disk is missing, unreadable, stamped in the future, or older
 than 24 hours, and turning the switch on starts one. Only one runs at a time, the screen answers
 from the answer it already has and never waits for a request, and nothing at all is asked while the
-switch is off. What a check answers is kept in `feeds/llama-cpp.json` under the app's data folder
-([Runtime data](#runtime-data)), and the next reading of the screen shows the offer.
+switch is off. What a check answers is kept in `feeds/llama-cpp.json` and `feeds/releases.json`
+under the app's data folder ([Runtime data](#runtime-data)), and the next reading of the screen shows
+the offer.
+
+The engines that publish release archives of their own are read the same way, each with its own
+rule: Basalt (`jesdga95/basalt`) and NInfer (`natpate/ninfer-windows`) name the archive of a
+build after the version (`basalt-v0.7.3-windows-x64.zip`), and Strata (`Niko1221/Strata`)
+publishes a feed of its own beside its archives (`strata-feed.json`) that names the Control
+bundle and the engine package of every platform and build. The app asks for the releases of each
+repository and for that feed, reads the digest of every file from the release that carries it, and
+writes `feeds/releases.json`. An engine whose release publishes no digest for the file is left
+out.
 
 An offer is a plan, never an install. It names the build, the file, its size and the digest the
 bytes are checked against, in the same plan "Install" uses. The download address is the release's
@@ -828,11 +838,16 @@ An offer appears
 only over a build the app installed itself, only for a build number above the installed one and
 above the pinned one, and only for the variant the installed build is (a CUDA 13 build is offered
 the release's CUDA 13 file, a processor build the processor file). So the install lands in a folder
-of its own beside it and the old build stays for a roll back.
+of its own beside it and the old build stays for a roll back. The engines that publish archives
+follow the same rule with their own versions: the release must be newer than the installed build
+**and** newer than the pinned one, part by part (`0.7.10` is newer than `0.7.9`), and the
+build of the installed runtime is the one offered (a Strata build of `0.1.73-cuda13` is offered
+the CUDA 13 package of the release).
 
 A check that fails changes nothing the screen shows: the offer of the last round that answered
 stays, the old document is kept, and one line naming the host, the status or the shape it refused
-goes to `logs/engine-releases.log` (never the answer's body). The line is left by the last failed
+goes to `logs/engine-releases.log` (the llama.cpp releases) or `logs/engine-archives.log` (the
+release archives; never the answer's body). The line is left by the last failed
 round and is removed by the next one that answers. The facts read never fails because of a check,
 and no engine is updated by it.
 
@@ -2444,7 +2459,7 @@ only where the table names them.
 | Catalog | `inference-brain.models.toml` beside the launcher; `ib` without a place named reads it from the current directory | `ib --config PATH`; `INFERENCE_BRAIN_CONFIG`; `config` in `app.toml`, which `ib` reads only where the current directory has no catalog; for a read-only command, the catalog the running daemon names (see [Which catalog a command reads](#which-catalog-a-command-reads)) |
 | Local overlay | `inference-brain.local.toml` beside the catalog | `INFERENCE_BRAIN_LOCAL_CONFIG` |
 | User catalog ([configuration](configuration.md#user-catalog)) | `$XDG_CONFIG_HOME/inference-brain/catalog.toml`, default `~/.config/inference-brain/catalog.toml`; Windows `%APPDATA%\inference-brain\catalog.toml`. A relative `XDG_CONFIG_HOME` or `HOME` is ignored | `XDG_CONFIG_HOME` |
-| Desktop GUI data: runtimes, models, staging, logs, `downloads/`, `product-state.json`, `credentials.json`, `feeds/llama-cpp.json`, `hardware/memory-bandwidth.json` and `logs/engine-releases.log` (the files in detail below) | `$XDG_DATA_HOME/inference-brain`, default `~/.local/share/inference-brain`. Windows: `%LOCALAPPDATA%\InferenceBrain` | none |
+| Desktop GUI data: runtimes, models, staging, logs, `downloads/`, `product-state.json`, `credentials.json`, `feeds/llama-cpp.json`, `feeds/releases.json`, `hardware/memory-bandwidth.json` and `logs/engine-releases.log`, `logs/engine-archives.log` (the files in detail below) | `$XDG_DATA_HOME/inference-brain`, default `~/.local/share/inference-brain`. Windows: `%LOCALAPPDATA%\InferenceBrain` | none |
 | Tray app settings (keys: [`app.toml`](configuration.md#apptoml)); `ui.toml` and the desktop's working catalog `inference-brain.models.toml` lie beside it | `$XDG_CONFIG_HOME/inference-brain/app.toml`, default `~/.config/inference-brain/app.toml`. Windows: `%LOCALAPPDATA%\inference-brain\app.toml` | `ib app --app-config PATH` |
 | Tray single-instance lock | `app.lock` in `$XDG_STATE_HOME/inference-brain`, default `~/.local/state/inference-brain`. Windows: `%LOCALAPPDATA%\inference-brain\app.lock` | `XDG_STATE_HOME` |
 | Dashboard settings (keys: [`tui.toml`](configuration.md#tuitoml)) | `$XDG_CONFIG_HOME/inference-brain/tui.toml`, else `$HOME/.config/inference-brain/tui.toml`. Windows: no file unless `XDG_CONFIG_HOME` or `HOME` is set to an absolute path, which a normal Windows session does not do | `XDG_CONFIG_HOME` |
@@ -2469,10 +2484,17 @@ The `Desktop GUI data` row in detail:
   background check read, with the SHA-256 of each of its files. The Engines
   screen's offer is read from this file and never from the network, and a check
   runs only while the switch is on.
+- `feeds/releases.json`: the newest release of every engine that publishes release archives
+  of its own (Basalt, NInfer, Strata), with the file of each build, the release that
+  carries it and the SHA-256 the release publishes for it. The Engines screen's offer of
+  those engines is read from this file and never from the network.
 - `hardware/memory-bandwidth.json`: this PC's measured system memory bandwidth:
   one figure per hardware fingerprint, see
   [configuration](configuration.md#the-measured-bandwidth-of-this-pc).
-- `logs/engine-releases.log`: the one line of the last check that was refused.
+- `logs/engine-releases.log`: the one line of the last check of llama.cpp's releases that
+  was refused.
+- `logs/engine-archives.log`: the one line of the last check of the release archives of the
+  engines that publish them that was refused.
 
 The `Energy history and electricity tariff` row in detail. A second daemon that
 starts while the first is still shutting down (a quick restart) waits up to 2

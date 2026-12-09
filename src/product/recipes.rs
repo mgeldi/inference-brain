@@ -37,15 +37,18 @@ pub mod tuning;
 mod windows_optional;
 pub(crate) mod windows_python;
 
+pub(crate) use basalt::release_plan as basalt_release_plan;
 pub use basalt_hardware::BasaltHardwareError;
 pub use error::RecipeError;
 pub(crate) use gpu_stack::{CudaRuntime, GpuStack};
 #[cfg(test)]
 pub(crate) use llama_build::TestPc;
 pub(crate) use llama_build::{Choice, PcFacts, Variant, choose, opt_in};
+pub(crate) use strata::release_plan as strata_release_plan;
 pub use strata_variant::{StrataVariant, VariantRefusal, strata_variant};
 pub use tuning::TuningError;
 pub(crate) use windows_optional::ninfer_card;
+pub(crate) use windows_optional::ninfer_release_plan;
 
 const LLAMA_RELEASE: &str = "b12977";
 /// The one architecture every install recipe writes its files for: `find_on` refuses any other, and

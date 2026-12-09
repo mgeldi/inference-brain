@@ -361,7 +361,7 @@ fn inkling_preflight_reads_the_registered_qwen_release_and_control_before_downlo
     let root = service.inner.paths.runtimes.join("strata/0.1.69-cuda13");
     runtime.runtime_dir = Some(root.clone());
     runtime.ownership = RuntimeOwnership::Managed;
-    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz".into());
+    runtime.source = Some("https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-linux-x86_64.tar.gz, https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz".into());
     temp.write(root.join("setup.py"), "fixture");
     temp.write(root.join("tools/inkling_tokenizer.py"), "fixture");
     temp.write(root.join("serve/inkling_kind.py"), "fixture");

@@ -100,12 +100,21 @@ export function EnginesScreen() {
   const nameOf = useCallback((id: Row['family']) => familyName(i18n, id), [i18n]);
 
   // What the Versions card says of the switch: the engines it applies to and what the feed found,
-  // from the same facts the rows are drawn from, and the time the window read them.
+  // from the same facts the rows are drawn from, and the time the window read them. Whether the
+  // engine of the panel has a source of newer versions at all decides what the card may claim: only
+  // an engine the feed covers can have been looked up for.
   const offers = useMemo<OffersState>(() => {
     if (overview === null) return { state: 'off' };
     const { applies, found } = offersOf(overview);
-    return offersState({ enabled: overview.offersEnabled, checking, applies, offers: found, checkedAtMs: readAtMs });
-  }, [overview, checking, readAtMs]);
+    return offersState({
+      enabled: overview.offersEnabled,
+      checking,
+      applies,
+      offers: found,
+      checkedAtMs: readAtMs,
+      source: shown?.newerSource ?? false,
+    });
+  }, [overview, checking, readAtMs, shown]);
 
   const jobOf = useCallback(
     (key: string): JobSnapshot | null => {

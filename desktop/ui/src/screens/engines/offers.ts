@@ -22,6 +22,8 @@ export interface OffersAsking {
   readonly offers: readonly OfferFound[];
   /** When the window read the facts, or `null` before the first read. */
   readonly checkedAtMs: number | null;
+  /** Whether the engine of the panel has a source of newer versions at all. */
+  readonly source: boolean;
 }
 
 export type OffersState =
@@ -34,7 +36,12 @@ export type OffersState =
   /** On, and the feed named something newer. */
   | { readonly state: 'found'; readonly offers: readonly OfferFound[] }
   /** On, and the feed found nothing newer; `checkedAtMs` is when it looked. */
-  | { readonly state: 'none'; readonly checkedAtMs: number | null };
+  | { readonly state: 'none'; readonly checkedAtMs: number | null }
+  /**
+   * On, and the engine of the panel has no source of newer versions: nothing was looked up for it,
+   * so the card must not claim that a check found nothing newer.
+   */
+  | { readonly state: 'noSource' };
 
 /** The engines the switch applies to, and the offers the read named, from the rows of the screen. */
 export function offersOf(overview: Overview): { readonly applies: number; readonly found: readonly OfferFound[] } {
@@ -53,10 +60,19 @@ export function offersState(asking: OffersAsking): OffersState {
   if (!asking.enabled) return { state: 'off' };
   if (asking.applies === 0) return { state: 'noEngines' };
   if (asking.offers.length > 0) return { state: 'found', offers: asking.offers };
+  // Nothing was found, and only an engine the feed covers can have been looked up for: for every
+  // other engine the card says that nothing is looked up, not that nothing newer was found.
+  if (!asking.source) return { state: 'noSource' };
   return { state: 'none', checkedAtMs: asking.checkedAtMs };
 }
 
-/** Which system the card informs about: the Windows sentence stands on Windows, the Linux one on Linux. */
-export function versionsNote(system: System): 'windows' | 'linux' | null {
+/**
+ * Which system the card informs about: the Windows sentence stands on Windows, the Linux one on Linux.
+ * Both sentences are about vLLM's two routes (natively on Windows, the upstream Linux build in
+ * WSL2), so they are told in vLLM's own panel only: in the panel of another engine they would be
+ * words about an engine that is not there.
+ */
+export function versionsNote(system: System, family: FamilyId | null): 'windows' | 'linux' | null {
+  if (family !== 'vllm') return null;
   return system === 'windows' ? 'windows' : system === 'linux' ? 'linux' : null;
 }

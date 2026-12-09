@@ -22,12 +22,21 @@ fn wire_path() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("desktop/ui/src/api/wire/engines.json")
 }
 
-/// A feed that names `b11600` for llama.cpp.
+/// A feed that names `b11600` for llama.cpp, and covers the engines the product's own feeds
+/// cover on this platform: llama.cpp's stable releases and the release archives of Basalt and Strata.
 struct OneOffer;
 
 impl ReleaseFeed for OneOffer {
     fn reads(&self) -> FeedReads<'_> {
-        FeedReads::new(true, offer)
+        FeedReads::new(
+            true,
+            &[
+                BackendKind::LlamaCpp,
+                BackendKind::Basalt,
+                BackendKind::Strata,
+            ],
+            offer,
+        )
     }
 }
 
@@ -345,6 +354,21 @@ fn the_document_covers_what_the_window_must_read() {
             .expect("vllm")
             .clone()
     };
+    // The feed covers llama.cpp only; every other engine states that nothing is looked up for it,
+    // so the window does not claim of it that a check found nothing newer.
+    let source_of = |key: &str, backend: &str| {
+        wire[key]["backends"]
+            .as_array()
+            .expect("backends")
+            .iter()
+            .find(|entry| entry["backend"] == backend)
+            .expect("the engine")["newer_source"]
+            .as_bool()
+            .expect("a flag")
+    };
+    assert!(source_of("linux_offers_on", "llama-cpp"));
+    assert!(!source_of("linux_offers_on", "vllm"));
+    assert!(!source_of("linux_no_feed", "llama-cpp"));
     assert!(vllm("linux_offers_on")["guided"].is_null());
     assert_eq!(vllm("windows_ready")["guided"]["steps"][0]["done"], true);
     assert_eq!(vllm("windows_ready")["guided"]["steps"][1]["done"], true);

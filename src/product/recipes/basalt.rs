@@ -1,8 +1,8 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.7.1` of `jesdga95/basalt` attaches `basalt-v0.7.1-linux-x64.tar.gz` and
-//! `basalt-v0.7.1-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! Release `v0.7.2` of `jesdga95/basalt` attaches `basalt-v0.7.2-linux-x64.tar.gz` and
+//! `basalt-v0.7.2-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
 //! `basalt-bench`, `basalt-probe`, `basalt-vision`), `serve/`, `tools/`, `data/` and
 //! `requirements.txt`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
@@ -48,29 +48,56 @@
 //! Start at [`linux_plan`] and [`windows_plan`]. Pure: they read the inventory they are given.
 
 use super::notes::{BASELINE_LINUX, BASELINE_PYTHON, BASELINE_WINDOWS};
-use super::windows_optional::{Zip, total_bytes};
+use super::windows_optional::{Release, Zip, total_bytes};
 use super::{PcFacts, RecipeError, basalt_hardware, llama_url, strata};
 use crate::product::types::{
-    ArchiveFormat, ArchivePart, InstallPlan, InstallSource, ProductPlatform, ValidationCheck,
+    ArchiveFormat, ArchivePart, InstallPlan, InstallSource, ProductPlatform, ReleaseFile,
+    ValidationCheck,
 };
 use std::path::PathBuf;
 
+/// The repository Basalt publishes its releases in.
+const REPOSITORY: &str = "jesdga95/basalt";
+
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.7.1";
+pub(super) const VERSION: &str = "0.7.2";
 
 /// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/` and `requirements.txt`.
-const RELEASE_LINUX: Zip = Zip {
-    url: "https://github.com/jesdga95/basalt/releases/download/v0.7.1/basalt-v0.7.1-linux-x64.tar.gz",
-    sha256: "fe705db232cc5c79ca892654d883a2350acd5d9d451d6326186e9e8f57dbb332",
-    bytes: 116_262_205,
+const RELEASE_LINUX: Release = Release {
+    name: "basalt-v0.7.2-linux-x64.tar.gz",
+    tag: "v0.7.2",
+    sha256: "2fea0afddfc95f6860628905c8001d6bb1e65e4514ff6e923c8cc241346aa04d",
+    bytes: 83_105_208,
 };
 
 /// The Windows release archive, the same tree.
-const RELEASE_WINDOWS: Zip = Zip {
-    url: "https://github.com/jesdga95/basalt/releases/download/v0.7.1/basalt-v0.7.1-windows-x64.zip",
-    sha256: "bc39b60e2929ca274f693b7c7a76e988698a052a37c36f90765d9bac1aebe65c",
-    bytes: 113_947_537,
+const RELEASE_WINDOWS: Release = Release {
+    name: "basalt-v0.7.2-windows-x64.zip",
+    tag: "v0.7.2",
+    sha256: "5304f24af6e6446ad4208d885775e7c1b40a9d9140ae776e1943d18eefd3ec8d",
+    bytes: 80_145_993,
 };
+
+/// Where the release archive of a Basalt build is served from: the one home of that address, asked
+/// for by the release and the file's name. Nothing builds a Basalt download address any other way,
+/// so a plan never points at a host the recipe did not choose.
+fn release_url(tag: &str, name: &str) -> String {
+    format!("https://github.com/{REPOSITORY}/releases/download/{tag}/{name}")
+}
+
+/// The release archive of a Basalt build, as a part of a plan: the file of the release and the
+/// tree of it the plan unpacks.
+fn release_part(file: &ReleaseFile, format: ArchiveFormat) -> ArchivePart {
+    ArchivePart {
+        url: release_url(&file.tag, &file.name),
+        sha256: file.sha256.clone(),
+        bytes: file.bytes,
+        format,
+        dest: PathBuf::from(""),
+        strip_components: 1,
+        include: RELEASE_INCLUDE.iter().map(PathBuf::from).collect(),
+    }
+}
 
 /// The CUDA 13.5 runtime DLLs, the same pinned file the llama.cpp CUDA 13 Windows build puts
 /// beside its server (`recipes::WINDOWS_CUDA_DLLS`): `cudart64_13.dll`, `cublas64_13.dll` and
@@ -188,7 +215,39 @@ const SERVER_IMPORTS: &str = "import numpy, jinja2, regex, yaml, psutil, PIL, py
 /// server and the CUDA 13 runtime libraries, all of it in the runtime's own folders.
 pub(super) fn linux_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
     basalt_hardware::check(facts.hardware, basalt_hardware::LINUX_FLOOR)?;
-    let mut parts = vec![RELEASE_LINUX.tar_gz_part("", 1, &RELEASE_INCLUDE)];
+    Ok(linux_plan_of(VERSION, &RELEASE_LINUX.file()))
+}
+
+/// The install plan for Basalt on Windows x64: the release archive, the CUDA 13 DLLs app-local
+/// beside the program, and the Python that runs its server.
+pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
+    basalt_hardware::check(facts.hardware, basalt_hardware::WINDOWS_FLOOR)?;
+    Ok(windows_plan_of(VERSION, &RELEASE_WINDOWS.file()))
+}
+
+/// The install plan of a Basalt release the release feed found: the release archive of that
+/// release, with the recipe's own Python, CUDA libraries and PDF reader.
+///
+/// What the card of the PC must be is not asked here: an offer exists only for an engine that is
+/// installed on this PC, and the install it replaces met the rule.
+pub(crate) fn release_plan(
+    platform: &ProductPlatform,
+    version: &str,
+    file: &ReleaseFile,
+) -> Result<InstallPlan, RecipeError> {
+    match platform {
+        ProductPlatform::Linux => Ok(linux_plan_of(version, file)),
+        ProductPlatform::Windows => Ok(windows_plan_of(version, file)),
+        ProductPlatform::Other => Err(RecipeError::NoInstaller {
+            backend: "basalt",
+            platform: platform.clone(),
+        }),
+    }
+}
+
+/// The plan of a Basalt build on Linux, with the release archive it installs.
+fn linux_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
+    let mut parts = vec![release_part(file, ArchiveFormat::TarGz)];
     parts.extend(cuda_library_parts());
     parts.push(strata::linux_python_part(""));
     parts.push(pypdf_part(&ProductPlatform::Linux));
@@ -202,22 +261,21 @@ pub(super) fn linux_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
     ];
     required.extend(cuda_required_files());
     required.push(pypdf_required_file(&ProductPlatform::Linux));
-    Ok(plan(Platform {
+    plan(Platform {
         platform: ProductPlatform::Linux,
         requirement: BASELINE_LINUX,
         parts,
         executable: "bin/basalt",
         required,
         python: "python/bin/python3",
-    }))
+        version: version.to_owned(),
+    })
 }
 
-/// The install plan for Basalt on Windows x64: the release archive, the CUDA 13 DLLs app-local
-/// beside the program, and the Python that runs its server.
-pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
-    basalt_hardware::check(facts.hardware, basalt_hardware::WINDOWS_FLOOR)?;
+/// The plan of a Basalt build on Windows, with the release archive it installs.
+fn windows_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
     let mut parts = vec![
-        RELEASE_WINDOWS.part("", 1, &RELEASE_INCLUDE),
+        release_part(file, ArchiveFormat::Zip),
         cuda_dll_part(),
         strata::windows_python_part(),
     ];
@@ -234,14 +292,15 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
         "python/python.exe".to_owned(),
     ];
     required.push(pypdf_required_file(&ProductPlatform::Windows));
-    Ok(plan(Platform {
+    plan(Platform {
         platform: ProductPlatform::Windows,
         requirement: BASELINE_WINDOWS,
         parts,
         executable: "bin/basalt.exe",
         required,
         python: "python/python.exe",
-    }))
+        version: version.to_owned(),
+    })
 }
 
 /// The three CUDA 13 libraries as required files of the runtime, under the folder the launch names
@@ -270,6 +329,8 @@ struct Platform<'a> {
     executable: &'a str,
     required: Vec<String>,
     python: &'a str,
+    /// The version of Basalt the plan installs: the pin, or the version a release names.
+    version: String,
 }
 
 /// The plan both platforms share.
@@ -281,12 +342,13 @@ fn plan(desk: Platform<'_>) -> InstallPlan {
         executable,
         required,
         python,
+        version,
     } = desk;
     InstallPlan {
         id: "basalt".into(),
         backend: "basalt".into(),
-        label: format!("Basalt {VERSION} (CUDA 13)"),
-        version: VERSION.into(),
+        label: format!("Basalt {version} (CUDA 13)"),
+        version,
         platform,
         architecture: "x86_64".into(),
         known_download_bytes: total_bytes(&parts),

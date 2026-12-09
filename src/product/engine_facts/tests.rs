@@ -20,7 +20,7 @@ struct CountingFeed {
 impl ReleaseFeed for CountingFeed {
     fn reads(&self) -> FeedReads<'_> {
         self.opened.fetch_add(1, Ordering::AcqRel);
-        FeedReads::new(true, |_, _| None)
+        FeedReads::new(true, &[BackendKind::LlamaCpp], |_, _| None)
     }
 }
 
@@ -32,10 +32,13 @@ struct Newer {
 
 impl ReleaseFeed for Newer {
     fn reads(&self) -> FeedReads<'_> {
-        FeedReads::new(true, move |kind, installed| {
-            self.kinds.contains(&kind).then(|| NewerVersion {
-                version: self.version.to_owned(),
-                plan: plan_of(kind, &installed.id, self.version),
+        // The feed covers the engines it names, and the closure holds its own copy of them.
+        let kinds = self.kinds.clone();
+        let version = self.version;
+        FeedReads::new(true, &self.kinds, move |kind, installed| {
+            kinds.contains(&kind).then(|| NewerVersion {
+                version: version.to_owned(),
+                plan: plan_of(kind, &installed.id, version),
             })
         })
     }
@@ -521,7 +524,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("strata", Some("0.1.73".to_owned())),
             ("polystrata", Some("0.2.20-poly.12".to_owned())),
             ("edge0", Some("0.3.2".to_owned())),
-            ("basalt", Some("0.7.1".to_owned())),
+            ("basalt", Some("0.7.2".to_owned())),
         ]
     );
     assert_eq!(
@@ -534,7 +537,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("strata", Some("0.1.73".to_owned())),
             ("polystrata", Some("0.2.20-poly.12".to_owned())),
             ("edge0", Some("0.3.1".to_owned())),
-            ("basalt", Some("0.7.1".to_owned())),
+            ("basalt", Some("0.7.2".to_owned())),
         ]
     );
     assert!(
@@ -598,6 +601,42 @@ fn offers_are_listed_only_while_the_setting_is_on_and_only_for_a_managed_build()
         build_named(&on, "adopted").newer.is_none(),
         "nothing is offered over a build that is the owner's"
     );
+}
+
+#[test]
+fn every_engine_says_whether_the_feed_covers_it() {
+    let temp = TempDir::new("engine-facts-sources");
+    let runtimes = [registration(
+        "managed",
+        BackendKind::LlamaCpp,
+        "b11574",
+        RuntimeOwnership::Managed,
+        llama_server(&temp),
+    )];
+    let feed = || {
+        Box::new(Newer {
+            kinds: vec![BackendKind::LlamaCpp],
+            version: "b11600",
+        })
+    };
+    let facts = sources(ProductPlatform::Linux, feed()).facts(
+        &runtimes,
+        &HardwareInventory::default(),
+        true,
+    );
+    let source_of = |backend: &str| {
+        facts
+            .backends
+            .iter()
+            .find(|entry| entry.backend == backend)
+            .expect("the engine")
+            .newer_source
+    };
+    // The window has to tell "nothing newer" from "nothing was looked up for this engine": only the
+    // engine the feed covers may be answered with the first.
+    assert!(source_of("llama-cpp"), "the feed covers llama.cpp");
+    assert!(!source_of("basalt"), "no feed covers Basalt");
+    assert!(!source_of("vllm"), "no feed covers vLLM");
 }
 
 #[test]

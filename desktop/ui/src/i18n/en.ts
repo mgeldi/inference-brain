@@ -1085,6 +1085,9 @@ export const en = {
       offersNone: 'Checked at {time}: no newer version',
       offersFound: 'Newer version {version} available for {engine}',
       offersNoEngines: 'Applies only to engines Inference Brain installed — here none',
+      // The engine of the panel has no source of newer versions: nothing was looked up for it, so
+      // the card does not say that a check found nothing newer.
+      noSource: 'No newer versions are looked up for this engine.',
       noteLinuxLead: 'On Linux',
       noteLinux: 'Inference Brain installs vLLM itself, into its own environment.',
       noteWindowsLead: 'On Windows',

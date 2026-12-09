@@ -426,7 +426,7 @@ checkout). A Strata that Inference Brain installed on Linux ([Strata on
 Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is registered that way by
 the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.73-cuda13` below the data
 folder) and `program` is `python/bin/python3` below it, the interpreter of the runtime's own
-Python; the engine is `engine/strata` from the Strata v0.2.28 feed.
+Python; the engine is `engine/strata` from the Strata v0.2.29 feed.
 
 A Qwen row names its prepared pack and, when using MTP, the draft-layer folder. A shipped pair
 prepares these from its model files. The base managed recipe installs the Qwen engine.
@@ -723,31 +723,31 @@ group, or the Job on Windows, owns both). An example catalog is
 
 ### Basalt models
 
-A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.7.1
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.7.2
 and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
 the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
 chat template and weights, plus any drafter and vision projector the pack was built with.
 The server reads them from the file. Upstream provides an offline converter for v1 packs.
-[Basalt 0.7.1 file format](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/model-file.md)
+[Basalt 0.7.2 file format](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/model-file.md)
 
 The measured pairs use Qwen3.8 packs. The release also reads DeepSeek-V4.1-Flash, Hy4-flash,
 Inkling 2 Mini, Gemma 4, ERNIE-5.5-Flash Preview, Qwen3.6-35B-A3B, Qwen4-35B-A3B and GLM-5.3-Flash. The three Gemma IT packs (12B, 26B A4B and
 31B), ERNIE and Qwen4 have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
 The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
-[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/index.md)
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/index.md)
 
 The Qwen4-35B-A3B pack (`jesdga/Qwen4-35B-A3B-Basalt`, file `Qwen4-35B-A3B-NVFP4.basalt`) needs
 Basalt 0.7.1 or later: the loader of that architecture came after 0.6.2. The pack holds the vision
 tower, the MTP drafter and the DFlash 2 drafter inside, so a row names no reader file and
 `--vision dynamic` is what turns images on. Upstream states 1,048,576 tokens as the model's own
 length and a 32 GB card as the class on which every expert is resident.
-[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/qwen4-35b-a3b.md)
+[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/qwen4-35b-a3b.md)
 
 The official Inkling 2 Mini MX8 pack runs on Basalt 0.5.6 and later. The Uncensored MX8 pack
 by ykarout includes a DFlash2 drafter and requires 0.6.0 or later. The latter file declares
 1,048,576 positions. Basalt's Inkling guide gives a default of 8,192 and describes how KV memory
 grows as the prompt fills. The configured window and the prompt that fits on a particular GPU
-are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/inkling2.md#memory)
+are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/inkling2.md#memory)
 and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
 
 Basalt 0.6 uses `--max-context` as the per-request limit, including with several slots.
@@ -2893,7 +2893,7 @@ with the better place in the engine ranking stays.
   - The Basalt measurements cover one cold decode run per pack at almost empty context on an RTX
     5090 with 91 GiB of RAM, at 232 tokens/s for 27B and 247 for Flash-Next.
   - The current pins are llama.cpp `b12977`, Strata 0.1.73 on Linux and Windows, Edge0 0.3.2 on
-    Linux and 0.3.1 on Windows and Basalt 0.7.1. The ranking shows when a measurement was taken on
+    Linux and 0.3.1 on Windows and Basalt 0.7.2. The ranking shows when a measurement was taken on
     another build.
   - **A pack of an engine's own format is never estimated**: it states neither the bytes a token
     reads nor a cache, so its speed is a measurement of a rig of this PC's class or nothing. A pack

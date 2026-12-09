@@ -8,7 +8,7 @@ use crate::backend_kind::GpuVendor;
 use crate::product::engine_recommendation::Machine;
 use crate::product::types::{
     ArchiveFormat, ArchivePart, GpuDevice, HardwareInventory, InstallPlan, InstallSource,
-    ProductPlatform, ValidationCheck,
+    ProductPlatform, ReleaseFile, ValidationCheck,
 };
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
@@ -33,11 +33,59 @@ const CUBLAS: Zip = Zip {
     sha256: "5f7a90456b1392db60e28719547ba6e00696bfa81304b6887cf287f9edf2c1d7",
     bytes: 401_887_280,
 };
-const NINFER: Zip = Zip {
-    url: "https://github.com/natpate/ninfer-windows/releases/download/v0.9.1/ninfer-windows-0.9.1-win64-cuda131.zip",
+/// The repository NInfer publishes its releases in.
+const NINFER_REPOSITORY: &str = "natpate/ninfer-windows";
+
+/// The release archive of NInfer: the file of the release, with the digest and the size the
+/// release publishes for it.
+const NINFER: Release = Release {
+    name: "ninfer-windows-0.9.1-win64-cuda131.zip",
+    tag: "v0.9.1",
     sha256: "d05f9df73feb43b47de23cb09ee9b9e79b040afb8d73ae30a0f4c93dea379060",
     bytes: 450_215_373,
 };
+
+/// One pinned release file: the name it is carried under, the release that carries it, the digest
+/// that pins it, and the size the release states. The address the file is served from is not part
+/// of it: the recipe that installs the file builds the address from the release and the name.
+pub(super) struct Release {
+    pub(super) name: &'static str,
+    pub(super) tag: &'static str,
+    pub(super) sha256: &'static str,
+    pub(super) bytes: u64,
+}
+
+impl Release {
+    /// The file of the release, as the release feed carries it.
+    pub(super) fn file(&self) -> ReleaseFile {
+        ReleaseFile {
+            name: self.name.to_owned(),
+            tag: self.tag.to_owned(),
+            sha256: self.sha256.to_owned(),
+            bytes: Some(self.bytes),
+        }
+    }
+}
+
+/// Where the release archive of a NInfer build is served from: the one home of that address, asked
+/// for by the release and the file's name. Nothing builds a NInfer download address any other way,
+/// so a plan never points at a host the recipe did not choose.
+fn ninfer_url(tag: &str, name: &str) -> String {
+    format!("https://github.com/{NINFER_REPOSITORY}/releases/download/{tag}/{name}")
+}
+
+/// The release archive of a NInfer build, as a part of the plan.
+fn ninfer_part(file: &ReleaseFile) -> ArchivePart {
+    ArchivePart {
+        url: ninfer_url(&file.tag, &file.name),
+        sha256: file.sha256.clone(),
+        bytes: file.bytes,
+        format: ArchiveFormat::Zip,
+        dest: PathBuf::from(""),
+        strip_components: 1,
+        include: Vec::new(),
+    }
+}
 
 const PYTHON: &str = "python/python.exe";
 const POLY_HELP: &str = r#"
@@ -129,16 +177,33 @@ pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
                 .driver_version()
                 .is_some_and(|driver| driver >= DriverVersion::new(591, 44))
     })?;
+    Ok(ninfer_plan_of(NINFER_VERSION, &NINFER.file()))
+}
+
+/// The install plan of a NInfer release the release feed found: the release archive of that
+/// release.
+///
+/// What the card of the PC must be is not asked here: an offer exists only for an engine that is
+/// installed on this PC, and the install it replaces met the rule.
+pub(crate) fn ninfer_release_plan(
+    version: &str,
+    file: &ReleaseFile,
+) -> Result<InstallPlan, RecipeError> {
+    Ok(ninfer_plan_of(version, file))
+}
+
+/// The plan of a NInfer build, with the release archive it installs.
+fn ninfer_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
     let program = "ninfer-serve.exe";
-    Ok(InstallPlan {
+    InstallPlan {
         id: "ninfer".into(),
         backend: "ninfer".into(),
-        label: format!("NInfer {NINFER_VERSION} (CUDA 13.1)"),
-        version: NINFER_VERSION.into(),
+        label: format!("NInfer {version} (CUDA 13.1)"),
+        version: version.into(),
         platform: ProductPlatform::Windows,
         architecture: "x86_64".into(),
         source: InstallSource::Archives {
-            parts: vec![NINFER.part("", 1, &[])],
+            parts: vec![ninfer_part(file)],
             executable: program.into(),
             required_files: Vec::new(),
             checks: vec![ValidationCheck {
@@ -149,11 +214,11 @@ pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
             system_requirements: Vec::new(),
         },
         validation_args: Vec::new(),
-        known_download_bytes: Some(NINFER.bytes),
+        known_download_bytes: file.bytes,
         requirements: vec![NINFER_REQUIREMENT.into(), NINFER_MODEL.into()],
         build: None,
         variant: None,
-    })
+    }
 }
 
 /// The one card NInfer is built for, on either system: its source compiles for `sm_120a` only.

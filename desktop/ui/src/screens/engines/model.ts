@@ -76,6 +76,8 @@ export interface Build extends HardwareSupport {
   readonly previous: string | null;
   /** The version this release pins for the engine, when known. */
   readonly pinned: string | null;
+  /** Whether the product has a source of newer versions for this engine (a release feed that covers it). */
+  readonly newerSource: boolean;
   /** A model that runs on this build has answered on this PC: "runs here" is a fact, not a hope. */
   readonly answeredHere: boolean;
 }
@@ -91,6 +93,8 @@ export interface Missing extends HardwareSupport {
   /** The product service has a recipe for it on this system: it can be installed, not only adopted. */
   readonly installable: boolean;
   readonly pinned: string | null;
+  /** Whether the product has a source of newer versions for this engine (a release feed that covers it). */
+  readonly newerSource: boolean;
   readonly runsOn: readonly string[];
   readonly telemetry: Telemetry;
   /** The guided manual route, for an engine that cannot be installed on this system. */
@@ -225,6 +229,15 @@ function healthOf(fact: EngineBuildFact | undefined, lost: string | undefined): 
   return { state: 'ok' };
 }
 
+/**
+ * Whether the product has a source of newer versions for this engine: a release feed that covers it
+ * (`newer_source` of the engine facts). An engine without one is not looked up at all, so the
+ * window must not claim of it that a check found nothing newer.
+ */
+function newerSourceOf(facts: EngineFacts | null, backend: string): boolean {
+  return facts?.backends.find((entry) => entry.backend === backend)?.newer_source ?? false;
+}
+
 function updateOf(runtime: RuntimeRegistration, fact: EngineBuildFact | undefined, offersEnabled: boolean): Update | null {
   // An adopted build is the owner's: nothing here installs over it. A build with no pin is not on a
   // line this release has a recipe for, so there is nothing newer to say of it.
@@ -269,6 +282,7 @@ function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs
     // The daemon keeps the revisions oldest first, and a roll back restores the newest.
     previous: runtime.previous.at(-1)?.version ?? null,
     pinned: fact?.pinned_version ?? null,
+    newerSource: newerSourceOf(facts, runtime.backend),
     answeredHere: fact?.answered_here ?? false,
   };
 }
@@ -287,6 +301,7 @@ function missingOf(family: FamilyDef, backend: string, inputs: Inputs, beside = 
     waiting: product.catalog.models.filter((model) => model.backend === backend && !registered.has(model.runtime_id)).length,
     installable: support?.install_available ?? false,
     pinned: fact?.pinned_version ?? null,
+    newerSource: newerSourceOf(facts, backend),
     runsOn: fact?.runs_on ?? [],
     telemetry: declaredTelemetry(product, backend),
     guided: fact?.guided ?? null,

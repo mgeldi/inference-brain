@@ -25,7 +25,8 @@
 //!   ([`feed::FeedReads`]) and no network is read here: `offers_available` is the recipes' rule —
 //!   this product installs llama.cpp on this platform — and an offer exists only when a document
 //!   names a build above the installed one and above the pin, and pins a file for that build's
-//!   variant.
+//!   variant. Each engine carries whether the feed covers it (`newer_source`), so the window can
+//!   tell "nothing newer" from "nothing was looked up for this engine".
 //! - **The guided route** is what `product::recipes::guided_route` names for the system, with the
 //!   steps detected from the hardware inventory and `wsl.exe` (`guided`). It is absent on Linux.
 //!
@@ -58,8 +59,9 @@ mod wire_tests;
 
 pub use compute::{BuildCompute, BuildSwitch, ComputeOn, ProcessorWhy};
 pub(crate) use feed::{
-    CachedLlamaFeed, FeedDocument, FeedError, FeedReads, LlamaReleases, ReleaseFeed,
-    check_releases, document_path, read_document,
+    CachedFeeds, FeedDocument, FeedError, FeedReads, GitHubApi, ReleaseFeed, ReleasesDocument,
+    archives_document_path, check_release_archives, check_releases, document_path,
+    read_archives_document, read_document,
 };
 #[cfg(test)]
 pub(crate) use feed::{FeedAsset, NoFeed};
@@ -205,6 +207,10 @@ pub struct EngineBackendFact {
     /// The version a new install gets, the one this release has tried; `None` where it has no
     /// recipe and no route on this system.
     pub pinned_version: Option<String>,
+    /// Whether this product has a source of newer versions for this engine (a release feed that
+    /// covers it). `false` where it has none: the window must then not claim of this engine that
+    /// a check found nothing newer, because nothing was looked up for it.
+    pub newer_source: bool,
     /// Where it runs once set up by hand (`WSL2`); empty for an engine that installs by itself.
     pub runs_on: Vec<String>,
     /// The guided setup, for an engine that has one here.
@@ -267,14 +273,14 @@ impl ProbeHost for NoPrograms {
 }
 
 impl Sources {
-    /// The readers of this system: its platform, the files of the registered runtimes, the
-    /// llama.cpp feed over the product's `paths` (the document a check wrote, read from the data
-    /// root), and `wsl.exe`.
+    /// The readers of this system: its platform, the files of the registered runtimes, the feeds
+    /// over the product's `paths` (the documents a check wrote, read from the data root), and
+    /// `wsl.exe`.
     pub(crate) fn system(paths: &ProductPaths) -> Self {
         let platform = ProductPlatform::current();
         Self::with(
             platform.clone(),
-            Box::new(CachedLlamaFeed::new(paths.clone(), platform)),
+            Box::new(CachedFeeds::new(paths.clone(), &platform)),
             Box::new(SystemWsl),
         )
     }
@@ -361,7 +367,7 @@ impl Sources {
                 .collect(),
             backends: BackendKind::ALL
                 .into_iter()
-                .map(|kind| self.backend_fact(kind))
+                .map(|kind| self.backend_fact(kind, &feed))
                 .collect(),
             configuration_error: None,
         }
@@ -422,11 +428,14 @@ impl Sources {
         )
     }
 
-    fn backend_fact(&self, kind: BackendKind) -> EngineBackendFact {
+    fn backend_fact(&self, kind: BackendKind, feed: &FeedReads<'_>) -> EngineBackendFact {
         let route = guided_route(kind, &self.platform);
         EngineBackendFact {
             backend: kind.as_str().to_owned(),
             pinned_version: tested_version(kind, &self.platform).map(str::to_owned),
+            // Whether the feed covers this engine: the window offers newer versions of an engine
+            // the feed knows, and says that it looks up none for an engine it does not know.
+            newer_source: feed.covers(kind),
             runs_on: if self.platform == ProductPlatform::Windows && kind == BackendKind::Vllm {
                 vec!["CUDA 13.2".into()]
             } else {

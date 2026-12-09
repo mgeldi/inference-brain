@@ -40,7 +40,7 @@
 //! write).
 
 use super::catalog_error::CatalogError;
-use super::engine_facts::{FeedDocument, FeedError};
+use super::engine_facts::{FeedDocument, FeedError, ReleasesDocument};
 use super::engine_recommendation::EngineRanking;
 use super::error::RemoveFailed;
 use super::jobs::JobStore;
@@ -212,6 +212,9 @@ struct Inner {
     /// `ProductService::check_engine_releases`: GitHub's API in every build, and what a test hands
     /// in (`with_release_check`), which is how no test asks the network. A leaf: it takes no lock.
     release_check: Arc<dyn Fn() -> Result<FeedDocument, FeedError> + Send + Sync>,
+    /// The requests of the check of the release archives, run by the same thread: GitHub's API in
+    /// every build, and what a test hands in (`with_archives_check`). A leaf: it takes no lock.
+    archives_check: Arc<dyn Fn() -> Result<ReleasesDocument, FeedError> + Send + Sync>,
     /// The wall clock the age of the feed document is judged against: `clock::unix_ms`, or the one
     /// a test names (`with_release_clock`). A leaf: it reads no lock and no file.
     release_clock: Arc<dyn Fn() -> u64 + Send + Sync>,
@@ -268,6 +271,7 @@ enum ReleaseSlot {
 struct EnginesReaders {
     sources: super::engine_facts::Sources,
     release_check: Arc<dyn Fn() -> Result<FeedDocument, FeedError> + Send + Sync>,
+    archives_check: Arc<dyn Fn() -> Result<ReleasesDocument, FeedError> + Send + Sync>,
     release_check_injected: bool,
     release_clock: Arc<dyn Fn() -> u64 + Send + Sync>,
 }
@@ -575,6 +579,7 @@ impl ProductService {
                 downloads: hf::Downloads::default(),
                 engines: engines.sources,
                 release_check: engines.release_check,
+                archives_check: engines.archives_check,
                 release_check_injected: engines.release_check_injected,
                 release_clock: engines.release_clock,
                 release_slot: Mutex::new(ReleaseSlot::Idle),
@@ -610,6 +615,7 @@ impl ProductService {
         EnginesReaders {
             sources: super::engine_facts::Sources::system(paths),
             release_check: Arc::new(Self::production_release_check()),
+            archives_check: Arc::new(Self::production_archives_check()),
             release_check_injected: false,
             release_clock: Arc::new(clock::unix_ms),
         }

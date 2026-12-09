@@ -53,7 +53,7 @@ export function qwen4Shard(quant: string): string {
 
 export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
   {
-    backend: 'basalt', name: 'Basalt', version: '0.7.1',
+    backend: 'basalt', name: 'Basalt', version: '0.7.2',
     models: [
       ...basaltInklingPacks.map((pack) => ({
         label: pack.label + ' · ' + pack.quant, repo: pack.repo, file: pack.file,

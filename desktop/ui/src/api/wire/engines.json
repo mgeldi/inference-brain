@@ -303,48 +303,56 @@
       {
         "backend": "llama-cpp",
         "pinned_version": "b12977",
+        "newer_source": true,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "vllm",
         "pinned_version": "0.34.0",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "ninfer",
         "pinned_version": "22fefbb",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
         "pinned_version": "0.2.4",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
         "pinned_version": "0.1.73",
+        "newer_source": true,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
         "pinned_version": "0.2.20-poly.12",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
         "pinned_version": "0.3.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.7.1",
+        "pinned_version": "0.7.2",
+        "newer_source": true,
         "runs_on": [],
         "guided": null
       }
@@ -474,48 +482,56 @@
       {
         "backend": "llama-cpp",
         "pinned_version": "b12977",
+        "newer_source": true,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "vllm",
         "pinned_version": "0.34.0",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "ninfer",
         "pinned_version": "22fefbb",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
         "pinned_version": "0.2.4",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
         "pinned_version": "0.1.73",
+        "newer_source": true,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
         "pinned_version": "0.2.20-poly.12",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
         "pinned_version": "0.3.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.7.1",
+        "pinned_version": "0.7.2",
+        "newer_source": true,
         "runs_on": [],
         "guided": null
       }
@@ -645,48 +661,56 @@
       {
         "backend": "llama-cpp",
         "pinned_version": "b12977",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "vllm",
         "pinned_version": "0.34.0",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "ninfer",
         "pinned_version": "22fefbb",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
         "pinned_version": "0.2.4",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
         "pinned_version": "0.1.73",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
         "pinned_version": "0.2.20-poly.12",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
         "pinned_version": "0.3.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.7.1",
+        "pinned_version": "0.7.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       }
@@ -819,12 +843,14 @@
       {
         "backend": "llama-cpp",
         "pinned_version": "b12977",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "vllm",
         "pinned_version": "0.34.0",
+        "newer_source": false,
         "runs_on": [
           "CUDA 13.2"
         ],
@@ -858,36 +884,42 @@
       {
         "backend": "ninfer",
         "pinned_version": "0.9.1",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
         "pinned_version": "0.2.4+g86eea7515",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
         "pinned_version": "0.1.73",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
         "pinned_version": "0.2.20-poly.12",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
         "pinned_version": "0.3.1",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.7.1",
+        "pinned_version": "0.7.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       }
@@ -1005,12 +1037,14 @@
       {
         "backend": "llama-cpp",
         "pinned_version": "b12977",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "vllm",
         "pinned_version": "0.34.0",
+        "newer_source": false,
         "runs_on": [
           "CUDA 13.2"
         ],
@@ -1044,36 +1078,42 @@
       {
         "backend": "ninfer",
         "pinned_version": "0.9.1",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
         "pinned_version": "0.2.4+g86eea7515",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
         "pinned_version": "0.1.73",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
         "pinned_version": "0.2.20-poly.12",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
         "pinned_version": "0.3.1",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.7.1",
+        "pinned_version": "0.7.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       }
@@ -1206,12 +1246,14 @@
       {
         "backend": "llama-cpp",
         "pinned_version": "b12977",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "vllm",
         "pinned_version": "0.34.0",
+        "newer_source": false,
         "runs_on": [
           "CUDA 13.2"
         ],
@@ -1245,36 +1287,42 @@
       {
         "backend": "ninfer",
         "pinned_version": "0.9.1",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
         "pinned_version": "0.2.4+g86eea7515",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
         "pinned_version": "0.1.73",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
         "pinned_version": "0.2.20-poly.12",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
         "pinned_version": "0.3.1",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "basalt",
-        "pinned_version": "0.7.1",
+        "pinned_version": "0.7.2",
+        "newer_source": false,
         "runs_on": [],
         "guided": null
       }

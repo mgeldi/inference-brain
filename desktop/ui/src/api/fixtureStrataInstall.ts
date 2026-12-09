@@ -19,8 +19,8 @@ export function strataPcOf(search: string): StrataPc {
   return STRATA_PCS.find((candidate) => candidate === asked) ?? 'cuda13';
 }
 
-/** The size of the Control bundle and of each engine package of the v0.2.28 feed, as the recipe pins them. */
-const CONTROL_BYTES = 96_533_474;
+/** The size of the Control bundle and of each engine package of the v0.2.29 feed, as the recipe pins them. */
+const CONTROL_BYTES = 96_682_154;
 const ENGINE_BYTES = { cuda13: 612_551_028, cuda12: 822_941_039 } as const;
 
 const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
@@ -66,7 +66,7 @@ export function strataRefusal(backend: string, pc: StrataPc | undefined): Refusa
   return REFUSALS[pc];
 }
 
-function part(name: string, bytes: number, dest: string, tag = 'v0.2.28') {
+function part(name: string, bytes: number, dest: string, tag = 'v0.2.29') {
   return { url: `${RELEASE}/${tag}/${name}`, sha256: '0'.repeat(64), bytes, format: 'tar_gz', dest, strip_components: 0, include: [] };
 }
 
@@ -75,11 +75,11 @@ export function strataPlan(id: string, version: string, pc: StrataPc | undefined
   const build = pc === 'cuda12' ? 'cuda12' : 'cuda13';
   const windows = platform === 'windows';
   const engine = windows ? { cuda12: 754_508_931, cuda13: 513_439_435 }[build] : ENGINE_BYTES[build];
-  const control = windows ? 63_516_583 : CONTROL_BYTES;
+  const control = windows ? 63_667_055 : CONTROL_BYTES;
   const python = windows ? 'python/python.exe' : 'python/bin/python3';
   const executable = windows ? 'engine/strata.exe' : 'engine/strata';
   const parts = [
-    windows ? { ...part('strata-control-0.1.75.2-windows-x86_64.zip', control, ''), format: 'zip' } : part('strata-control-0.1.75.2-linux-x86_64.tar.gz', control, ''),
+    windows ? { ...part('strata-control-0.1.78-windows-x86_64.zip', control, ''), format: 'zip' } : part('strata-control-0.1.78-linux-x86_64.tar.gz', control, ''),
     part(`strata-engine-0.1.73-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine', 'v0.2.25'),
   ];
   const requirements = windows

@@ -48,7 +48,7 @@ Unter **llama.cpp** findest du auch die Community-Varianten **Uncensored** (Open
 
 Für PolyStrata nennt der Hersteller folgende Richtwerte für den Arbeitsspeicher. Die Vorauswahl ist UD-IQ2_XS bei 16 GB, UD-Q2_K_XL bei 20 GB, UD-Q3_K_XL bei 24 GB und UD-Q4_K_XL ab 32 GB. Für höhere Präzision kannst du ab 40 GB UD-Q6_K_XL und ab 48 GB UD-Q8_K_XL wählen. Wähle die erste Teildatei aus, um beide herunterzuladen. NInfer verwendet unter Linux die veröffentlichte Qwen4-Einzeldatei. FreeToken unterstützt Qwen4 als GGUF sowie die im Modellverzeichnis des Herstellers aufgeführten FP8- und NVFP4-Modellordner. [PolyStratas Speicherbedarf](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.12/docs/models/qwen4.md) · [FreeTokens Modellverzeichnis](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
 
-Für Qwen4 stellt vLLM ein eigenes Container-Image bereit; das liegt außerhalb des verwalteten Modellkatalogs. Basalt bringt ein eigenes Paket des Modells mit: seit Version 0.7.1 bietet die App **Qwen4-35B-A3B** im Basalt-Katalog an, die Datei **NVFP4** `Qwen4-35B-A3B-NVFP4.basalt` mit MTP- und DFlash-2-Drafter sowie Bilderleser darin. Ihre Zeile startet mit `--kv int8 --vision dynamic`, das Modell liest also vom ersten Start an Bilder. Das Paket braucht rund 21 GiB auf der Grafikkarte und 2 GiB Arbeitsspeicher; die enthaltene N-Gram-Tabelle liest die Engine von der SSD. Der native Kontext des Modells beträgt 1.048.576 Tokens. [Basalt-Modellübersicht](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/qwen4-35b-a3b.md) · [vLLM-Anleitung](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
+Für Qwen4 stellt vLLM ein eigenes Container-Image bereit; das liegt außerhalb des verwalteten Modellkatalogs. Basalt bringt ein eigenes Paket des Modells mit: seit Version 0.7.1 bietet die App **Qwen4-35B-A3B** im Basalt-Katalog an, die Datei **NVFP4** `Qwen4-35B-A3B-NVFP4.basalt` mit MTP- und DFlash-2-Drafter sowie Bilderleser darin. Ihre Zeile startet mit `--kv int8 --vision dynamic`, das Modell liest also vom ersten Start an Bilder. Das Paket braucht rund 21 GiB auf der Grafikkarte und 2 GiB Arbeitsspeicher; die enthaltene N-Gram-Tabelle liest die Engine von der SSD. Der native Kontext des Modells beträgt 1.048.576 Tokens. [Basalt-Modellübersicht](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/qwen4-35b-a3b.md) · [vLLM-Anleitung](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
 
 Bei Qwen3.8 Flash Next für Strata erkennst du die unterstützte IQ3_S-Variante an der ersten Datei des geteilten Modells. Für Stratas Qwen3.6 und Ornith benötigst du die Einrichtung des Herstellers. Vorgefertigte mehrteilige Qwen-NVFP4- und Orca-Packs werden ebenfalls von Hand eingerichtet. Stratas Hy4-Packs SQ-64, SQ-96 und SQ-128 benötigen eine separate Engine und Engram-Daten. Basalts Hy4 in NVFP4 enthält diese Gewichte in seinem eigenen Format.
 
@@ -160,7 +160,7 @@ Das Menü der Zeile („Weitere Aktionen für …“) enthält:
   beides in einem Schritt.
 - **Programmpfad kopieren**.
 
-Das Strata-Update installiert Control 0.1.75.2 und die Qwen-CUDA-Engine 0.1.73 gemäß Release 0.2.28. Mit Strata 0.1.69 unter Linux und 0.1.70 unter Windows lassen sich die bisherigen Katalogeinträge weiter verwenden. Qwen4 benötigt die neuere Laufzeit und die eigene Qwen4-Engine.
+Das Strata-Update installiert Control 0.1.78 und die Qwen-CUDA-Engine 0.1.73 gemäß Release 0.2.29. Mit Strata 0.1.69 unter Linux und 0.1.70 unter Windows lassen sich die bisherigen Katalogeinträge weiter verwenden. Qwen4 benötigt die neuere Laufzeit und die eigene Qwen4-Engine.
 Vorhandene Modelldateien und vorbereitete Packs bleiben auf dem PC. Bei früheren
 Geschwindigkeitsmessungen steht die dafür verwendete Engine-Version. Für seine Varianten
 von Hy4-Flash und Inkling 2 Mini liefert Strata eigene ausführbare Programme.
@@ -174,7 +174,7 @@ und unter Windows die zugehörige Beta-Version. Unter Linux benötigt FreeToken 
 3.13 und vLLM Python 3.11 bis 3.14. Eine vorhandene Installation behält ihre Version, bis du
 „Aktualisieren“ drückst. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 
-Basalt installiert die App in der Version 0.7.1, unter Linux wie unter Windows, aus dem Archiv der
+Basalt installiert die App in der Version 0.7.2, unter Linux wie unter Windows, aus dem Archiv der
 Veröffentlichung seiner Entwickler; gebaut wird es auf keinem PC.
 
 Das Archiv enthält weder eine
@@ -195,6 +195,12 @@ Die Bezeichnungen SQ-64, SQ-96 und SQ-128 gehören zu Stratas Hy4-Packs.
 Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen anbieten“**, dass die App
 neuere Versionen der Engines anbietet, die sie selbst installiert hat. Getestete Versionen bleiben
 angepinnt; ein Angebot wird nie von selbst installiert.
+
+Neue Versionen sucht die App heute für **llama.cpp**, **Basalt** und **Strata** sowie auf Windows
+für **NInfer**: Ihre Hersteller veröffentlichen die Release-Archive auf GitHub, und die App liest das
+neueste, prüft dessen Prüfsumme und bietet es an. Für jede andere Engine sagt sie das, statt
+zu behaupten, eine Prüfung habe nichts Neueres gefunden. Eine neuere **getestete** Version bietet die
+Zeile der Engine an; „Aktualisieren“ installiert sie.
 
 ## Wenn eine Engine kein Modell im Angebot hat
 

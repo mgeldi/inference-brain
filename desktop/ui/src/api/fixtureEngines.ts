@@ -141,7 +141,7 @@ const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
-  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.1' },
+  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.2' },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
@@ -247,7 +247,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   strata: '0.9.2',
   polystrata: '0.2.20-poly.12',
   edge0: '0.3.2',
-  basalt: '0.7.1',
+  basalt: '0.7.2',
   ninfer: '0.7.0',
   vllm: '0.34.0',
   freetoken: '0.4.1',
@@ -278,12 +278,20 @@ function pinnedVersion(backend: string, platform: Platform): string | null {
   return (platform === 'windows' ? WINDOWS_PINS[backend] : undefined) ?? PINNED[backend] ?? null;
 }
 
-function backendFacts(entry: Support, platform: Platform): EngineBackendFact {
+function backendFacts(entry: Support, platform: Platform, feed: boolean): EngineBackendFact {
   const { backend } = entry;
   const windowsVllm = backend === 'vllm' && platform === 'windows' && !entry.install_available;
   return {
     backend,
     pinned_version: pinnedVersion(backend, platform),
+    // The product's feeds cover llama.cpp's stable releases and the release archives of Basalt and
+    // Strata (and of NInfer on Windows); every other engine has no source.
+    newer_source:
+      feed &&
+      (backend === 'llama-cpp' ||
+        backend === 'basalt' ||
+        backend === 'strata' ||
+        (backend === 'ninfer' && platform === 'windows')),
     runs_on: windowsVllm ? ['WSL2'] : backend === 'vllm' ? [platform === 'windows' ? 'CUDA 13.2' : 'CUDA 13'] : [],
     guided: windowsVllm ? { steps: GUIDED_STEPS.map((step) => ({ ...step })), command: GUIDED_COMMAND, version: GUIDED_VERSION } : null,
   };
@@ -341,7 +349,7 @@ export function engineFacts(product: ProductSnapshot, platform: Platform, offers
       answered_here: false,
     };
   });
-  const backends = product.support.map((entry) => backendFacts(entry, platform));
+  const backends = product.support.map((entry) => backendFacts(entry, platform, feed));
   return { offers_enabled: offers, offers_available: feed, builds, backends, configuration_error: unreadable ? 'the machine overlay has a key the loader refuses' : null };
 }
 
@@ -358,7 +366,7 @@ export function installPlan(
   if (backend === 'polystrata' && platform === 'linux') {
     const release = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.12';
     const parts = [
-      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-linux-x86_64.tar.gz', bytes: 96_533_474 },
+      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.29/strata-control-0.1.78-linux-x86_64.tar.gz', bytes: 96_682_154 },
       { url: 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/461eeedf3863208539302fe731624cfc2dbfd16e', bytes: 58_791_425 },
       { url: `${release}/strata-poly-linux-x64-cuda13-7c16e2d38bef8f3b.tar.gz`, bytes: 92_154_259 },
     ];

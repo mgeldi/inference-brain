@@ -60,7 +60,14 @@ export function SidePanel({ row, overview, product, family, engine, job, onOffer
           {t('engines.noOffer.body', { engine })}
         </Note>
       ) : null}
-      <VersionsCard system={overview.system} offers={overview.offersEnabled} state={offersState} engineName={engineName} onOffers={onOffers} />
+      <VersionsCard
+        system={overview.system}
+        family={row?.family ?? null}
+        offers={overview.offersEnabled}
+        state={offersState}
+        engineName={engineName}
+        onOffers={onOffers}
+      />
     </div>
   );
 }

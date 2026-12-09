@@ -42,11 +42,15 @@ use crate::clock;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::platform::paths::is_test_process;
 use crate::product::engine_facts::{
-    EngineFacts, FeedDocument, FeedError, LlamaReleases, answered_models, answered_runtimes,
-    check_releases, document_path, read_document,
+    EngineFacts, FeedDocument, FeedError, GitHubApi, ReleasesDocument, answered_models,
+    answered_runtimes, archives_document_path, check_release_archives, check_releases,
+    document_path, read_archives_document, read_document,
 };
+use crate::product::types::ProductPlatform;
 use crate::product::{ProductError, storage};
 use crate::sync::LockExt;
+use serde::Serialize;
+use std::path::Path;
 use std::sync::MutexGuard;
 use std::sync::atomic::Ordering;
 // why: `Arc` is used only by the runners a test hands in (`with_release_check`, `with_release_clock`)
@@ -58,6 +62,8 @@ use std::time::Duration;
 const FEED_WINDOW: Duration = Duration::from_secs(24 * 60 * 60);
 /// The file a refused check leaves in the product's log folder.
 const RELEASE_LOG: &str = "engine-releases.log";
+/// The file a refused check of the release archives leaves in the product's log folder.
+const ARCHIVE_LOG: &str = "engine-archives.log";
 /// The longest that line is, in bytes: a longer refusal is cut.
 const MAX_LOG_LINE_BYTES: usize = 512;
 /// What the check's thread is called, for a host that lists its threads.
@@ -129,32 +135,68 @@ impl ProductService {
         Ok(())
     }
 
-    /// The three requests of the release feed, and the document written atomically where the feed
-    /// reads it. This blocks on the requests: the background thread calls it, and so does a test
+    /// The checks of the release feeds, and the documents written atomically where the feeds
+    /// read them. This blocks on the requests: the background thread calls it, and so does a test
     /// that hands in its own check (`with_release_check`), which is how no test asks GitHub.
+    ///
+    /// The two feeds are checked one after the other, and each keeps its own answer: a refusal of
+    /// one leaves the document of the other where it is, and one line in the log of the feed that
+    /// refused.
     ///
     /// # Errors
     ///
     /// Any [`FeedError`]: a host the feed does not speak to, a status that is not an answer, an
     /// answer past a cap, a shape that is not the feed's, and a document that could not be written.
-    /// A refusal leaves the document that is there and one line in `logs/engine-releases.log`.
-    pub(crate) fn check_engine_releases(&self) -> Result<FeedDocument, FeedError> {
-        let found = match (self.inner.release_check)() {
-            Ok(found) => found,
-            Err(error) => {
-                self.log_release_refusal(&error);
-                return Err(error);
+    /// A refusal leaves the document that is there and one line in the log of that feed.
+    pub(crate) fn check_engine_releases(&self) -> Result<(), FeedError> {
+        let llama = (self.inner.release_check)();
+        let archives = (self.inner.archives_check)();
+        let mut refused = None;
+        match llama {
+            Ok(found) => {
+                if let Err(error) =
+                    self.write_feed(&document_path(&self.inner.paths), &found, RELEASE_LOG)
+                {
+                    refused = Some(error);
+                }
             }
-        };
-        let path = document_path(&self.inner.paths);
-        if let Err(source) = storage::write_json_atomic(&path, &found) {
-            let error = FeedError::Store { path, source };
-            self.log_release_refusal(&error);
+            Err(error) => {
+                self.log_release_refusal(&error, RELEASE_LOG);
+                refused = Some(error);
+            }
+        }
+        match archives {
+            Ok(found) => {
+                let path = archives_document_path(&self.inner.paths);
+                if let Err(error) = self.write_feed(&path, &found, ARCHIVE_LOG) {
+                    refused = refused.or(Some(error));
+                }
+            }
+            Err(error) => {
+                self.log_release_refusal(&error, ARCHIVE_LOG);
+                refused = refused.or(Some(error));
+            }
+        }
+        match refused {
+            Some(error) => Err(error),
+            None => Ok(()),
+        }
+    }
+
+    /// The document of a feed, written atomically where the feed reads it, and the line of an
+    /// earlier refusal removed: a success ends it.
+    fn write_feed<T: Serialize>(&self, path: &Path, found: &T, log: &str) -> Result<(), FeedError> {
+        if let Err(source) = storage::write_json_atomic(path, found) {
+            let error = FeedError::Store {
+                path: path.to_path_buf(),
+                source,
+            };
+            self.log_release_refusal(&error, log);
             return Err(error);
         }
         // best effort: the line of a refusal is the last word of one, and a success ends it
-        let _ = std::fs::remove_file(self.inner.paths.logs.join(RELEASE_LOG));
-        Ok(found)
+        let _ = std::fs::remove_file(self.inner.paths.logs.join(log));
+        Ok(())
     }
 
     /// One background check, and only when one is due: the document is missing, unreadable, stamped
@@ -198,32 +240,41 @@ impl ProductService {
                 // No thread: say so in the one line a refusal leaves, and leave the slot free, so
                 // the next read asks again. The document that is there keeps answering.
                 drop(slot);
-                self.log_release_refusal(&FeedError::Unreachable {
-                    host: "this process".to_owned(),
-                    detail: format!("the check thread was not started: {}", source.kind()),
-                });
+                self.log_release_refusal(
+                    &FeedError::Unreachable {
+                        host: "this process".to_owned(),
+                        detail: format!("the check thread was not started: {}", source.kind()),
+                    },
+                    RELEASE_LOG,
+                );
             }
         }
     }
 
-    /// Whether the document answers for this read: it is there, it parses, and a check ended within
-    /// [`FEED_WINDOW`] of the clock's now. A stamp ahead of the clock is **stale**: an age the clock
-    /// cannot agree with is no proof of a recent check (a hand written document, a clock that moved
-    /// back), and the next check overwrites it.
+    /// Whether the documents answer for this read: they are there, they parse, and a check ended
+    /// within [`FEED_WINDOW`] of the clock's now. A stamp ahead of the clock is **stale**: an age the
+    /// clock cannot agree with is no proof of a recent check (a hand written document, a clock that
+    /// moved back), and the next check overwrites it.
     fn feed_is_fresh(&self) -> bool {
         let now = (self.inner.release_clock)();
-        read_document(&document_path(&self.inner.paths)).is_some_and(|found| {
+        let llama = read_document(&document_path(&self.inner.paths)).is_some_and(|found| {
             found.checked_ms <= now
                 && u128::from(now.saturating_sub(found.checked_ms)) < FEED_WINDOW.as_millis()
-        })
+        });
+        let archives = read_archives_document(&archives_document_path(&self.inner.paths))
+            .is_some_and(|found| {
+                found.checked_ms <= now
+                    && u128::from(now.saturating_sub(found.checked_ms)) < FEED_WINDOW.as_millis()
+            });
+        llama && archives
     }
 
     /// The one line a refused check leaves: the moment and the words of the refusal, on one line
     /// and cut at [`MAX_LOG_LINE_BYTES`]. No body and no credential: a [`FeedError`] names a host,
     /// a status or the shape that was not there, and keeps nothing else.
-    fn log_release_refusal(&self, error: &FeedError) {
+    fn log_release_refusal(&self, error: &FeedError, log: &str) {
         let line = format!("{} engine releases: {error}", clock::unix_seconds());
-        let path = self.inner.paths.logs.join(RELEASE_LOG);
+        let path = self.inner.paths.logs.join(log);
         if write_atomic(&path, &clipped(&line), Mode::Private).is_ok() {
             return;
         }
@@ -245,7 +296,22 @@ impl ProductService {
             if is_test_process() {
                 return Err(FeedError::TestProcess);
             }
-            check_releases(&LlamaReleases::github()?)
+            check_releases(&GitHubApi::github()?)
+        }
+    }
+
+    /// The check of the release archives of the engines that publish them: the same client, the
+    /// same rules, and the platform of this PC, whose builds the answers name.
+    ///
+    /// It refuses in a test process, like the check of llama.cpp's releases, and a test hands in
+    /// its own runner (`with_archives_check`).
+    pub(super) fn production_archives_check()
+    -> impl Fn() -> Result<ReleasesDocument, FeedError> + Send + Sync {
+        move || {
+            if is_test_process() {
+                return Err(FeedError::TestProcess);
+            }
+            check_release_archives(&GitHubApi::github()?, &ProductPlatform::current())
         }
     }
 
@@ -274,6 +340,19 @@ impl ProductService {
             Arc::get_mut(&mut self.inner).expect("a freshly opened service is not shared yet");
         inner.release_check = Arc::new(check);
         inner.release_check_injected = true;
+        self
+    }
+
+    /// Runs the check of the release archives with `check` and not GitHub's API: what a test hands
+    /// in, so that no test asks the network.
+    #[cfg(test)]
+    pub(crate) fn with_archives_check(
+        mut self,
+        check: impl Fn() -> Result<ReleasesDocument, FeedError> + Send + Sync + 'static,
+    ) -> Self {
+        let inner =
+            Arc::get_mut(&mut self.inner).expect("a freshly opened service is not shared yet");
+        inner.archives_check = Arc::new(check);
         self
     }
 

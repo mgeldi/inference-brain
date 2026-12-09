@@ -262,9 +262,11 @@ fn the_other_writers_of_the_state_file_keep_the_offers_setting() {
 // --- the background check of the release feed ---------------------------------------------------------
 
 use crate::product::engine_facts::{
-    FeedAsset, FeedDocument, FeedError, document_path, read_document,
+    FeedAsset, FeedDocument, FeedError, ReleasesDocument, archives_document_path, document_path,
+    read_archives_document, read_document,
 };
 use crate::testkit::wait_for;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -311,6 +313,15 @@ fn write_feed(paths: &ProductPaths, found: &FeedDocument) {
     storage::write_json_atomic(&document_path(paths), found).expect("the feed document");
 }
 
+/// The document of the release archives of the engines that publish them: no engine in it, which
+/// is what a check that found nothing newer writes.
+fn archives_document(checked_ms: u64) -> ReleasesDocument {
+    ReleasesDocument {
+        checked_ms,
+        engines: BTreeMap::new(),
+    }
+}
+
 /// The registration of a managed GPU build ([`GPU_BUILD`]) of `version`: its folder names the
 /// build and carries the backend library, which is what tells the feed which file to offer.
 fn cuda_build(temp: &TempDir, version: &str) -> RuntimeRegistration {
@@ -355,10 +366,15 @@ fn feed_service(
         },
     )
     .expect("the state file");
+    // The document of the release archives: the feed of the engines that publish them answers from
+    // it, and its age is judged beside the age of the llama.cpp document.
+    storage::write_json_atomic(&archives_document_path(&paths), &archives_document(NOW))
+        .expect("the archives document");
     ProductService::open(paths, "unused-control-binary".into())
         .expect("a service")
         .with_release_clock(|| NOW)
         .with_release_check(check)
+        .with_archives_check(|| Ok(archives_document(NOW)))
 }
 
 /// The file a refused check leaves.
@@ -753,4 +769,63 @@ fn a_check_that_panics_leaves_the_slot_free() {
         "b13000",
         "and the round after it writes what it found"
     );
+}
+
+#[test]
+fn a_check_writes_the_document_of_the_release_archives_where_the_feed_reads_it() {
+    let temp = TempDir::new("service-archives-check");
+    let runs = Arc::new(AtomicUsize::new(0));
+    let paths = ProductPaths::from_root(temp.join("app"));
+    write_feed(&paths, &feed_document("b99000", NOW - DAY - HOUR));
+    let service = feed_service(
+        &temp,
+        &[],
+        true,
+        counting(&runs, feed_document("b13000", NOW)),
+    )
+    .with_archives_check(|| {
+        Ok(ReleasesDocument {
+            checked_ms: NOW,
+            engines: BTreeMap::new(),
+        })
+    });
+    service.engine_facts().expect("facts");
+    service.wait_release_check();
+    let document = read_archives_document(&archives_document_path(&paths)).expect("the document");
+    assert_eq!(
+        document.checked_ms, NOW,
+        "the check of the release archives wrote what it found"
+    );
+}
+
+#[test]
+fn a_refusal_of_the_release_archives_leaves_the_answer_of_llama_cpp_where_it_is() {
+    let temp = TempDir::new("service-archives-refused");
+    let runs = Arc::new(AtomicUsize::new(0));
+    let paths = ProductPaths::from_root(temp.join("app"));
+    write_feed(&paths, &feed_document("b99000", NOW - DAY - HOUR));
+    let service = feed_service(
+        &temp,
+        &[],
+        true,
+        counting(&runs, feed_document("b13000", NOW)),
+    )
+    .with_archives_check(|| {
+        Err(FeedError::OffEndpoint {
+            target: "example.com/releases".to_owned(),
+        })
+    });
+    service.engine_facts().expect("facts");
+    service.wait_release_check();
+    assert_eq!(
+        read_document(&document_path(&paths))
+            .expect("the document of llama.cpp")
+            .build,
+        "b13000",
+        "the refusal of one feed does not take the answer of the other with it"
+    );
+    let log = temp.join("app/logs/engine-archives.log");
+    let words = std::fs::read_to_string(&log).expect("the one line of the refusal");
+    assert_eq!(words.lines().count(), 1, "{words}");
+    assert!(words.contains("example.com"), "{words}");
 }

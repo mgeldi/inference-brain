@@ -21,6 +21,8 @@ import type { FamilyId, System } from './model';
 
 interface VersionsCardProps {
   readonly system: System;
+  /** The engine whose panel this card stands in; `null` when none is selected. */
+  readonly family: FamilyId | null;
   readonly offers: boolean;
   /** What the switch's reading came to (the window's state of the feed). */
   readonly state: OffersState;
@@ -40,12 +42,13 @@ function Answer({ children, busy = false }: { readonly children: ReactNode; read
   );
 }
 
-export function VersionsCard({ system, offers, state, engineName, onOffers }: VersionsCardProps) {
+export function VersionsCard({ system, family, offers, state, engineName, onOffers }: VersionsCardProps) {
   const i18n = useI18n();
   const { t, format } = i18n;
-  const which = versionsNote(system);
+  const which = versionsNote(system, family);
   // The Windows sentence stands on Windows and the Linux one on Linux: a person is told about the
-  // system they are on, not about the other one.
+  // system they are on, not about the other one. Both are about vLLM's two routes, so they are told
+  // in vLLM's own panel only.
   const note =
     which === 'windows'
       ? { lead: t('engines.versions.noteWindowsLead'), text: t('engines.versions.noteWindows') }
@@ -62,6 +65,9 @@ export function VersionsCard({ system, offers, state, engineName, onOffers }: Ve
       <Answer>{t('engines.versions.offersNoEngines')}</Answer>
     ) : state.state === 'found' ? (
       state.offers.map(one)
+    ) : state.state === 'noSource' ? (
+      // Nothing was looked up for this engine: the card must not say that nothing newer was found.
+      <Answer>{t('engines.versions.noSource')}</Answer>
     ) : state.state === 'none' && state.checkedAtMs !== null ? (
       <Answer>{t('engines.versions.offersNone', { time: format.clock(state.checkedAtMs) })}</Answer>
     ) : null;

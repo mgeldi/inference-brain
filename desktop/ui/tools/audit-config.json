@@ -65,11 +65,11 @@
       "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
     },
     {
-      "prefix": "https://github.com/jesdga95/basalt/blob/v0.7.1",
+      "prefix": "https://github.com/jesdga95/basalt/blob/v0.7.2",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.28/docs/MODELS.md",
+      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.29/docs/MODELS.md",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {

@@ -45,7 +45,7 @@ Under **llama.cpp**, the model picker also lists the community editions **Uncens
 
 PolyStrata selects UD-IQ2_XS at 16 GB of RAM, UD-Q2_K_XL at 20 GB, UD-Q3_K_XL at 24 GB, and UD-Q4_K_XL at 32 GB and above. For higher precision you can choose UD-Q6_K_XL at 40 GB or UD-Q8_K_XL at 48 GB. These are upstream sizing estimates. Select the first shard to download both. Linux NInfer uses the single published Qwen4 artifact. FreeToken supports Qwen4 GGUF and the publisher-listed FP8 and NVFP4 model folders. [PolyStrata sizing guide](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.12/docs/models/qwen4.md) · [FreeToken model guide](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
 
-For Qwen4, vLLM documents a dedicated container image, which is outside the managed model catalog. Basalt ships a pack of the model itself: since version 0.7.1 the app offers **Qwen4-35B-A3B** in the Basalt catalog, the **NVFP4** file `Qwen4-35B-A3B-NVFP4.basalt` with the MTP and DFlash 2 drafters and the picture reader inside. Its row starts with `--kv int8 --vision dynamic`, so the model reads images from the first start. The pack needs about 21 GiB on the card and 2 GiB of system memory; the n-gram table it holds is read from the SSD. The model's native context is 1,048,576 tokens. [Basalt model guide](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/models/qwen4-35b-a3b.md) · [vLLM deployment guide](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
+For Qwen4, vLLM documents a dedicated container image, which is outside the managed model catalog. Basalt ships a pack of the model itself: since version 0.7.1 the app offers **Qwen4-35B-A3B** in the Basalt catalog, the **NVFP4** file `Qwen4-35B-A3B-NVFP4.basalt` with the MTP and DFlash 2 drafters and the picture reader inside. Its row starts with `--kv int8 --vision dynamic`, so the model reads images from the first start. The pack needs about 21 GiB on the card and 2 GiB of system memory; the n-gram table it holds is read from the SSD. The model's native context is 1,048,576 tokens. [Basalt model guide](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/qwen4-35b-a3b.md) · [vLLM deployment guide](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
 
 Strata can also prepare the two-shard Heretic UD-Q4_K_XL GGUF. Select the first shard and keep the PLE shard beside it. Preparation needs about 27 GB of additional disk space. Text chat uses the tokenizer stored in this fine-tune. For the single-file OpenUncensored Q4_K_M release, choose llama.cpp.
 
@@ -152,7 +152,7 @@ The row's menu ("More actions for …") holds:
   both in one step when another build of the same engine is there.
 - **Copy program path**.
 
-Updating Strata installs Control 0.1.75.2 and Qwen CUDA engine 0.1.73 from the 0.2.28 release feed. Strata 0.1.69 on Linux and 0.1.70 on Windows continue to run their earlier catalog entries. Qwen4 needs the newer runtime and its dedicated Qwen4 engine.
+Updating Strata installs Control 0.1.78 and Qwen CUDA engine 0.1.73 from the 0.2.29 release feed. Strata 0.1.69 on Linux and 0.1.70 on Windows continue to run their earlier catalog entries. Qwen4 needs the newer runtime and its dedicated Qwen4 engine.
 Existing model files and prepared packs stay in place. Each historical speed measurement names
 the engine version used for that run. Upstream distributes separate executables for the
 Strata versions of Hy4-Flash and Inkling 2 Mini.
@@ -165,7 +165,7 @@ FreeToken uses version 0.2.4 on Linux and the matching Windows beta build. On Li
 needs Python 3.10 to 3.13 and vLLM needs Python 3.11 to 3.14. An existing installation keeps
 its version until you press "Update". Use "Roll back" to return to the previous build.
 
-Basalt's version 0.7.1 is the one the app installs, on Linux and on Windows, from the release
+Basalt's version 0.7.2 is the one the app installs, on Linux and on Windows, from the release
 archive of its makers; it is never built on this PC.
 
 The archive holds neither a Python
@@ -185,6 +185,12 @@ SQ-96 and SQ-128 names refer to Strata’s Hy4 packs.
 
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions
 of the engines it installed. Tested versions stay pinned; an offer is never installed by itself.
+
+The app looks up newer versions of **llama.cpp**, **Basalt** and **Strata** today, and of
+**NInfer** on Windows: their makers publish the release archives on GitHub, and the app reads the
+newest one, checks its digest and offers it. For every other engine it says so, instead
+of claiming that a check found nothing newer. A newer **tested** version of an engine is offered in
+its row, where "Update" installs it.
 
 ## When an engine has no model on offer
 

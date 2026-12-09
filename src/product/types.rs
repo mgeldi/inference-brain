@@ -753,6 +753,24 @@ pub struct ArchivePart {
     #[serde(default)]
     pub include: Vec<PathBuf>,
 }
+/// One file of an upstream release that a plan installs: the name it is carried under, the
+/// release that carries it, the digest that pins it, and the size the release states.
+///
+/// The address the file is served from is **not** part of it: the recipe that installs the file
+/// builds the address from the release and the name, so that no document — one a check wrote, one
+/// somebody wrote — can point an install at a host of its own.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct ReleaseFile {
+    /// The name the release carries the file under.
+    pub(crate) name: String,
+    /// The release that carries it, as its tag names it (`v0.7.2`).
+    pub(crate) tag: String,
+    /// The SHA-256 of its bytes, lowercase hex.
+    pub(crate) sha256: String,
+    /// The size the release states; the download is refused above it.
+    #[serde(default)]
+    pub(crate) bytes: Option<u64>,
+}
 /// One program run against the staged tree: a version or help check, or an import line run with a
 /// bundled interpreter. Never inference, never a model.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

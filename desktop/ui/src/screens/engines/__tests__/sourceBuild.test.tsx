@@ -24,7 +24,7 @@ import { noteWords } from '../words';
 // them), the job has a stage of its own with no bytes and no percent, and the install can end for five
 // reasons the window words. The plan here is the fixture's, which copies the shape of `InstallSource::SourceBuild`.
 
-const EDGE0_PARTS = [38_567_152, 37_513_049, 96_533_474, 191_964_205];
+const EDGE0_PARTS = [38_567_152, 37_513_049, 96_682_154, 191_964_205];
 
 const edge0 = (): InstallPlan => sourceBuildPlan('edge0-0.3.2', 'edge0', '0.3.2');
 
@@ -55,11 +55,11 @@ describe('the plan that builds from source', () => {
   });
 
   it('adds the sizes up for the line "Download" and for the bar over all the parts', () => {
-    expect(edge0().known_download_bytes).toBe(364_577_880);
+    expect(edge0().known_download_bytes).toBe(364_726_560);
     expect(partSizes(edge0())).toEqual(EDGE0_PARTS);
     // The job reports each part on its own; the window shows one figure for the whole install.
     const second = overallOf(job({ stage: 'downloading', downloaded_bytes: 18_756_524, total_bytes: 37_513_049 }), partSizes(edge0()));
-    expect(second.total_bytes).toBe(364_577_880);
+    expect(second.total_bytes).toBe(364_726_560);
     expect(second.downloaded_bytes).toBe(38_567_152 + 18_756_524);
   });
 

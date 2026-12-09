@@ -686,7 +686,7 @@ snapshot alone and says what it cannot tell.
 `&facts=nofeed` has the facts and no source of newer versions, which is what a system has where
 the recipes install no llama.cpp (another architecture, a platform with no recipe): the switch is
 held back with its reason. The shipped product, on the platform its recipes build for, has a
-source: the llama.cpp release feed
+source: the release feeds of llama.cpp and of the engines that publish archives
 ([operation](operation.md#newer-engine-versions-from-the-release-feed)).
 
 Whether an engine reports request figures is not among them: every entry of the snapshot's
@@ -1200,13 +1200,20 @@ The facts are the library's:
     reads as unknown and the read does not wait.
 
   - Offers of newer versions are listed only while the setting is on, only for a build the product
-    installed, and only from a `ReleaseFeed`: the product's is `product::engine_facts::feed::llama`,
-    which offers the digest-pinned build of the newest stable llama.cpp release from the document
-    one background check wrote under the data root.
+    installed, and only from a `ReleaseFeed`: the product's are `product::engine_facts::feed::llama`,
+    which offers the digest-pinned build of the newest stable llama.cpp release, and
+    `product::engine_facts::feed::releases`, which offers the digest-pinned release archive of the
+    engines that publish one (Basalt, NInfer, Strata). Both read the document one background check
+    wrote under the data root, and both ask GitHub through `feed::github`, the one home of the
+    hosts, the caps and the hops.
   - `offers_available` is the **product's** rule — this build installs llama.cpp on this platform
     and architecture — and not the fact that a check has answered: a window that hid the switch
     until a document existed could never get one, because only the switch lets a check run.
   - The offer is `None` while the document is not there.
+  - Every engine carries whether the feeds cover it (`newer_source` of `EngineBackendFact`):
+    they cover llama.cpp and the engines whose releases carry what the product installs (Basalt and
+    Strata on both systems, NInfer on Windows), so for every other engine nothing is looked up, and
+    the window says that rather than claiming that a check found nothing newer.
   - A facts read never touches the network: it opens the feed once (`FeedReads`) and answers every
     build from that one read.
   - The setting is a flag of `product-state.json` (`offer_untested_engines`, default off).
