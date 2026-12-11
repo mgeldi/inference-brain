@@ -89,8 +89,10 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     label: 'Parallele Slots',
     fewer: 'Weniger Slots',
     more: 'Mehr Slots',
-    perSlot: 'je Slot {size} Tokens',
-    perSlotUnknown: 'Gedächtnis je Slot noch nicht bekannt',
+    setCount: 'Slot-Anzahl festlegen',
+    replacesRaw: 'Beim Übernehmen der neuen Slot-Anzahl wird das Rohargument {args} ersetzt.',
+    perSlot: 'bis zu {size} Tokens pro Anfrage',
+    perSlotUnknown: 'Kontext pro Anfrage unbekannt',
     policy: {
       split_evenly: 'Das Gedächtnis wird auf die Slots aufgeteilt',
       shared_pool: 'Die Slots teilen sich einen Pool',

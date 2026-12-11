@@ -235,7 +235,6 @@ export function depthActs(preview: KnobsPreview | null, mode: Speculative | null
 export const FIRST_DEPTH = 3;
 export const MAX_DEPTH = 16;
 export const MAX_LAYERS = 512;
-export const MAX_SLOTS = 16;
 
 export function speculativeEdits(mode: Speculative): readonly KnobEdit[] {
   return [{ field: KNOB.speculativeMode, value: mode }];
@@ -245,7 +244,7 @@ export function speculativeEdits(mode: Speculative): readonly KnobEdit[] {
 
 export function slotsOf(preview: KnobsPreview | null): number | null {
   const value = valueOf(preview, X.slots);
-  return value !== null && WHOLE.test(value) ? Number(value) : null;
+  return value !== null && WHOLE.test(value) ? Math.max(1, Number(value)) : null;
 }
 
 /** The memory one slot has, in tokens: the typed figure is per slot. */

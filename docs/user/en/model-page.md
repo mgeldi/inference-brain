@@ -304,3 +304,8 @@ a sentence that says where to set it instead. An option llama.cpp no longer has 
 `--tool-call-parser` whose token the model's tokenizer does not have (for example `mistral`, which
 needs `[TOOL_CALLS]`) is refused with that token. The Llama JSON parser shipped with vLLM 0.34
 accepts bare JSON, so it works with tokenizers that omit `<|python_tag|>`.
+
+Use **Slots** to set how many requests can run in parallel. **Set slot count** starts an
+explicit setting when the engine chooses the count. If a raw slot-count argument is
+present, applying a new count replaces that argument. The context shown is the limit per
+request. With a shared cache, concurrent requests draw from the same pool as they grow.

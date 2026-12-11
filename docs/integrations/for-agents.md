@@ -75,9 +75,11 @@ another origin will not work.
   reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.
-- For Basalt 0.6 the public context is the per-request ceiling. The model determines whether
-  slots can share KV memory. An older Basalt build divides the aggregate among slots unless
-  launched with `--slot-full-context`.
+- For Basalt 0.6 and later the public context is the per-request ceiling. The model determines
+  whether slots can share KV memory. Basalt 0.7.3 sets the request count with `--max-running`.
+  A build older than 0.6 divides the aggregate among slots unless launched with
+  `--slot-full-context`.
+- An explicit vLLM `--max-num-seqs` is reported as `effective_slots`.
 
 Full semantics: [the gateway's own model list](../control-api.md#the-gateways-own-model-list).
 

@@ -32,7 +32,7 @@ const VALUE_PARAMS: &[(&str, &[&str])] = &[
     ("ubatch", &["-ub", "--ubatch-size"]),
     ("threads", &THREAD_OPTIONS),
     ("threads_batch", &THREAD_BATCH_OPTIONS),
-    ("parallel", &["--parallel"]),
+    ("parallel", &["--parallel", "--max-running"]),
     ("cache_type_k", &["-ctk", "--cache-type-k"]),
     ("cache_type_v", &["-ctv", "--cache-type-v"]),
     ("reasoning", &["--reasoning"]),

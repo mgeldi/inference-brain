@@ -36,14 +36,18 @@ pub(crate) fn take_option(args: &mut Vec<String>, name: &str) -> Result<Option<S
 /// `option value` takes the next argument whatever it is, `option=value` is one argument, and an
 /// `option` with nothing after it states an empty value. `None` when `option` never appears.
 pub(crate) fn last_stated_value<'a>(args: &'a [String], option: &str) -> Option<&'a str> {
+    last_stated_value_of(args, &[option])
+}
+
+/// Same reading when an option has several spellings.
+pub(crate) fn last_stated_value_of<'a>(args: &'a [String], options: &[&str]) -> Option<&'a str> {
     let mut stated = None;
     let mut args = args.iter();
     while let Some(argument) = args.next() {
-        if argument == option {
+        if options.contains(&argument.as_str()) {
             stated = Some(args.next().map_or("", String::as_str));
-        } else if let Some(value) = argument
-            .strip_prefix(option)
-            .and_then(|rest| rest.strip_prefix('='))
+        } else if let Some((option, value)) = argument.split_once('=')
+            && options.contains(&option)
         {
             stated = Some(value);
         }

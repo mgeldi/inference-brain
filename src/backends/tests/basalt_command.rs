@@ -330,6 +330,10 @@ fn basalt_06_uses_the_per_request_ceiling_and_accepts_old_full_context_profiles(
     ] {
         let plan = plan_of(&config, extra);
         assert_eq!(plan.facts().window.request_ceiling, Some(262_144));
+        assert_eq!(
+            last_stated_value(&plan.built().args, "--parallel"),
+            Some("2")
+        );
         assert!(plan.built().args.iter().any(|a| a == flag));
         assert!(!plan.built().args.iter().any(|a| a == "--slot-full-context"));
     }
@@ -362,4 +366,28 @@ fn basalt_06_uses_the_per_request_ceiling_and_accepts_old_full_context_profiles(
     );
     assert_eq!(plan.facts().slots.slot_context, Some(8_192));
     assert!(plan.built().args.iter().any(|a| a == "--no-kv-pool"));
+}
+
+#[test]
+fn basalt_07_renders_both_count_spellings_as_max_running() {
+    let root = TempDir::new("basalt-max-running");
+    let mut config = row_with(&root, &["--max-running", "1"]);
+    config.backends.get_mut("basalt").unwrap().program = root.join("bin/basalt");
+    root.write(
+        "serve/config.py",
+        b"ap.add_argument(\"--kv-pool\")\nap.add_argument(\"--max-running\")",
+    );
+    let plan = plan_of(&config, &["--parallel=2"]);
+    assert_eq!(
+        last_stated_value(&plan.built().args, "--max-running"),
+        Some("2")
+    );
+    assert!(!plan.has_option("--parallel"));
+    assert_eq!(plan.facts().shape.effective_slots, Some(2));
+    assert_eq!(plan.facts().window.request_ceiling, Some(262_144));
+    assert!(plan.has_option("--kv-pool"));
+
+    let single = plan_of(&config, &["--no-kv-pool"]);
+    assert!(single.has_option("--kv-pool"));
+    assert!(!single.has_option("--no-kv-pool"));
 }

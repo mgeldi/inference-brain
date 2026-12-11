@@ -7,6 +7,7 @@ import { memo, useEffect, useState } from 'react';
 
 import { closesChoice, lockOf, type OptionLock } from '../../../api/expert';
 import type { KnobState } from '../../../api/preview';
+import { Button } from '../../../components/ui/Button';
 import { Field, Input, Stepper } from '../../../components/ui/Field';
 import { Select } from '../../../components/ui/Select';
 import { PriceChip } from '../../../components/state/PriceChip';
@@ -26,7 +27,6 @@ import {
   FIRST_LAYERS,
   MAX_DEPTH,
   MAX_LAYERS,
-  MAX_SLOTS,
   PLACEMENTS,
   SPECULATIVE,
   X,
@@ -41,6 +41,7 @@ import {
   lockedKnob,
   placementEdits,
   placementOf,
+  rowGate,
   samplingValues,
   slotPolicyOf,
   slotsOf,
@@ -318,31 +319,38 @@ export const SpeculativeRow = memo(function SpeculativeRow({ view, prices }: { r
 export const SlotsRow = memo(function SlotsRow({ view, perSlot }: { readonly view: RowsView; readonly perSlot: number | null }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const gate = view.gate('slots');
+  const gate = rowGate(view.detail.gated, [X.slots]);
   // A launch that states no count runs the engine's own (llama.cpp: four), which the row knows.
   const slots = slotsOf(view.preview) ?? view.detail.row.effective_slots;
   const policy = slotPolicyOf(view.preview);
-  const off = !usable(gate) || view.busy;
+  const max = view.detail.gated?.max_slots;
+  const singleSlot = max === 1;
+  const off = view.busy || (!usable(gate) && gate.kind !== 'raw');
+  const stage = (next: number) => view.stage([{ field: X.slots, value: String(next) }]);
   if (gate.kind === 'absent') return <AbsentRow id="md-x-slots" title={t('modelExpert.slots.title')} hint={t('modelExpert.slots.hint')} />;
   return (
     <XRow id="md-x-slots" title={t('modelExpert.slots.title')} hint={t('modelExpert.slots.hint')}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <Stepper
-          value={slots ?? 1}
-          min={1}
-          max={MAX_SLOTS}
-          disabled={off || slots === null}
-          labels={{ decrease: t('modelExpert.slots.fewer'), increase: t('modelExpert.slots.more'), value: t('modelExpert.slots.label') }}
-          onValueChange={(next) => {
-            view.stage([{ field: X.slots, value: String(next) }]);
-          }}
-        />
+        {slots === null && !singleSlot ? (
+          <Button size="sm" disabled={off} onClick={() => stage(1)}>{t('modelExpert.slots.setCount')}</Button>
+        ) : (
+          <Stepper
+            value={slots ?? 1}
+            min={1}
+            max={max}
+            disabled={off || singleSlot}
+            labels={{ decrease: t('modelExpert.slots.fewer'), increase: t('modelExpert.slots.more'), value: t('modelExpert.slots.label') }}
+            onValueChange={stage}
+          />
+        )}
         <span className={`${NAME} tabular-nums`}>
           {perSlot === null ? t('modelExpert.slots.perSlotUnknown') : t('modelExpert.slots.perSlot', { size: kText(i18n, perSlot) })}
         </span>
         {policy === null ? null : <span className={SMALL}>{t(`modelExpert.slots.policy.${policy}`)}</span>}
       </div>
-      <GateNote gate={gate} />
+      {gate.kind === 'raw' && !singleSlot ? (
+        <ReasonLine>{t('modelExpert.slots.replacesRaw', { args: gate.args.join(SPACE) })}</ReasonLine>
+      ) : <GateNote gate={gate} />}
     </XRow>
   );
 });

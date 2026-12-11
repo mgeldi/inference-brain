@@ -203,7 +203,7 @@ pub enum SlotContext {
     },
     /// Basalt divides the context among requests, or assigns an independent full window to each.
     SplitOrReplicated {
-        count_flag: &'static str,
+        count_flags: &'static [&'static str],
         full_context_flag: &'static str,
         min_per_slot: u32,
     },
@@ -245,7 +245,7 @@ impl SlotContext {
     /// its raw row arguments follow the typed slot count on the command line.
     pub(crate) fn split_factor(self, typed: u32, args: &[String]) -> u32 {
         let Self::SplitOrReplicated {
-            count_flag,
+            count_flags,
             full_context_flag,
             ..
         } = self
@@ -255,7 +255,7 @@ impl SlotContext {
         if args.iter().any(|arg| arg == full_context_flag) {
             return 1;
         }
-        crate::args::last_stated_value(args, count_flag)
+        crate::args::last_stated_value_of(args, count_flags)
             .and_then(|count| count.parse::<u32>().ok())
             .filter(|count| *count > 0)
             .unwrap_or(typed)

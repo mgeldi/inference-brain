@@ -1,6 +1,9 @@
-//! Basalt's two server CLIs. Release 0.6 replaced divided contexts with a per-request ceiling.
+//! Basalt slot options by release. Release 0.6 replaced divided contexts with a per-request ceiling.
 
-use crate::backend_kind::basalt::{FULL_CONTEXT, KV_POOL, NO_KV_POOL};
+use crate::args::last_stated_value_of;
+use crate::backend_kind::basalt::{
+    FULL_CONTEXT, KV_POOL, LEGACY_SLOT_COUNT, NO_KV_POOL, SLOT_COUNT, SLOT_COUNT_FLAGS,
+};
 use crate::config::{ModelConfig, schema_v2::SlotPolicy};
 use crate::launch::LaunchError;
 use crate::launch::argv::{has_option, last_stated_value};
@@ -11,28 +14,65 @@ use std::path::Path;
 
 const MAX_CONFIG_BYTES: u64 = 256 * 1024;
 
+/// Basalt 0.6 introduced the pool. The count flag changed separately in 0.7.
+#[derive(Default)]
+pub(super) struct InstalledCli {
+    pub(super) per_request: bool,
+    max_running: bool,
+    parallel: bool,
+}
+
 /// Inspect the installed parser, including adopted and renamed release directories.
-pub(super) fn per_request(program: &Path) -> bool {
+pub(super) fn installed_cli(program: &Path) -> InstalledCli {
     let found = if program.components().count() == 1 {
         find_executable_on_path(program.as_os_str(), std::env::var_os("PATH").as_deref())
     } else {
         Some(program.to_path_buf())
     };
     let Some(program) = found.map(|p| p.canonicalize().unwrap_or(p)) else {
-        return false;
+        return InstalledCli::default();
     };
     let Some(root) = program.parent().and_then(Path::parent) else {
-        return false;
+        return InstalledCli::default();
     };
-    recognizes_pool(root) || (root.ends_with("build") && root.parent().is_some_and(recognizes_pool))
+    read_cli(root)
+        .or_else(|| read_cli(root.parent().filter(|_| root.ends_with("build"))?))
+        .unwrap_or_default()
 }
 
-fn recognizes_pool(root: &Path) -> bool {
+fn read_cli(root: &Path) -> Option<InstalledCli> {
     let mut text = String::new();
     open_regular_within(&root.join("serve/config.py"), MAX_CONFIG_BYTES)
         .and_then(|file| file.take(MAX_CONFIG_BYTES).read_to_string(&mut text))
-        .is_ok()
-        && text.contains("ap.add_argument(\"--kv-pool\"")
+        .ok()?;
+    Some(InstalledCli {
+        per_request: text.contains("ap.add_argument(\"--kv-pool\""),
+        max_running: text.contains("ap.add_argument(\"--max-running\""),
+        parallel: text.contains("ap.add_argument(\"--parallel\""),
+    })
+}
+
+/// Use the installed server's slot flag while retaining the precedence of the argument sources.
+pub(super) fn adapt_count(options: &mut [String], cli: &InstalledCli) {
+    // Development builds that offer both switches use them for different model families.
+    if cli.max_running && cli.parallel {
+        return;
+    }
+    let (from, to) = if cli.max_running {
+        (LEGACY_SLOT_COUNT, SLOT_COUNT)
+    } else {
+        (SLOT_COUNT, LEGACY_SLOT_COUNT)
+    };
+    for arg in options {
+        if arg == from {
+            *arg = to.to_owned();
+        } else if let Some(value) = arg
+            .strip_prefix(from)
+            .and_then(|rest| rest.strip_prefix('='))
+        {
+            *arg = format!("{to}={value}");
+        }
+    }
 }
 
 /// Render the current server's switch explicitly so the planner can read the budget in its units.
@@ -60,18 +100,24 @@ pub(super) fn adapt(options: &mut Vec<String>, model: &ModelConfig) -> Result<u3
         _ => true,
     });
     let per_slot = profile.and_then(|value| value.context_per_slot);
+    let count =
+        last_stated_value_of(options, SLOT_COUNT_FLAGS).and_then(|value| value.parse::<u32>().ok());
     let context = if let Some(context) = per_slot {
         context
     } else if policy == Some(SlotPolicy::SplitEvenly) && !has_switch {
-        let count = crate::args::last_stated_value(options, "--parallel")
-            .and_then(|value| value.parse::<u32>().ok())
-            .unwrap_or(1)
-            .max(1);
-        (model.context / count).max(256)
+        (model.context / count.unwrap_or(1).max(1)).max(256)
     } else {
         model.context
     };
-    options.push(if pooling { KV_POOL } else { NO_KV_POOL }.into());
+    // Basalt rejects --no-kv-pool with a single slot.
+    options.push(
+        if pooling || count == Some(1) {
+            KV_POOL
+        } else {
+            NO_KV_POOL
+        }
+        .into(),
+    );
     Ok(context)
 }
 

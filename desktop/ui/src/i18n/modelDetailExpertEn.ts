@@ -87,8 +87,10 @@ export const modelExpert = {
     label: 'Parallel slots',
     fewer: 'Fewer slots',
     more: 'More slots',
-    perSlot: 'each slot {size} tokens',
-    perSlotUnknown: 'memory per slot not known yet',
+    setCount: 'Set slot count',
+    replacesRaw: 'Applying a new slot count replaces the raw argument {args}.',
+    perSlot: 'up to {size} tokens per request',
+    perSlotUnknown: 'context per request unknown',
     policy: {
       split_evenly: 'The memory is divided between the slots',
       shared_pool: 'The slots share one pool',

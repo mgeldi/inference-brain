@@ -1,8 +1,8 @@
 // The Expert controls above the Simple card: the engine that reads the model file,
 // the typed profile of the model, the raw arguments with the order in which sources win, the two
 // names of the model, the findings of the model file and the context probe. Every setting an engine
-// cannot take stays visible with its reason; every setting a raw argument holds is locked and says
-// which. What is chosen here is staged on the page like the Simple choices and applied by the same
+// cannot take stays visible with its reason. Settings held by raw arguments identify those
+// arguments. What is chosen here is staged on the page like the Simple choices and applied by the same
 // bar; the engine (UI8) is the exception: it is chosen in its own card, saved by its own confirm
 // through `set_model_engine`, and restarted only on a confirmed restart.
 import { memo, useMemo } from 'react';

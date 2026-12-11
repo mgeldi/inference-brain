@@ -11,8 +11,8 @@
 //!   `model_not_found` (measured on a real 0.4.1 server), so the name is never left to the file's;
 //! - `--host 127.0.0.1` and the port Inference Brain assigns (the server's own default 8080 is
 //!   never used);
-//! - `--max-context` with the row's context, which the server shares between its slots
-//!   ("`max-context` … Longest context. Shared by `parallel` slots");
+//! - `--max-context` with the row's context. Current releases use a per-request limit and
+//!   `--max-running` slots draw from the KV pool. Older releases divide the context by default;
 //! - `--python` with the interpreter of the install, because the server looks for a `.venv` of its
 //!   own and the staged tree keeps its Python under `python/` beside `bin/`;
 //! - on Linux, `LD_LIBRARY_PATH` with the install's `cuda/` folder in front of what the row's `env`
@@ -28,8 +28,8 @@
 //!   output"), which is what `launcher::fit::screen_reserve` holds for every Pack engine's launch.
 //!
 //! The row's typed knobs follow, then its arguments, the preset's and the request's, as `serve`
-//! spells them (`--kv int8`, `--parallel 4`, `--vision dynamic`, one word of the engine's own flags
-//! after another: "the server passes them on in order and asks the engine which it accepts").
+//! spells them (`--kv int8`, `--max-running 4`, `--vision dynamic`). The slot-count flag is
+//! translated for the installed release.
 //!
 //! A row reads images when its arguments state `--vision` with a word that is not `off`
 //! (`backend_kind::vision::VisionSwitch::FlagWithValue`, written by `product::vision::edit_row`);
@@ -88,8 +88,7 @@ const RESERVED_OPTIONS: [&str; 7] = [
 ];
 /// llama.cpp's spellings of what this command line states otherwise, refused so that a row written
 /// for llama.cpp fails here instead of reaching `serve`, which would refuse it with less to say.
-/// `--parallel` is not one of them: `serve` takes the very same word for its slots
-/// (`docs/configuration/index.md`: "`parallel` … `--parallel`").
+/// `--parallel` is also a legacy Basalt spelling, translated to `--max-running` for current builds.
 const LLAMA_ONLY_OPTIONS: [&str; 9] = [
     "-m",
     "-c",
@@ -320,10 +319,11 @@ fn build_command(
     let pack = config.settings.model_dir.join(&model.file);
 
     let sources = [&model.args[..], preset_args, &request.extra_args[..]];
-    let current = slots::per_request(&config.backend_program(model)?);
-    let mut engine_args = engine_options(model, typed, sources, current);
+    let cli = slots::installed_cli(&config.backend_program(model)?);
+    let mut engine_args = engine_options(model, typed, sources, cli.per_request);
+    slots::adapt_count(&mut engine_args, &cli);
     let context = match &model.profile {
-        _ if current => slots::adapt(&mut engine_args, model)?,
+        _ if cli.per_request => slots::adapt(&mut engine_args, model)?,
         Some(profile) if profile.context_per_slot.is_some() => profile
             .v1_context(BackendKind::Basalt, &engine_args)
             .ok_or_else(|| crate::config::ConfigError::ProfileContextOverflow {

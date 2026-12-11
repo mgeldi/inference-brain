@@ -58,7 +58,9 @@ pub(super) fn adapt(
             .map_or((arg.as_str(), None), |(f, v)| (f, Some(v)));
         match flag {
             "--kv-capacity" => {
-                source.next();
+                if inline.is_none() {
+                    source.next();
+                }
                 if !native_pool {
                     converted.extend(["--context-capacity".to_owned(), "auto".to_owned()]);
                 }

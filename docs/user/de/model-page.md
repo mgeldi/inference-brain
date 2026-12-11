@@ -328,3 +328,9 @@ llama.cpp nicht mehr hat (etwa `--no-mmap`), wird mit der Option abgelehnt, die 
 nicht hat (etwa `mistral`, das `[TOOL_CALLS]` braucht), unter Angabe des fehlenden Tokens abgelehnt.
 Der Llama-JSON-Parser von vLLM 0.34 erkennt auch reines JSON und funktioniert damit auch bei
 Tokenizern ohne `<|python_tag|>`.
+
+Unter **Slots** stellst du ein, wie viele Anfragen gleichzeitig laufen können. Wenn die
+Engine die Anzahl selbst wählt, kannst du sie mit **Slot-Anzahl festlegen** vorgeben.
+Beim Übernehmen der neuen Anzahl wird das vorhandene Rohargument für die Slot-Anzahl
+ersetzt. Der angezeigte Kontext ist die Obergrenze pro Anfrage. Bei einem gemeinsamen
+Cache nutzen parallele Anfragen den Pool nach Bedarf.

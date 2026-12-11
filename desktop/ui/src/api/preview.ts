@@ -219,6 +219,8 @@ export const ProfilePreviewSchema = z.object({
     total_mib: null,
   }),
   max_context: maybe(MaxContextSchema),
+  /** The launch's declared slot limit, when known. */
+  max_slots: z.number().int().positive().optional(),
   /**
    * How far the model's memory is known to reach, and the extension the slider may write past the
    * length the file states (`pairs/context.toml`). Absent from an older core's answer and for a file

@@ -572,6 +572,9 @@ pub struct ProfilePreview {
     /// The most context the row's model can serve, from its own file: where a window's ladder of
     /// context sizes stops. `None` when the file states no length, which is an unknown.
     pub max_context: Option<MaxContext>,
+    /// The launch's declared slot limit, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_slots: Option<u32>,
     /// How far the row's memory may reach, by the evidence of `pairs/context.toml`: the length the
     /// file states, how the launch's own rope words stand to the product, the matched family and
     /// the stops past the trained length where the table has a record for this model and engine.
@@ -1110,6 +1113,7 @@ fn assemble(parts: &Built<'_>) -> ProfilePreview {
         max_context: file
             .and_then(|facts| max_context::of_plan(&parts.plan, facts))
             .map(MaxContext::from),
+        max_slots: parts.plan.admission().hard_limit,
         context_reach: reach_of(parts.row, &parts.plan, file, &knobs),
         gpu: machine.gpu_facts(),
         ram: machine.ram_facts(),

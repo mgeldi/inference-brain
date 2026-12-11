@@ -168,7 +168,7 @@ const BASELINE_PROFILE: EngineProfile = EngineProfile {
 /// arrives during a load waiting and answers it 503 only when the load fails. No slot is addressed
 /// from a request, and no documented engine behaviour turns off with a second slot.
 const BASALT_SLOTS: ParallelSlotsCapability = ParallelSlotsCapability {
-    flags: &["--parallel"],
+    flags: SLOT_COUNT_FLAGS,
     single_slot_value: 1,
     // The same 1..64 as `MAX_SLOTS` above, in the type the slots table keeps its count in.
     max_slots: Some(64),
@@ -180,6 +180,10 @@ const BASALT_SLOTS: ParallelSlotsCapability = ParallelSlotsCapability {
     overload: Overload::Queue,
     disables: &[],
 };
+
+pub(crate) const LEGACY_SLOT_COUNT: &str = "--parallel";
+pub(crate) const SLOT_COUNT: &str = "--max-running";
+pub(crate) const SLOT_COUNT_FLAGS: &[&str] = &[LEGACY_SLOT_COUNT, SLOT_COUNT];
 
 /// With this server option each slot holds a full independent copy of the context.
 pub(crate) const FULL_CONTEXT: &str = "--slot-full-context";
@@ -205,7 +209,7 @@ const BASALT_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     parallel_slots: Some(BASALT_SLOTS),
     // Basalt serve 0.4.1, serve/config.py::parse_settings and slot_share.
     slot_context: SlotContext::SplitOrReplicated {
-        count_flag: "--parallel",
+        count_flags: SLOT_COUNT_FLAGS,
         full_context_flag: FULL_CONTEXT,
         min_per_slot: 256,
     },
@@ -272,7 +276,7 @@ const BASALT_KNOBS: &[KnobDecl] = &[
     KnobDecl::new(
         Knob::Slots,
         "count",
-        &["--parallel"],
+        SLOT_COUNT_FLAGS,
         ValueRule::UInt {
             min: 1,
             max: Some(MAX_SLOTS),
@@ -549,7 +553,7 @@ mod tests {
     #[test]
     fn the_server_accepts_up_to_64_slots_and_the_model_sets_its_own_limit() {
         let slots = BASALT_SLOTS;
-        assert_eq!(slots.flags, &["--parallel"]);
+        assert_eq!(slots.flags, &["--parallel", "--max-running"]);
         assert_eq!(slots.single_slot_value, 1);
         assert_eq!(slots.max_slots, Some(64));
         assert_eq!(slots.default_when_absent.map(|d| d.count), Some(1));

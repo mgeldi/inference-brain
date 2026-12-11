@@ -410,7 +410,11 @@ impl LaunchPlan {
             overload: parallel.map(|capability| capability.overload),
             pin: parallel.is_some_and(|capability| capability.pin),
             disables: self.facts.disabled(self.spec),
-            hard_limit: if self.facts.native_qwen4(self.spec) {
+            // Both Strata Qwen4 formats use the trunk server and allow a single request.
+            hard_limit: if self.facts.native_qwen4(self.spec)
+                || (self.spec.kind == crate::backend_kind::BackendKind::Strata
+                    && self.has_option("--qwen4-trunk"))
+            {
                 Some(1)
             } else {
                 parallel.and_then(|capability| capability.max_slots)

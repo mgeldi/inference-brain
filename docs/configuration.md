@@ -750,12 +750,15 @@ grows as the prompt fills. The configured window and the prompt that fits on a p
 are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/inkling2.md#memory)
 and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
 
-Basalt 0.6 uses `--max-context` as the per-request limit, including with several slots.
-Its default `--kv-pool` uses shared KV memory for a model that supports it (Inkling 2 Mini).
-`--no-kv-pool` allocates a full context for each slot. An explicit split or replicated typed
-profile on the new server preserves the per-request budget with fixed per-slot memory.
-The adapter recognizes the server's installed option parser and translates a legacy
-`--slot-full-context` to `--no-kv-pool`. Older servers keep the former split-context behavior. An older multi-GPU row that states `--gpu auto` needs an explicit device or a card list and the model’s supported `--gpu-mode`. The adapter reports the ambiguous setting before launch.
+Basalt 0.6 and later use `--max-context` as the per-request limit, including with several
+slots. The default `--kv-pool` shares KV memory on supported models, including Qwen4 35B
+A3B on 0.7.3. A lone request can reach the limit when the load fits in memory. Running
+requests draw from the same pool as they grow. `--no-kv-pool` allocates a full context for
+each slot and requires at least two slots. The adapter translates `--slot-full-context` to
+that fixed allocation on a pooled release and uses `--kv-pool` when the count is explicitly
+set to one. Older servers keep their split-context behavior. An older multi-GPU row that
+states `--gpu auto` needs an explicit device or a card list and the model’s supported
+`--gpu-mode`. The adapter reports the ambiguous setting before launch.
 
 The adapter writes, in this order: `serve`, the pack file as the argument after it, `--alias` with
 the row's served id, `--host 127.0.0.1`, `--port` with the port the launcher assigned, and
@@ -786,8 +789,9 @@ adapter owns `--model`, `--host`, `--port`, `--alias` and `--max-context`. It al
 `--api-key` and `--api-key-file` because the local backend client sends no authentication
 key. All three sources reject those options and the llama.cpp spellings (`-m`, `-c`,
 `--ctx-size`, `-ngl`, `--n-gpu-layers`, `-np`, `--slot-save-path`, `--mmproj`,
-`--no-context-shift`), which `serve` would refuse with less to say. `--parallel` is not refused:
-`serve` takes that very word for its slots.
+`--no-context-shift`), which `serve` would refuse with less to say. The adapter recognizes both
+Basalt slot count spellings and writes the one supported by the installed parser: `--parallel`
+on older releases and `--max-running` on 0.7.3.
 
 The name the row serves matters: the server answers a request that names any other model with a 404
 whose `code` is `model_not_found`, so the launch always carries `--alias` and a row never serves
@@ -798,7 +802,7 @@ can:
 
 - the memory (`--max-context`, the row's `context`);
 
-- the requests at once (`--parallel`, up to the model’s own limit, at most 64);
+- the requests at once (`--max-running` on current releases, up to the model’s own limit, at most 64);
 
 - the precision of the cache (`--kv`: `fp16`, `int8`, `q4_0`, `k8v4` or `fp8`);
 

@@ -1375,7 +1375,7 @@ leaves each worker far less than the total.
 | --- | --- |
 | `parallel_slots` | Requests the server runs at once, as the launch arguments state them. `null` when the launch states no positive count; the server then picks its own default. |
 | `slot_context` | Tokens one slot can count on. `null` when it cannot be derived. |
-| `effective_slots` | Requests the server will run at once: the count the launch states (`parallel_slots`), else the engine's own default for a launch that states none (llama.cpp: 4, NInfer: 1, FreeToken: 4). `null` when the engine has no default to name (vLLM's depends on the host; Strata and PolyStrata state none). FreeToken's count is its `--max-running-requests`, which is read here and is not a `parallel_slots`. The field is new; a client reads a daemon without it as `null`. |
+| `effective_slots` | Requests the server will run at once: the explicit count, else the engine's own default when declared (llama.cpp: 4, NInfer: 1, FreeToken: 4). vLLM's `--max-num-seqs` and FreeToken's `--max-running-requests` are read here. Both engines have `parallel_slots: null`. vLLM, Strata and PolyStrata publish `effective_slots: null` when no count is stated. A client reads a daemon without this field as `null`. |
 | `slot_policy` | How the context is shared between those slots: `split_evenly`, `shared_pool` or `replicated`, else `null` for an engine that does not divide its context. Detail below |
 
 Detail of the `slot_policy` cell:
@@ -1415,12 +1415,14 @@ How each backend states and divides them:
   row's `context` for any stated count and `slot_policy` is `replicated`; the memory grows with the
   count. `effective_slots` is the stated count. A launch that states no count publishes `null` for
   all four: the engine's own default is not declared.
-- **Basalt**: `--parallel` defaults to one. In 0.6, `--max-context` is the ceiling of one
-  request, including with several simultaneous requests. With `--no-kv-pool`, slots are
+- **Basalt**: `--max-running` (current) or `--parallel` (older releases) sets the slot count,
+  which defaults to one. From 0.6 onward, `--max-context` is the ceiling of one request,
+  including with several simultaneous requests. With `--no-kv-pool`, slots are
   `replicated`. With `--kv-pool` the pack decides whether the KV pool is shared, so the
   plan leaves the policy and the guaranteed share of multiple slots unknown. On an older
   server, two slots divide the aggregate evenly unless `--slot-full-context` is set.
-- **vLLM, FreeToken**: no slot option is read, so both fields are always `null`.
+- **vLLM, FreeToken**: the count is published as `effective_slots`. `parallel_slots` and
+  `slot_context` are `null`.
 
 `slot_context` is `null` whenever `parallel_slots` is. `effective_slots` and `slot_policy` do not
 follow it: a llama.cpp launch without `-np` has `parallel_slots` `null` and `effective_slots` 4.

@@ -139,7 +139,7 @@ export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
 interface StepperProps {
   readonly value: number;
   readonly min: number;
-  readonly max: number;
+  readonly max?: number;
   readonly onValueChange: (value: number) => void;
   /** Names of the two buttons and of the value ("Fewer", "More", "Parallel slots"). */
   readonly labels: { readonly decrease: string; readonly increase: string; readonly value: string };
@@ -151,12 +151,12 @@ const STEP_BUTTON =
 
 /** `28 | 40 | 28`, 30 px high; a spin button with arrow-key stepping. The end button disables at the limit. */
 export function Stepper({ value, min, max, onValueChange, labels, disabled = false }: StepperProps) {
-  const clamp = (next: number) => Math.min(max, Math.max(min, next));
+  const clamp = (next: number) => Math.max(min, max === undefined ? next : Math.min(max, next));
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowUp') onValueChange(clamp(value + 1));
     else if (event.key === 'ArrowDown') onValueChange(clamp(value - 1));
     else if (event.key === 'Home') onValueChange(min);
-    else if (event.key === 'End') onValueChange(max);
+    else if (event.key === 'End' && max !== undefined) onValueChange(max);
     else return;
     event.preventDefault();
   };
@@ -189,7 +189,7 @@ export function Stepper({ value, min, max, onValueChange, labels, disabled = fal
       <button
         type="button"
         aria-label={labels.increase}
-        disabled={disabled || value >= max}
+        disabled={disabled || (max !== undefined && value >= max)}
         onClick={() => {
           onValueChange(clamp(value + 1));
         }}

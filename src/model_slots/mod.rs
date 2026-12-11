@@ -11,6 +11,7 @@
 //! `BackendKind::capabilities()`; nothing here names a backend. The `ModelSlots` value itself is
 //! declared in `launch::slots`, below the launch plan that carries it, and re-exported here.
 
+use crate::args::last_stated_value_of as last_value;
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::capabilities::{ParallelSlotsCapability, SlotContext};
 use crate::backend_kind::engine::EngineSpec;
@@ -85,9 +86,8 @@ pub(crate) fn derive(kind: BackendKind, context: u32, args: &[String]) -> ModelS
 ///
 /// The count is the stated one, else the default the backend declares for a launch that states
 /// none (`ParallelSlotsCapability::default_when_absent`). A backend without a slots capability
-/// whose `count` knob row names a default (FreeToken's four requests) has the stated or default
-/// reading of that row; one that names none has no count to publish. The policy is the backend's
-/// `SlotContext`. A context split evenly is pooled when the engine forces a unified cache for a
+/// with a `count` knob has the stated count or the knob's default, if it names one. The policy is
+/// the backend's `SlotContext`. A context split evenly is pooled when the engine forces a unified cache for a
 /// launch that states no count (`DefaultSlots::forces_unified_kv`: llama.cpp's auto mode sets it
 /// after the arguments are read, so a switch that separates it is overridden), else when the last
 /// unified-KV switch says so.
@@ -212,21 +212,19 @@ fn shared_pool_window(
     }
 }
 
-/// The count of the engine's `count` knob row among `knobs`, stated or the row's default, for an
-/// engine whose row names a default; `None` for any other.
+/// The count of the engine's `count` knob row among `knobs`, stated or the row's default.
 fn knob_count(spec: &EngineSpec, knobs: &[KnobValue]) -> Option<u32> {
     let row = spec
         .knobs
         .iter()
         .find(|decl| (decl.knob, decl.field) == (Knob::Slots, "count"))?;
-    let default = row.default?;
     let stated = knobs
         .iter()
         .find(|value| (value.knob, value.field) == (Knob::Slots, "count"));
     let count = |text: &str| text.parse::<u32>().ok().filter(|count| *count >= 1);
     stated
         .and_then(|value| count(&value.value))
-        .or_else(|| count(default))
+        .or_else(|| row.default.and_then(count))
 }
 
 /// [`shape`] of `model` as its default-preset launch would be, for a row whose plan does not
@@ -259,30 +257,6 @@ fn explicit_slots(args: &[String], capability: ParallelSlotsCapability) -> Optio
         return Some(1);
     }
     u32::try_from(value).ok().filter(|slots| *slots >= 1)
-}
-
-/// The value of the last `flag value` / `flag=value` in `args` for any of `flags`.
-///
-/// A flag without a value reads as an empty one, so the caller sees "stated, but unusable"
-/// rather than "absent".
-fn last_value<'a>(args: &'a [String], flags: &[&str]) -> Option<&'a str> {
-    let mut stated = None;
-    let mut index = 0;
-    while index < args.len() {
-        let arg = args[index].as_str();
-        if flags.contains(&arg) {
-            stated = Some(args.get(index + 1).map_or("", String::as_str));
-            index += 2;
-            continue;
-        }
-        if let Some((flag, value)) = arg.split_once('=')
-            && flags.contains(&flag)
-        {
-            stated = Some(value);
-        }
-        index += 1;
-    }
-    stated
 }
 
 /// What one of `slots` slots can count on from a shared KV pool: the pool divided by the slots,
