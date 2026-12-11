@@ -4,6 +4,22 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.6.0 (2026-12-11)
+
+- **Unload** frees the GPU and parks the model for a cold start on the next inference request.
+  The new **Pause model loading** tray item blocks starts, wakes and switches while allowing a
+  loaded model to keep serving. The control socket exposes the pause at `POST /model-loading`,
+  and requests that need a load receive `503 model_loading_paused` while it is active.
+  Ownership-checked `POST /unload-if-current` still holds the model stopped.
+- **Roles** uses the running gateway's routing policy and loading state to show what a request
+  will do.
+- The model editor shows the slot controls each engine supports. Applying a slot count replaces
+  the corresponding raw argument. The public model list also reports an explicit vLLM request cap.
+- Managed engine pins now include Basalt 0.7.3 and PolyStrata 0.2.20-poly.13. The Basalt catalog
+  includes STQ variants, and the Strata 0.2.29 download metadata matches the engine recipes.
+
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.5.0 (2026-12-09)
 
 Verified on Windows x86-64: the steps of `scripts/check.sh` that run on this platform were run

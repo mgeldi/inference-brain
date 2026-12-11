@@ -2133,7 +2133,7 @@ dependencies = [
 
 [[package]]
 name = "inference-brain"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "crossterm",
  "dunce",
@@ -2166,7 +2166,7 @@ dependencies = [
 
 [[package]]
 name = "inference-brain-desktop"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "inference-brain",
  "serde",
