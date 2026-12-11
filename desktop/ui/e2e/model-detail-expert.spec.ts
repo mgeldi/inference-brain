@@ -342,17 +342,23 @@ test.describe('the raw arguments', () => {
     await expect(raw(page)).toHaveValue(RAW);
   });
 
-  test('a typed setting that the raw arguments also state locks its row, names the argument and keeps the way out', async ({ page }) => {
+  test('applying a slot count replaces its raw argument and keeps the other arguments', async ({ page }) => {
     await open(page, `scenario=resident&lang=en&${FULL}`);
-    await typeRaw(page, '--parallel 3');
+    await record(page);
+    await typeRaw(page, '--parallel 3 --jinja');
     const slots = row(page, 'slots');
-    await expect(slots).toContainText('Set by raw argument');
-    await expect(slots).toContainText('--parallel');
-    await expect(slots.getByRole('button', { name: 'More slots' })).toBeDisabled();
-    await expect(slots.getByRole('button', { name: 'Edit the raw arguments' })).toBeVisible();
-    await typeRaw(page, '--jinja');
-    await expect(slots).not.toContainText('Set by raw argument');
-    await expect(bar(page)).toContainText('Running with these settings');
+    await expect(slots).toContainText('Applying a new slot count replaces the raw argument --parallel.');
+    await expect(slots.getByRole('spinbutton', { name: 'Parallel slots' })).toHaveAttribute('aria-valuenow', '3');
+    await slots.getByRole('button', { name: 'More slots' }).click();
+    await rested(page);
+    await applyButton(page).click();
+
+    const dialog = page.getByRole('dialog', { name: 'The arguments of this model change once' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Apply and restart' }).click();
+    await expect.poll(() => sentActions(page, 'edit_model')).toHaveLength(1);
+    const [edit] = await sentActions(page, 'edit_model');
+    expect(edit).toMatchObject({ key: MODEL, fields: { args: ['--jinja'], profile: { slots: 4 } } });
   });
 
   test('conflicts and command_preview_strikes_overridden_flags: the replaced flag is struck, the raw ones are marked', async ({ page }) => {
