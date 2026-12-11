@@ -6,7 +6,7 @@
 //! The states are the front end's scenarios (`desktop/ui/src/api/scenarios`), whose shapes the Rust
 //! contract tests pin against the daemon's types: the shell renders what a real poll answers with.
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::path::Path;
 
 use inference_brain::desktop::DashboardView;
@@ -65,6 +65,7 @@ fn the_tray_entries_carry_the_actions_of_the_plan() {
         },
         TrayAction::OpenLogs,
         TrayAction::ToggleAutostart,
+        TrayAction::SetModelLoadingPaused(true),
         TrayAction::Quit,
     ] {
         assert!(
@@ -100,6 +101,25 @@ fn the_tray_entries_carry_the_actions_of_the_plan() {
     assert!(
         !status.enabled && status.text.contains("ready"),
         "an information line answers no click: {status:?}"
+    );
+}
+
+#[test]
+fn the_model_loading_check_and_action_follow_the_daemon() {
+    let view = DashboardView::from_json(&json!({"status":{"model_loading_paused": true}})).unwrap();
+    let state = tray_state(&view, false);
+    let id = "tray:pause-model-loading";
+    let entry = entries(&state, Lang::De)
+        .into_iter()
+        .find(|entry| entry.id == id)
+        .unwrap();
+
+    assert_eq!(entry.text, "Modellladen pausieren");
+    assert_eq!(entry.kind, Kind::Check);
+    assert!(entry.checked && entry.enabled);
+    assert_eq!(
+        action_of(&state, id),
+        Some(TrayAction::SetModelLoadingPaused(false))
     );
 }
 

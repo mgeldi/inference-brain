@@ -123,12 +123,33 @@ test.describe('what a request to a role costs', () => {
 
   test('follows the daemon: a model that is asleep, stopped or loading says so', async ({ page }) => {
     await open(page, 'scenario=sleeping&lang=en');
-    await expect(row(page, 'orchestrator')).toContainText('Wakes the model first');
+    await expect(row(page, 'orchestrator')).toContainText('Starts the model');
     await expect(row(page, 'swarm')).toContainText('Switch to this model');
     await open(page, 'scenario=stopped-by-user&lang=en');
-    await expect(row(page, 'orchestrator')).toContainText('Starts the model');
+    await expect(row(page, 'orchestrator')).toContainText('Start a model in Inference Brain first');
     await open(page, 'scenario=loading&lang=en');
     await expect(row(page, 'orchestrator')).toContainText('Answers once the model is ready');
+  });
+
+  test('uses the active routing mode and reflects a loading pause', async ({ page }) => {
+    await open(page, 'scenario=sleeping&lang=de');
+    const role = row(page, 'swarm');
+    await expect(role).toContainText('Wechsel zu diesem Modell');
+    const publishStatus = (routing: string, paused: boolean): Promise<void> =>
+      page.evaluate(async ({ routing, paused }) => {
+        const api = Reflect.get(window, 'ibFixture') as Probe & { push(event: unknown): void };
+        const dashboard = await api.dashboard();
+        const status = Reflect.get(dashboard, 'status') as object;
+        api.push({ kind: 'dashboard', dashboard: { ...dashboard, status: { ...status, gateway_routing: routing, model_loading_paused: paused } } });
+      }, { routing, paused });
+
+    await publishStatus('loaded', false);
+    await expect(role).toContainText('Weckt Aster');
+    await expect(role).toContainText('nicht geladen');
+    await publishStatus('loaded', true);
+    await expect(role).toContainText('Modellladen pausiert');
+    await publishStatus('fixed', false);
+    await expect(role).toContainText('Die API hat ein festes Modell');
   });
 
   test('moves when the running mode does: the other role is the one that restarts', async ({ page }) => {
@@ -149,7 +170,7 @@ test.describe('the editor', () => {
     await mockupState(page, 'en', 'dark');
     const note = editor(page).locator('[data-conflict]');
     await expect(note).toContainText('Shares Swift 1.5 IQ3_S with “orchestrator”, but not the mode');
-    await expect(note).toContainText('restarts every time');
+    await expect(note).toContainText('With automatic switching');
     await editor(page).getByRole('button', { name: 'Use the same mode as orchestrator' }).click();
     await expect(editor(page).getByText('Changed, not saved')).toBeVisible();
     await expect(note).toHaveCount(0);

@@ -28,7 +28,7 @@ pub(super) const HELP_TEXT: &str = "Usage:
   ib mode <fast|coding|thinking|deep|instruct> [--preserve-thinking true|false]
   ib mode manual [--temp N] [--top-p N] [--reasoning on|off] [--reasoning-effort low|medium|xhigh] [--preserve-thinking true|false]
   ib stop       # stops current model and boots fallback
-  ib unload     # stops the model, boots nothing
+  ib unload     # frees the GPU and allows the next inference request to load a model
   ib start      # loads the last (or default) model
   ib fallback   # switches to configured fallback model
   ib restart

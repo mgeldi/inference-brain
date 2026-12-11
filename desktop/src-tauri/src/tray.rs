@@ -97,6 +97,7 @@ pub(crate) fn action_id(action: &TrayAction) -> String {
         TrayAction::Start { model } => entry_id(TrayLabel::StartModel, Some(model)),
         TrayAction::Stop => entry_id(TrayLabel::StopModel, None),
         TrayAction::Restart => entry_id(TrayLabel::RestartModel, None),
+        TrayAction::SetModelLoadingPaused(_) => entry_id(TrayLabel::PauseModelLoading, None),
         TrayAction::RevokeLease => entry_id(TrayLabel::TakeBackGpu, None),
         TrayAction::OpenLogs => entry_id(TrayLabel::OpenLogs, None),
         TrayAction::ToggleAutostart => entry_id(TrayLabel::StartAtLogin, None),

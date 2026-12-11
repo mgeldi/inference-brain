@@ -512,7 +512,7 @@ fn a_context_nothing_was_prepared_for_is_empty() {
 #[test]
 fn a_failed_wake_is_unavailable() {
     let temp = TempDir::new("supervisor-gateway");
-    let (owner, _admission) = configured_supervisor(&temp);
+    let (owner, admission) = configured_supervisor(&temp);
     owner.lock_recover().request_shutdown();
     let target = RememberedTarget {
         command: LaunchCommand {
@@ -530,7 +530,9 @@ fn a_failed_wake_is_unavailable() {
         restore_mode: crate::hibernation::RestoreMode::ColdReload,
     };
 
-    let error = owner.wake_hibernated(target).unwrap_err();
+    let error = owner
+        .wake_hibernated(target, admission.epoch())
+        .unwrap_err();
 
     assert!(matches!(error, GatewayError::Unavailable(_)), "{error:?}");
     assert_eq!(error.to_string(), "daemon is shutting down");
@@ -1484,6 +1486,43 @@ fn launches(log: &Path) -> usize {
         .count()
 }
 
+#[test]
+fn an_unloaded_model_waits_for_a_fresh_inference_request() {
+    let temp = TempDir::new("supervisor-gateway-unload");
+    let log = temp.join("fake.log");
+    let (owner, public, admission, running, _) = live_host(&temp, &log);
+    let outcome = owner.lock_recover().unload_outcome().unwrap();
+
+    assert_eq!(outcome.unloaded_model, Some(running.clone()));
+    assert_eq!(admission.phase(), Phase::Sleeping);
+    assert_eq!(launches(&log), 1);
+
+    let stale = admission.admit(public).unwrap();
+    let stale_target = stale.claim_wake().unwrap().unwrap();
+    owner.lock_recover().unload_outcome().unwrap();
+    assert!(matches!(
+        owner.wake_hibernated(stale_target, stale.epoch()),
+        Err(GatewayError::Admission(
+            crate::hibernation::AdmissionError::AuthorityChangedWhileWaiting
+        ))
+    ));
+    assert_eq!(admission.phase(), Phase::Sleeping);
+    assert_eq!(launches(&log), 1);
+    drop(stale);
+
+    let request = admission.admit(public).unwrap();
+    let target = request.claim_wake().unwrap().unwrap();
+    assert_eq!(target.command.model_key, running);
+    assert_eq!(
+        target.restore_mode,
+        crate::hibernation::RestoreMode::ColdReload
+    );
+    owner.wake_hibernated(target, request.epoch()).unwrap();
+    wait_until("the fresh request's launch", PATIENCE, || {
+        launches(&log) == 2
+    });
+}
+
 /// The gate's fence for one routed switch, taken as the flow takes it and kept alive by the
 /// caller: while this stands the endpoint admits nothing new.
 fn take_fence(admission: &Hibernation, public: Port, model: &str) -> Box<SwitchReservation> {
@@ -2355,7 +2394,7 @@ fn the_mode_of_a_role_switch_is_the_mode_the_launch_wakes_in() {
     let target = admission
         .target()
         .expect("the sleeping launch is remembered");
-    let woken = owner.wake_hibernated(target);
+    let woken = owner.wake_hibernated(target, admission.epoch());
 
     assert!(woken.is_ok(), "the wake of the pair: {woken:?}");
     admission.mark_ready();

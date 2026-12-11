@@ -31,6 +31,7 @@ pub(crate) enum AppAction {
     OpenDashboard,
     OpenLogs,
     ToggleAutostart,
+    SetModelLoadingPaused(bool),
     SetHibernation(HibernationSetting),
     OpenHibernationSettings,
     StartInferenceBrain,
@@ -164,7 +165,7 @@ fn model_controls(model: &TrayModel, lang: Lang) -> Vec<MenuSpec> {
         Label::RestartModel,
         lang,
         AppAction::Restart,
-        model.daemon_up && model.can_stop && !model.reload_pending && !model.sleeping,
+        model.can_switch && model.can_stop && !model.reload_pending && !model.sleeping,
     ));
     items
 }
@@ -189,6 +190,12 @@ pub(crate) fn menu_items(
         MenuSpec::Separator,
     ];
     items.extend(model_controls(model, lang));
+    items.push(MenuSpec::Check {
+        label: words::label(Label::PauseModelLoading, lang).to_owned(),
+        checked: model.model_loading_paused,
+        action: AppAction::SetModelLoadingPaused(!model.model_loading_paused),
+        enabled: model.daemon_up,
+    });
     if let Some(lease) = &model.lease {
         items.push(MenuSpec::Separator);
         items.push(MenuSpec::Label(words::lease_text(lease, lang)));
@@ -450,6 +457,7 @@ mod tests {
                 "Stop model".into(),
                 "Model".into(),
                 "Restart model".into(),
+                "Pause model loading".into(),
                 "Open logs folder".into(),
                 "Start at login".into(),
                 "Quit".into(),
@@ -467,6 +475,28 @@ mod tests {
                 .iter()
                 .any(|item| matches!(item, MenuSpec::Check { checked: true, .. }))
         );
+    }
+
+    #[test]
+    fn a_paused_daemon_offers_resume_and_keeps_stop_available() {
+        let status = json!({"state":"running","model":"qwen","startup":{"state":"ready"},
+            "model_loading_paused":true});
+        let models = json!({"models":[{"key":"qwen","available":true}]});
+        let model = from_documents(Some(&status), None, Some(&models));
+        let items = menu_items(&model, false, WindowEntry::Installed, Lang::En);
+        assert!(items.iter().any(|item| matches!(
+            item,
+            MenuSpec::Check {
+                checked: true,
+                action: AppAction::SetModelLoadingPaused(false),
+                enabled: true,
+                ..
+            }
+        )));
+        let shown = labels(&items);
+        assert!(shown.contains(&("Stop model".to_owned(), true)));
+        assert!(shown.contains(&("Model".to_owned(), false)));
+        assert!(shown.contains(&("Restart model".to_owned(), false)));
     }
 
     #[test]

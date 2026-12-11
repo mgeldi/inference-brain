@@ -43,11 +43,16 @@ pub(super) fn resumes(
 pub(super) struct Resume {
     request: LaunchRequest,
     event: EventKind,
+    epoch: u64,
 }
 
 impl Resume {
-    pub(super) fn new(request: LaunchRequest, event: EventKind) -> Self {
-        Self { request, event }
+    pub(super) fn new(request: LaunchRequest, event: EventKind, epoch: u64) -> Self {
+        Self {
+            request,
+            event,
+            epoch,
+        }
     }
 }
 
@@ -60,12 +65,22 @@ pub(super) fn spawn(resume: Resume, context: &Arc<ConnectionContext>) -> Option<
     let job = thread::Builder::new()
         .name("ib-resume".to_owned())
         .spawn(move || {
-            load_initial(
-                &mut context.supervisor.lock_recover(),
-                resume.request,
-                resume.event,
-                context.terminal_output,
-            );
+            let mut supervisor = context.supervisor.lock_recover();
+            // An unload or another launch may have changed the gate while this job waited.
+            if !supervisor.sleep.admission().is_epoch(resume.epoch) {
+                return;
+            }
+            if supervisor.model_loading_paused() {
+                supervisor.park_idle_or_fallback(&resume.request);
+            } else {
+                load_initial(
+                    &mut supervisor,
+                    resume.request,
+                    resume.event,
+                    context.terminal_output,
+                );
+            }
+            drop(supervisor);
             context.control.publish(&context.supervisor);
         });
     match job {
@@ -133,7 +148,8 @@ mod tests {
         let resumed = |last: &Path| resumes(true, &config, EventKind::LastModelStarted, Some(last));
 
         assert!(resumed(&last), "a remembered model nobody unloaded");
-        crate::last_model::mark_unloaded(&last).expect("mark the unload");
+        crate::last_model::mark_unloaded(&last, crate::last_model::UnloadMark::Parked)
+            .expect("mark the unload");
         assert!(!resumed(&last));
         crate::last_model::clear_unloaded(&last).expect("a model was started");
         assert!(resumed(&last));

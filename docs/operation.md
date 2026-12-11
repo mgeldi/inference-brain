@@ -1138,9 +1138,9 @@ its place, as a start that failed does (see below). So a request that names no
 model loads a model that starts.
 
 This is what the app's start at login and a Quit
-followed by a relaunch leave: neither is a stop, so the port does not answer
-`stopped_by_user`. A model you unloaded is not parked: its port keeps
-answering `stopped_by_user` until a start. A model removed from the catalog is
+followed by a relaunch leave. An ordinary unload parks a cold load for the first request,
+including on an idle daemon restart. A conditional unload holds the model stopped until
+an explicit start. A model removed from the catalog is
 forgotten when the new catalog is installed: the last-model file that names it
 is removed and a port that sleeps on it stops, so neither a restart nor the
 window's Start offers it again.
@@ -1796,7 +1796,7 @@ directory.
 | `start` | Load the last/default model; leave a serving model alone |
 | `switch [--override] <key>` | Replace the current model with a catalog selection; `--override` starts a model the memory preflight refused (`409`), see [below](#memory-preflight-and-the-out-of-memory-killer) |
 | `restart` | Restart the current selection |
-| `unload` | Stop the model and approval sidecar; start nothing |
+| `unload` | Stop the model and approval sidecar and allow the next inference request to load a model |
 | `stop` / `fallback` | Switch to the configured fallback |
 | `shutdown` | Stop the daemon and its owned backends |
 
@@ -2467,7 +2467,7 @@ only where the table names them.
 | Logs (the daemon's, the desktop shell's `desktop.log` with its one older `desktop.log.1`, and `daemon-start.log` with its one older `daemon-start.log.1`: the standard error of the daemon an app started; and `daemon-last-words.txt`, why that daemon ended after it served; and, in the desktop app, `jobs/<job name>.log`, what the tools of an install job wrote: see [Pinned Python recipes](backend-installers.md#the-job-log-and-the-error-words)) | `$XDG_STATE_HOME/inference-brain/logs`, default `~/.local/state/inference-brain/logs`. Windows: `%LOCALAPPDATA%\InferenceBrain\logs` | `INFERENCE_BRAIN_LOG_DIR`; `INFERENCE_BRAIN_STATE_DIR` (launcher); `ib daemon --log-dir PATH`; `log_dir` in `app.toml` |
 | Energy history and electricity tariff | `telemetry/energy/` in the log directory: `<year>/<YYYY-MM-DD>.json` (one file per UTC day: minute rows for 35 days, then hour rows for ten years), `tariff.json` (the price timeline) and `energy.lock` (the writer lock); the quick-restart handling is below | `INFERENCE_BRAIN_LOG_DIR`; `INFERENCE_BRAIN_STATE_DIR` (launcher); `ib daemon --log-dir PATH`; `log_dir` in `app.toml` |
 | Last-model file | `$XDG_CACHE_HOME/inference-brain/last-model`, default `~/.cache/inference-brain/last-model`. Windows: `%LOCALAPPDATA%\InferenceBrain\last-model` | `INFERENCE_BRAIN_LAST_MODEL_FILE`; `INFERENCE_BRAIN_CACHE_DIR` (launcher); `ib daemon --last-model-file PATH`; `last_model_file` in `app.toml` |
-| Unload mark | `last-model.unloaded`, beside the last-model file. `POST /unload` writes it; the start of any model removes it. An idle daemon with `load_last_model` reads it, and `ib start` and a daemon without `--idle` do not | none |
+| Unload mark | `last-model.unloaded`, beside the last-model file. Ordinary unload suppresses eager load at idle startup. Conditional unload also prevents request-triggered loading. Starting a model removes the mark. | none |
 | Native prompt cache and its staging area | `/tmp/inference-brain-<uid>/slot-cache` and `/tmp/inference-brain-<uid>/cache-staging` (the runtime directory is too small for them). Windows: `%LOCALAPPDATA%\InferenceBrain\cache\slot-cache` and `...\cache\staging` | `prompt_cache_dir` and `prompt_cache_stage_dir` in the catalog or overlay; `INFERENCE_BRAIN_PROMPT_CACHE_DIR` and `INFERENCE_BRAIN_PROMPT_CACHE_STAGE_DIR` |
 | Backend runtimes and model files | Where the catalog and overlay point: `runtimes/` and `models/` beside the catalog in the starter catalog | the overlay; `INFERENCE_BRAIN_BACKEND_<ID>_PROGRAM`; `INFERENCE_BRAIN_MODEL_DIR` |
 

@@ -96,6 +96,8 @@ pub(crate) enum SwitchFence {
     Fenced(Box<SwitchReservation>),
     /// A lifecycle step is mid-flight (`Loading`/`Saving`/`Waking`): ask again inside the bound.
     Waiting,
+    /// The operator has paused model loading.
+    LoadingPaused,
     /// A state a switch never starts from (`Leased`, `Unavailable`, `Shutdown`, `Stopped`, and
     /// an endpoint this gate does not serve): answer with that state's own words.
     Blocked(Phase),
@@ -302,6 +304,9 @@ impl Hibernation {
         dwell: Duration,
     ) -> SwitchFence {
         let mut state = self.shared.lock_recover();
+        if state.model_loading_paused {
+            return SwitchFence::LoadingPaused;
+        }
         let serving_here = state
             .target
             .as_ref()

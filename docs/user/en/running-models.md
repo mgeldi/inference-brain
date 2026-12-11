@@ -9,9 +9,8 @@ what the memory figures mean.
 - **Start**: "Start model" in the head.
 - **A model's page**: "Start".
 - **The notification-area icon**: "Start model", or a model under "Model".
-- **An app**: while a model sleeps or another one runs, a request that names a model starts it, so
-  you do not have to start it by hand. After you stopped the model on purpose, requests are turned
-  away until a person starts a model again.
+- **An app**: the first request can start a sleeping or unloaded model. With routing set to
+  `route`, the request can also start a different model by naming it.
 
 Loading takes from a few seconds to a few minutes, depending on the model's size and where it sits.
 The state shows "Loading", then "Ready".
@@ -25,17 +24,21 @@ see [troubleshooting](troubleshooting.md#a-model-does-not-fit).
 - **A model's page**: "Unload".
 - **The icon's menu**: "Stop model".
 
-Stopping frees the graphics card. While no model runs, apps get an answer that the model was
-stopped; Inference Brain does not start it again by itself until a person starts a model. With a
-"Fallback model" set in Settings, "More actions" on Start also offers "Switch to the fallback
-model".
+Stopping frees the graphics card and prepares the model for a cold start on the next request.
+With a "Fallback model" set in Settings, "More actions" on Start also offers "Switch to the
+fallback model".
+
+To keep the graphics card free, turn on **"Pause model loading"** in the notification-area menu
+before you stop the model. The checked item blocks starts, wakes and switches while the background
+service runs. A model that is already loaded can keep serving. Uncheck the item to allow loading
+again.
 
 ## Switch to another model
 
 - **Models**: "Switch" on the model's card.
 - **Start**: "Switch model".
 - **A model's page**: "Switch to this model".
-- **An app**: a request that names another model switches.
+- **An app**: with routing set to `route`, a request that names another model switches.
 
 A switch lets the answers that are running finish, stops the old engine, starts the new one, and
 then answers the request. It takes tens of seconds, so avoid apps that name a different model in

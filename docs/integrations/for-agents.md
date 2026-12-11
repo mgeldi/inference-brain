@@ -200,7 +200,8 @@ The answers that matter:
 | 503 | `switch_backoff` | seconds left | A switch to that model failed in the last 30 s. Do not hammer it. |
 | 503 | `switch_rate_limited` | seconds left | More than 6 switches started this minute. Slow down. |
 | 503 | `gpu_lease_active` | 30 | Another program borrowed the card. Wait; the model comes back by itself. |
-| 503 | `stopped_by_user` | none | A person stopped the model. Do not loop; ask them to start one. |
+| 503 | `stopped_by_user` | none | An unload is in progress or the model is held stopped by a conditional unload. |
+| 503 | `model_loading_paused` | none | The operator paused loading. Report that this request needs a load and wait for them to resume loading. |
 | 503 | `model_unavailable`, `model_not_loaded`, `shutting_down` | usually none | The model failed to start or nothing runs. Report it; a bounded retry at most. |
 | 503 | `stale_authority` | none | The launch your request was queued for is gone. Resend it. |
 | 503 | `slots_full` | 1 | Every slot runs and 64 requests already wait. Back off briefly. |
@@ -269,7 +270,7 @@ The full list is `ib help`, described in [operation](../operation.md#commands) a
 
 ## Do not
 
-- Retry 503s that carry no `Retry-After` (`stopped_by_user`, a failed model, a missing key) in a
+- Retry 503s that carry no `Retry-After` (`stopped_by_user`, `model_loading_paused`, a failed model) in a
   loop.
 - Name a different model in every request.
 - Use a 10-second timeout: a cold model takes longer.

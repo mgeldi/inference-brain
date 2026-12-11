@@ -446,6 +446,7 @@ impl Shell {
             A::Start { model } => core.start_model(model)?,
             A::Stop => control(&core, ControlAction::Unload)?,
             A::Restart => control(&core, ControlAction::Restart)?,
+            A::SetModelLoadingPaused(paused) => core.set_model_loading_paused(*paused)?,
             A::RevokeLease => core.revoke_lease()?,
             A::OpenLogs => core.open_logs()?,
             A::ToggleAutostart => core.set_autostart(!core.autostart())?,

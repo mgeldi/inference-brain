@@ -443,6 +443,9 @@ impl Supervisor {
             EventSubject::none(),
         );
         self.lease.arm_resume_if_last(Instant::now());
+        if self.model_loading_paused() {
+            return Ok(());
+        }
         if let Some(unloaded) = self.lease.take_resume() {
             self.resume_after_lease(unloaded)?;
         }
@@ -492,7 +495,7 @@ impl Supervisor {
             );
             self.lease.arm_resume_if_last(now);
         }
-        if !self.lease.resume_pending() {
+        if self.model_loading_paused() || !self.lease.resume_pending() {
             return;
         }
         let Ok(free) = self.host.gpu.free_mib() else {
@@ -542,6 +545,7 @@ impl Supervisor {
     pub(crate) fn acquire_context_probe_lease(
         &mut self,
     ) -> Result<ContextProbeLease, SupervisorError> {
+        self.ensure_model_loading_allowed()?;
         self.ensure_primary_lifecycle_available()?;
         let generation = self.lease.reserve_lifecycle();
         Ok(ContextProbeLease {

@@ -90,6 +90,8 @@ pub enum TrayLabel {
     CancelReload,
     /// Stop and load the model again.
     RestartModel,
+    /// Pause model loading.
+    PauseModelLoading,
     /// The list of models on disk.
     Models,
     /// Take the GPU back from the holder that has the lease.
@@ -107,7 +109,7 @@ pub enum TrayLabel {
 impl TrayLabel {
     /// Every label the menu can carry: the shell's parity test walks this list, so a new entry has
     /// to be in it before it has words.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::OpenWindow,
         Self::OpenDashboard,
         Self::StartDaemon,
@@ -116,6 +118,7 @@ impl TrayLabel {
         Self::WakeModel,
         Self::CancelReload,
         Self::RestartModel,
+        Self::PauseModelLoading,
         Self::Models,
         Self::TakeBackGpu,
         Self::HibernationSettings,
@@ -143,6 +146,8 @@ pub enum TrayAction {
     Stop,
     /// Stop and load the model again.
     Restart,
+    /// Set whether the daemon may load a model.
+    SetModelLoadingPaused(bool),
     /// Take the GPU back from the holder of a lease.
     RevokeLease,
     /// The folder of the logs, in the file manager.
@@ -169,7 +174,7 @@ pub enum TrayItem {
         /// What the click asks for.
         action: TrayAction,
     },
-    /// A click that shows a state: "Start at login".
+    /// A click that shows a state, such as "Start at login".
     Checked {
         /// The key of the words.
         label: TrayLabel,
@@ -270,9 +275,15 @@ fn state_of(model: &TrayModel, autostart: bool) -> TrayState {
     });
     items.push(action(
         TrayLabel::RestartModel,
-        model.daemon_up && model.can_stop && !model.reload_pending && !model.sleeping,
+        model.can_switch && model.can_stop && !model.reload_pending && !model.sleeping,
         TrayAction::Restart,
     ));
+    items.push(TrayItem::Checked {
+        label: TrayLabel::PauseModelLoading,
+        checked: model.model_loading_paused,
+        enabled: model.daemon_up,
+        action: TrayAction::SetModelLoadingPaused(!model.model_loading_paused),
+    });
     items.extend(lease_actions(model));
     if model.hibernation_policy.is_some() {
         items.extend([

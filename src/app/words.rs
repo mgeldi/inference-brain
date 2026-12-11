@@ -40,6 +40,8 @@ pub(crate) enum Label {
     StartModel,
     /// Restart the model.
     RestartModel,
+    /// Pause model loading.
+    PauseModelLoading,
     /// The list of models to switch to.
     Model,
     /// Take the GPU back from a lease holder.
@@ -73,7 +75,7 @@ pub(crate) enum Label {
 impl Label {
     /// Every label, for the test that asks each for both languages.
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 23] = [
+    pub(crate) const ALL: [Self; 24] = [
         Self::OpenWindow,
         Self::OpenWindowMissing,
         Self::OpenDashboard,
@@ -83,6 +85,7 @@ impl Label {
         Self::CancelReload,
         Self::StartModel,
         Self::RestartModel,
+        Self::PauseModelLoading,
         Self::Model,
         Self::TakeBackGpu,
         Self::OpenLogs,
@@ -121,6 +124,8 @@ pub(crate) fn label(label: Label, lang: Lang) -> &'static str {
         (Label::StartModel, Lang::De) => "Modell starten",
         (Label::RestartModel, Lang::En) => "Restart model",
         (Label::RestartModel, Lang::De) => "Modell neu starten",
+        (Label::PauseModelLoading, Lang::En) => "Pause model loading",
+        (Label::PauseModelLoading, Lang::De) => "Modellladen pausieren",
         (Label::Model, Lang::En) => "Model",
         (Label::Model, Lang::De) => "Modell",
         (Label::TakeBackGpu, Lang::En) => "Take back GPU now",
@@ -314,6 +319,8 @@ pub(crate) enum Failed {
     RestartModel,
     /// Switch to another model.
     SwitchModel,
+    /// Change whether models can load.
+    ModelLoading,
     /// Take the GPU back from a lease holder.
     TakeBackGpu,
     /// Change a hibernation limit.
@@ -331,6 +338,8 @@ pub(crate) fn failed_title(what: Failed, lang: Lang) -> String {
         (Failed::RestartModel, Lang::De) => "Modell neu starten",
         (Failed::SwitchModel, Lang::En) => "Switch model",
         (Failed::SwitchModel, Lang::De) => "Modell wechseln",
+        (Failed::ModelLoading, Lang::En) => "Change model loading pause",
+        (Failed::ModelLoading, Lang::De) => "Pause fürs Modellladen ändern",
         (Failed::TakeBackGpu, Lang::En) => "Take back GPU",
         (Failed::TakeBackGpu, Lang::De) => "GPU zurückholen",
         (Failed::Hibernation, Lang::En) => "Sleep and memory",
@@ -575,6 +584,7 @@ mod tests {
             Failed::StopModel,
             Failed::RestartModel,
             Failed::SwitchModel,
+            Failed::ModelLoading,
             Failed::TakeBackGpu,
             Failed::Hibernation,
         ] {

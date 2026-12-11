@@ -36,10 +36,12 @@ Eine App nennt in jeder Anfrage das gewünschte Modell. Inference Brain nimmt an
 - seine weiteren Namen: „+N“ neben dem Modellnamen listet sie (mit der Maus darüberfahren);
 - einen **Rollennamen** aus „Rollen“ (zum Beispiel `coder`), der auf ein Modell zeigt.
 
-Sendet die App **keinen Modellnamen**, antwortet das laufende Modell. Nennt sie ein anderes Modell,
-wechselt Inference Brain dorthin (einige zehn Sekunden; siehe
-[Modelle laufen lassen](running-models.md)). Einen unbekannten Namen beantwortet Inference Brain mit
-einem Fehler, der die bekannten Namen auflistet.
+Sendet die App **keinen Modellnamen**, antwortet das laufende oder zum Aufwecken vorgemerkte Modell.
+Die Standardeinstellung `route` wechselt zu einem anderen genannten Modell und gibt bei unbekannten
+Namen die Modellliste zurück. Mit `fixed` werden Anfragen für andere Modelle abgewiesen. Mit
+`loaded` antwortet das laufende oder vorgemerkte Modell auf jeden Namen. Die Spalte
+**„Bei einer Anfrage“** unter **„Rollen“** zeigt, was die aktive Einstellung für die Rolle bedeutet
+und ob sie ein Modell starten kann. Zur Ladepause siehe [Modelle laufen lassen](running-models.md).
 
 Apps, die die Modellliste lesen (`GET /v1/models`), sehen jedes Modell mit Namen, ob es geladen ist
 (`loaded`), und sein Gedächtnis in Tokens (`context_length`).

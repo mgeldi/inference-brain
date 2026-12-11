@@ -9,9 +9,8 @@ wechselt, und was die Speicherangaben bedeuten.
 - **Start**: „Modell starten“ im Kopf.
 - **Die Seite eines Modells**: „Starten“.
 - **Das Symbol im Infobereich**: „Modell starten“ oder ein Modell unter „Modell“.
-- **Eine App**: Schläft ein Modell oder läuft ein anderes, startet eine Anfrage, die ein Modell
-  nennt, dieses Modell; von Hand starten ist also nicht nötig. Wurde das Modell absichtlich
-  gestoppt, werden Anfragen abgewiesen, bis jemand wieder ein Modell startet.
+- **Eine App**: Die erste Anfrage kann ein schlafendes oder entladenes Modell starten. Mit
+  `route` kann die Anfrage auch ein anderes Modell starten, indem sie es nennt.
 
 Laden dauert je nach Größe des Modells und seinem Platz einige Sekunden bis einige Minuten. Der
 Zustand zeigt „Lädt“, dann „Bereit“.
@@ -25,17 +24,21 @@ ein Dialog: siehe [Fehlerbehebung](troubleshooting.md#ein-modell-passt-nicht).
 - **Die Seite eines Modells**: „Entladen“.
 - **Das Menü des Symbols**: „Modell stoppen“.
 
-Stoppen gibt die Grafikkarte frei. Solange kein Modell läuft, bekommen Apps die Antwort, dass das
-Modell gestoppt wurde; Inference Brain startet es nicht von selbst wieder, bis jemand ein Modell
-startet. Ist in den Einstellungen ein „Ersatzmodell“ gesetzt, bietet „Weitere Aktionen“ auf „Start“
+Stoppen gibt die Grafikkarte frei. Bei der nächsten Anfrage kann Inference Brain das Modell frisch
+laden. Ist in den Einstellungen ein „Ersatzmodell“ gesetzt, bietet „Weitere Aktionen“ auf „Start“
 auch „Zum Ersatzmodell wechseln“ an.
+
+Soll die Grafikkarte frei bleiben, aktiviere vor dem Stoppen **„Modellladen pausieren“** im Menü des
+Symbols im Infobereich. Solange der Hintergrunddienst läuft und der Menüpunkt angehakt ist, sind
+Starten, Aufwecken und Wechseln gesperrt. Ein bereits geladenes Modell kann weiter antworten.
+Sobald du den Haken entfernst, ist Laden wieder möglich.
 
 ## Zu einem anderen Modell wechseln
 
 - **Modelle**: „Wechseln“ auf der Karte des Modells.
 - **Start**: „Modell wechseln“.
 - **Die Seite eines Modells**: „Zu diesem Modell wechseln“.
-- **Eine App**: Eine Anfrage, die ein anderes Modell nennt, wechselt.
+- **Eine App**: Mit `route` wechselt eine Anfrage, die ein anderes Modell nennt, zu diesem Modell.
 
 Ein Wechsel lässt laufende Antworten zu Ende laufen, stoppt die alte Engine, startet die neue und
 beantwortet dann die Anfrage. Das dauert einige zehn Sekunden; Apps, die in jeder Anfrage ein anderes

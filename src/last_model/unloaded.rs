@@ -1,11 +1,8 @@
 //! The mark of a model the owner unloaded on purpose.
 //!
-//! `/unload` keeps the last-model file on purpose: `ib start` and a daemon without `--idle` still
-//! load that model. An idle daemon that resumes the remembered model (`[settings].load_last_model`)
-//! must not. The owner who unloaded it, to free the card for a game say, did not ask for it back at
-//! the next login, after a Quit and a relaunch, or when the window restarts the daemon after a new
-//! key. So the unload leaves a mark beside the last-model file, and only the resume reads it. A
-//! start of any model takes the mark away again: the owner's last word is then a load.
+//! An idle daemon leaves a manually unloaded model parked for requests, even when it would eagerly
+//! resume the last model otherwise. An ownership-checked unload holds the endpoint stopped until
+//! a model is started. Both cases keep the last-model file and a start clears the mark.
 
 use crate::platform::fs::{Mode, write_atomic};
 use std::ffi::OsString;
@@ -22,6 +19,22 @@ pub(crate) struct MarkError {
     source: io::Error,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum UnloadMark {
+    /// Also the spelling used by earlier versions for an ordinary unload.
+    Parked,
+    Held,
+}
+
+impl UnloadMark {
+    const fn bytes(self) -> &'static [u8] {
+        match self {
+            Self::Parked => b"unloaded\n",
+            Self::Held => b"held\n",
+        }
+    }
+}
+
 /// The mark of `last_model_file`: a file of the same directory, named after it.
 fn mark_path(last_model_file: &Path) -> PathBuf {
     let mut name = last_model_file
@@ -33,9 +46,9 @@ fn mark_path(last_model_file: &Path) -> PathBuf {
 }
 
 /// Records that the owner unloaded the model, whole or not at all and for the owner's eyes only.
-pub(crate) fn mark_unloaded(last_model_file: &Path) -> Result<(), MarkError> {
+pub(crate) fn mark_unloaded(last_model_file: &Path, mark: UnloadMark) -> Result<(), MarkError> {
     let path = mark_path(last_model_file);
-    write_atomic(&path, b"unloaded\n", Mode::Private).map_err(|source| MarkError { path, source })
+    write_atomic(&path, mark.bytes(), Mode::Private).map_err(|source| MarkError { path, source })
 }
 
 /// Takes the mark away: a model was started. An absent mark is the goal reached.
@@ -51,6 +64,11 @@ pub(crate) fn is_unloaded(last_model_file: &Path) -> bool {
     mark_path(last_model_file).exists()
 }
 
+/// Whether the ownership-checked unload also blocks requests after an idle restart.
+pub(crate) fn is_held(last_model_file: &Path) -> bool {
+    fs::read(mark_path(last_model_file)).is_ok_and(|bytes| bytes == UnloadMark::Held.bytes())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,13 +80,18 @@ mod tests {
         let last = temp.join("state/last-model");
 
         assert!(!is_unloaded(&last), "nothing is marked at first");
-        mark_unloaded(&last).unwrap();
+        mark_unloaded(&last, UnloadMark::Parked).unwrap();
         assert!(is_unloaded(&last));
+        assert!(!is_held(&last));
         assert!(temp.join("state/last-model.unloaded").is_file());
         assert!(!last.exists(), "the mark is not the last-model file");
 
+        mark_unloaded(&last, UnloadMark::Held).unwrap();
+        assert!(is_unloaded(&last));
+        assert!(is_held(&last));
         clear_unloaded(&last).unwrap();
         assert!(!is_unloaded(&last));
+        assert!(!is_held(&last));
         clear_unloaded(&last).expect("an absent mark is the goal reached");
     }
 
@@ -78,7 +101,7 @@ mod tests {
         // a directory with content at the mark's path: the replace fails
         temp.write("last-model.unloaded/keep.txt", b"previous");
 
-        let error = mark_unloaded(&temp.join("last-model")).unwrap_err();
+        let error = mark_unloaded(&temp.join("last-model"), UnloadMark::Parked).unwrap_err();
 
         assert!(error.to_string().contains("write unload mark"), "{error}");
     }

@@ -21,6 +21,8 @@ interface RoleRowProps extends RowActions {
   readonly disabled: boolean;
 }
 
+const CURRENT_GLYPHS = { ready: 'ready', waiting: 'loading', sleeping: 'sleeping' } as const;
+
 /** The mark before a cost: a state glyph, or the warning for a restart. */
 function CostMark({ cost }: { readonly cost: Cost }) {
   switch (cost.kind) {
@@ -35,6 +37,8 @@ function CostMark({ cost }: { readonly cost: Cost }) {
       return <StateGlyph name="sleeping" className="mt-px" />;
     case 'unusable':
       return <StateGlyph name="none" className="mt-px" />;
+    case 'current':
+      return <StateGlyph name={CURRENT_GLYPHS[cost.state]} className="mt-px" />;
     default:
       return <StateGlyph name="loading" still className="mt-px" />;
   }

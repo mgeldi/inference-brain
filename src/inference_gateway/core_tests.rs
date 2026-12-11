@@ -14,6 +14,7 @@ use crate::backend_kind::BackendKind;
 use crate::backends::builds::EngineBuilds;
 use crate::control_error::Cause;
 use crate::conversation_cache::RequestContext;
+use crate::hibernation::AdmissionError;
 use crate::inference_gateway::limits::POLL_INTERVAL;
 use crate::launch::LaunchCommand;
 use crate::launch::plan::{LaunchPlan, LaunchRole};
@@ -740,7 +741,10 @@ impl GatewayHost for FakeHost {
     fn complete_context(&self, epoch: u64, _prepared: &ContextPrepared) {
         self.completed.lock_recover().push(epoch);
     }
-    fn wake_hibernated(&self, target: RememberedTarget) -> Result<(), GatewayError> {
+    fn wake_hibernated(&self, target: RememberedTarget, epoch: u64) -> Result<(), GatewayError> {
+        if !self.admission.is_epoch(epoch) {
+            return Err(AdmissionError::AuthorityChangedWhileWaiting.into());
+        }
         self.woken.lock_recover().push(target.command.model_key);
         let failure = self.wake_failure.lock_recover().take();
         if let Some(failure) = failure {
@@ -1032,6 +1036,34 @@ fn gateway_wakes_through_the_host_trait() {
     // One pass of the wait loop: the wake, one readiness refresh, then the request starts.
     assert_eq!(host.refreshes.load(Ordering::SeqCst), 1);
     assert_eq!(state.phase(), crate::hibernation::Phase::Loaded);
+}
+#[test]
+fn paused_model_loading_refuses_a_wake_until_resumed() {
+    let (host, state, clock, public, private, _gateway) = host_fixture();
+    make_sleeping(&state, &clock);
+    state.set_model_loading_paused(true, None);
+
+    let response = post_completion(public, "", "{}");
+
+    assert!(response.starts_with("HTTP/1.1 503"), "{response}");
+    assert!(
+        response.contains(r#""code":"model_loading_paused""#),
+        "{response}"
+    );
+    assert!(
+        !response.to_ascii_lowercase().contains("retry-after:"),
+        "{response}"
+    );
+    assert!(host.woken.lock_recover().is_empty());
+    assert_eq!(state.phase(), crate::hibernation::Phase::Sleeping);
+
+    state.set_model_loading_paused(false, None);
+    let backend = backend_says_ok(private);
+    let response = post_completion(public, "", "{}");
+
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    backend.join().unwrap();
+    assert_eq!(*host.woken.lock_recover(), ["fixture"]);
 }
 #[test]
 fn host_refusals_reach_the_client_with_their_own_status_and_text() {

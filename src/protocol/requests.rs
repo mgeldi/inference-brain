@@ -19,6 +19,13 @@ const DEFAULT_PROBE_PRESET: &str = "balanced";
 /// The mode name that carries explicit parameters instead of naming a preset.
 pub(crate) const MANUAL_MODE: &str = "manual";
 
+/// An explicit update of the tray's model loading pause.
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ModelLoadingRequest {
+    pub paused: bool,
+}
+
 /// Why a request body was refused. The `Display` text is the daemon's answer.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum RequestError {

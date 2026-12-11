@@ -134,6 +134,7 @@ fn code_of(error: &GatewayError, admission: &Hibernation) -> GatewayCode {
 fn admission_code(error: &AdmissionError, admission: &Hibernation) -> GatewayCode {
     match error {
         AdmissionError::Stopped => GatewayCode::StoppedByUser,
+        AdmissionError::LoadingPaused => GatewayCode::ModelLoadingPaused,
         AdmissionError::Blocked(reason) => match reason {
             BlockReason::Switching { .. } => GatewayCode::ModelSwitching,
             BlockReason::GpuLeaseActive => GatewayCode::GpuLeaseActive,
@@ -219,6 +220,7 @@ fn lease_or_switch_retry(error: &GatewayError, admission: &Hibernation) -> Optio
             | BlockReason::ManualUnloadReserved
             | BlockReason::ShuttingDown => None,
         },
+        GatewayError::Admission(AdmissionError::LoadingPaused) => None,
         GatewayError::Admission(_) | GatewayError::SlotMutationNeedsLoaded => {
             state_retry(admission)
         }

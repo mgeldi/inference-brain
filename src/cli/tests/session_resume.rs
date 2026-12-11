@@ -8,6 +8,7 @@ use crate::daemon::run_daemon;
 use crate::daemon::tests::daemon_test_config;
 use crate::pre_start_hook::test_server::Server;
 use crate::protocol::client::{ControlClient, READ_TIMEOUT};
+use crate::protocol::status::{HibernationState, ProcessState, StatusDto};
 use crate::testkit::backend::{config_with_fake_server, ready_script};
 use crate::testkit::{PATIENCE, TempDir, wait_until};
 use std::fs;
@@ -208,10 +209,10 @@ fn a_slow_resume_does_not_keep_the_daemon_from_answering() {
     daemon.stop();
 }
 
-/// `/unload` keeps the last-model file (`ib start` still means that model), and its mark keeps an
-/// idle daemon from putting the model back on the card at the next start of the daemon.
+/// `/unload` keeps the last-model file and leaves the idle daemon waiting for a request even with
+/// eager resume enabled.
 #[test]
-fn a_model_the_owner_unloaded_stays_unloaded_across_a_restart_of_the_daemon() {
+fn a_model_the_owner_unloaded_parks_across_a_restart_of_the_daemon() {
     let temp = TempDir::new("daemon");
     let log = temp.join("fake.log");
     fs::write(temp.join("last-model"), "dense-test\n").unwrap();
@@ -235,7 +236,34 @@ fn a_model_the_owner_unloaded_stays_unloaded_across_a_restart_of_the_daemon() {
     second.stop();
 
     assert_eq!(launches(&log), 1, "nothing was launched again");
-    assert!(status.contains("\"state\":\"stopped\""), "{status}");
+    let status: StatusDto = serde_json::from_str(&status).unwrap();
+    assert_eq!(status.state, ProcessState::Stopped);
+    assert_eq!(status.hibernation.state, HibernationState::Sleeping);
+}
+
+#[test]
+fn a_conditional_unload_mark_keeps_the_endpoint_stopped_after_restart() {
+    let temp = TempDir::new("daemon");
+    crate::last_model::mark_unloaded(
+        &temp.join("last-model"),
+        crate::last_model::UnloadMark::Held,
+    )
+    .unwrap();
+    let result = idle_status(
+        config_loading_last(true, &temp),
+        &temp,
+        Some("dense-test"),
+        false,
+    );
+
+    let (launched, status) = result.split_once('\n').unwrap();
+    assert_eq!(launched, "launched=false");
+    let status: StatusDto = serde_json::from_str(status).unwrap();
+    assert_eq!(status.hibernation.state, HibernationState::Stopped);
+    assert_eq!(
+        status.hibernation.blocked_reason.as_deref(),
+        Some("manually unloaded")
+    );
 }
 
 /// A model that is loaded after an unload is the owner's last word: the next start resumes it.

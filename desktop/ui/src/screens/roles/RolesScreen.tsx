@@ -15,6 +15,7 @@ import { useI18n } from '../../i18n/react';
 import { buildItems, type ModelItem } from '../models/items';
 import { useServedModels } from '../models/useServedModels';
 import { DEFAULTS, flag, KEYS, whole } from '../settings/model';
+import { routingOf } from '../settings/apiExamples';
 import { useGateway } from '../home/useHomeData';
 import { addressOf } from '../home/homeData';
 import { ClearDialog } from './ClearDialog';
@@ -81,7 +82,13 @@ export function RolesScreen() {
     [served, product, live],
   );
   const roles = useMemo<readonly RoleEntry[]>(() => (dashboard === null ? [] : rolesOf(dashboard)), [dashboard]);
-  const context = useMemo<Context | null>(() => (dashboard === null ? null : { dashboard, items, live }), [dashboard, items, live]);
+  const activeRouting = dashboard?.status.gateway_routing ?? 'unknown';
+  const routing = activeRouting === 'unknown' ? routingOf(product?.catalog.settings ?? {}) : activeRouting;
+  const listening = gateway?.listening !== false;
+  const context = useMemo<Context | null>(
+    () => (dashboard === null ? null : { dashboard, items, live, routing, listening }),
+    [dashboard, items, live, routing, listening],
+  );
   const views = useMemo(() => (context === null ? [] : roles.map((role) => viewOf(role, context))), [context, roles]);
 
   const isNew = target?.kind === 'new';

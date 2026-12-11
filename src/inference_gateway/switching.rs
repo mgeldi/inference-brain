@@ -248,6 +248,9 @@ pub(super) async fn switch_to(
         clear_backoff(context, target);
         return Ok(());
     }
+    if context.admission.model_loading_paused() {
+        return Err(GatewayError::Admission(AdmissionError::LoadingPaused));
+    }
     // A row the host refused as not startable (a 409) answers that same refusal for the
     // window, not a 503 that asks the client to come back: asking again changes nothing. A switch
     // that failed after it started is the 503 `switch_backoff` with the seconds left.
@@ -605,6 +608,9 @@ async fn take_fence(
                 });
             }
             SwitchFence::ActivityUnknown => return Err(activity_refusal(context)),
+            SwitchFence::LoadingPaused => {
+                return Err(GatewayError::Admission(AdmissionError::LoadingPaused));
+            }
             SwitchFence::Blocked(phase) => return Err(gate_words(context, phase)),
             SwitchFence::Waiting => {
                 if past_bound(context, started) {
@@ -626,6 +632,9 @@ async fn drain_and_host(
     started: Instant,
 ) -> Result<Round, GatewayError> {
     loop {
+        if context.admission.model_loading_paused() {
+            return Err(GatewayError::Admission(AdmissionError::LoadingPaused));
+        }
         match context
             .admission
             .switch_fenced_for(target.public, &target.model_key)

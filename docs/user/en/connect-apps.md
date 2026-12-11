@@ -34,9 +34,12 @@ An app names the model it wants in each request. Inference Brain accepts:
 - its other names: "+N" beside the model name lists them (hover over it);
 - a **role** name you defined under "Roles" (for example `coder`), which points to a model.
 
-If the app sends **no model name**, the model that runs answers. If it names another model,
-Inference Brain switches to it (tens of seconds; see [running models](running-models.md)). A name
-Inference Brain does not know is answered with an error that lists the names it knows.
+If the app sends **no model name**, the running or parked model answers. The default routing mode
+(`route`) switches to another named model and returns the model list for an unknown name.
+With `fixed`, requests for other models are refused. With `loaded`, the running or parked model
+answers for every name. The **"On a request"** column on **"Roles"** shows the effect of the active
+routing mode and whether the role can start a model. See [running models](running-models.md) for
+the loading pause.
 
 Apps that read the model list (`GET /v1/models`) see every model with its name, whether it is
 loaded (`loaded`) and its memory in tokens (`context_length`).

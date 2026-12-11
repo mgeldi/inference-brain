@@ -17,7 +17,17 @@ const UNUSABLE_TEXT = {
   engine: 'roles.cost.engine',
   unknown: 'roles.cost.unknown',
   lent: 'roles.cost.lent',
-} as const satisfies Partial<Record<Unusable, string>>;
+  paused: 'roles.cost.paused',
+  stopped: 'roles.cost.stopped',
+  unavailable: 'roles.cost.unavailable',
+  fixed: 'roles.cost.fixed',
+} as const satisfies Record<Exclude<Unusable, 'mode'>, string>;
+
+const CURRENT_TEXT = {
+  ready: 'roles.cost.current',
+  waiting: 'roles.cost.currentWaiting',
+  sleeping: 'roles.cost.currentWake',
+} as const;
 
 export interface CostWords {
   readonly text: string;
@@ -45,6 +55,8 @@ export function costWords(cost: Cost, i18n: I18n): CostWords {
       return { text: t('roles.cost.wake'), hint: null };
     case 'ownPort':
       return { text: cost.port === null ? t('roles.cost.ownPortNoPort') : t('roles.cost.ownPort', { port: String(cost.port) }), hint: null };
+    case 'current':
+      return { text: t(CURRENT_TEXT[cost.state], { model: cost.model }), hint: t('roles.cost.currentHint') };
     case 'unusable':
       return {
         text: cost.why === 'mode' ? t('roles.cost.mode', { mode: modeLabel(cost.mode ?? null, i18n) }) : i18n.t(UNUSABLE_TEXT[cost.why]),

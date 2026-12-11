@@ -398,6 +398,8 @@ impl Supervisor {
             },
             model: self.primary.model.clone(),
             preset: self.current_preset.clone(),
+            gateway_routing: self.sleep.gateway().map(|gateway| gateway.routing()),
+            model_loading_paused: self.model_loading_paused(),
             draft_layers: self.primary.is_running()
                 && (self.primary.launch.as_ref()).is_some_and(|command| {
                     has_option(&command.args, "--mtp") || has_option(&command.args, "--qwen4-mtp")

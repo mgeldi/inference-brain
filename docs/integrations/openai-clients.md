@@ -206,7 +206,8 @@ cures the refusal, and absent when asking again cures nothing.
 | `slots_full` | 503 | 1 s | Every slot the ledger numbers runs and its line of 64 is full. A place frees when a stream ends. |
 | `body_buffer_full`, `body_share_full` | 503 | 1 s | The bodies the port holds, all of them or that address's share, are all it may — including the **counted** cost of parsing your body. Send less at once. |
 | `connections_full`, `peer_connections_full` | 503 | 1 s | The open connections are all the port may hold, or all it gives that address. The connection is closed. |
-| `stopped_by_user` | 503 | **none** | The model was stopped on purpose. Asking again does not bring it back: this is an operator's `ib start` / `ib switch`, not a client's retry. Do not loop. |
+| `stopped_by_user` | 503 | **none** | An unload is in progress or a conditional unload is holding the model stopped. Report it to the operator. |
+| `model_loading_paused` | 503 | **none** | This request needs a load. Wait for the operator to resume model loading. |
 | `shutting_down`, `model_unavailable`, `model_not_loaded` | 503 | none, unless the state **is** a lease or a fenced switch, which name 30 s | The daemon is going down, the model failed to start, its backend is gone, or nothing is loaded and no state says why. Report it; a bounded retry is the client's choice. |
 | `gateway_token_unavailable` | 503 | **none** | Token mode, and the keyring gave the daemon no token: **every** request of the port answers this. Nothing cures it on the client side. |
 | `stale_authority` | 503 | none | The launch your request was admitted under is gone — a queued request of a switch that landed, a slot place of a launch that moved past it. Re-route: send it again, at the model you now mean. |
@@ -243,8 +244,10 @@ what each admits are in [Hibernation phase](../architecture.md#hibernation-phase
 
 The 503 family a chat client has to tell apart, in one line each:
 
-- a **stop** (`stopped_by_user`, no `Retry-After`) is a decision someone made and only that
-  someone can undo;
+- a **stop** (`stopped_by_user`, no `Retry-After`) means an unload is in progress or a
+  conditional unload is holding the model stopped;
+- a **loading pause** (`model_loading_paused`, no `Retry-After`) blocks requests that need a
+  load until the operator resumes loading;
 - a **lease** (`gpu_lease_active`, 30 s) is the card being borrowed and ends by itself;
 - a **switch** (`model_switching`, 30 s) is the port moving to the model you asked for;
 - a **dwell, a backoff or the rate limit** (their own seconds) is the port refusing to thrash.

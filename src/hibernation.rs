@@ -57,6 +57,8 @@ pub(crate) use words::{BlockReason, RestoreMode};
 /// between the refusal and the answer.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub(crate) enum AdmissionError {
+    #[error("model loading is paused")]
+    LoadingPaused,
     /// The model is stopped, leased, unavailable or shutting down, and said why: the reason
     /// itself, so its words are the `Display` text and its identity is readable.
     #[error("{0}")]
@@ -139,6 +141,7 @@ impl From<&ArchiveUsage> for CacheUsageDto {
 #[derive(Debug)]
 struct State {
     policy: HibernationPolicy,
+    model_loading_paused: bool,
     phase: Phase,
     target: Option<RememberedTarget>,
     last_activity: Duration,
@@ -224,6 +227,7 @@ impl Hibernation {
         Self {
             shared: Arc::new(Mutex::new(State {
                 policy,
+                model_loading_paused: false,
                 phase: Phase::Stopped,
                 target: None,
                 last_activity: now,
@@ -255,6 +259,25 @@ impl Hibernation {
     }
     pub(crate) fn policy(&self) -> HibernationPolicy {
         self.shared.lock_recover().policy.clone()
+    }
+
+    pub(crate) fn model_loading_paused(&self) -> bool {
+        self.shared.lock_recover().model_loading_paused
+    }
+
+    /// Called under the supervisor lock. A queued wake that has claimed the
+    /// gate but has yet to spawn loses its authority and leaves the target parked.
+    pub(crate) fn set_model_loading_paused(
+        &self,
+        paused: bool,
+        primary: Option<crate::units::Pid>,
+    ) {
+        let mut state = self.shared.lock_recover();
+        state.model_loading_paused = paused;
+        if paused && primary.is_none() && state.phase == Phase::Waking {
+            state.phase = Phase::Sleeping;
+            state.epoch = state.epoch.wrapping_add(1);
+        }
     }
     /// The epoch of the current launch: `loading` and `block` advance it, so a reader can tell
     /// knowledge of this launch from knowledge of one that is over. A leaf lock, for one read.
@@ -539,6 +562,22 @@ impl Hibernation {
         }
         untouched
     }
+    /// Park the target once an ordinary unload has stopped the previous model. The unload has
+    /// already invalidated its request permits; the next request can claim a fresh wake.
+    pub(crate) fn park_after_unload(&self, target: RememberedTarget) -> bool {
+        let mut state = self.shared.lock_recover();
+        let unloaded = state.phase == Phase::Stopped
+            && state.blocked_reason == Some(BlockReason::ManuallyUnloaded)
+            && state.fence_owner.is_none()
+            && state.target.is_none();
+        if unloaded {
+            state.phase = Phase::Sleeping;
+            state.target = Some(target);
+            state.blocked_reason = None;
+            state.unsafe_activity = false;
+        }
+        unloaded
+    }
     /// The launch the gate was waiting for ended before it became ready: the endpoint
     /// parks `target` in its place, so the next request starts it as a wake does, instead of
     /// refusing every request until an explicit start. The epoch moves, so a request that waited on
@@ -748,6 +787,9 @@ impl Hibernation {
 /// refusal **carries the reason** it is decided on: the answer's code and `Retry-After`
 /// are read from what it states, not from a second look at a gate that may have moved.
 fn refusal(state: &State, public_port: Port) -> Option<AdmissionError> {
+    if state.model_loading_paused && matches!(state.phase, Phase::Sleeping | Phase::Stopped) {
+        return Some(AdmissionError::LoadingPaused);
+    }
     if matches!(
         state.phase,
         Phase::Stopped | Phase::Leased | Phase::Unavailable | Phase::Shutdown
@@ -774,6 +816,9 @@ impl RequestPermit {
             return Err(AdmissionError::AuthorityChangedWhileWaiting);
         }
         if state.phase == Phase::Sleeping {
+            if state.model_loading_paused {
+                return Err(AdmissionError::LoadingPaused);
+            }
             state.phase = Phase::Waking;
             state.fence_owner = None;
             return Ok(state.target.clone());

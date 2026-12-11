@@ -53,6 +53,8 @@ pub(crate) enum GatewayCode {
     // ---- the state of the launch
     /// 503: the operator stopped the model, and asking again does not bring it back.
     StoppedByUser,
+    /// 503: the tray's model loading pause is on.
+    ModelLoadingPaused,
     /// 503 with `Retry-After: 30`: a GPU lease owns the card.
     GpuLeaseActive,
     /// 503 with `Retry-After: 30`: the port is switching to the model a routed request asked for,
@@ -171,6 +173,7 @@ impl GatewayCode {
         Self::MalformedJson,
         Self::IdentityMismatch,
         Self::StoppedByUser,
+        Self::ModelLoadingPaused,
         Self::GpuLeaseActive,
         Self::ModelSwitching,
         Self::SwitchDwell,
@@ -223,6 +226,7 @@ impl GatewayCode {
             Self::MalformedJson => "malformed_json",
             Self::IdentityMismatch => "identity_mismatch",
             Self::StoppedByUser => "stopped_by_user",
+            Self::ModelLoadingPaused => "model_loading_paused",
             Self::GpuLeaseActive => "gpu_lease_active",
             Self::ModelSwitching => "model_switching",
             Self::SwitchDwell => "switch_dwell",
@@ -285,6 +289,7 @@ impl FromStr for GatewayCode {
             "malformed_json" => Self::MalformedJson,
             "identity_mismatch" => Self::IdentityMismatch,
             "stopped_by_user" => Self::StoppedByUser,
+            "model_loading_paused" => Self::ModelLoadingPaused,
             "gpu_lease_active" => Self::GpuLeaseActive,
             "model_switching" => Self::ModelSwitching,
             "switch_dwell" => Self::SwitchDwell,

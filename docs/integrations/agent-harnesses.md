@@ -246,16 +246,16 @@ Grouped by the action a harness takes:
 | --- | --- |
 | **Re-send after `Retry-After`.** Time cures it. | `model_switching` (30 s), `gpu_lease_active` (30 s), `switch_dwell` / `switch_backoff` / `switch_rate_limited` (their own seconds), `slots_full` / `body_buffer_full` / `body_share_full` / `connections_full` / `peer_connections_full` (1 s). |
 | **Re-route.** Your view of the endpoint is behind the lifecycle. | `stale_authority` (the launch you were admitted to is gone), `model_not_found` (404: the list is in `data`), `identity_mismatch` (502: the answer named another model). |
-| **Stop, and tell a human.** Asking again cures nothing. | `stopped_by_user` (no `Retry-After`: someone stopped the model, and only the control socket starts it), `gateway_token_unavailable` (every request of the port, until the keyring works), `shutting_down`, `model_unavailable`, `model_not_loaded`, `queue_timeout` (504). |
+| **Stop, and tell a human.** | `stopped_by_user` (an unload is in progress or a conditional unload is holding the model stopped), `model_loading_paused` (the request needs a load and loading is paused), `gateway_token_unavailable` (every request of the port, until the keyring works), `shutting_down`, `model_unavailable`, `model_not_loaded`, `queue_timeout` (504). |
 | **Fix the catalog, not the client.** | `mode_not_applied` (409), `conflict` (409), the preflight's 409 naming `ib switch --override`. |
 | **Fix the request.** | `malformed_json`, `duplicate_model_key`, `body_too_large`, `upload_timed_out`, `body_unreadable`, `invalid_request`, `target_too_long`, `headers_too_large`, `invalid_conversation_header`, `not_authorised`, `host_forbidden`, `lifecycle_owned`. |
 | **The backend's own words.** | A refusal from the backend passes through untouched; `type` of `inference_gateway` is how you tell the port's answers from the engine's. A backend that closes before answering is 502 `backend_closed`. |
 
 The 503 that **is** a state of the launch carries, beside the `error`, the keys a probe
 already reads — `status: "unavailable"`, `ready: false` and the `hibernation` document whose
-`state` is the phase the gate is in. A harness maps the two words it must never confuse:
-`stopped_by_user` is a decision an operator made, `gpu_lease_active` is the card being
-borrowed and ends by itself. The phases and their admission are
+`state` is the phase the gate is in. A GPU lease (`gpu_lease_active`) ends by itself.
+Loading resumes after the operator clears a loading pause (`model_loading_paused`).
+The phases and their admission are
 [Hibernation phase](../architecture.md#hibernation-phase).
 
 ## The boundaries a harness keeps
@@ -331,7 +331,7 @@ launch `pinned`), and two roles are added in the shape
 | The harness waits the stated seconds and re-sends. | The endpoint is fenced, the three `coder` streams drain, the model is stopped and started in `fast`, and the two requests are admitted after it: tens of seconds of cold start, `gateway_switched` in the event log, one new `gateway_slots_admitted` row naming the capacity. |
 | A `coder` request arrives, the fourth slot free, the line empty. | It names the other pair, so it opens a **fresh** switch — and the pair that just landed is 8 s old: 503 `switch_dwell` again. Two roles of one model ping-ponged, each round a load. That is the throughput limit of this port, and the harness's plan is what has to change, not the answer. |
 | A cooperating local process takes the GPU mid-flight. | The first lease blocks the gate and **stops the model**: the streams running at that moment end mid-body, and that is all — the step ends that launch, so the permits of the streams that rode it mark nothing. Every new inference request is 503 `gpu_lease_active` with `Retry-After: 30`, refused before its body is read. The harness keeps its plan, backs off the stated 30 s, and resumes when the last lease ends and the remembered model is back. |
-| The operator stops the model. | 503 `stopped_by_user`, **no** `Retry-After`, and the `hibernation` document reads `stopped`. A retry loop here is a bug in the harness. |
+| The operator pauses loading in the tray and stops the model. | 503 `model_loading_paused`, **no** `Retry-After`. The next request can load a model after the operator clears the pause. |
 
 ## The checklist
 

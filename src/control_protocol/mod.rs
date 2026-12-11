@@ -35,6 +35,7 @@ mod conditional_unload;
 pub(crate) mod context;
 mod gateway_token;
 mod member_missing;
+mod model_loading;
 mod port_in_use;
 #[cfg(test)]
 mod preflight_block_tests;
@@ -171,6 +172,7 @@ fn mutation(context: &ConnectionContext, path: &str, body: &str) -> Response {
     let supervisor = &context.supervisor;
     match path {
         "/hibernation" => set_hibernation(supervisor, body),
+        "/model-loading" => model_loading::set(supervisor, body),
         "/switch" => switch(context, body),
         "/stop" => outcome(supervisor.lock_recover().stop_to_fallback_outcome()),
         "/lease" => acquire_lease(supervisor, body),
@@ -220,7 +222,7 @@ fn credentials_before_lock(
 ) -> Result<Credentials, ControlError> {
     let (inputs, request) = {
         let guard = supervisor.lock_recover();
-        if guard.ensure_primary_lifecycle_available().is_err() {
+        if guard.model_loading_paused() || guard.ensure_primary_lifecycle_available().is_err() {
             return Ok(Credentials::BeforeStop);
         }
         (guard.launch_inputs(), launch(&guard))

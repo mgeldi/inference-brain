@@ -185,6 +185,9 @@ pub(crate) enum SupervisorError {
     /// `Credential` variant's, and so is the control category: only the moment of the read differs.
     #[error(transparent)]
     CredentialBeforeStop(CredentialError),
+
+    #[error("model loading is paused")]
+    ModelLoadingPaused,
 }
 
 /// The figures of a refusal that carries the memory preflight's own block, read from the typed
@@ -230,6 +233,7 @@ impl From<SupervisorError> for ControlError {
             | E::ModeModelUnsupported { .. }
             | E::Policy(_) => Self::request_validation(error),
             E::GpuLent { .. }
+            | E::ModelLoadingPaused
             | E::PrimaryLifecycleReserved
             | E::StaleContextProbeLease
             | E::StagedReleaseUnconfirmed { .. }
@@ -537,10 +541,11 @@ mod tests {
             E::ModelProfileUnavailable => 40,
             E::PreflightBlocked { .. } => 41,
             E::CredentialBeforeStop(_) => 42,
+            E::ModelLoadingPaused => 43,
         }
     }
 
-    const VARIANTS: usize = 43;
+    const VARIANTS: usize = 44;
 
     /// One row per variant: what the routes answered before the type existed, by category.
     /// Validation is `400`, a refusal that the operation's state causes is `409`, the stop of the
@@ -622,6 +627,7 @@ mod tests {
             ),
             (E::Credential(CredentialError::EmptyValue), 502),
             (E::CredentialBeforeStop(CredentialError::EmptyValue), 502),
+            (E::ModelLoadingPaused, 409),
             (
                 E::Spawn {
                     program: "/opt/serve".into(),

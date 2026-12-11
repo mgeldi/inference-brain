@@ -3,17 +3,13 @@
 // of a role may be saved as, and the example request an app is shown. Pure, so that a test can run
 // it over every scenario file.
 //
-// The cost of a request is read from the routing view the daemon publishes (which model runs, in which
-// mode, whether the model can be started at all) the way the public port reads it
-// (`inference_gateway::routing::decide`): a role whose model runs in the mode the role asks is served
-// as it is; a role asking another mode of the running model is a restart of that model; a role of
-// another model is a switch (a start while nothing runs, a wake while the model sleeps); a role the
-// port cannot serve at all (no such mode, no weights, no engine) is unusable. Nothing here is a
-// constant of the table: change the dashboard and the cost changes.
+// The columns describe two different facts: the state of the model assigned to a role, and
+// what the active public gateway will do when a request names that role.
 import type { Dashboard, ModelRow } from '../../api';
 import type { LiveState } from '../../app/liveState';
 import type { GlyphName } from '../../components/state/glyphs';
 import type { ModelItem } from '../models/items';
+import type { RoutingWord } from '../settings/apiExamples';
 
 /** One role as the dashboard carries it: the name apps send, the model it names, the mode it asks. */
 export interface RoleEntry {
@@ -57,7 +53,7 @@ export function conflictsOf(roles: readonly RoleEntry[], draft: Draft): readonly
 // --- what a request costs -------------------------------------------------------------------------
 
 /** Why a role cannot be served now, in the daemon's own distinctions. */
-export type Unusable = 'downloading' | 'missing' | 'engine' | 'mode' | 'unknown' | 'lent';
+export type Unusable = 'downloading' | 'missing' | 'engine' | 'mode' | 'unknown' | 'lent' | 'paused' | 'stopped' | 'unavailable' | 'fixed';
 
 export type Cost =
   /** The model runs in the mode the role asks (or the role asks none): served as it is. */
@@ -74,6 +70,8 @@ export type Cost =
   | { readonly kind: 'wake' }
   /** The approval sidecar serves the model on a port of its own; no switch of the main model. */
   | { readonly kind: 'ownPort'; readonly port: number | null }
+  /** Loaded-model routing sends the request to the current or parked model and mode. */
+  | { readonly kind: 'current'; readonly model: string; readonly state: Endpoint['state'] }
   | { readonly kind: 'unusable'; readonly why: Unusable; readonly mode?: string };
 
 /** What the screen reads of the daemon to cost a role. */
@@ -82,15 +80,20 @@ export interface Context {
   /** The catalog rows with their state, by key (`buildItems` of the Models screen). */
   readonly items: ReadonlyMap<string, ModelItem>;
   readonly live: LiveState;
+  readonly routing: RoutingWord;
+  readonly listening: boolean;
 }
 
-/** The part of the cost a role has no say in: the model cannot be used at all. */
-function unusableOf(role: RoleEntry, item: ModelItem): Cost | null {
+type Refusal = Extract<Cost, { kind: 'unusable' }>;
+
+/** Whether the gateway can use the configured target when it has to start it. */
+function unusableOf(role: RoleEntry, item: ModelItem): Refusal | null {
   const row = item.row;
   if (role.mode !== null && row.runtime_mode_profile === null) return { kind: 'unusable', why: 'mode', mode: role.mode };
   if (item.download !== null) return { kind: 'unusable', why: 'downloading' };
-  if (row.availability === 'missing') return { kind: 'unusable', why: 'missing' };
+  if (row.availability === 'missing' || row.availability === 'archived') return { kind: 'unusable', why: 'missing' };
   if (row.availability === 'backend-missing') return { kind: 'unusable', why: 'engine' };
+  if (row.start_refused) return { kind: 'unusable', why: 'unavailable' };
   return null;
 }
 
@@ -100,31 +103,68 @@ export function lastStartSeconds(dashboard: Pick<Dashboard, 'status'>): number |
   return milliseconds === null || milliseconds <= 0 ? null : Math.max(1, Math.round(milliseconds / 1000));
 }
 
-/** What a request to `role` costs, from the routing view of `context`. */
+interface Endpoint {
+  readonly key: string;
+  readonly mode: string | null;
+  readonly state: 'ready' | 'waiting' | 'sleeping';
+}
+
+function endpointOf({ dashboard, live }: Context): Endpoint | null {
+  const { status, runtime } = dashboard;
+  const { state, remembered_model: parked } = status.hibernation;
+  if (state === 'sleeping' && parked !== null) return { key: parked, mode: null, state: 'sleeping' };
+  const waiting = live.kind === 'loading' || live.kind === 'restoring' || state === 'saving' || state === 'waking';
+  const key = status.model ?? (waiting ? (live.model?.key ?? null) : null);
+  if (key === null || (!waiting && live.kind !== 'ready')) return null;
+  const mode = runtime?.primary.model === key ? runtime.primary.mode : null;
+  return { key, mode, state: waiting ? 'waiting' : 'ready' };
+}
+
+const SERVE_COSTS = { ready: 'immediate', waiting: 'waiting', sleeping: 'wake' } as const;
+
+function needsChange(role: RoleEntry, endpoint: Endpoint): boolean {
+  return role.model !== endpoint.key || (role.mode !== null && role.mode !== endpoint.mode);
+}
+
+function noEndpoint({ dashboard, live }: Context): Refusal {
+  if (dashboard.status.model_loading_paused) return { kind: 'unusable', why: 'paused' };
+  if (live.kind === 'stopped' && dashboard.status.hibernation.state === 'stopped') return { kind: 'unusable', why: 'stopped' };
+  return { kind: 'unusable', why: 'unavailable' };
+}
+
+function loadedCost(role: RoleEntry, context: Context, endpoint: Endpoint): Cost {
+  if (endpoint.state === 'sleeping' && context.dashboard.status.model_loading_paused) return { kind: 'unusable', why: 'paused' };
+  if (!needsChange(role, endpoint)) return { kind: SERVE_COSTS[endpoint.state] };
+  const name = context.items.get(endpoint.key)?.row.display_name ?? '';
+  return { kind: 'current', model: name === '' ? endpoint.key : name, state: endpoint.state };
+}
+
+function routedCost(role: RoleEntry, context: Context, endpoint: Endpoint, item: ModelItem): Cost {
+  const changes = needsChange(role, endpoint);
+  if (changes || endpoint.state === 'sleeping') {
+    const unusable = unusableOf(role, item);
+    if (unusable !== null) return unusable;
+  }
+  if (changes && context.routing === 'fixed') return { kind: 'unusable', why: 'fixed' };
+  if ((changes || endpoint.state === 'sleeping') && context.dashboard.status.model_loading_paused) return { kind: 'unusable', why: 'paused' };
+  if (!changes) return { kind: SERVE_COSTS[endpoint.state] };
+  if (role.model !== endpoint.key) return { kind: 'switch' };
+  if (endpoint.state === 'sleeping') return { kind: 'start' };
+  return { kind: 'restart', seconds: lastStartSeconds(context.dashboard) };
+}
+
+/** What a request to `role` costs, from the active gateway's routing word and launch state. */
 export function costOf(role: RoleEntry, context: Context): Cost {
-  const { dashboard, items, live } = context;
-  const item = items.get(role.model);
-  if (item === undefined) return { kind: 'unusable', why: 'unknown' };
+  const { dashboard, items, live, routing, listening } = context;
   const sidecar = dashboard.status.approval;
   if (sidecar.state === 'running' && sidecar.model === role.model) return { kind: 'ownPort', port: sidecar.port };
-  const unusable = unusableOf(role, item);
-  if (unusable !== null) return unusable;
+  if (!listening || live.kind === 'gone' || live.kind === 'connecting' || live.kind === 'reconnecting') return { kind: 'unusable', why: 'unavailable' };
   if (live.kind === 'lent') return { kind: 'unusable', why: 'lent' };
-  const here = live.model?.key === role.model;
-  switch (live.kind) {
-    case 'ready': {
-      if (!here) return { kind: 'switch' };
-      const running = dashboard.runtime?.primary.mode ?? null;
-      return role.mode === null || role.mode === running ? { kind: 'immediate' } : { kind: 'restart', seconds: lastStartSeconds(dashboard) };
-    }
-    case 'loading':
-    case 'restoring':
-      return here ? { kind: 'waiting' } : { kind: 'switch' };
-    case 'sleeping':
-      return here ? { kind: 'wake' } : { kind: 'switch' };
-    default:
-      return { kind: 'start' };
-  }
+  const endpoint = endpointOf(context);
+  if (endpoint === null) return noEndpoint(context);
+  if (routing === 'loaded') return loadedCost(role, context, endpoint);
+  const item = items.get(role.model);
+  return item === undefined ? { kind: 'unusable', why: 'unknown' } : routedCost(role, context, endpoint, item);
 }
 
 // --- what a model is doing for a role -------------------------------------------------------------
@@ -164,23 +204,18 @@ function unusableState(why: Unusable, item: ModelItem | undefined): ModelState {
   return { kind: 'idle' };
 }
 
-function stateOf(cost: Cost, item: ModelItem | undefined, context: Context): ModelState {
-  switch (cost.kind) {
-    case 'immediate':
-      return { kind: 'running' };
-    case 'waiting':
-      return { kind: context.live.kind === 'restoring' ? 'restoring' : 'loading' };
-    case 'restart':
-      return { kind: 'otherMode' };
-    case 'wake':
-      return { kind: 'sleeping' };
-    case 'ownPort':
-      return { kind: 'sidecar', port: cost.port };
-    case 'unusable':
-      return unusableState(cost.why, item);
-    default:
-      return { kind: 'idle' };
+function stateOf(role: RoleEntry, cost: Cost, item: ModelItem | undefined, context: Context): ModelState {
+  if (cost.kind === 'ownPort') return { kind: 'sidecar', port: cost.port };
+  if (item === undefined) return { kind: 'unknown' };
+  const endpoint = endpointOf(context);
+  if (endpoint?.key === role.model) {
+    if (endpoint.state === 'ready') return { kind: needsChange(role, endpoint) ? 'otherMode' : 'running' };
+    if (endpoint.state === 'sleeping') return { kind: 'sleeping' };
+    return { kind: context.live.kind === 'restoring' ? 'restoring' : 'loading' };
   }
+  if (context.live.kind === 'lent') return { kind: 'lent' };
+  const unusable = unusableOf(role, item);
+  return unusable === null ? { kind: 'idle' } : unusableState(unusable.why, item);
 }
 
 function glyphOf(cost: Cost, item: ModelItem | undefined): GlyphName {
@@ -200,7 +235,7 @@ export function viewOf(role: RoleEntry, context: Context): RoleView {
     row: item?.row ?? null,
     glyph: glyphOf(cost, item),
     cost,
-    state: stateOf(cost, item, context),
+    state: stateOf(role, cost, item, context),
   };
 }
 

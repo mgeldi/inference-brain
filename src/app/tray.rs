@@ -407,6 +407,16 @@ impl App {
         )
     }
 
+    fn set_model_loading_paused(&self, paused: bool) {
+        self.mutate(
+            Failed::ModelLoading,
+            "/model-loading",
+            Some(crate::protocol::to_value(
+                &crate::protocol::requests::ModelLoadingRequest { paused },
+            )),
+        );
+    }
+
     fn handle(&mut self, action: AppAction) {
         let result = match action {
             AppAction::Start => {
@@ -441,6 +451,10 @@ impl App {
                 .map_err(|_| AppError::HibernationWorkerStopped),
             AppAction::OpenLogs => spawn_detached(Command::new("xdg-open").arg(&self.cfg.log_dir)),
             AppAction::ToggleAutostart => self.toggle_autostart(),
+            AppAction::SetModelLoadingPaused(paused) => {
+                self.set_model_loading_paused(paused);
+                Ok(())
+            }
             AppAction::StartInferenceBrain => {
                 if self.daemon.is_none() {
                     DaemonChild::start(&self.cfg, &self.exe)

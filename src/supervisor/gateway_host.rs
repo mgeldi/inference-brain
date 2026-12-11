@@ -54,7 +54,7 @@ use super::{
     PreflightAsk, Supervisor, SupervisorError, SwitchAsk, ask_for_switch, is_preflight_block,
 };
 use crate::control_error::{Cause, ControlError};
-use crate::hibernation::{Phase, RememberedTarget, SwitchFenced};
+use crate::hibernation::{AdmissionError, Phase, RememberedTarget, SwitchFenced};
 use crate::inference_gateway::{
     ContextPrepared, ContextRequest, GatewayError, GatewayHost, SwitchAnswer, SwitchTarget,
 };
@@ -107,8 +107,16 @@ impl GatewayHost for Mutex<Supervisor> {
         }
     }
 
-    fn wake_hibernated(&self, target: RememberedTarget) -> Result<(), GatewayError> {
-        self.lock_recover()
+    fn wake_hibernated(&self, target: RememberedTarget, epoch: u64) -> Result<(), GatewayError> {
+        let mut supervisor = self.lock_recover();
+        let admission = supervisor.sleep.admission();
+        if admission.model_loading_paused() {
+            return Err(AdmissionError::LoadingPaused.into());
+        }
+        if !admission.is_epoch(epoch) {
+            return Err(AdmissionError::AuthorityChangedWhileWaiting.into());
+        }
+        supervisor
             .wake_hibernated(target)
             .map_err(|error| GatewayError::Unavailable(Cause::new(error)))
     }
@@ -133,11 +141,12 @@ impl GatewayHost for Mutex<Supervisor> {
         // fence for this model. A call that finds no fence standing reads no credential, resolves
         // no plan and measures no machine — the polling answer is `Waiting`, and the fence's own
         // state answers with the gate's words.
-        let (answers, moving, fenced) = {
+        let (answers, paused, moving, fenced) = {
             let supervisor = self.lock_recover();
             let admission = supervisor.sleep.admission();
             (
                 supervisor.answers_for(target),
+                admission.model_loading_paused(),
                 // The rule the control plane's worker applies before it fences a lifecycle
                 // mutation (`check_quiescent` of `control_protocol::conditional_unload`, which
                 // refuses a mutation whose `transition.phase.is_moving()`): a moving transition
@@ -149,6 +158,9 @@ impl GatewayHost for Mutex<Supervisor> {
         };
         if answers {
             return Ok(SwitchAnswer::Served);
+        }
+        if paused {
+            return Err(GatewayError::Admission(AdmissionError::LoadingPaused));
         }
         if moving {
             return Ok(SwitchAnswer::Waiting);
@@ -187,6 +199,9 @@ impl GatewayHost for Mutex<Supervisor> {
         // `gpu_lease_active` + 30 s, the stop keeps `stopped_by_user` with none, read before
         // any keyring), and the fence that simply lost its place is `Waiting`.
         let admission = supervisor.sleep.admission();
+        if admission.model_loading_paused() {
+            return Err(GatewayError::Admission(AdmissionError::LoadingPaused));
+        }
         match admission.switch_fenced_for(target.public, &target.model_key) {
             SwitchFenced::Ready => {
                 launched(&mut supervisor, request, credentials, preflight, target)

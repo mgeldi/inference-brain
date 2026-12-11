@@ -151,8 +151,8 @@ pub(crate) trait GatewayHost: Send + Sync {
     fn prepare_context(&self, request: &ContextRequest) -> Result<ContextPrepared, GatewayError>;
     /// Called once the response of a request that prepared context has been drained to its end.
     fn complete_context(&self, epoch: u64, prepared: &ContextPrepared);
-    /// Starts `target`, the model remembered while hibernating, again.
-    fn wake_hibernated(&self, target: RememberedTarget) -> Result<(), GatewayError>;
+    /// Starts the remembered target if the requesting permit still owns the wake.
+    fn wake_hibernated(&self, target: RememberedTarget, epoch: u64) -> Result<(), GatewayError>;
     /// Lets the host promote a starting backend to ready. Skipped when the host is busy: the
     /// gateway calls it from an async task, so it must not block.
     fn refresh_readiness(&self);

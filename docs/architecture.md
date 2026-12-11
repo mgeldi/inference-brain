@@ -16,6 +16,10 @@ across switches. The desktop app, the tray app, the terminal UI
 and the command line are front ends over the daemon: the desktop app speaks to the
 library's `desktop` module, the others talk to the control socket.
 
+The notification-area menus set the daemon's model loading pause through the control socket.
+The hibernation gate checks it before a request can claim a wake or a switch fence, and the
+supervisor checks it under the lifecycle lock before a model launch.
+
 ## The idea in five minutes
 
 Start here if you want to contribute. The rest of this document is the detail.

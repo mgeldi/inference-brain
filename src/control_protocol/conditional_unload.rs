@@ -177,7 +177,7 @@ impl Target for Supervisor {
     }
 
     fn unload(&mut self) -> Result<UnloadOutcome, ControlError> {
-        self.unload_outcome()
+        self.unload_if_current_outcome()
     }
 }
 

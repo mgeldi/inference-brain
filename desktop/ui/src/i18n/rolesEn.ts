@@ -4,8 +4,7 @@
 
 export const roles = {
   title: 'Roles',
-  intro:
-    'A role name stands for a job. Apps send it as the model; Inference Brain forwards the request to the model assigned to the role, in the mode the role asks for.',
+  intro: 'A role names a model and an optional mode. The table shows how the gateway handles requests that name each role.',
   add: 'Add role',
   addNeedsModel: 'Add a model first; a role points at one.',
   loading: 'Loading roles',
@@ -58,12 +57,20 @@ export const roles = {
     wake: 'Wakes the model first',
     ownPort: 'Own port :{port}, no switch',
     ownPortNoPort: 'Own port, no switch',
+    current: 'Uses {model}',
+    currentWaiting: 'Waits for {model}',
+    currentWake: 'Wakes {model}',
+    currentHint: 'The gateway is set to use the current model and mode for any role.',
     downloading: 'Not usable, the model is still downloading',
     missing: 'Not usable, the model is not on this PC',
     engine: 'Not usable, its engine is not installed',
     mode: 'Not usable, the model has no mode “{mode}”',
     unknown: 'Not usable, the model is not in the catalog',
     lent: 'Not usable now, the GPU is lent',
+    paused: 'Model loading paused',
+    stopped: 'Start a model in Inference Brain first',
+    unavailable: 'Unavailable right now',
+    fixed: 'Refused by fixed-model routing',
   },
   row: {
     actions: 'Actions for {name}',
@@ -104,7 +111,7 @@ export const roles = {
     saveFailed: 'The role could not be saved.',
     warn: {
       title: 'Shares {model} with {roles}, but not the mode',
-      body: 'When apps move between these roles, {model} restarts every time{about}.',
+      body: 'With automatic switching, moving between these roles restarts {model}{about}.',
       dwell: 'Within {dwell} of a start a busy model is not switched again; that request is answered “please try later”.',
       about: ' (about {time}, as its last start took)',
     },

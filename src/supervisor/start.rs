@@ -359,6 +359,7 @@ impl Supervisor {
     /// after the stop, not refused). Nothing here changes what the daemon listens on (that is [`Self::bind_gateway`], after
     /// the read), so a launch that is refused leaves the daemon as it was.
     fn admit_launch(&mut self, plan: &LaunchPlan) -> Result<Port, SupervisorError> {
+        self.ensure_model_loading_allowed()?;
         self.recovery.clear_passed_stop_point();
         // A launch is starting, so the model that went to sleep is not coming back on its own
         // wake: what that stop parked for the wake goes here. A wake has moved what it parked into

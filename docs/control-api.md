@@ -279,6 +279,8 @@ The closed sets of words:
 | Field | Words |
 | --- | --- |
 | `state` | `running`, `stopped`, `crashed` |
+| `gateway_routing` | `route`, `fixed`, `loaded` (the active gateway policy, omitted without a gateway) |
+| `model_loading_paused` | `true` while the operator's loading pause is active, otherwise omitted |
 | `startup.state` | `starting`, `main_loop`, `restoring_cache`, `ready`, `failed`, `unavailable`, `cancelled` (a launch that was stopped, crashed or lent; the status keeps it) |
 | `transition.phase` | `idle`, `spawning`, `loading`, `restoring_cache`, `ready`, `failed`, `stopping`, `saving_cache`, `releasing_gpu` |
 | `transition.state` | `idle`, `running` (running while a start or stop is in flight, that is while the transition phase is moving) |
@@ -1462,13 +1464,19 @@ cannot be written does not fail the request, it is recorded as a
 | Route | Effect |
 | --- | --- |
 | `POST /start` | Start last/default selection if needed |
-| `POST /unload` | Stop owned model resources without fallback. The last-model file stays for `ib start`; a mark beside it keeps an idle daemon from loading the model again at its next start (`load_last_model`) or parking it for the first request, until a model is started |
+| `POST /unload` | Stop owned model resources without fallback and park a cold start for the next inference request. A mark beside the last-model file suppresses eager resume at idle daemon startup. |
+| `POST /model-loading` | Set the loading pause. Send `{"paused":true}` to pause or `{"paused":false}` to allow loads again. Returns `200 {"ok":true}`. |
 | `POST /stop` / `POST /fallback` | Select configured fallback |
 | `POST /restart` | Restart current selection |
 | `POST /restart-if-current` | After saving a model, restart its current process with the saved settings, retaining its preset and port. Send its exact catalog key as `{"model":"example"}`. A stopped or sleeping model, a different active model, or a launch replaced during the check yields `200 {"ok":true,"restarted":false}`. A restart returns the normal switch outcome. Optional `"override":true` applies only to the memory preflight and still requires the same active model. |
 | `POST /shutdown` | Shut down supervisor and backends |
 | `POST /energy/tariff` | Set or clear the electricity price; answered without the lifecycle worker, see [Energy history and tariff](#energy-history-and-tariff) |
 | `POST /gateway/token` | No body. The public inference port takes up the bearer token the OS keyring holds now. Detail below |
+
+The loading pause applies to new starts, wakes and switches for the lifetime of the background
+service. It leaves loaded models available to serve and allows unloads. A request that needs a
+load receives `503 model_loading_paused` on the public port with no `Retry-After`.
+A context probe in progress causes a pause request to return 409.
 
 Detail of the `POST /gateway/token` cell:
 
@@ -1706,9 +1714,9 @@ present, as an integer or `null`.
 
 Success is `{"ok":true,"unloaded_model":...,"freed_mib":...}`. When nothing is
 loaded and nothing is remembered for resume, the call changes nothing and
-`unloaded_model` is `null`. An unload that happens leaves the same mark as
-`POST /unload`, so an idle daemon's `load_last_model` does not load the model
-again at its next start.
+`unloaded_model` is `null`. An unload that happens holds the model stopped until an
+explicit start, including after an idle daemon restart. This lets a caller use the
+released GPU without inference waking the model in between.
 
 A refusal carries an `error_code` next to `error`:
 `invalid_request` (400); `lifecycle_conflict`, `identity_mismatch`,
@@ -2406,7 +2414,8 @@ help. A backend that closes or resets the connection before it answers is a 502
 | `malformed_json` | 400 | The top level of a body the port reads names out of could not be read: it is not a JSON object, or it breaks part-way through. Detail below |
 | `invalid_request` | 400 | A JSON body to `POST /v1/chat/completions` whose `messages` is an empty list, is not a list, or holds a message that is not an object with a `role` of `system`, `developer`, `user`, `assistant`, `tool` or `function`. An engine answers such a body with invented text; the port refuses it before routing and nothing is forwarded. A body with no `messages` member, and a valid one, go on unchanged. |
 | `identity_mismatch` | 502 | The answer of a routed request named a model other than the one the gateway routed it to. |
-| `stopped_by_user` | 503 | The model was stopped. No `Retry-After`: asking again does not bring it back. |
+| `stopped_by_user` | 503 | An unload is in progress or a conditional unload is holding the model stopped. No `Retry-After`. |
+| `model_loading_paused` | 503 | This request needs a new model load and the operator has paused loading. No `Retry-After`. |
 | `gpu_lease_active` | 503 | A GPU lease owns the card. `Retry-After: 30`. |
 | `model_switching` | 503 | The port is switching to the model a routed request named, or the switch did not start in its bound. `Retry-After: 30`. Detail below |
 | `switch_dwell` | 503 | The loaded model became ready less than `gateway_switch_dwell_secs` ago and is not idle: the port will not switch it away, into another model or into another mode of it. `Retry-After` of the seconds left. |
@@ -2452,7 +2461,7 @@ Detail of the longer `When the port answers with it` cells, one per row:
     `vision` is `true` or `null` is never refused for an image.
 - `model_not_served`:
   - A port with no model loaded and none to wake answers the state it is in
-    instead (503 `stopped_by_user` after an unload, `model_unavailable` after a
+    instead (503 `stopped_by_user` after a conditional unload, `model_unavailable` after a
     failed start), for every name, before the name is read.
   - Only a port with `[settings].gateway_routing = "fixed"` answers with it: it
     serves the model that runs and switches to nothing (a port with `loaded`

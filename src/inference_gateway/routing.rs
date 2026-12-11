@@ -933,7 +933,8 @@ pub(super) async fn wait_for_turn(
         watch.before_wake()?;
         if let Some(target) = permit.claim_wake()? {
             let owner = host.upgrade().ok_or(GatewayError::HostStopped)?;
-            tokio::task::spawn_blocking(move || owner.wake_hibernated(target))
+            let epoch = permit.epoch();
+            tokio::task::spawn_blocking(move || owner.wake_hibernated(target, epoch))
                 .await
                 .map_err(|e| GatewayError::Unavailable(Cause::new(e)))??;
         }

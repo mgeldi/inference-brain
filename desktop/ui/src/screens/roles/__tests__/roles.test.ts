@@ -37,7 +37,7 @@ async function scene(name: ScenarioName): Promise<{ readonly dashboard: Dashboar
 function contextOf(dashboard: Dashboard, product: Awaited<ReturnType<typeof loadScenario>>['product']): Context {
   const live = liveStateOf({ connection: 'connected', dashboard, product });
   const items = new Map(buildItems({ dashboard, product, live }).map((item) => [item.key, item]));
-  return { dashboard, items, live };
+  return { dashboard, items, live, routing: 'route', listening: true };
 }
 
 function costs(context: Context): Record<string, Cost['kind']> {
@@ -77,12 +77,50 @@ describe('cost_column_comes_from_the_routing_view_not_a_constant', () => {
     expect(costsNow.orchestrator).toBe('restart');
   });
 
-  it('is a start, a wake or a wait where the daemon is stopped, asleep or loading', async () => {
-    expect(costs((await scene('stopped-by-user')).context).orchestrator).toBe('start');
-    expect(costs((await scene('sleeping')).context).orchestrator).toBe('wake');
-    expect(costs((await scene('sleeping')).context).swarm).toBe('switch');
+  it('distinguishes a stopped service, a parked model, a requested mode, and a pending load', async () => {
+    expect(costs((await scene('stopped-by-user')).context).orchestrator).toBe('unusable');
+    expect(costs((await scene('failed')).context).orchestrator).toBe('unusable');
+    const sleeping = (await scene('sleeping')).context;
+    const orchestrator = rolesOf(sleeping.dashboard).find((role) => role.name === 'orchestrator');
+    if (orchestrator === undefined) throw new Error('no orchestrator');
+    expect(costOf(orchestrator, sleeping)).toEqual({ kind: 'start' });
+    expect(costOf({ ...orchestrator, mode: null }, sleeping)).toEqual({ kind: 'wake' });
+    expect(costs(sleeping).swarm).toBe('switch');
     expect(costs((await scene('loading')).context).orchestrator).toBe('waiting');
     expect(costs((await scene('lease')).context).orchestrator).toBe('unusable');
+  });
+
+  it('shows a pause only for requests that need a load or switch', async () => {
+    for (const sceneName of ['ready', 'sleeping'] as const) {
+      const { dashboard, context } = await scene(sceneName);
+      const paused = { ...context, dashboard: { ...dashboard, status: { ...dashboard.status, model_loading_paused: true } } };
+      const ask = (name: string): Cost => {
+        const role = rolesOf(dashboard).find((entry) => entry.name === name);
+        if (role === undefined) throw new Error(`no ${name}`);
+        return costOf(role, paused);
+      };
+      expect(ask('swarm')).toEqual({ kind: 'unusable', why: 'paused' });
+      expect(ask('orchestrator')).toEqual(sceneName === 'ready' ? { kind: 'immediate' } : { kind: 'unusable', why: 'paused' });
+    }
+  });
+
+  it('uses the answering model in loaded routing and rejects mismatches in fixed routing', async () => {
+    const { dashboard, context } = await scene('ready');
+    const model = context.live.model;
+    if (model === null) throw new Error('no current model');
+    const roles = Object.fromEntries(rolesOf(dashboard).map((role) => [role.name, role]));
+    const loaded = { ...context, routing: 'loaded' as const };
+    const fixed = { ...context, routing: 'fixed' as const };
+    for (const name of ['swarm', 'worker'] as const) {
+      const role = roles[name];
+      if (role === undefined) throw new Error(`no ${name}`);
+      expect(costOf(role, loaded)).toEqual({ kind: 'current', model: model.name, state: 'ready' });
+      expect(costOf(role, fixed)).toEqual({ kind: 'unusable', why: 'fixed' });
+    }
+    const swarm = roles.swarm;
+    if (swarm === undefined) throw new Error('no swarm');
+    expect(viewOf(swarm, loaded).state).toEqual({ kind: 'idle' });
+    expect(costOf({ ...swarm, model: 'nobody' }, loaded)).toEqual({ kind: 'current', model: model.name, state: 'ready' });
   });
 
   it('is unusable for the reasons the daemon would refuse for', async () => {

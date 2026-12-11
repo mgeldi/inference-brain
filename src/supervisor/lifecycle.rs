@@ -11,6 +11,8 @@ use super::{
 };
 use crate::control_error::ControlError;
 use crate::credentials::SecretEnv;
+use crate::hibernation::{RememberedTarget, RestoreMode};
+use crate::last_model::{UnloadMark, initial_launch_request};
 use crate::launch::LaunchRequest;
 use crate::launch::plan::LaunchPlan;
 use crate::launcher::fallback_request;
@@ -106,15 +108,38 @@ impl Supervisor {
         self.sleep.reserve_manual_unload()
     }
 
-    /// Stop the model and boot nothing; the last-model file stays for the next start (`ib start`,
-    /// a daemon without `--idle`). The unload leaves the mark of an owner's unload beside it, which
-    /// an idle daemon's `load_last_model` resume respects: the model does not come back on its own
-    /// after a restart of the daemon. Nothing of this daemon start is kept that a later start of the
-    /// same model reuses: the secrets of the launch that was go with it.
+    /// Stop the model and leave it parked for the next request. The unload mark suppresses an
+    /// eager launch on daemon restart. A wake reads its own credentials.
     pub(crate) fn unload_outcome(&mut self) -> Result<UnloadOutcome, ControlError> {
+        let target = self.sleep.target();
         let outcome = self.unload_model()?;
-        self.mark_manual_unload();
+        self.mark_manual_unload(UnloadMark::Parked);
+        if let Some(target) = self.unloaded_target(target)
+            && self.sleep.admission().park_after_unload(target)
+        {
+            self.publish_routing_view();
+        }
         Ok(outcome)
+    }
+
+    /// The ownership-checked unload relinquishes the model until an operator starts one.
+    pub(crate) fn unload_if_current_outcome(&mut self) -> Result<UnloadOutcome, ControlError> {
+        let outcome = self.unload_model()?;
+        self.mark_manual_unload(UnloadMark::Held);
+        Ok(outcome)
+    }
+
+    fn unloaded_target(&self, prior: Option<RememberedTarget>) -> Option<RememberedTarget> {
+        if !self.sleep.has_gateway() {
+            return None;
+        }
+        if let Some(mut target) = prior {
+            target.restore_mode = RestoreMode::ColdReload;
+            return Some(target);
+        }
+        let (request, _) = initial_launch_request(&self.config, self.last_model_file.as_deref());
+        self.parked_target(&request)
+            .or_else(|| self.parked_target(&fallback_request(&self.config)))
     }
 
     /// The unload itself, up to the point where the card is free again.
@@ -138,10 +163,9 @@ impl Supervisor {
         let unloaded_model = self.primary.child.as_ref().and(self.primary.model.clone());
         if unloaded_model.is_none() {
             // Nothing runs: the model is asleep after a cache capture, or its process is gone. The
-            // block above cleared what a wake would restart and the cancel above took a reload that
-            // was waiting for the card, so the next start is a fresh switch. The slots are empty
-            // already — the stop that parked that restart took what the launch kept — so this drops
-            // what that stop left parked.
+            // block above cleared the current wake and the cancel above took a reload that was
+            // waiting for the card. The slots are empty already, so this drops the credentials
+            // the prior stop left parked.
             self.forget_all_kept_secrets();
             return Ok(UnloadOutcome {
                 unloaded_model: None,
@@ -154,10 +178,9 @@ impl Supervisor {
             .freed
             .map(|(_, held)| held);
         // The plain stop above is the end of both launches: what they kept went with it, so the
-        // next start of either model reads the store again. `ManuallyUnloaded` blocks the wake, the
-        // lease resume and the probe reload, so this drops what an earlier stop parked for a
-        // restart `/unload` now forbids. A stop that failed leaves the model serving, and the `?`
-        // above keeps them.
+        // next start of either model reads the store again. This also drops credentials from a
+        // prior wake, lease resume or probe reload. A stop that failed keeps the live launch's
+        // credentials.
         self.forget_all_kept_secrets();
         self.recovery.clear_record();
         self.last_event = LastEvent::of(EventKind::ModelUnloaded);
@@ -194,6 +217,7 @@ impl Supervisor {
         if self.sleep.phase() == crate::hibernation::Phase::Sleeping
             && let Some(target) = self.sleep.target()
         {
+            self.ensure_model_loading_allowed()?;
             let model = target.command.model_key.clone();
             self.wake_hibernated(target).map_err(ControlError::launch)?;
             return Ok(SwitchOutcome {
@@ -274,6 +298,7 @@ impl Supervisor {
         &mut self,
         ask: SwitchAsk,
     ) -> Result<SwitchOutcome, ControlError> {
+        self.ensure_model_loading_allowed()?;
         self.ensure_primary_lifecycle_available()?;
         let outcome = self.switch_outcome_unleased(ask)?;
         // A model started on request wins over a reload still waiting for the card.
@@ -312,6 +337,7 @@ impl Supervisor {
         secrets: Option<SecretEnv>,
         ask: LaunchAsk,
     ) -> Result<SwitchOutcome, ControlError> {
+        self.ensure_model_loading_allowed()?;
         let requested_key = plan.built().model_key.clone();
         // Before anything stops: a launch that cannot fit leaves the old model serving.
         let finding = self.preflight_launch(plan, ask.preflight())?;
@@ -470,11 +496,11 @@ impl Supervisor {
 
     /// Leaves the mark that the owner unloaded the model on purpose, beside the last-model file. A
     /// mark that cannot be written is a daemon event: the model would come back after a restart.
-    fn mark_manual_unload(&self) {
+    fn mark_manual_unload(&self, mark: UnloadMark) {
         let Some(path) = &self.last_model_file else {
             return;
         };
-        if let Err(error) = crate::last_model::mark_unloaded(path) {
+        if let Err(error) = crate::last_model::mark_unloaded(path, mark) {
             self.record_event(
                 EventKind::LastModelWriteFailed,
                 EventSeverity::Warn,
@@ -549,6 +575,7 @@ impl Supervisor {
         &mut self,
         credentials: Credentials,
     ) -> Result<SwitchOutcome, ControlError> {
+        self.ensure_model_loading_allowed()?;
         self.ensure_primary_lifecycle_available()?;
         if let Some(target) = self.sleeping_target() {
             let model = target.command.model_key.clone();
@@ -609,6 +636,7 @@ impl Supervisor {
         mode: ModeLaunch,
         credentials: Credentials,
     ) -> Result<(), SupervisorError> {
+        self.ensure_model_loading_allowed()?;
         self.ensure_primary_lifecycle_available()?;
         let (request, label) = self.mode_request(mode)?;
         let (plan, secrets) = self.plan_for(&request, credentials)?;

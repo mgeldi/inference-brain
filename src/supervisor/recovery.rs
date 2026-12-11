@@ -346,6 +346,7 @@ impl Supervisor {
         event: EventKind,
     ) -> Result<(), SupervisorError> {
         self.ensure_daemon_active()?;
+        self.ensure_model_loading_allowed()?;
         let Some(request) = self.approval_launch_request() else {
             return Ok(());
         };
@@ -415,7 +416,8 @@ impl Supervisor {
         self.reap_exited_approval(source);
         // The approval sidecar (legacy) only runs next to a primary model: an idle or
         // unloaded supervisor must not start anything on its own.
-        if !self.primary.is_running()
+        if self.model_loading_paused()
+            || !self.primary.is_running()
             || self.approval.is_running()
             || self.config.settings.approval_model.is_none()
         {

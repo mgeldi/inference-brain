@@ -294,6 +294,8 @@ export const StatusSchema = z.object({
   draft_layers: z.boolean().optional().default(false),
   port: maybe(num),
   backend_port: maybe(num),
+  gateway_routing: word(['route', 'fixed', 'loaded']),
+  model_loading_paused: flag,
   hibernation: section(HibernationSchema),
   backend: maybe(str),
   pid: maybe(num),
@@ -394,6 +396,7 @@ export const ModelRowSchema = z.object({
   speed_tier: text,
   availability: word(AVAILABILITIES),
   available: flag,
+  start_refused: flag,
   // The card's own keys, present with `availability: 'archived'`: when the data went, how much it
   // freed, and where the file came from. `source` rides a row of a download that never archived.
   archived_at: maybe(str),

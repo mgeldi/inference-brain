@@ -158,6 +158,7 @@ pub(crate) struct TrayModel {
     pub can_start: bool,
     pub can_stop: bool,
     pub can_switch: bool,
+    pub model_loading_paused: bool,
     pub lease_line: Option<String>,
     pub lease: Option<LeaseLine>,
     pub daemon_up: bool,
@@ -223,6 +224,7 @@ impl TrayModel {
             since: local_hh_mm(holder.since_ms),
         });
         let (lent, resume) = (facts.lent, facts.resume_model.is_some());
+        let can_load = !lent && !status.model_loading_paused;
         Self {
             icon,
             tooltip: format!("Inference Brain · {status_line}"),
@@ -230,10 +232,11 @@ impl TrayModel {
             status: line,
             model_entries: model_entries(models, selected_model.as_deref()),
             model_names,
-            can_start: !lent && !facts.process_running && !facts.hibernation_busy && !resume,
+            can_start: can_load && !facts.process_running && !facts.hibernation_busy && !resume,
             can_stop: !lent
                 && (facts.process_running || resume || facts.sleeping || facts.hibernation_busy),
-            can_switch: !lent,
+            can_switch: can_load,
+            model_loading_paused: status.model_loading_paused,
             lease_line: lease.as_ref().map(LeaseLine::english),
             lease,
             daemon_up: true,
@@ -268,6 +271,7 @@ impl TrayModel {
             can_start: false,
             can_stop: false,
             can_switch: false,
+            model_loading_paused: false,
             lease_line: None,
             lease: None,
             daemon_up: false,

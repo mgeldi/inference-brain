@@ -353,6 +353,7 @@ impl GatewayError {
             Self::StaleAuthority => GatewayCode::StaleAuthority,
             Self::LifecycleOwned => GatewayCode::LifecycleOwned,
             Self::SlotMutationNeedsLoaded => GatewayCode::SlotMutationNeedsLoaded,
+            Self::Admission(AdmissionError::LoadingPaused) => GatewayCode::ModelLoadingPaused,
             Self::Admission(_) => GatewayCode::ModelNotLoaded,
             Self::NotAuthorised => GatewayCode::NotAuthorised,
             Self::HostForbidden => GatewayCode::HostForbidden,

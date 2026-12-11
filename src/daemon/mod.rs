@@ -365,8 +365,8 @@ struct Initial {
     request: LaunchRequest,
     event: EventKind,
     resumes: bool,
-    /// The owner unloaded the remembered model on purpose: an idle daemon parks nothing either.
-    unloaded: bool,
+    /// An ownership-checked unload leaves an idle daemon's endpoint stopped.
+    held: bool,
 }
 
 impl Initial {
@@ -379,7 +379,7 @@ impl Initial {
             request,
             event,
             resumes: resume::resumes(options.idle, config, event, last_model_file),
-            unloaded: last_model_file.is_some_and(crate::last_model::is_unloaded),
+            held: last_model_file.is_some_and(crate::last_model::is_held),
         }
     }
 }
@@ -388,8 +388,8 @@ impl Initial {
 /// the model the last run served, or the default one. An idle daemon that resumes the remembered
 /// model waits too, and hands back the start to make once it serves (see `resume`): a load can
 /// take longer than the shell waits for the daemon's first answer. An idle daemon that resumes
-/// nothing parks that model on its endpoint, so the first request loads it, unless the owner
-/// unloaded it on purpose: a Quit and a relaunch of the app is not a stop. A model the catalog
+/// nothing parks that model on its endpoint, so the first request loads it. An ownership-checked
+/// unload keeps the endpoint stopped. A model the catalog
 /// cannot plan (a default row that cannot start as it is set up) parks the fallback instead.
 fn start_first(
     supervisor: &mut Supervisor,
@@ -398,12 +398,23 @@ fn start_first(
 ) -> Option<resume::Resume> {
     if options.idle {
         supervisor.record_idle_start();
-        if !first.resumes && !first.unloaded {
+        if first.held {
+            supervisor.sleep.block(
+                crate::hibernation::Phase::Stopped,
+                crate::hibernation::BlockReason::ManuallyUnloaded,
+                true,
+            );
+            supervisor.publish_routing_view();
+        } else if !first.resumes {
             supervisor.park_idle_or_fallback(&first.request);
         }
-        return first
-            .resumes
-            .then(|| resume::Resume::new(first.request, first.event));
+        return first.resumes.then(|| {
+            resume::Resume::new(
+                first.request,
+                first.event,
+                supervisor.sleep.admission().epoch(),
+            )
+        });
     }
     start_initial_model(
         supervisor,

@@ -186,6 +186,11 @@ pub(crate) struct StatusDto {
     pub state: ProcessState,
     pub model: Option<String>,
     pub preset: Option<String>,
+    /// The routing policy the running gateway was started with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gateway_routing: Option<crate::config::GatewayRouting>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub model_loading_paused: bool,
     /// Whether the running launch's line loads draft layers of their own (Strata's `--mtp`, kept
     /// only while its folder is complete, `backends::strata_mtp`): what the window says of
     /// look-ahead for the model that runs, and whether a setup that made those layers restarts it.

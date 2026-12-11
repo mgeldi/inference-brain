@@ -764,6 +764,7 @@ mod kv_shapes;
 mod lease;
 mod lifecycle;
 mod managed;
+mod model_loading;
 mod performance;
 mod preflight;
 mod prepared;

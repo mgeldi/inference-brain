@@ -32,7 +32,8 @@ pub(crate) enum GatewayAuth {
 /// model other than the one that runs. The default is `Route`, which is how the port has always
 /// answered such a request. `Fixed` and `Loaded` both keep the model that runs where it is; they
 /// differ in what the name then gets.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub(crate) enum GatewayRouting {
     /// The name is a switch: the endpoint moves to the model it names (a family name takes the
     /// family's preferred member while a stranger runs), within the dwell, the backoff and the

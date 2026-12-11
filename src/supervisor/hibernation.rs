@@ -992,6 +992,7 @@ impl Supervisor {
         &mut self,
         target: crate::hibernation::RememberedTarget,
     ) -> Result<(), SupervisorError> {
+        self.ensure_model_loading_allowed()?;
         self.ensure_primary_lifecycle_available()?;
         if !self.sleep.can_wake() {
             return Err(SupervisorError::SleepingTargetLost);

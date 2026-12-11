@@ -5,8 +5,7 @@ import type { Catalog } from './en';
 
 export const rolesDe: Catalog['roles'] = {
   title: 'Rollen',
-  intro:
-    'Ein Rollenname steht für eine Aufgabe. Apps schicken ihn als Modell, Inference Brain leitet die Anfrage an das zugeordnete Modell weiter, in dem Modus, den die Rolle verlangt.',
+  intro: 'Eine Rolle legt ein Modell und optional einen Modus fest. Die Tabelle zeigt, wie die API auf Anfragen für die jeweilige Rolle reagiert.',
   add: 'Rolle anlegen',
   addNeedsModel: 'Zuerst ein Modell hinzufügen; eine Rolle zeigt auf eines.',
   loading: 'Rollen werden geladen',
@@ -59,12 +58,20 @@ export const rolesDe: Catalog['roles'] = {
     wake: 'Weckt das Modell zuerst',
     ownPort: 'Eigener Port :{port}, kein Wechsel',
     ownPortNoPort: 'Eigener Port, kein Wechsel',
+    current: 'Nutzt {model}',
+    currentWaiting: 'Wartet auf {model}',
+    currentWake: 'Weckt {model}',
+    currentHint: 'Die API nutzt für jede Rolle das aktuelle Modell und dessen Modus.',
     downloading: 'Nicht nutzbar, das Modell lädt noch herunter',
     missing: 'Nicht nutzbar, das Modell ist nicht auf diesem PC',
     engine: 'Nicht nutzbar, die Engine ist nicht installiert',
     mode: 'Nicht nutzbar, das Modell hat keinen Modus „{mode}“',
     unknown: 'Nicht nutzbar, das Modell fehlt im Katalog',
     lent: 'Gerade nicht nutzbar, die GPU ist verliehen',
+    paused: 'Modellladen pausiert',
+    stopped: 'Zuerst ein Modell in Inference Brain starten',
+    unavailable: 'Derzeit nicht verfügbar',
+    fixed: 'Abgelehnt. Die API hat ein festes Modell.',
   },
   row: {
     actions: 'Aktionen für {name}',
@@ -105,7 +112,7 @@ export const rolesDe: Catalog['roles'] = {
     saveFailed: 'Die Rolle konnte nicht gespeichert werden.',
     warn: {
       title: 'Teilt {model} mit {roles}, aber nicht den Modus',
-      body: 'Wechseln Apps zwischen diesen Rollen, startet {model} jedes Mal neu{about}.',
+      body: 'Bei automatischem Modellwechsel startet {model} neu, wenn eine App zwischen diesen Rollen wechselt{about}.',
       dwell: 'Innerhalb von {dwell} nach einem Start wird ein beschäftigtes Modell nicht erneut gewechselt; die Anfrage bekommt dann „bitte später“.',
       about: ' (etwa {time}, so lange wie der letzte Start)',
     },

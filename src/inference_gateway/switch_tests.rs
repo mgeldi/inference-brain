@@ -343,6 +343,28 @@ fn a_request_for_an_unloaded_model_switches_and_serves() {
     wait_for_release(&admission, "the switched request to release admission");
 }
 
+#[test]
+fn paused_model_loading_keeps_the_loaded_model_serving_without_switching() {
+    let (host, admission, _clock, public, private, _gateway) = switch_fixture(Limits::DEFAULT);
+    admission.set_model_loading_paused(true, Some(crate::units::Pid::from(1)));
+
+    let refused = post(public, "/completion", BETA_REQUEST);
+
+    assert!(refused.starts_with("HTTP/1.1 503"), "{refused}");
+    assert_eq!(body_of(&refused)["error"]["code"], "model_loading_paused");
+    assert_eq!(header_of(&refused, "retry-after"), None);
+    assert!(host.switches().is_empty());
+    assert_eq!(admission.phase(), Phase::Loaded);
+
+    let (received, backend) = answering(private, &served_answer("served-alpha"));
+    let served = post(public, "/completion", ALPHA_REQUEST);
+
+    assert!(served.starts_with("HTTP/1.1 200"), "{served}");
+    assert_eq!(body_of(&served)["model"], "served-alpha");
+    received.recv_timeout(PATIENCE).unwrap();
+    backend.join().unwrap();
+}
+
 /// Eight concurrent requests for one model behind a host whose switch is
 /// parked. The first to be routed leads the one attempt and the rest join it: the host is
 /// called exactly once, no keyring read and no launch per waiter; when the switch lands every

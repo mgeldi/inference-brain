@@ -1120,7 +1120,7 @@ Detail of the longer `Meaning` cells, one per row:
     that runs.
   - While no model is loaded and none would wake, every request,
     whatever it names, hears the state of the port first, before its
-    name is read: 503 `stopped_by_user` after an unload,
+    name is read: 503 `stopped_by_user` after a conditional unload,
     `model_unavailable` after a start that failed.
   - Use `fixed` when a model runs that no client of the port owns, such
     as one started by hand or by a program that holds no [GPU

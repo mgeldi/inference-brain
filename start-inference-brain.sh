@@ -97,6 +97,7 @@ Supervisor controls:
   $SCRIPT_NAME restart                      # restart current supervised model
 
 Not forwarded by this script: start, unload, shutdown, gateway token, uninstall-data. Run them with the ib binary.
+ib unload frees the GPU and allows the next inference request to load a model.
 
 Options before <model>:
   --preset NAME       catalog preset (the starter catalog has: balanced)

@@ -1202,9 +1202,26 @@ impl DesktopCore {
         .map(|_job| ())
     }
 
-    /// Takes the GPU back from the holder of a lease. The tray's one control mutation that has no
-    /// product action of its own, and the daemon's own route for it (`POST /lease/revoke`), so the
-    /// core sends it and asks the poller to show the answer.
+    /// Sets the daemon's model loading pause from the tray and refreshes the window and menu.
+    pub fn set_model_loading_paused(&self, paused: bool) -> Result<(), DesktopError> {
+        const MODEL_LOADING: &str = "/model-loading";
+        self.client
+            .post_text(
+                MODEL_LOADING,
+                &crate::protocol::to_value(&crate::protocol::requests::ModelLoadingRequest {
+                    paused,
+                }),
+                MUTATION_TIMEOUT,
+            )
+            .map_err(|source| DesktopError::Control {
+                path: MODEL_LOADING.to_owned(),
+                source: DesktopError::cause(source),
+            })?;
+        self.poll_now();
+        Ok(())
+    }
+
+    /// Takes the GPU back from the holder of a lease and asks the poller to show the answer.
     pub fn revoke_lease(&self) -> Result<(), DesktopError> {
         const LEASE: &str = "/lease/revoke";
         self.client

@@ -10,7 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 mod unloaded;
-pub(crate) use unloaded::{clear_unloaded, is_unloaded, mark_unloaded};
+pub(crate) use unloaded::{UnloadMark, clear_unloaded, is_held, is_unloaded, mark_unloaded};
 
 /// Why the model could not be remembered.
 #[derive(Debug, thiserror::Error)]
