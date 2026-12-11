@@ -862,6 +862,7 @@
         "total_mib": 2177
       },
       "max_context": null,
+      "max_slots": 8,
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -1345,6 +1346,7 @@
         "total_mib": null
       },
       "max_context": null,
+      "max_slots": 64,
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -1619,6 +1621,7 @@
         "total_mib": null
       },
       "max_context": null,
+      "max_slots": 8,
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,
@@ -1968,6 +1971,7 @@
         "total_mib": null
       },
       "max_context": null,
+      "max_slots": 8,
       "gpu": {
         "total_mib": 32000,
         "free_mib": 30000,

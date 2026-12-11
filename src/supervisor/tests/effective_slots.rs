@@ -138,14 +138,14 @@ fn the_other_engines_publish_their_own_defaults_and_nothing_they_do_not_know() {
         slots_of("freetoken-test", &["--max-running-requests", "8"]),
         (Value::Null, json!(8), Value::Null)
     );
-    // vLLM's default depends on the host: no answer, also when the launch states a cap.
+    // vLLM's default depends on the host. A cap applies when the launch states one.
     assert_eq!(
         slots_of("vllm-test", &[]),
         (Value::Null, Value::Null, Value::Null)
     );
     assert_eq!(
         slots_of("vllm-test", &["--max-num-seqs", "8"]),
-        (Value::Null, Value::Null, Value::Null)
+        (Value::Null, json!(8), Value::Null)
     );
 }
 
