@@ -326,13 +326,15 @@ export const SlotsRow = memo(function SlotsRow({ view, perSlot }: { readonly vie
   const max = view.detail.gated?.max_slots;
   const singleSlot = max === 1;
   const off = view.busy || (!usable(gate) && gate.kind !== 'raw');
-  const stage = (next: number) => view.stage([{ field: X.slots, value: String(next) }]);
+  const stage = (next: number) => {
+    view.stage([{ field: X.slots, value: String(next) }]);
+  };
   if (gate.kind === 'absent') return <AbsentRow id="md-x-slots" title={t('modelExpert.slots.title')} hint={t('modelExpert.slots.hint')} />;
   return (
     <XRow id="md-x-slots" title={t('modelExpert.slots.title')} hint={t('modelExpert.slots.hint')}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {slots === null && !singleSlot ? (
-          <Button size="sm" disabled={off} onClick={() => stage(1)}>{t('modelExpert.slots.setCount')}</Button>
+          <Button size="sm" disabled={off} onClick={() => { stage(1); }}>{t('modelExpert.slots.setCount')}</Button>
         ) : (
           <Stepper
             value={slots ?? 1}
