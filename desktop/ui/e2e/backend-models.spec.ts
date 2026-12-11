@@ -79,7 +79,7 @@ test('a missing Basalt runtime still exposes its recommended packs without start
   await page.getByRole('link', { name: 'Models for Basalt' }).click();
   const row = catalog(page).getByRole('listitem').filter({ hasText: 'Gemma-4-12B-it-F8.basalt' });
   await expect(row).toContainText('Upstream recommendation');
-  await expect(row.getByRole('link', { name: 'Upstream recommendation' })).toHaveAttribute('href', /jesdga95\/basalt\/blob\/v0\.7\.1\/docs\/models\/gemma4\.md/u);
+  await expect(row.getByRole('link', { name: 'Upstream recommendation' })).toHaveAttribute('href', /jesdga95\/basalt\/blob\/v0\.7\.3\/docs\/models\/gemma4\.md/u);
   await expect(row.getByRole('button', { name: 'Add model' })).toBeDisabled();
   await expect(catalog(page).getByText(/Install or adopt Basalt/u)).toHaveCount(1);
   await expect(catalog(page).getByRole('link', { name: 'Manage Basalt' })).toBeVisible();

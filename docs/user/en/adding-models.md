@@ -173,7 +173,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | Engine | What you can add |
 | --- | --- |
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
-| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.12 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.13 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer. Detail below |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
 | Basalt | One `.basalt` pack. Detail below |

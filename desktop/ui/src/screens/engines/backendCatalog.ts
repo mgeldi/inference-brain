@@ -36,9 +36,9 @@ interface ModelFiles {
   readonly windowsCompatibleSince?: string;
 }
 
-const basalt = 'https://github.com/jesdga95/basalt/blob/v0.7.2';
+const basalt = 'https://github.com/jesdga95/basalt/blob/v0.7.3';
 const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.29/docs/MODELS.md';
-const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.12';
+const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.13';
 const ninfer = 'https://github.com/Neroued/ninfer/blob/22fefbb3784a7416c15b3995a0c1365311b95777/README.md#get-weights';
 const ninferWindows = 'https://github.com/natpate/ninfer-windows/blob/v0.9.1/README.md';
 const llama = 'https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1';
@@ -114,7 +114,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
     { ...strata023, label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', source: strata + '#inkling-2-mini', files: [file('UD-Q4_K_XL', 'Inkling-2-Mini-UD-Q4_K_XL.gguf')] },
   ],
   polystrata: [
-    { label: 'Qwen4-35B-A3B', repo: 'unsloth/Qwen4-35B-A3B-GGUF', source: 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.12/docs/models/qwen4.md', compatibleSince: '0.2.20-poly.10',
+    { label: 'Qwen4-35B-A3B', repo: 'unsloth/Qwen4-35B-A3B-GGUF', source: 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.13/docs/models/qwen4.md', compatibleSince: '0.2.20-poly.10',
       files: qwen4PolyQuants.map((q) =>
         file(q, qwen4Shard(q), q === 'UD-Q4_K_XL' ? 'upstream-default' : 'upstream-option')) },
     { label: 'GLM 5.3 Flash', repo: 'neuralll/GLM-5.3-Flash-GSQ-RCO-3.0bit-Q4Kattn-GGUF', compatibleSince: '0.2.20-poly.6', source: poly + '/docs/models/glm.md', linuxOnly: true, files: [
@@ -257,8 +257,8 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
 };
 
 const versions: Readonly<Record<string, readonly [string, string, string?]>> = {
-  basalt: ['Basalt', '0.7.2'], strata: ['Strata', '0.1.73'],
-  polystrata: ['PolyStrata', '0.2.20-poly.12'], ninfer: ['NInfer', '22fefbb', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
+  basalt: ['Basalt', '0.7.3'], strata: ['Strata', '0.1.73'],
+  polystrata: ['PolyStrata', '0.2.20-poly.13'], ninfer: ['NInfer', '22fefbb', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
   vllm: ['vLLM', '0.34.0'], freetoken: ['FreeToken', '0.2.4', '0.2.4+g86eea7515'], 'llama-cpp': ['llama.cpp', 'b12977'],
 };
 

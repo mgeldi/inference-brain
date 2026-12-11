@@ -28,12 +28,12 @@ interface ReleaseGroup {
 }
 
 // These are the launch settings of the published Basalt packs in examples/basalt.models.toml.
-function basaltDefaults(vision: boolean, kv = 'fp8'): Pick<ModelDraft, 'context' | 'fields'> {
+function basaltDefaults(vision: boolean, kv = 'fp8', extraArgs: readonly string[] = []): Pick<ModelDraft, 'context' | 'fields'> {
   return {
     context: 8192,
     fields: {
       kv,
-      args: vision ? ['--kv', kv, '--vision', 'dynamic'] : ['--kv', kv],
+      args: ['--kv', kv, ...(vision ? ['--vision', 'dynamic'] : []), ...extraArgs],
       capabilities: vision ? ['reasoning', 'vision'] : ['reasoning'],
     },
   };
@@ -53,13 +53,19 @@ export function qwen4Shard(quant: string): string {
 
 export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
   {
-    backend: 'basalt', name: 'Basalt', version: '0.7.2',
+    backend: 'basalt', name: 'Basalt', version: '0.7.3',
     models: [
       ...basaltInklingPacks.map((pack) => ({
         label: pack.label + ' · ' + pack.quant, repo: pack.repo, file: pack.file,
         compatibleSince: pack.compatibleSince, defaults: basaltDefaults(true, pack.kv),
       })),
       { label: 'Qwen4-35B-A3B · NVFP4', repo: 'jesdga/Qwen4-35B-A3B-Basalt', file: 'Qwen4-35B-A3B-NVFP4.basalt', compatibleSince: '0.7.1', defaults: basaltDefaults(true, 'int8') },
+      ...['3.000bpw-16GB', '2.750bpw-12GB', '2.500bpw-8GB'].map((tier) => ({
+        label: 'Qwen4-35B-A3B · STQ ' + tier, repo: 'florian862-art/Qwen4-35B-A3B-STQ-Basalt',
+        file: `Qwen4-35B-A3B-STQ-${tier}.basalt`, compatibleSince: '0.7.3',
+        defaults: basaltDefaults(true, 'nvfp4', tier === '2.500bpw-8GB' ? ['--drafter', 'mtp'] : []),
+        source: 'https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/qwen4-35b-a3b.md#community-stq-packs',
+      })),
       { label: 'Qwen3.6-35B-A3B · NVFP4', repo: 'jesdga/Qwen3.6-35B-A3B-Basalt', file: 'Qwen3.6-35B-A3B-NVFP4.basalt', compatibleSince: '0.6.1', defaults: basaltDefaults(true, 'int8') },
       { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(false) },
       { label: 'Gemma 4 26B A4B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(true) },
@@ -109,7 +115,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.12',
+    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.13',
     models: [
       ...qwen4PolyQuants.map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'unsloth/Qwen4-35B-A3B-GGUF',

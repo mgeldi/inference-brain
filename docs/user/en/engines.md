@@ -43,9 +43,11 @@ For Qwen4-35B-A3B on Strata, choose **Compact** for a 12–16 GB graphics card, 
 
 Under **llama.cpp**, the model picker also lists the community editions **Uncensored** (OpenUncensored, Q4_K_M) and **Uncensored Heretic** (OS-Software, UD-Q4_K_XL). Both publishers report running their files on llama.cpp. FreeToken supports their GGUF format. PolyStrata supports the Heretic edition’s two-shard layout. Strata prepares that edition from the first shard and its matching PLE shard. These editions are separate choices from the original Qwen model. A local GGUF can have a different name. The app reads its tokenizer, decoder geometry and native context from the header and preserves its declared sampling settings. [OpenUncensored model card](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/blob/81a0b3d826fcfb27cdc3a04ee91df94218a451d7/README.md) · [OS-Software model card](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md)
 
-PolyStrata selects UD-IQ2_XS at 16 GB of RAM, UD-Q2_K_XL at 20 GB, UD-Q3_K_XL at 24 GB, and UD-Q4_K_XL at 32 GB and above. For higher precision you can choose UD-Q6_K_XL at 40 GB or UD-Q8_K_XL at 48 GB. These are upstream sizing estimates. Select the first shard to download both. Linux NInfer uses the single published Qwen4 artifact. FreeToken supports Qwen4 GGUF and the publisher-listed FP8 and NVFP4 model folders. [PolyStrata sizing guide](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.12/docs/models/qwen4.md) · [FreeToken model guide](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
+PolyStrata selects UD-IQ2_XS at 16 GB of RAM, UD-Q2_K_XL at 20 GB, UD-Q3_K_XL at 24 GB, and UD-Q4_K_XL at 32 GB and above. For higher precision you can choose UD-Q6_K_XL at 40 GB or UD-Q8_K_XL at 48 GB. These are upstream sizing estimates. Select the first shard to download both. Linux NInfer uses the single published Qwen4 artifact. FreeToken supports Qwen4 GGUF and the publisher-listed FP8 and NVFP4 model folders. [PolyStrata sizing guide](https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.13/docs/models/qwen4.md) · [FreeToken model guide](https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md)
 
-For Qwen4, vLLM documents a dedicated container image, which is outside the managed model catalog. Basalt ships a pack of the model itself: since version 0.7.1 the app offers **Qwen4-35B-A3B** in the Basalt catalog, the **NVFP4** file `Qwen4-35B-A3B-NVFP4.basalt` with the MTP and DFlash 2 drafters and the picture reader inside. Its row starts with `--kv int8 --vision dynamic`, so the model reads images from the first start. The pack needs about 21 GiB on the card and 2 GiB of system memory; the n-gram table it holds is read from the SSD. The model's native context is 1,048,576 tokens. [Basalt model guide](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/models/qwen4-35b-a3b.md) · [vLLM deployment guide](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
+For Qwen4, vLLM documents a dedicated container image, which is outside the managed model catalog. Basalt ships a pack of the model itself: since version 0.7.1 the app offers **Qwen4-35B-A3B** in the Basalt catalog, the **NVFP4** file `Qwen4-35B-A3B-NVFP4.basalt` with the MTP and DFlash 2 drafters and the picture reader inside. Its row starts with `--kv int8 --vision dynamic`, so the model reads images from the first start. The pack needs about 21 GiB on the card and 2 GiB of system memory; the n-gram table it holds is read from the SSD. The model's native context is 1,048,576 tokens. [Basalt model guide](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/qwen4-35b-a3b.md) · [vLLM deployment guide](https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b)
+
+Basalt 0.7.3 also lists three community STQ packs for **Qwen4-35B-A3B** in **Browse by engine**. Choose the 16 GB, 12 GB or 8 GB variant for a single Blackwell GPU. They start with NVFP4 KV and dynamic vision. [Basalt STQ pack guide](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/qwen4-35b-a3b.md#community-stq-packs)
 
 Strata can also prepare the two-shard Heretic UD-Q4_K_XL GGUF. Select the first shard and keep the PLE shard beside it. Preparation needs about 27 GB of additional disk space. Text chat uses the tokenizer stored in this fine-tune. For the single-file OpenUncensored Q4_K_M release, choose llama.cpp.
 
@@ -157,7 +159,7 @@ Existing model files and prepared packs stay in place. Each historical speed mea
 the engine version used for that run. Upstream distributes separate executables for the
 Strata versions of Hy4-Flash and Inkling 2 Mini.
 
-The app installs the PolyStrata 0.2.20-poly.12 release binary on Linux and Windows. On Linux, it needs the CUDA 13 runtime libraries (libcudart and cuBLAS), glibc 2.34 or newer and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer. Choose "Update" to install it alongside an older version. "Roll back" returns to the previous version.
+The app installs the PolyStrata 0.2.20-poly.13 release binary on Linux and Windows. On Linux, it needs the CUDA 13 runtime libraries (libcudart and cuBLAS), glibc 2.34 or newer and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer. Choose "Update" to install it alongside an older version. "Roll back" returns to the previous version.
 
 The app installs vLLM 0.34.0 on Linux and Windows. The native Windows port includes PyTorch 2.14
 and was tested by its maintainers on an RTX 3090. The WSL2 instructions install the Linux build.
@@ -165,7 +167,7 @@ FreeToken uses version 0.2.4 on Linux and the matching Windows beta build. On Li
 needs Python 3.10 to 3.13 and vLLM needs Python 3.11 to 3.14. An existing installation keeps
 its version until you press "Update". Use "Roll back" to return to the previous build.
 
-Basalt's version 0.7.2 is the one the app installs, on Linux and on Windows, from the release
+Basalt's version 0.7.3 is the one the app installs, on Linux and on Windows, from the release
 archive of its makers; it is never built on this PC.
 
 The archive holds neither a Python

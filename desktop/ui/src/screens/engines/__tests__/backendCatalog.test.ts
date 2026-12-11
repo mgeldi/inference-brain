@@ -50,14 +50,21 @@ describe('the model catalog of each installed engine', () => {
       .toEqual(['UD-IQ2_XS', 'UD-Q2_K_XL', 'UD-Q3_K_XL', 'UD-Q4_K_XL', 'UD-Q4_K_XL']);
     expect(choices('ninfer', 'windows')).toHaveLength(0);
     expect(choices('ninfer')[0]?.target.release.defaults?.context).toBe(262144);
-    // Basalt ships the pack of the model since 0.7.1; the loader came after 0.6.2. The entry
-    // takes the Hub path, where the release defaults give the row its own launch flags.
+    // Basalt's official NVFP4 pack and the community STQ packs use the Hub route with per-pack defaults.
     expect(choices('basalt').map(({ quant, route, pairId }) => [quant, route, pairId])).toEqual([
       ['NVFP4', undefined, undefined],
+      ['STQ 3.000bpw-16GB', undefined, undefined],
+      ['STQ 2.750bpw-12GB', undefined, undefined],
+      ['STQ 2.500bpw-8GB', undefined, undefined],
     ]);
     expect(choices('basalt')[0]?.target.release.compatibleSince).toBe('0.7.1');
+    expect(choices('basalt').slice(1).map((entry) => entry.target.release.compatibleSince))
+      .toEqual(['0.7.3', '0.7.3', '0.7.3']);
     expect(releaseDefaults('basalt', 'jesdga/qwen4-35b-a3b-basalt', 'Qwen4-35B-A3B-NVFP4.basalt')).toMatchObject({
       context: 8192, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
+    });
+    expect(releaseDefaults('basalt', 'florian862-art/Qwen4-35B-A3B-STQ-Basalt', 'Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt')).toMatchObject({
+      context: 8192, fields: { kv: 'nvfp4', args: ['--kv', 'nvfp4', '--vision', 'dynamic', '--drafter', 'mtp'] },
     });
     for (const backend of ['vllm', 'edge0']) expect(choices(backend)).toHaveLength(0);
   });

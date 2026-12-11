@@ -228,10 +228,10 @@ test.describe('install_job_shows_progress_and_can_be_cancelled', () => {
     await settled(page);
     await page.screenshot({ path: shotPath('engines', 'engines', 'windows-polystrata-install') });
     await polystrata.getByRole('button', { name: 'Install', exact: true }).click();
-    await expect(dialog(page)).toContainText('Install PolyStrata 0.2.20-poly.12');
+    await expect(dialog(page)).toContainText('Install PolyStrata 0.2.20-poly.13');
     await dialog(page).getByRole('button', { name: 'Install', exact: true }).click();
     await expect(toasts(page)).toContainText('PolyStrata', { timeout: 12_000 });
-    await expect(row(page, 'polystrata-0.2.20-poly.12')).toBeVisible();
+    await expect(row(page, 'polystrata-0.2.20-poly.13')).toBeVisible();
     await expect(row(page, 'missing:strata')).toBeVisible();
     await row(page, 'missing:ninfer').getByRole('button', { name: 'Install', exact: true }).click();
     await expect(dialog(page)).toContainText('Install NInfer 0.9.1');

@@ -122,7 +122,7 @@ fn a_version_is_compared_part_by_part_and_not_as_text() {
     assert!(!newer("0.7.2", "0.7.2"), "the same version is not newer");
     assert!(newer("0.8.0", "0.7.99"));
     assert!(!newer("0.7.2", "0.8.0"));
-    assert!(newer("0.2.20-poly.12", "0.2.20-poly.9"));
+    assert!(newer("0.2.20-poly.13", "0.2.20-poly.9"));
     assert!(!newer("0.1.73", "not a version"));
 }
 
@@ -235,26 +235,26 @@ fn a_newer_release_is_offered_with_the_plan_of_the_engine_own_recipe() {
     let temp = TempDir::new("feed-release-offer");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
     let found = document(engine_release(
-        "0.7.3",
-        "basalt-v0.7.3-windows-x64.zip",
-        "v0.7.3",
+        "0.7.4",
+        "basalt-v0.7.4-windows-x64.zip",
+        "v0.7.4",
     ));
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
-    let installed = managed(&temp, "basalt", "0.7.2", "0.7.2");
+    let installed = managed(&temp, "basalt", "0.7.3", "0.7.3");
     let offer = feed
         .reads()
         .newer(BackendKind::Basalt, &installed)
         .expect("the offer");
-    assert_eq!(offer.version, "0.7.3");
+    assert_eq!(offer.version, "0.7.4");
     assert_eq!(offer.plan.id, "basalt");
-    assert_eq!(offer.plan.version, "0.7.3");
-    assert_eq!(offer.plan.label, "Basalt 0.7.3 (CUDA 13)");
+    assert_eq!(offer.plan.version, "0.7.4");
+    assert_eq!(offer.plan.label, "Basalt 0.7.4 (CUDA 13)");
     let InstallSource::Archives { parts, .. } = &offer.plan.source else {
         panic!("a plan of archives");
     };
     assert_eq!(
         parts[0].url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.7.3/basalt-v0.7.3-windows-x64.zip",
+        "https://github.com/jesdga95/basalt/releases/download/v0.7.4/basalt-v0.7.4-windows-x64.zip",
         "the address is the recipe's, built from the release and the file"
     );
     assert_eq!(parts[0].sha256, hex64('a'));
@@ -264,8 +264,8 @@ fn a_newer_release_is_offered_with_the_plan_of_the_engine_own_recipe() {
 fn a_release_that_is_not_newer_than_the_installed_one_or_the_pin_is_no_offer() {
     let temp = TempDir::new("feed-release-no-offer");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
-    let installed = managed(&temp, "basalt", "0.7.2", "0.7.2");
-    for version in ["0.7.2", "0.7.1", "0.6.9"] {
+    let installed = managed(&temp, "basalt", "0.7.3", "0.7.3");
+    for version in ["0.7.3", "0.7.2", "0.6.9"] {
         let found = document(engine_release(
             version,
             &format!("basalt-v{version}-windows-x64.zip"),
@@ -276,7 +276,7 @@ fn a_release_that_is_not_newer_than_the_installed_one_or_the_pin_is_no_offer() {
             feed.reads()
                 .newer(BackendKind::Basalt, &installed)
                 .is_none(),
-            "{version} is not newer than the pin 0.7.2"
+            "{version} is not newer than the pin 0.7.3"
         );
     }
 }

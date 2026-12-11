@@ -8,8 +8,8 @@ import { calls, chooseManually, overflow, ready, seriousViolations, settled, sho
 // Z1-6: Strata installs from the window like llama.cpp does. The plan shows what both archives weigh,
 // where they come from, and how to continue after a cancelled download. A PC the recipe refuses
 // says why in words, naming the driver; the progress is one bar over both archives, and a cancel at about
-// half leaves nothing registered. The fixture's Strata is two archives of 92.0 MB and 584.2 MB, 676.2 MB
-// together (`?strata=cuda12`: an engine of 784.8 MB, 876.9 MB together; `driver_old`, `card_old`, `no_card`
+// half leaves nothing registered. The fixture's Strata is two archives of 92.2 MB and 584.2 MB, 676.4 MB
+// together (`?strata=cuda12`: an engine of 784.8 MB, 877.0 MB together; `driver_old`, `card_old`, `no_card`
 // and `unknown` are the PCs the recipe refuses).
 //   <screen>-<theme>-<lang>.png in target/desktop-shots/z16/: the states a person meets.
 
@@ -88,7 +88,7 @@ for (const lang of ['en', 'de'] as const) {
       await expect(dialog(page)).toContainText(WORDS[lang].title);
       // The plan knows the sum of the two archives before it can measure a transfer rate.
       const words = await plainText(dialog(page));
-      expect(words).toContain(lang === 'en' ? '676.2 MB' : '676,2 MB');
+      expect(words).toContain(lang === 'en' ? '676.4 MB' : '676,4 MB');
       expect(words).not.toMatch(/Mbit\/s/);
       expect(words).toContain('github.com');
       expect(words).toContain(lang === 'en' ? 'Contacts github.com' : 'Verbindet sich mit github.com');
@@ -103,7 +103,7 @@ for (const lang of ['en', 'de'] as const) {
       await open(page, `scenario=empty&lang=${lang}&strata=cuda12`);
       await openPlan(page, lang);
       const words = await plainText(dialog(page));
-      expect(words).toContain(lang === 'en' ? '876.9 MB' : '876,9 MB');
+      expect(words).toContain(lang === 'en' ? '877.0 MB' : '877,0 MB');
       expect(words).not.toMatch(/Mbit\/s/);
       expect(words).toContain('575.51');
     });
@@ -144,7 +144,7 @@ for (const lang of ['en', 'de'] as const) {
       await openPlan(page, lang);
       await dialog(page).getByRole('button', { name: WORDS[lang].install, exact: true }).click();
       await expect(dialog(page)).toHaveCount(0);
-      // Nine steps: the first archive whole (92.0 MB, 14 %) and three sevenths of the second.
+      // Nine steps: the first archive whole (92.2 MB, 14 %) and three sevenths of the second.
       await page.clock.runFor(9 * STEP_MS + 50);
       await expect.poll(() => percent(page)).toBeGreaterThanOrEqual(45);
       expect(await percent(page)).toBeLessThanOrEqual(56);
@@ -237,7 +237,7 @@ test.describe('the wizard installs Strata the same way', () => {
       await strata(page).click();
       await expect(strata(page)).toBeChecked();
       const words = (await strata(page).innerText()).replaceAll(' ', ' ');
-      expect(words).toContain(lang === 'en' ? '676.2 MB' : '676,2 MB');
+      expect(words).toContain(lang === 'en' ? '676.4 MB' : '676,4 MB');
       expect(words).not.toMatch(/Mbit\/s/);
     });
 

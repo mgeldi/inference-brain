@@ -271,7 +271,7 @@ pkgdir=$work/$root
 tar xzf "$tarball" -C "$work"
 [[ -d $pkgdir ]] || die "the tarball has no $root directory"
 cp -- "$repo/inference-brain.models.toml" "$work/catalog.toml"
-cp -r -- "$repo/packaging/aur" "$work/aur"
+cp -R -- "$repo/packaging/aur" "$work/aur"
 write_inside "$work/inside.sh"
 
 # The runtime libraries, read out of the two files that state them: the Arch names of the recipe,

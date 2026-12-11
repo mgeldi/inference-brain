@@ -1,8 +1,8 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.7.2` of `jesdga95/basalt` attaches `basalt-v0.7.2-linux-x64.tar.gz` and
-//! `basalt-v0.7.2-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! Release `v0.7.3` of `jesdga95/basalt` attaches `basalt-v0.7.3-linux-x64.tar.gz` and
+//! `basalt-v0.7.3-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
 //! `basalt-bench`, `basalt-probe`, `basalt-vision`), `serve/`, `tools/`, `data/` and
 //! `requirements.txt`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
@@ -60,22 +60,22 @@ use std::path::PathBuf;
 const REPOSITORY: &str = "jesdga95/basalt";
 
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.7.2";
+pub(super) const VERSION: &str = "0.7.3";
 
 /// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/` and `requirements.txt`.
 const RELEASE_LINUX: Release = Release {
-    name: "basalt-v0.7.2-linux-x64.tar.gz",
-    tag: "v0.7.2",
-    sha256: "2fea0afddfc95f6860628905c8001d6bb1e65e4514ff6e923c8cc241346aa04d",
-    bytes: 83_105_208,
+    name: "basalt-v0.7.3-linux-x64.tar.gz",
+    tag: "v0.7.3",
+    sha256: "800395a6520157e02096d9397548e8da0f492077e13b4c8fbc409659132852a3",
+    bytes: 84_640_150,
 };
 
 /// The Windows release archive, the same tree.
 const RELEASE_WINDOWS: Release = Release {
-    name: "basalt-v0.7.2-windows-x64.zip",
-    tag: "v0.7.2",
-    sha256: "5304f24af6e6446ad4208d885775e7c1b40a9d9140ae776e1943d18eefd3ec8d",
-    bytes: 80_145_993,
+    name: "basalt-v0.7.3-windows-x64.zip",
+    tag: "v0.7.3",
+    sha256: "7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb",
+    bytes: 81_687_865,
 };
 
 /// Where the release archive of a Basalt build is served from: the one home of that address, asked

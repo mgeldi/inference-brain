@@ -703,8 +703,8 @@ entries, including 1,047 relative links, of which 300 were terminfo links with a
   `serve/server.py`, `data/expert-profile.bin`, `engine/strata`, `engine/strata-vision` (the picture reader a
   launch with images starts) and `engine/BUILD.json` must exist.
 - **In the window.** The Engines page and the setup's engine step offer "Install" for Strata like for
-  llama.cpp. The plan dialog shows the sum of the two archives (709,077,265 bytes for `cuda13`,
-  919,467,276 for `cuda12` on Linux), their host and the requirements. During a transfer the
+  llama.cpp. The plan dialog shows the sum of the two archives (709,233,182 bytes for `cuda13`,
+  919,623,193 for `cuda12` on Linux), their host and the requirements. During a transfer the
   bar reports bytes downloaded across the archives. The window displays the checksum, unpacking,
   validation and publication stages by name. Cancel leaves nothing registered. A refusal is worded
   from its code in both languages: the driver found and the one needed for `strata_driver_old`, the
@@ -750,18 +750,18 @@ engine package (its signed `engine-component.json`) and a lease run exist.
 
 ## PolyStrata on Linux
 
-The Linux x86-64 recipe installs the PolyStrata 0.2.20-poly.12 release binary into `engine-poly/`,
+The Linux x86-64 recipe installs the PolyStrata 0.2.20-poly.13 release binary into `engine-poly/`,
 the matching tagged Python server and tools into `terminal/`, and the interpreter from Strata
-Control 0.1.78 into `python/`. The three downloads total 247,627,838 bytes. The upstream archive
-`strata-poly-linux-x64-cuda13-7c16e2d38bef8f3b.tar.gz` is 92,154,259 bytes and has SHA-256
-`ab51d2677c1d518257a7ab624649d1370028f5e951fb27f3da0eebd3a3189e74`.
+Control 0.1.78 into `python/`. The three downloads total 274,677,991 bytes. The upstream archive
+`strata-poly-linux-x64-cuda13-3a6089fcbb7c60ba.tar.gz` is 116,601,731 bytes and has SHA-256
+`11a4de913ee0361530b47d54a403eca5bb79a3a7d8cc5181f1d6d4151279a6f3`.
 
 The release targets compute capabilities 7.5, 8.0, 8.6, 8.9 and 12.0. The PC needs an NVIDIA
 driver of 580.65 or newer, the CUDA 13 runtime libraries `libcudart.so.13` and `libcublas.so.13`,
 glibc 2.34 or newer and libstdc++ providing `GLIBCXX_3.4.30`. The installer checks for the
 CUDA libraries when planning and checks libstdc++ before downloading. After unpacking it imports
 `serve.server` and runs `engine-poly/strata-poly --help`. The Linux release binary was checked with `--help`. For Qwen4 the tokenizer is extracted from the first GGUF shard. Its `pre = "qwen4"` selects the engine’s Qwen4 sampling and reasoning effort defaults. Upstream documents its hardware results in the
-[release notes](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.12).
+[release notes](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.13).
 
 ## Engines built from source on Linux
 
@@ -857,7 +857,7 @@ the digest and need a new pin. The Windows PolyStrata recipe takes the same risk
 | Part | Address | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
 | Edge0 `v0.3.2` source (commit `64d30fd4`) | `https://codeload.github.com/Edge0-AI/Edge0/tar.gz/64d30fd497b8d28602b4ec1870fcaee7d42c9375` | 38,567,152 | `e9c8b15be9a497343cd83d150169d0a2084d72c7f7c9d4b058d5c6d9d7bf76b9` |
-| PolyStrata `0.2.20-poly.12` source (commit `461eeed`, ZIP, the Windows source pin) | `https://codeload.github.com/simplexai-labs/PolyStrata/zip/461eeedf3863208539302fe731624cfc2dbfd16e` | 58,791,425 | `832538d8f8a5716c7d7e37bcc245e351c135cce98b5b186f78bede6712a12d52` |
+| PolyStrata `0.2.20-poly.13` source (commit `7c055a7`, ZIP, the Windows source pin) | `https://codeload.github.com/simplexai-labs/PolyStrata/zip/7c055a76967ea96006c82a996472f66daf0cad96` | 61,394,106 | `69395a82f9548377d358e46bf786d5c00cad722e415e34dcca9f2db84aee56fc` |
 | NInfer `22fefbb` source | `https://codeload.github.com/Neroued/ninfer/tar.gz/22fefbb3784a7416c15b3995a0c1365311b95777` | 14,331,902 | `6d08ba5e86227ccc61dc7413100c1e7f9bfa754bac1a0ae8e5c35cab9f0cd109` |
 | ggml source (llama.cpp `3cf03257`), for Edge0 | `https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d` | 37,513,049 | `c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280` |
 | Strata Control `0.1.78` for Linux, only its `python/` folder, for Edge0 and PolyStrata | [Strata on Linux](#strata-on-linux-with-an-nvidia-card) | 96,682,154 | `5b240a63b304ef15f5d02eb7997ff4a3a58aaa01675b412de74243d9f169eaa8` |
@@ -866,7 +866,7 @@ the digest and need a new pin. The Windows PolyStrata recipe takes the same risk
 The ggml commit is the one Edge0's setup pins. The Python of the Control bundle is relocatable (`python/bin/python3` is a short `sh` script that
 starts the `python3.12` beside it) and holds numpy, jinja2, requests, pillow, regex, pyyaml, psutil and
 tqdm; the Windows PolyStrata recipe already runs the server with it. No recipe uses `uv`, `pip` or the
-Python of the system. The downloads add up to 364,577,880 bytes for Edge0,
+Python of the system. The downloads add up to 364,726,560 bytes for Edge0,
 and 14,331,902 for NInfer.
 
 The Edge0 build extracts only `strata-vision` from Strata's `hip-rx6000` archive. This CPU
@@ -1091,7 +1091,7 @@ version label without moving or changing the external installation.
   GGUF models behind Strata's HTTP server. Engines lists PolyStrata separately. The managed
   Windows and Linux recipes use pinned release archives. See [PolyStrata on Linux](#polystrata-on-linux),
   [PolyStrata upstream](https://github.com/simplexai-labs/PolyStrata) and [Windows CUDA builds](#additional-windows-cuda-builds).
-- **Basalt:** the installer pins Basalt 0.7.2 on Linux and Windows x86-64 with an NVIDIA Blackwell
+- **Basalt:** the installer pins Basalt 0.7.3 on Linux and Windows x86-64 with an NVIDIA Blackwell
   card and downloads the release archive. A build you made yourself is adopted by its `bin/basalt`
   program (`basalt.exe` on Windows); the archive states its version in no file the launcher reads
   and the program is never run to ask, so the version of an install is the one the recipe pinned.
@@ -1282,7 +1282,7 @@ The install job log records check output, elapsed time and the outcome.
 - **PolyStrata** installs the Windows CUDA engine from the release ZIP and the matching Python server
   from the source archive. The installer stages the server, tools, data, CLI and control modules
   from the source tree’s `terminal/` directory alongside the bundled interpreter.
-  [PolyStrata release](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.12)
+  [PolyStrata release](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.13)
 - **NInfer** pins the portable `natpate/ninfer-windows` v0.9.1 CUDA 13.1 port. It requires Windows 11
   x64, an RTX 5090, and NVIDIA driver 591.44 or newer. The recipe checks `ninfer-serve.exe --help`
   before registration. Models for this build need a version 3 `.ninfer` artifact.
@@ -1402,19 +1402,19 @@ lets the start go on. See the [upstream cache contract](https://github.com/Flash
 
 ## Basalt on Linux and Windows with an NVIDIA Blackwell card
 
-The installer pins **Basalt 0.7.2** on Linux and Windows x86-64 and downloads the release
+The installer pins **Basalt 0.7.3** on Linux and Windows x86-64 and downloads the release
 archive, the Python interpreter, the CUDA 13 runtime libraries and the PDF reader. Both
 Basalt archives were checked against the release digests. The Linux archive requires glibc 2.38
 and libstdc++ with `GLIBCXX_3.4.32` or later.
-[Basalt 0.7.2 release and assets](https://github.com/jesdga95/basalt/releases/tag/v0.7.2)
+[Basalt 0.7.3 release and assets](https://github.com/jesdga95/basalt/releases/tag/v0.7.3)
 
 | System | Artifact | SHA-256 | Download |
 | --- | --- | --- | ---: |
-| Linux x86-64 | `basalt-v0.7.2-linux-x64.tar.gz` | `2fea0afddfc95f6860628905c8001d6bb1e65e4514ff6e923c8cc241346aa04d` | 83,105,208 B |
+| Linux x86-64 | `basalt-v0.7.3-linux-x64.tar.gz` | `800395a6520157e02096d9397548e8da0f492077e13b4c8fbc409659132852a3` | 84,640,150 B |
 | Linux x86-64 | NVIDIA CUDA runtime wheel `nvidia_cuda_runtime-13.5.37` | `df2b79a8852f10d1fef8c848489c49eebb5754051bf870202a862831412b179d` | 2,504,024 B |
 | Linux x86-64 | NVIDIA cuBLAS wheel `nvidia_cublas-13.5.1.27` | `db3a1f0c8bc24945a4d195ba199d83f27e650ffdfc0c32e6b8362c314f14d553` | 407,748,877 B |
 | Linux x86-64 | Strata Control 0.1.78, only `python/` | [Linux Control digest](#strata-on-linux-with-an-nvidia-card) | 96,682,154 B |
-| Windows x64 | `basalt-v0.7.2-windows-x64.zip` | `5304f24af6e6446ad4208d885775e7c1b40a9d9140ae776e1943d18eefd3ec8d` | 80,145,993 B |
+| Windows x64 | `basalt-v0.7.3-windows-x64.zip` | `7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb` | 81,687,865 B |
 | Windows x64 | CUDA 13.5 runtime DLLs | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` | 426,314,199 B |
 | Windows x64 | Strata Control 0.1.78, only `python/` | [Windows Control digest](#strata-on-windows-with-an-nvidia-card) | 63,667,055 B |
 | Both | `pypdf-7.0.1-py3-none-any.whl` | `6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b` | 416,136 B |
@@ -1451,7 +1451,7 @@ were built with that option disabled. For CUDA 13.0.2, upstream specifies Linux 
 driver's first two components against 580.95 on Linux and 580.0 on Windows. The compatible
 GPU and driver must belong to the same card. A confirmed GPU mismatch disables install and
 adoption in Engines. Unknown hardware and older drivers have separate errors.
-[Basalt platform requirements](https://github.com/jesdga95/basalt/blob/v0.7.2/docs/platforms.md)
+[Basalt platform requirements](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/platforms.md)
 
 **The CUDA 13 runtime libraries.** `bin/basalt` is linked against `libcudart.so.13`, `libcublas.so.13`
 and `libcublasLt.so.13` on Linux and against the three DLLs on Windows. On Windows the plan unpacks

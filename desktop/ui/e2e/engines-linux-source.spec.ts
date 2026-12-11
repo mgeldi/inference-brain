@@ -142,7 +142,7 @@ for (const lang of ['en', 'de'] as const) {
     await expect(dialog(page)).toContainText(words.contacts);
     for (const sentence of words.needs) await expect(dialog(page)).toContainText(sentence);
     // The total includes source, ggml, Control and the picture reader.
-    await expect(dialog(page)).toContainText(/347[.,]7\sMB/);
+    await expect(dialog(page)).toContainText(/347[.,]8\sMB/);
     await settled(page);
     expect(await seriousViolations(page)).toEqual([]);
     await page.screenshot({ path: shotPath('linux-src', 'engines', `plan-${lang}`) });

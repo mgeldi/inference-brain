@@ -143,10 +143,12 @@ test.describe('1 — the versions switch answers with what the feed found', () =
 
   test('the Windows sentence stands on Windows, the Linux sentence on Linux, never the other one', async ({ page }) => {
     await open(page, 'scenario=ready', '/engines');
+    await page.locator('[data-family="vllm"]').click();
     await expect(versions(page).getByText('Unter Linux', { exact: true })).toBeVisible();
     await expect(versions(page).getByText(/lässt sich vLLM nativ installieren/)).toHaveCount(0);
 
     await open(page, 'scenario=ready&platform=windows', '/engines');
+    await page.locator('[data-family="vllm"]').click();
     await expect(versions(page).getByText('Unter Windows', { exact: true })).toBeVisible();
     await expect(versions(page).getByText(/lässt sich vLLM nativ installieren/)).toBeVisible();
     await expect(versions(page).getByText('Unter Linux', { exact: true })).toHaveCount(0);

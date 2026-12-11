@@ -29,7 +29,7 @@
 //!
 //! The version is the engine's, `0.1.73`, which is what the runtime's own build record
 //! (`engine/BUILD.json`) states, so an adopted and a managed Strata compare as the same line. The
-//! release as a whole is `0.2.28`. A bump is a review of the tag, the version, the digests
+//! release as a whole is `0.2.29`. A bump is a review of the tag, the version, the digests
 //! and sizes of the platform archives and the sentences of `notes` that name a driver or a size;
 //! `tested_version` follows from [`VERSION`].
 //!
