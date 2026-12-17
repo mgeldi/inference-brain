@@ -4,6 +4,16 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.7.1 (2026-12-17)
+
+- PolyStrata 0.2.20-poly.16 installs again: its release archive names every member with a leading
+  `./`, including a `./` root entry, which the installer refused as an unsafe path. `.`
+  components are now dropped, while `..`, absolute and drive-letter paths stay refused.
+- Strata 0.1.83 installs again: its engine archive is a concatenated multi-member gzip stream, and
+  the installer read only the first member. Every member is now read.
+
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.7.0 (2026-12-17)
 
 - Managed engine pins move to their latest upstream releases, in place: llama.cpp build `b13368`
