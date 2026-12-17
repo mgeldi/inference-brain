@@ -1,5 +1,9 @@
-freetoken @ https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/freetoken-0.2.4%2Bg86eea7515-cp312-cp312-win_amd64.whl#sha256=0ab37e284ecb566c31a82d734e46855e05773cd2659b5235b6c5175eb7c62eec
-freetoken-kernel-cache @ https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/freetoken_kernel_cache-0.2.4%2Bcu130.g86eea7515-py3-none-win_amd64.whl#sha256=2db1ba9677a39d9a6c3bc3200a52816434b6ded95211d1782138399079c12e1e
+freetoken @ https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/freetoken-0.2.5%2Bg8a920adc1-cp312-cp312-win_amd64.whl#sha256=03cc6bf1d9ac8a486c6039478c0c78283b22bdb01f1ccf2c0d5a27fd2da621a6
+freetoken-kernel-cache @ https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/freetoken_kernel_cache-0.2.5%2Bcu130.g8a920adc1-py3-none-win_amd64.whl#sha256=b78af9448b5ebced76170c36b8ab9b6ac359c935796f5eafed0b67dac8cab7d5
+# FreeToken 0.2.5 asks for cuda-toolkit[cccl,cudart]==13.0.* on Windows. uv's cross-target
+# evaluates platform_machine as x86_64, while the extras' marker asks for AMD64, so pin them here.
+nvidia-cuda-cccl==13.0.85
+nvidia-cuda-runtime==13.0.96
 pysocks>=1.7,<2
 socksio>=1,<2
 torch @ https://download-r2.pytorch.org/whl/cu130/torch-2.14.1%2Bcu130-cp312-cp312-win_amd64.whl#sha256=0a09031e93632d14ef49553acd6211ece3ae9cdc0969a369b8c24e3cc4d15be9

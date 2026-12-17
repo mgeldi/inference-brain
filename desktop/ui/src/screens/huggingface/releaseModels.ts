@@ -53,7 +53,7 @@ export function qwen4Shard(quant: string): string {
 
 export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
   {
-    backend: 'basalt', name: 'Basalt', version: '0.7.3',
+    backend: 'basalt', name: 'Basalt', version: '0.8.0',
     models: [
       ...basaltInklingPacks.map((pack) => ({
         label: pack.label + ' · ' + pack.quant, repo: pack.repo, file: pack.file,
@@ -64,7 +64,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
         label: 'Qwen4-35B-A3B · STQ ' + tier, repo: 'florian862-art/Qwen4-35B-A3B-STQ-Basalt',
         file: `Qwen4-35B-A3B-STQ-${tier}.basalt`, compatibleSince: '0.7.3',
         defaults: basaltDefaults(true, 'nvfp4', tier === '2.500bpw-8GB' ? ['--drafter', 'mtp'] : []),
-        source: 'https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/qwen4-35b-a3b.md#community-stq-packs',
+        source: 'https://github.com/jesdga95/basalt/blob/v0.8.0/docs/models/qwen4-35b-a3b.md#community-stq-packs',
       })),
       { label: 'Qwen3.6-35B-A3B · NVFP4', repo: 'jesdga/Qwen3.6-35B-A3B-Basalt', file: 'Qwen3.6-35B-A3B-NVFP4.basalt', compatibleSince: '0.6.1', defaults: basaltDefaults(true, 'int8') },
       { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(false) },
@@ -74,7 +74,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'llama-cpp', name: 'llama.cpp', version: 'b12977',
+    backend: 'llama-cpp', name: 'llama.cpp', version: 'b13368',
     models: [
       ...qwen4GgufQuants.map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'ggml-org/Qwen4-35B-A3B-GGUF',
@@ -93,7 +93,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'strata', name: 'Strata', version: '0.1.73',
+    backend: 'strata', name: 'Strata', version: '0.1.83',
     models: [
       { ...heretic, compatibleSince: '0.1.73' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
@@ -104,7 +104,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'ninfer', name: 'NInfer', version: '22fefbb', linuxOnly: true,
+    backend: 'ninfer', name: 'NInfer', version: '06013e6', linuxOnly: true,
     models: [
       { label: 'Qwen4-35B-A3B', repo: 'neroued/Qwen4-35B-A3B-NInfer', file: 'qwen4_35b_a3b.ninfer',
         defaults: { context: 262144, fields: { capabilities: ['reasoning', 'vision'],
@@ -115,7 +115,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.13',
+    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.16',
     models: [
       ...qwen4PolyQuants.map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'unsloth/Qwen4-35B-A3B-GGUF',
@@ -127,7 +127,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'freetoken', name: 'FreeToken', version: '0.2.4', windowsVersion: '0.2.4+g86eea7515',
+    backend: 'freetoken', name: 'FreeToken', version: '0.2.5', windowsVersion: '0.2.5+g8a920adc1',
     models: [
       ...qwen4GgufQuants.map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'ggml-org/Qwen4-35B-A3B-GGUF',

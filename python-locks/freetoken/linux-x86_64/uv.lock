@@ -318,6 +318,9 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+cccl = [
+    { name = "nvidia-cuda-cccl", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+]
 cublas = [
     { name = "nvidia-cublas", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "nvidia-cuda-nvrtc", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
@@ -486,12 +489,19 @@ wheels = [
 
 [[package]]
 name = "freetoken"
-version = "0.2.4"
+version = "0.2.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apache-tvm-ffi", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "cuda-bindings", version = "13.4.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "cuda-bindings", version = "13.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "cuda-pathfinder", version = "1.8.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "cuda-pathfinder", version = "1.9.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "cuda-toolkit", extra = ["cccl", "cudart"], marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "einops", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "fastapi", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
+    { name = "filelock", version = "4.3.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "flashlib", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "huggingface-hub", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "modelscope", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
@@ -515,10 +525,10 @@ dependencies = [
     { name = "uvicorn", version = "0.55.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2b/e5/57ad477167edf33e66ade4ede5a0929e3d416beea66626925b7fac6c7311/freetoken-0.2.4-cp310-cp310-manylinux_2_27_x86_64.whl", hash = "sha256:1b3cfd7ae4aca8d214c224b3e0f300a26f5be74a13b88e1754129fa8b729742f", size = 5024668, upload-time = "2026-12-05T00:43:56.008Z" },
-    { url = "https://files.pythonhosted.org/packages/ae/ff/7129e7a6e0b75148fb80fe37cc090a9665267dabe336b01f51d3e2914677/freetoken-0.2.4-cp311-cp311-manylinux_2_27_x86_64.whl", hash = "sha256:c2d85046455bc713460004d051b947fdddb622df9714883ea13f981eb1de3ac0", size = 5027756, upload-time = "2026-12-05T00:43:57.768Z" },
-    { url = "https://files.pythonhosted.org/packages/ea/ef/02f2c9c9b162cf97dc4f51c1d827cbcacdd95d87da1710fea0c056987f60/freetoken-0.2.4-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:794877bbcdb478a3b77c725784bdd20adb59c1e3472e05aac613bb18a2369607", size = 5029108, upload-time = "2026-12-05T00:43:59.191Z" },
-    { url = "https://files.pythonhosted.org/packages/ca/e0/31edb410c410af11af18587c0107ef36ce181178a3069901bd5eac36ea15/freetoken-0.2.4-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:1f8f61338fe8ace061b99491e5fadfe78e0b82d5ccda24765445faf97903bfa1", size = 5029280, upload-time = "2026-12-05T00:44:01.874Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/76/b01706afc6a31e65a2f39e6c19fdea87ddc6d333080cd65881d755f74bd1/freetoken-0.2.5-cp310-cp310-manylinux_2_27_x86_64.whl", hash = "sha256:d0720db750e594ff4cc9feb467f65835ecbb3430b65b1f86e79b84200e6710a2", size = 5334163, upload-time = "2026-12-12T08:12:20.83Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/5e/c75f88cacc0dbb9cae975f2ad70c7375f327d0a5c33bb9def121f6f18121/freetoken-0.2.5-cp311-cp311-manylinux_2_27_x86_64.whl", hash = "sha256:48121a6fc6ddfc734802a49a14206a4e470953141cf59bfd4d4cd2d4fff739e1", size = 5337252, upload-time = "2026-12-12T08:12:22.547Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/76/b49e16e5e98ab761181e321a1910db801cddbfe5b19295e0f61ad18b1266/freetoken-0.2.5-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:bdb0dc434e6bb62f2c731df9af63e24145c65c5b350f2617241b7c1250cab39f", size = 5340582, upload-time = "2026-12-12T08:12:23.829Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/b7/8e45b3b4479807e8b3aad0c2863bfbfbc7c240fa66725e3284e7ebfc3b9b/freetoken-0.2.5-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:f7ed597ec93452694fec01c9816520f090ad4b702393dc2f33e7b75f99004b98", size = 5340755, upload-time = "2026-12-12T08:12:25.505Z" },
 ]
 
 [package.optional-dependencies]
@@ -614,7 +624,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "freetoken", extras = ["accel"], specifier = "==0.2.4" }]
+requires-dist = [{ name = "freetoken", extras = ["accel"], specifier = "==0.2.5" }]
 
 [[package]]
 name = "idna"
@@ -910,6 +920,14 @@ dependencies = [
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3b/cd/154ca20c38269e05eff77c1464e6c1da89f50a6390b565e9d82e06bc11e1/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:37936a16db8fe4ac1f065c2139360608a543a09275cb1a1af612e08cfa065436", size = 423138758, upload-time = "2026-04-08T18:46:58.655Z" },
+]
+
+[[package]]
+name = "nvidia-cuda-cccl"
+version = "13.0.85"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ab/fb/0384bb2129bed6b1b39f8e44471c615ab5ab29b7e55817538a1d390d8f84/nvidia_cuda_cccl-13.0.85-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e0da7ad981f3a8aff08241b5bfc1af868742a63e2762f53a5171c492ef242649", size = 3120526, upload-time = "2025-09-04T08:25:25.144Z" },
 ]
 
 [[package]]

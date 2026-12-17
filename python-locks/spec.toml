@@ -18,7 +18,7 @@
 [engines.freetoken]
 # The released Linux wheels support CPython 3.10 through 3.13 on x86-64.
 distribution = "freetoken"
-version = "0.2.4"
+version = "0.2.5"
 extras = ["accel"]
 python = ">=3.10,<3.14"
 platforms = ["linux-x86_64"]
@@ -26,7 +26,7 @@ platforms = ["linux-x86_64"]
 [engines.vllm]
 # The Linux wheel requires Python 3.11–3.14 and pins torch 2.14.0 for CUDA 13.
 distribution = "vllm"
-version = "0.34.0"
+version = "0.35.0"
 extras = []
 python = ">=3.11,<3.15"
 platforms = ["linux-x86_64"]
@@ -34,10 +34,10 @@ platforms = ["linux-x86_64"]
 # Native Windows wheels: reviewed uv pip compile inputs and complete hash lock.
 [windows.freetoken]
 distribution = "freetoken"
-version = "0.2.4+g86eea7515"
+version = "0.2.5+g8a920adc1"
 python = ">=3.12,<3.13"
-inputs_sha256 = "b1932846cf8a394b4f78330ba1dbd07f6c8e7ce004b1b681ff8b6e18a94caaa4"
-requirements_sha256 = "81a495ded72613cb448c361d48b6049f40300cd7789ecaba4c94ebab9e47b47e"
+inputs_sha256 = "8c816f23efab851ac5dcfcc5a15f69fa6bec5d1f89eab0d758a8536816901624"
+requirements_sha256 = "e168f397822e951cddc294092d0c8bde0dd849e9e92a2bc27abf3cbe74e3c237"
 
 # Native Windows wheels: reviewed uv pip compile inputs and complete hash lock.
 #

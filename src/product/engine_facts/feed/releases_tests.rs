@@ -235,26 +235,26 @@ fn a_newer_release_is_offered_with_the_plan_of_the_engine_own_recipe() {
     let temp = TempDir::new("feed-release-offer");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
     let found = document(engine_release(
-        "0.7.4",
-        "basalt-v0.7.4-windows-x64.zip",
-        "v0.7.4",
+        "0.8.1",
+        "basalt-v0.8.1-windows-x64.zip",
+        "v0.8.1",
     ));
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
-    let installed = managed(&temp, "basalt", "0.7.3", "0.7.3");
+    let installed = managed(&temp, "basalt", "0.8.0", "0.8.0");
     let offer = feed
         .reads()
         .newer(BackendKind::Basalt, &installed)
         .expect("the offer");
-    assert_eq!(offer.version, "0.7.4");
+    assert_eq!(offer.version, "0.8.1");
     assert_eq!(offer.plan.id, "basalt");
-    assert_eq!(offer.plan.version, "0.7.4");
-    assert_eq!(offer.plan.label, "Basalt 0.7.4 (CUDA 13)");
+    assert_eq!(offer.plan.version, "0.8.1");
+    assert_eq!(offer.plan.label, "Basalt 0.8.1 (CUDA 13)");
     let InstallSource::Archives { parts, .. } = &offer.plan.source else {
         panic!("a plan of archives");
     };
     assert_eq!(
         parts[0].url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.7.4/basalt-v0.7.4-windows-x64.zip",
+        "https://github.com/jesdga95/basalt/releases/download/v0.8.1/basalt-v0.8.1-windows-x64.zip",
         "the address is the recipe's, built from the release and the file"
     );
     assert_eq!(parts[0].sha256, hex64('a'));
@@ -264,8 +264,8 @@ fn a_newer_release_is_offered_with_the_plan_of_the_engine_own_recipe() {
 fn a_release_that_is_not_newer_than_the_installed_one_or_the_pin_is_no_offer() {
     let temp = TempDir::new("feed-release-no-offer");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
-    let installed = managed(&temp, "basalt", "0.7.3", "0.7.3");
-    for version in ["0.7.3", "0.7.2", "0.6.9"] {
+    let installed = managed(&temp, "basalt", "0.8.0", "0.8.0");
+    for version in ["0.8.0", "0.7.3", "0.7.2"] {
         let found = document(engine_release(
             version,
             &format!("basalt-v{version}-windows-x64.zip"),
@@ -276,7 +276,7 @@ fn a_release_that_is_not_newer_than_the_installed_one_or_the_pin_is_no_offer() {
             feed.reads()
                 .newer(BackendKind::Basalt, &installed)
                 .is_none(),
-            "{version} is not newer than the pin 0.7.3"
+            "{version} is not newer than the pin 0.8.0"
         );
     }
 }
@@ -296,9 +296,9 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
         engines.insert(
             build.to_owned(),
             ReleaseBuild {
-                version: "0.1.74".to_owned(),
+                version: "0.1.84".to_owned(),
                 file: ReleaseFile {
-                    name: format!("strata-engine-0.1.74-windows-x86_64-cuda-{build}.tar.gz"),
+                    name: format!("strata-engine-0.1.84-windows-x86_64-cuda-{build}.tar.gz"),
                     tag: "v0.3.0".to_owned(),
                     sha256: hex64('c'),
                     bytes: Some(513_439_435),
@@ -318,12 +318,12 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
         )]),
     };
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
-    let installed = managed(&temp, "strata", "0.1.73", "0.1.73-cuda13");
+    let installed = managed(&temp, "strata", "0.1.83", "0.1.83-cuda13");
     let offer = feed
         .reads()
         .newer(BackendKind::Strata, &installed)
         .expect("the offer");
-    assert_eq!(offer.version, "0.1.74");
+    assert_eq!(offer.version, "0.1.84");
     assert_eq!(offer.plan.variant.as_deref(), Some("cuda13"));
     let InstallSource::Archives { parts, .. } = &offer.plan.source else {
         panic!("a plan of archives");
@@ -332,7 +332,7 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
     assert!(
         parts[1]
             .url
-            .ends_with("strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"),
+            .ends_with("strata-engine-0.1.84-windows-x86_64-cuda-cuda13.tar.gz"),
         "{}",
         parts[1].url
     );

@@ -19,12 +19,12 @@
 //!   Control bundle as `.venv`, so the adapter needs no change. Measured by hand
 //!   on Edge0 0.3.0 with these steps on a 16-thread PC with an RTX 5090 (the list is `120` there, CUDA Toolkit 13.5,
 //!   GCC 16): configure 2 s, `strata` 163 s, `edge0-infer` 22 s (0.2.0: 4, 160 and 21 s). The picture reader is the one thing of the tree that is neither built nor
-//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.22`) does, as a CPU
+//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.33`) does, as a CPU
 //!   program that needs only the C++ library the build's own compiler brings. A fourth
 //!   part unpacks it (`edge0::READER_LINUX`) and the outputs publish it as
 //!   `edge0-strata/build/strata-vision`; building it from Edge0's `tools/vision` would compile
 //!   llama.cpp's `mtmd` with the PC's compiler, which nobody has run.
-//! - **NInfer `22fefbb`**: the RTX 5090 server, its shared libraries and the upstream CLI
+//! - **NInfer `06013e6`**: the RTX 5090 server, its shared libraries and the upstream CLI
 //!   schema the adapter uses to identify its byte-based pool. The build needs the development
 //!   packages of FFmpeg, libjpeg, hwloc, liburing and libcurl.
 //!
@@ -57,7 +57,7 @@ pub(super) const EDGE0_VERSION: &str = "0.3.2";
 
 /// The NInfer commit the recipe builds, as the seven characters an adopted checkout reads as
 /// (`engine_version::files`), so an adopted and a managed NInfer name the same line.
-pub(super) const NINFER_VERSION: &str = "22fefbb";
+pub(super) const NINFER_VERSION: &str = "06013e6";
 
 /// The oldest driver of a CUDA 13 build, the floor of Strata's CUDA 13 engine. That an engine built
 /// with a newer 13.x toolkit runs on it rests on CUDA's minor-version compatibility.
@@ -88,14 +88,14 @@ const EDGE0_SOURCE: Zip = Zip {
 };
 /// NInfer at the commit named by [`NINFER_VERSION`].
 const NINFER_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/Neroued/ninfer/tar.gz/22fefbb3784a7416c15b3995a0c1365311b95777",
-    sha256: "6d08ba5e86227ccc61dc7413100c1e7f9bfa754bac1a0ae8e5c35cab9f0cd109",
-    bytes: 14_331_902,
+    url: "https://codeload.github.com/Neroued/ninfer/tar.gz/06013e643f84b02ed73b3b01a21ff26dfb3aa224",
+    sha256: "c6b77a999850a83b34c2a070f9014944771108584633349d79a7dee28da1737b",
+    bytes: 14_474_304,
 };
 
 /// Where the Python of the Control bundle is unpacked in the build folder of both Strata engines.
 const PYTHON_DIR: &str = "strata-python";
-/// Where the CPU picture reader of Strata 0.1.73 is unpacked in the build folder of Edge0
+/// Where the CPU picture reader of Strata 0.1.83 is unpacked in the build folder of Edge0
 /// (`edge0::READER_LINUX`): nothing is compiled for it, and the output step moves it into place.
 const READER_DIR: &str = "strata-reader";
 

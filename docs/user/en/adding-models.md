@@ -173,13 +173,13 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | Engine | What you can add |
 | --- | --- |
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
-| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.13 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.16 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer. Detail below |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
 | Basalt | One `.basalt` pack. Detail below |
 | NInfer | A version 3 `.ninfer` artifact. The Linux RTX 5090 build accepts compatible Qwen4 v3 conversions and fine-tunes. Select the local `.ninfer` file. DFlash2 and vision require their corresponding components in that artifact. The build also supports Inkling-2-Mini, distributed as `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. |
 | vLLM | A Hugging Face model folder with its config, tokenizer and weights. vLLM 0.34 adds chat models including Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 and ZAYA1. Check each model’s hardware requirements. |
-| FreeToken | An FTW or Hugging Face model folder, or a supported GGUF model file. The setup wizard offers both file and folder selection. Gemma 4 E2B and E4B support text in 0.2.3. Flint and Ripple-65B Preview also have GGUF loaders. For DeepSeek V4.1 Flash, the Engram weights must be embedded in the GGUF or its shard series. A separate Engram file is not loaded by FreeToken 0.2.4. |
+| FreeToken | An FTW or Hugging Face model folder, or a supported GGUF model file. The setup wizard offers both file and folder selection. Gemma 4 E2B and E4B support text in 0.2.3. Flint and Ripple-65B Preview also have GGUF loaders. For DeepSeek V4.1 Flash, the Engram weights must be embedded in the GGUF or its shard series. A separate Engram file is not loaded by FreeToken 0.2.5. |
 
 Detail of the rows marked "Detail below", one per row:
 

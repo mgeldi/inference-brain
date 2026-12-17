@@ -2069,7 +2069,7 @@ The layers, lowest first:
     archives are compared the same way, part by part (`feed::releases::newer`): the
     version of the release must be greater than the registration's version **and** greater
     than the recipe's pin, and the file must be the one of the build the installed runtime
-    runs, which its folder names (`0.1.73-cuda13` is the CUDA 13 build).
+    runs, which its folder names (`0.1.83-cuda13` is the CUDA 13 build).
   - The plan is `recipes::llama_plan`, the one home of llama.cpp's URL, layout, requirements
     and label that the pinned recipe and the feed both call, with the release, the file
     name, its digest and its size taken from the document. The URL is the recipe's own

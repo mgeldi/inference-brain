@@ -106,16 +106,16 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(self.script.RUST_MODULE.read_bytes(), before)
 
     def test_a_version_changed_in_the_spec_alone_is_out_of_date(self):
-        self.edit("python-locks/spec.toml", 'version = "0.34.0"', 'version = "0.35.0"')
+        self.edit("python-locks/spec.toml", 'version = "0.35.0"', 'version = "0.36.0"')
         found = "\n".join(self.problems())
         self.assertIn("vllm/linux-x86_64: pyproject.toml differs from the spec", found)
-        self.assertIn("the spec says 0.35.0", found)
+        self.assertIn("the spec says 0.36.0", found)
         self.assertIn("python_lock_data.rs differs", found)
 
     def test_an_edited_pin_in_the_requirements_is_found(self):
-        self.edit("python-locks/vllm/linux-x86_64/requirements.txt", "vllm==0.34.0 ;", "vllm==0.34.1 ;")
+        self.edit("python-locks/vllm/linux-x86_64/requirements.txt", "vllm==0.35.0 ;", "vllm==0.35.1 ;")
         found = "\n".join(self.problems())
-        self.assertIn("holds vllm 0.34.1, the spec says 0.34.0", found)
+        self.assertIn("holds vllm 0.35.1, the spec says 0.35.0", found)
         self.assertIn("uv.lock", found)
 
     def test_a_requirement_without_a_hash_is_refused(self):

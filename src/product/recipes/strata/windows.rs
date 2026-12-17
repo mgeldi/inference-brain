@@ -11,22 +11,22 @@ use crate::product::types::{
 use std::path::PathBuf;
 
 const CONTROL: super::Release = super::Release {
-    name: "strata-control-0.1.78-windows-x86_64.zip",
+    name: "strata-control-0.1.83-windows-x86_64.zip",
     tag: super::RELEASE_TAG,
-    sha256: "012ab7bbba0b38a5f1fec7d7a5bf902e6d3828bca35d6c20148a8f5cfc59ec0d",
-    bytes: 63_667_055,
+    sha256: "1fc43802429150967a2bcbe511162e4c9ae7ba058a46c331e453eddb69ba6382",
+    bytes: 63_808_642,
 };
 const CUDA13: super::Release = super::Release {
-    name: "strata-engine-0.1.73-windows-x86_64-cuda-cuda13.tar.gz",
+    name: "strata-engine-0.1.83-windows-x86_64-cuda-cuda13.tar.gz",
     tag: super::ENGINE_TAG,
-    sha256: "565f9ef08481ea807edc19f9ea6f9b30356758089c0eb2bf6265e84c3379b186",
-    bytes: 513_439_435,
+    sha256: "6d21f4d56f2944aa63b37768819295ef9aca3c784e96c5f0f2f9204f7996f63f",
+    bytes: 527_320_485,
 };
 const CUDA12: super::Release = super::Release {
-    name: "strata-engine-0.1.73-windows-x86_64-cuda-cuda12.tar.gz",
+    name: "strata-engine-0.1.83-windows-x86_64-cuda-cuda12.tar.gz",
     tag: super::ENGINE_TAG,
-    sha256: "0283ac99a37ba8e8bae245d0a7a2934aac5358c604b42ef97fa8825261280944",
-    bytes: 754_508_931,
+    sha256: "c2f41293ec2cd3d539fd8441ddf461366704e60406d6c4a387dffd071e77ae32",
+    bytes: 785_608_670,
 };
 const CUDA12_DRIVER: DriverVersion = DriverVersion::new(576, 2);
 const PYTHON: &str = "python/python.exe";

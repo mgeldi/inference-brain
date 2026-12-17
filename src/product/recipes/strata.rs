@@ -1,13 +1,13 @@
 //! Strata's install recipe for Linux x86-64 with an NVIDIA card: the runtime without a model.
 //!
-//! The stable feed for Strata `v0.2.29` lists the Qwen
+//! The stable feed for Strata `v0.2.33` lists the Qwen
 //! runtime as two separate archives, and this recipe installs exactly those, each pinned by its
-//! SHA-256 (the release API's digests and sizes agree with feed sequence 154):
+//! SHA-256 (the release API's digests and sizes agree with feed sequence 158):
 //!
-//! - the **Control** bundle (`strata-control-0.1.78-linux-x86_64.tar.gz`): its own CPython 3.12
+//! - the **Control** bundle (`strata-control-0.1.83-linux-x86_64.tar.gz`): its own CPython 3.12
 //!   with the hash-locked wheels, the HTTP server (`serve/`), the command line (`bin/strata`),
 //!   the preparation tools and the data files. No top folder, so it unpacks at the runtime root;
-//! - the **engine** package of the PC's CUDA build (`strata-engine-0.1.73-linux-x86_64-cuda-cuda13`
+//! - the **engine** package of the PC's CUDA build (`strata-engine-0.1.83-linux-x86_64-cuda-cuda13`
 //!   or `...-cuda12`): the binary, the vision encoder and the CUDA libraries beside it. No top
 //!   folder either; it unpacks into `engine/`, where the adapter looks (`engine/strata`).
 //!
@@ -24,12 +24,12 @@
 //! engine links the system's `libstdc++`) and three checks that never load a model:
 //! the third-party import line with the bundled interpreter, `bin/strata --version` (the Strata
 //! layer; `import strata_cli` fails under `-I` because the package sits beside `strata.py`) and
-//! `engine/strata --version`. The folder of the install carries the build (`0.1.73-cuda13`), so
+//! `engine/strata --version`. The folder of the install carries the build (`0.1.83-cuda13`), so
 //! a second build of the same release would sit beside it.
 //!
-//! The version is the engine's, `0.1.73`, which is what the runtime's own build record
+//! The version is the engine's, `0.1.83`, which is what the runtime's own build record
 //! (`engine/BUILD.json`) states, so an adopted and a managed Strata compare as the same line. The
-//! release as a whole is `0.2.29`. A bump is a review of the tag, the version, the digests
+//! release as a whole is `0.2.33`. A bump is a review of the tag, the version, the digests
 //! and sizes of the platform archives and the sentences of `notes` that name a driver or a size;
 //! `tested_version` follows from [`VERSION`].
 //!
@@ -49,13 +49,13 @@ use std::path::PathBuf;
 mod windows;
 
 /// The version recorded in the Linux Qwen engine’s `BUILD.json`.
-pub(super) const VERSION: &str = "0.1.73";
+pub(super) const VERSION: &str = "0.1.83";
 /// The release the archives are published in: a tag folder, which never moves.
-const RELEASE_TAG: &str = "v0.2.29";
-/// The stable feed reuses the Qwen engine packages from this release.
-const ENGINE_TAG: &str = "v0.2.25";
+const RELEASE_TAG: &str = "v0.2.33";
+/// The release that publishes the Qwen engine packages.
+const ENGINE_TAG: &str = "v0.2.33";
 /// Windows Qwen engine version.
-pub(super) const WINDOWS_VERSION: &str = "0.1.73";
+pub(super) const WINDOWS_VERSION: &str = "0.1.83";
 const RELEASE_URL: &str = "https://github.com/Niko1221/Strata/releases/download";
 /// The C++ runtime the engine is linked against (GCC 12), judged before anything is downloaded.
 const GLIBCXX_MINIMUM: &str = "3.4.30";
@@ -63,28 +63,28 @@ const GLIBCXX_MINIMUM: &str = "3.4.30";
 /// The import line of the third-party layer of the bundle, run with its own interpreter.
 const IMPORT_LINE: &str = "import numpy, jinja2, regex, yaml, psutil, requests, PIL";
 
-/// `strata-control-0.1.78-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
+/// `strata-control-0.1.83-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
 const CONTROL: Release = Release {
-    name: "strata-control-0.1.78-linux-x86_64.tar.gz",
+    name: "strata-control-0.1.83-linux-x86_64.tar.gz",
     tag: RELEASE_TAG,
-    sha256: "5b240a63b304ef15f5d02eb7997ff4a3a58aaa01675b412de74243d9f169eaa8",
-    bytes: 96_682_154,
+    sha256: "128fef84f3cf8ea335133f93b7aaf44882514ae5e1cd0e4db8dc14459ba8c2dd",
+    bytes: 96_812_207,
 };
 
 /// The engine package for the CUDA 13 build.
 const ENGINE_CUDA13: Release = Release {
-    name: "strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz",
+    name: "strata-engine-0.1.83-linux-x86_64-cuda-cuda13.tar.gz",
     tag: ENGINE_TAG,
-    sha256: "cb26b74a4e62b0f820e600e3dad0d30d33bb69f8de0f2ad3916f9c882cee41a2",
-    bytes: 612_551_028,
+    sha256: "332dbde31aa521422351eeb2a8eda3c977c063928b5bb4d52c7cf8d0226aedc0",
+    bytes: 637_608_286,
 };
 
 /// The engine package for the CUDA 12 build.
 const ENGINE_CUDA12: Release = Release {
-    name: "strata-engine-0.1.73-linux-x86_64-cuda-cuda12.tar.gz",
+    name: "strata-engine-0.1.83-linux-x86_64-cuda-cuda12.tar.gz",
     tag: ENGINE_TAG,
-    sha256: "cd273b6d354f6e0cc96fe71fde543b5b18e484b7e407b964c2151d6b76de9676",
-    bytes: 822_941_039,
+    sha256: "fec233116cc1e6bffcd3de520accd5fb09a29bdba86ce06ed779d0b6c2df30e1",
+    bytes: 854_169_762,
 };
 
 /// The engine package of `variant`.

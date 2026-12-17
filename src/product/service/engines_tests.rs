@@ -420,7 +420,7 @@ fn a_fresh_document_starts_no_check_and_is_the_offer_the_facts_read() {
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
         true,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     );
     let facts = service.engine_facts().expect("facts");
     assert!(facts.offers_available, "a feed is there to offer from");
@@ -463,7 +463,7 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
                     .recv_timeout(PATIENCE)
                     .expect("the test releases the check");
             }
-            Ok(feed_document("b13000", NOW))
+            Ok(feed_document("b14000", NOW))
         },
     );
     let facts = service
@@ -489,7 +489,7 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
         read_document(&document_path(&paths))
             .expect("the document of the new check")
             .build,
-        "b13000",
+        "b14000",
         "the check wrote its answer where the feed reads it"
     );
     assert_eq!(
@@ -498,7 +498,7 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
             .as_ref()
             .expect("the offer the new round wrote")
             .version,
-        "b13000"
+        "b14000"
     );
     assert_eq!(
         counted(&service, &runs),
@@ -517,7 +517,7 @@ fn offers_off_starts_no_check_however_stale_the_document_is() {
         &temp,
         &[],
         false,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     );
     let facts = service.engine_facts().expect("facts");
     assert!(!facts.offers_enabled, "the switch is the person\u{2019}s");
@@ -540,7 +540,7 @@ fn turning_the_offers_on_starts_a_check() {
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
         false,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     );
     assert_eq!(
         counted(&service, &runs),
@@ -567,7 +567,7 @@ fn on_a_fresh_root_the_switch_is_offered_and_turning_it_on_starts_one_check() {
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
         false,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     );
     let facts = service.engine_facts().expect("facts");
     assert!(!facts.offers_enabled, "off until the person turns it on");
@@ -598,7 +598,7 @@ fn on_a_fresh_root_the_switch_is_offered_and_turning_it_on_starts_one_check() {
             .as_ref()
             .expect("the first offer the switch can show")
             .version,
-        "b13000"
+        "b14000"
     );
 }
 
@@ -624,7 +624,7 @@ fn at_most_one_check_runs_at_a_time() {
         }
         // Stamped in the past on purpose, so every later read wants a check again: this test judges
         // the slot, not the age.
-        Ok(feed_document("b13000", 1))
+        Ok(feed_document("b14000", 1))
     });
     service.engine_facts().expect("facts");
     started(&runs, 1);
@@ -659,7 +659,7 @@ fn a_document_stamped_in_the_future_is_stale() {
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
         true,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     );
     service.engine_facts().expect("facts");
     started(&runs, 1);
@@ -673,7 +673,7 @@ fn a_document_stamped_in_the_future_is_stale() {
         read_document(&document_path(&paths))
             .expect("the document")
             .build,
-        "b13000",
+        "b14000",
         "and the stamp the clock agrees with replaced it"
     );
 }
@@ -735,7 +735,7 @@ fn a_check_that_panics_leaves_the_slot_free() {
             // not stay named for a thread that is gone: no later read may be blocked by it.
             panic!("the first check dies");
         }
-        Ok(feed_document("b13000", NOW))
+        Ok(feed_document("b14000", NOW))
     });
     service.engine_facts().expect("facts");
     started(&runs, 1);
@@ -766,7 +766,7 @@ fn a_check_that_panics_leaves_the_slot_free() {
         read_document(&document_path(&paths))
             .expect("the document")
             .build,
-        "b13000",
+        "b14000",
         "and the round after it writes what it found"
     );
 }
@@ -781,7 +781,7 @@ fn a_check_writes_the_document_of_the_release_archives_where_the_feed_reads_it()
         &temp,
         &[],
         true,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     )
     .with_archives_check(|| {
         Ok(ReleasesDocument {
@@ -808,7 +808,7 @@ fn a_refusal_of_the_release_archives_leaves_the_answer_of_llama_cpp_where_it_is(
         &temp,
         &[],
         true,
-        counting(&runs, feed_document("b13000", NOW)),
+        counting(&runs, feed_document("b14000", NOW)),
     )
     .with_archives_check(|| {
         Err(FeedError::OffEndpoint {
@@ -821,7 +821,7 @@ fn a_refusal_of_the_release_archives_leaves_the_answer_of_llama_cpp_where_it_is(
         read_document(&document_path(&paths))
             .expect("the document of llama.cpp")
             .build,
-        "b13000",
+        "b14000",
         "the refusal of one feed does not take the answer of the other with it"
     );
     let log = temp.join("app/logs/engine-archives.log");

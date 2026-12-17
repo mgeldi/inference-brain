@@ -13,19 +13,19 @@ use crate::product::types::{
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
 
-pub(super) const POLY_VERSION: &str = "0.2.20-poly.13";
+pub(super) const POLY_VERSION: &str = "0.2.20-poly.16";
 pub(super) const NINFER_VERSION: &str = "0.9.1";
 
 const POLY_ENGINE: Zip = Zip {
-    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.13/strata-poly-windows-x64-3a6089fcbb7c60ba.zip",
-    sha256: "26c322c8958769037affd01118d29b6fa863b24c9336314413d55409aae5be41",
-    bytes: 115_289_357,
+    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.16/strata-poly-windows-x64-5b8b827ef8390f97.zip",
+    sha256: "0c88edbc21f0799761a8595c37563d5f97d3b65fa5aa2673dd0377ed8925df5e",
+    bytes: 121_854_879,
 };
 /// The source of the Python server and tools for both platform recipes.
 pub(super) const POLY_SOURCE: Zip = Zip {
-    url: "https://codeload.github.com/simplexai-labs/PolyStrata/zip/7c055a76967ea96006c82a996472f66daf0cad96",
-    sha256: "69395a82f9548377d358e46bf786d5c00cad722e415e34dcca9f2db84aee56fc",
-    bytes: 61_394_106,
+    url: "https://codeload.github.com/simplexai-labs/PolyStrata/zip/bb3381bda362cfac82dd15ae5ff791f95672f9ce",
+    sha256: "649df0881ff681ae3bcd8264b2832f535f152f995aae6e6193be1ecf35f9ae38",
+    bytes: 65_671_775,
 };
 /// The CUDA 13 cuBLAS wheel pinned by this PolyStrata release's terminal/setup.py (CUDA_WHEELS).
 const CUBLAS: Zip = Zip {
@@ -356,7 +356,7 @@ mod tests {
     #[test]
     fn the_polystrata_pin_is_the_release_its_engine_and_source_name() {
         // The engine ZIP and the source ZIP come from one release: its tag in the one, its commit
-        // (the release's target, 0.2.20-poly.13 = 7c055a7) in the other.
+        // (the release's target, 0.2.20-poly.16 = bb3381b) in the other.
         assert!(
             POLY_ENGINE
                 .url
@@ -365,7 +365,7 @@ mod tests {
         assert!(
             POLY_SOURCE
                 .url
-                .ends_with("/7c055a76967ea96006c82a996472f66daf0cad96")
+                .ends_with("/bb3381bda362cfac82dd15ae5ff791f95672f9ce")
         );
         for zip in [&POLY_ENGINE, &POLY_SOURCE] {
             assert_eq!(zip.sha256.len(), 64, "{}", zip.url);

@@ -1360,7 +1360,7 @@ export const de: Catalog = {
       strataWindowsDriverOlder: 'Eine NVIDIA-Grafikkarte mit Treiber 576.02 oder neuer.',
       strataSystem:
         'Ein halbwegs aktuelles Linux, zum Beispiel Ubuntu 22.04 oder neuer. Das wird geprüft, bevor etwas heruntergeladen wird.',
-      strataDiskNewer: 'Etwa 1,2 GiB Speicherplatz nach der Installation, 1,8 GiB während der Installation.',
+      strataDiskNewer: 'Etwa 1,3 GiB Speicherplatz nach der Installation, 1,9 GiB während der Installation.',
       strataDiskOlder: 'Etwa 1,6 GiB Speicherplatz nach der Installation, 2,4 GiB während der Installation.',
       strataSelfContained:
         'Strata bringt sein eigenes Python mit. Es braucht keinen Compiler, kein CUDA-Toolkit und keine Administratorrechte, und es wird kein Modell heruntergeladen oder gestartet.',

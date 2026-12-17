@@ -189,13 +189,13 @@ nennt.
 | Engine | Was sich hinzufügen lässt |
 | --- | --- |
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
-| PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.13 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
+| PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.16 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter. Detail unten |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
 | Basalt | Eine `.basalt`-Datei. Detail unten |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. Der Linux-Build für die RTX 5090 unterstützt jetzt Inkling-2-Mini. Die Datei heißt `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. Der Linux-Build für die RTX 5090 liest auch kompatible Qwen4-Konvertierungen und Fine-Tunes im v3-Format. Wähle die lokale `.ninfer`-Datei. DFlash2 und Bildeingaben erfordern die entsprechenden Komponenten in dieser Datei. |
 | vLLM | Einen Hugging-Face-Modellordner mit Konfiguration, Tokenizer und Gewichten. vLLM 0.34 unterstützt unter anderem die neuen Chatmodelle Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 und ZAYA1. Die Hardwareanforderungen hängen vom Modell ab. |
-| FreeToken | Einen FTW- oder Hugging-Face-Modellordner oder eine unterstützte GGUF-Datei. Im Assistenten lassen sich Dateien und Ordner auswählen. Gemma 4 E2B und E4B unterstützen mit 0.2.3 Texteingaben. Für DeepSeek V4.1 Flash, Flint und Ripple-65B Preview gibt es ebenfalls GGUF-Unterstützung. Bei DeepSeek V4.1 Flash müssen die Engram-Gewichte zur selben GGUF-Datei oder ihrer Teilserie gehören. FreeToken 0.2.4 lädt keine separate Engram-Datei. |
+| FreeToken | Einen FTW- oder Hugging-Face-Modellordner oder eine unterstützte GGUF-Datei. Im Assistenten lassen sich Dateien und Ordner auswählen. Gemma 4 E2B und E4B unterstützen mit 0.2.3 Texteingaben. Für DeepSeek V4.1 Flash, Flint und Ripple-65B Preview gibt es ebenfalls GGUF-Unterstützung. Bei DeepSeek V4.1 Flash müssen die Engram-Gewichte zur selben GGUF-Datei oder ihrer Teilserie gehören. FreeToken 0.2.5 lädt keine separate Engram-Datei. |
 
 Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
 

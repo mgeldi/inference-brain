@@ -134,15 +134,15 @@ fn every_windows_engine_that_installs_on_an_nvidia_card_is_in_the_policy_table()
 }
 
 #[test]
-fn the_python_locks_of_windows_hold_no_cuda_toolkit() {
+fn the_python_locks_of_windows_hold_no_cuda_compiler() {
     for engine in ["freetoken", "vllm"] {
         let path = format!(
             "{}/python-locks/{engine}/windows-x86_64/requirements.txt",
             env!("CARGO_MANIFEST_DIR")
         );
         let lock = std::fs::read_to_string(&path).expect("the committed lock");
-        for toolkit in ["nvcc", "cuda-toolkit", "cuda-nvcc"] {
-            assert!(!lock.contains(toolkit), "{engine} locks {toolkit}");
+        for compiler in ["nvcc", "cuda-crt", "nvvm"] {
+            assert!(!lock.contains(compiler), "{engine} locks {compiler}");
         }
     }
 }

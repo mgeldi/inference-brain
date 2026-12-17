@@ -365,7 +365,7 @@ resolve unambiguously. `runtime_mode_profile` names the argument tables `ib mode
 applies on a llama.cpp row: a built-in profile (`qwen`, `qwen38` or `qwen40b`), or the name of a
 profile the catalog declares as data
 ([`[runtime_mode_profiles.<name>]`](#runtime_mode_profilesname)).
-FreeToken 0.2.4 accepts an HF or FTW folder and GGUF weights for architectures in its
+FreeToken 0.2.5 accepts an HF or FTW folder and GGUF weights for architectures in its
 registry, including Gemma 4, Flint, Ripple and DeepSeek V4.1. The catalog names the first
 shard of a split GGUF. FreeToken reads the remaining shards beside it. A converted FTW
 folder that contains `source_metadata.gguf` is passed as a folder.
@@ -424,9 +424,9 @@ row](operation.md#images-on-a-model-row).
 The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux ([Strata on
 Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is registered that way by
-the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.73-cuda13` below the data
+the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.83-cuda13` below the data
 folder) and `program` is `python/bin/python3` below it, the interpreter of the runtime's own
-Python; the engine is `engine/strata` from the Strata v0.2.29 feed.
+Python; the engine is `engine/strata` from the Strata v0.2.33 feed.
 
 A Qwen row names its prepared pack and, when using MTP, the draft-layer folder. A shipped pair
 prepares these from its model files. The base managed recipe installs the Qwen engine.
@@ -535,7 +535,7 @@ only seeds the first start. The adapter keeps its learned expert counts in a pri
 `prompt_cache_dir/expert-profiles` and never edits the checkout's file.
 
 The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the PolyStrata
-runtime root). In 0.2.20-poly.13 the server, tokenizer tool and bundled seeds live under
+runtime root). In 0.2.20-poly.16 the server, tokenizer tool and bundled seeds live under
 `terminal/` inside that root. The engine executable stays in `engine-poly/`.
 
 Only a fixed set of engine options is accepted in `args`, in a preset, or in a launch request:
@@ -556,7 +556,7 @@ row.
 
 Options the engine has but the list leaves out are refused too, so a row runs with the engine's
 own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows
-engine is 0.2.20-poly.13):
+engine is 0.2.20-poly.16):
 
 - `--threads` left out now takes 70 % of the processors, where it took all of them
   (`--threads N` sets the count);
@@ -649,7 +649,7 @@ For a launch that states images each template that exists gets `"vision": {"exe"
 folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}` with absolute paths
 (`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
 
-The managed Edge0 install uses Strata's CPU reader (0.1.73 on Linux and Windows). The reader
+The managed Edge0 install uses Strata's CPU reader (0.1.83 on Linux and Windows). The reader
 runs on the processor, so enabling images adds no GPU memory to the placement estimate. The
 previous 0.1.59 reader held about 1 GB of system memory while the model ran.
 
@@ -723,36 +723,36 @@ group, or the Job on Windows, owns both). An example catalog is
 
 ### Basalt models
 
-A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.7.3
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.8.0
 and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
 the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
 chat template and weights, plus any drafter and vision projector the pack was built with.
 The server reads them from the file. Upstream provides an offline converter for v1 packs.
-[Basalt 0.7.3 file format](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/model-file.md)
+[Basalt 0.8.0 file format](https://github.com/jesdga95/basalt/blob/v0.8.0/docs/model-file.md)
 
 The measured pairs use Qwen3.8 packs. The release also reads DeepSeek-V4.1-Flash, Hy4-flash,
 Inkling 2 Mini, Gemma 4, ERNIE-5.5-Flash Preview, Qwen3.6-35B-A3B, Qwen4-35B-A3B and GLM-5.3-Flash. The three Gemma IT packs (12B, 26B A4B and
 31B), ERNIE and Qwen4 have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
 The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
-[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/index.md)
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.8.0/docs/models/index.md)
 
 The Qwen4-35B-A3B pack (`jesdga/Qwen4-35B-A3B-Basalt`, file `Qwen4-35B-A3B-NVFP4.basalt`) needs
 Basalt 0.7.1 or later: the loader of that architecture came after 0.6.2. The pack holds the vision
 tower, the MTP drafter and the DFlash 2 drafter inside, so a row names no reader file and
 `--vision dynamic` is what turns images on. Upstream states 1,048,576 tokens as the model's own
 length and a 32 GB card as the class on which every expert is resident.
-[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/qwen4-35b-a3b.md)
+[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.8.0/docs/models/qwen4-35b-a3b.md)
 
 The official Inkling 2 Mini MX8 pack runs on Basalt 0.5.6 and later. The Uncensored MX8 pack
 by ykarout includes a DFlash2 drafter and requires 0.6.0 or later. The latter file declares
 1,048,576 positions. Basalt's Inkling guide gives a default of 8,192 and describes how KV memory
 grows as the prompt fills. The configured window and the prompt that fits on a particular GPU
-are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/inkling2.md#memory)
+are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.8.0/docs/models/inkling2.md#memory)
 and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
 
 Basalt 0.6 and later use `--max-context` as the per-request limit, including with several
 slots. The default `--kv-pool` shares KV memory on supported models, including Qwen4 35B
-A3B on 0.7.3. A lone request can reach the limit when the load fits in memory. Running
+A3B on 0.7.3 and later. A lone request can reach the limit when the load fits in memory. Running
 requests draw from the same pool as they grow. `--no-kv-pool` allocates a full context for
 each slot and requires at least two slots. The adapter translates `--slot-full-context` to
 that fixed allocation on a pooled release and uses `--kv-pool` when the count is explicitly
@@ -791,7 +791,7 @@ key. All three sources reject those options and the llama.cpp spellings (`-m`, `
 `--ctx-size`, `-ngl`, `--n-gpu-layers`, `-np`, `--slot-save-path`, `--mmproj`,
 `--no-context-shift`), which `serve` would refuse with less to say. The adapter recognizes both
 Basalt slot count spellings and writes the one supported by the installed parser: `--parallel`
-on older releases and `--max-running` on 0.7.3.
+on older releases and `--max-running` on 0.7.3 and later.
 
 The name the row serves matters: the server answers a request that names any other model with a 404
 whose `code` is `model_not_found`, so the launch always carries `--alias` and a row never serves
@@ -2102,7 +2102,7 @@ them as invalid arguments:
 
 - `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before anything is stopped,
   naming the `--load-mode` value that means the same (`none`, `mmap`, `mmap+mlock`, `dio`). No
-  build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`) has them.
+  build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`, `b13368`) has them.
 - `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
   nothing with it, `b12359` refuses it.
 
@@ -2896,8 +2896,8 @@ with the better place in the engine ranking stays.
     Linux with Basalt 0.4.1).
   - The Basalt measurements cover one cold decode run per pack at almost empty context on an RTX
     5090 with 91 GiB of RAM, at 232 tokens/s for 27B and 247 for Flash-Next.
-  - The current pins are llama.cpp `b12977`, Strata 0.1.73 on Linux and Windows, Edge0 0.3.2 on
-    Linux and 0.3.1 on Windows and Basalt 0.7.3. The ranking shows when a measurement was taken on
+  - The current pins are llama.cpp `b13368`, Strata 0.1.83 on Linux and Windows, Edge0 0.3.2 on
+    Linux and 0.3.1 on Windows and Basalt 0.8.0. The ranking shows when a measurement was taken on
     another build.
   - **A pack of an engine's own format is never estimated**: it states neither the bytes a token
     reads nor a cache, so its speed is a measurement of a rig of this PC's class or nothing. A pack
@@ -3030,7 +3030,7 @@ with the better place in the engine ranking stays.
 | `quality` | string | yes | none | The curator's judgement of the answers, an order within the list and not a measurement: `basic`, `good`, `strong` or `very_strong`. |
 | `purposes` | array of strings | yes | none | What the model is for: `general` (everyday use), `coding`. At least one, without a repeat. |
 | `context` | integer | yes | none | The memory (context) offered, in tokens, 1024 to 1048576, at most `header.context_length` when that is stated. |
-| `min_engine_version` | string | no | none | Minimum numeric runtime version or build (for example `b12977`). Setup installs the current recipe when the installed build is older or unknown. |
+| `min_engine_version` | string | no | none | Minimum numeric runtime version or build (for example `b13368`). Setup installs the current recipe when the installed build is older or unknown. |
 | `min_context` | integer | yes | none | Below this the pair is not offered, 1024 up to `context`. |
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
 | `projector` | table | no | none | The picture reader the model reads images with; see [`[candidate.projector]`](#candidateprojector). Only for an engine that loads a picture reader file (llama.cpp, Strata, Edge0): the setup downloads it only when images are turned on. |

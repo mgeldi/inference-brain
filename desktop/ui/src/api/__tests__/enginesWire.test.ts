@@ -38,7 +38,7 @@ describe('what the shell writes for the engine facts', () => {
       return found;
     };
     expect(build('llama-cpp').verification).toBe('tested');
-    expect(build('llama-cpp').pinned_version).toBe('b12977');
+    expect(build('llama-cpp').pinned_version).toBe('b13368');
     expect(build('llama-cpp-old').verification).toBe('untested');
     expect(build('llama-cpp-adopted').verification).toBe('unverified');
     expect(build('llama-cpp').health).toEqual({ state: 'ok', code: '', subject: '', detail: '' });
@@ -70,8 +70,8 @@ describe('what the shell writes for the engine facts', () => {
     expect(ready?.runs_on).toEqual(['CUDA 13.2']);
     // The native install has its own pin; the WSL2 route installs the Linux build and names its version.
     expect(ready?.pinned_version).toBe('0.34.0');
-    expect(ready?.guided?.command).toBe('pip install vllm==0.34.0');
-    expect(ready?.guided?.version).toBe('0.34.0');
+    expect(ready?.guided?.command).toBe('pip install vllm==0.35.0');
+    expect(ready?.guided?.version).toBe('0.35.0');
     expect(ready?.guided?.steps.map((step) => [step.id, step.done])).toEqual([
       ['wsl', true],
       ['gpu', true],
@@ -87,17 +87,17 @@ describe('what the shell writes for the engine facts', () => {
     const pins = (name: keyof typeof enginesWire) =>
       Object.fromEntries(EngineFactsSchema.parse(written(name)).backends.map((backend) => [backend.backend, backend.pinned_version]));
     expect(pins('linux_offers_on')).toEqual({
-      'llama-cpp': 'b12977',
-      vllm: '0.34.0',
-      ninfer: '22fefbb',
-      freetoken: '0.2.4',
-      strata: '0.1.73',
-      polystrata: '0.2.20-poly.13',
+      'llama-cpp': 'b13368',
+      vllm: '0.35.0',
+      ninfer: '06013e6',
+      freetoken: '0.2.5',
+      strata: '0.1.83',
+      polystrata: '0.2.20-poly.16',
       edge0: '0.3.2',
-      basalt: '0.7.3',
+      basalt: '0.8.0',
     });
-    expect(pins('windows_ready').freetoken).toBe('0.2.4+g86eea7515');
-    expect(pins('windows_ready').strata).toBe('0.1.73');
+    expect(pins('windows_ready').freetoken).toBe('0.2.5+g8a920adc1');
+    expect(pins('windows_ready').strata).toBe('0.1.83');
   });
 
   // M6 of the ob1a review: the fixture world once showed a pin the product does not have (b6871, 0.11.2),

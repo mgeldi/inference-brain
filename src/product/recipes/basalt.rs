@@ -1,10 +1,10 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.7.3` of `jesdga95/basalt` attaches `basalt-v0.7.3-linux-x64.tar.gz` and
-//! `basalt-v0.7.3-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
-//! `basalt-bench`, `basalt-probe`, `basalt-vision`), `serve/`, `tools/`, `data/` and
-//! `requirements.txt`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
+//! Release `v0.8.0` of `jesdga95/basalt` attaches `basalt-v0.8.0-linux-x64.tar.gz` and
+//! `basalt-v0.8.0-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! `basalt-bench`, `basalt-vision`), `serve/`, `tools/`, `data/`, `pyproject.toml` and
+//! `uv.lock`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
 //! The same page states what the archive does *not* hold, and this recipe installs each of the
 //! three things it names:
@@ -33,7 +33,7 @@
 //!   it to the server with `--python` (see `backends::basalt`), because the folder this product
 //!   stages is not named `.venv`. The import line the plan checks is the packages both archives
 //!   name: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf. The archive holds none of them
-//!   beyond what its bundle holds, so [`PYPDF_WHEEL`] — the pin of the makers' `requirements.txt` —
+//!   beyond what its bundle holds, so [`PYPDF_WHEEL`] — the pin of the makers' `pyproject.toml` —
 //!   is unpacked into the staged interpreter's `site-packages`: the server imports `pypdf` lazily
 //!   (`serve/api/documents.py`) and, without it, answers "this server cannot read PDF documents".
 //!   The Control interpreter carries Pillow 13.0.0 in place of upstream's 12.3.0.
@@ -60,22 +60,22 @@ use std::path::PathBuf;
 const REPOSITORY: &str = "jesdga95/basalt";
 
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.7.3";
+pub(super) const VERSION: &str = "0.8.0";
 
-/// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/` and `requirements.txt`.
+/// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/`, `pyproject.toml` and `uv.lock`.
 const RELEASE_LINUX: Release = Release {
-    name: "basalt-v0.7.3-linux-x64.tar.gz",
-    tag: "v0.7.3",
-    sha256: "800395a6520157e02096d9397548e8da0f492077e13b4c8fbc409659132852a3",
-    bytes: 84_640_150,
+    name: "basalt-v0.8.0-linux-x64.tar.gz",
+    tag: "v0.8.0",
+    sha256: "f398fc998b1d54136c400684607c6e0ee2bb2c4169f179c700976c7da0da85bd",
+    bytes: 95_759_592,
 };
 
 /// The Windows release archive, the same tree.
 const RELEASE_WINDOWS: Release = Release {
-    name: "basalt-v0.7.3-windows-x64.zip",
-    tag: "v0.7.3",
-    sha256: "7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb",
-    bytes: 81_687_865,
+    name: "basalt-v0.8.0-windows-x64.zip",
+    tag: "v0.8.0",
+    sha256: "2fdcc6b2a0644152b075539fbabb11671398afb20a45163283024eed8b5a26bd",
+    bytes: 91_517_185,
 };
 
 /// Where the release archive of a Basalt build is served from: the one home of that address, asked
@@ -131,7 +131,7 @@ const CUBLAS_WHEEL: Zip = Zip {
     bytes: 407_748_877,
 };
 
-/// `pypdf` 7.0.1, the PDF reader of the makers' pinned `requirements.txt`. A pure-Python wheel.
+/// `pypdf` 7.0.1, the PDF reader of the makers' pinned `pyproject.toml`. A pure-Python wheel.
 const PYPDF_WHEEL: Zip = Zip {
     url: "https://files.pythonhosted.org/packages/d5/a9/ae11deef21eaac5113f8c3848da1c42423b7abeca0abc349bfec7abf4c4e/pypdf-7.0.1-py3-none-any.whl",
     sha256: "6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b",
@@ -193,7 +193,7 @@ fn cuda_library_parts() -> [ArchivePart; 2] {
 }
 
 /// The tree of the release, without the archive's own top folder.
-const RELEASE_INCLUDE: [&str; 5] = ["bin", "serve", "tools", "data", "requirements.txt"];
+const RELEASE_INCLUDE: [&str; 5] = ["bin", "serve", "tools", "data", "pyproject.toml"];
 
 /// Routing profiles the shipped Basalt model offers load from the managed runtime. The Qwen4
 /// pair of profiles is the Flash Next shape (48 layers, 512 experts) and the Qwen4-35B-A3B shape
@@ -207,7 +207,7 @@ const EXPERT_PROFILES: [&str; 6] = [
     "data/profiles/ernie55-43x512.prof",
 ];
 
-/// What the server's Python layer imports, of the archive's `requirements.txt`, that the staged
+/// What the server's Python layer imports, of the archive's `pyproject.toml`, that the staged
 /// interpreter holds: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf.
 const SERVER_IMPORTS: &str = "import numpy, jinja2, regex, yaml, psutil, PIL, pypdf";
 
@@ -254,7 +254,7 @@ fn linux_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
     let mut required = vec![
         "bin/basalt".to_owned(),
         "bin/basalt-vision".to_owned(),
-        "requirements.txt".to_owned(),
+        "pyproject.toml".to_owned(),
         "serve/server.py".to_owned(),
         "tools/model_file.py".to_owned(),
         "python/bin/python3".to_owned(),
@@ -286,7 +286,7 @@ fn windows_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
         "bin/cudart64_13.dll".to_owned(),
         "bin/cublas64_13.dll".to_owned(),
         "bin/cublasLt64_13.dll".to_owned(),
-        "requirements.txt".to_owned(),
+        "pyproject.toml".to_owned(),
         "serve/server.py".to_owned(),
         "tools/model_file.py".to_owned(),
         "python/python.exe".to_owned(),

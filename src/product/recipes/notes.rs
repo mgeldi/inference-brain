@@ -63,7 +63,7 @@ pub(super) const STRATA_SYSTEM: &str = "A reasonably recent Linux, such as Ubunt
 
 /// What the plan of Strata says about the disk, by engine (the sizes of the pinned release).
 pub(super) const STRATA_DISK_NEWER: &str =
-    "About 1.2 GiB of disk space once installed, 1.8 GiB while it installs.";
+    "About 1.3 GiB of disk space once installed, 1.9 GiB while it installs.";
 pub(super) const STRATA_DISK_OLDER: &str =
     "About 1.6 GiB of disk space once installed, 2.4 GiB while it installs.";
 

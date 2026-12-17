@@ -36,14 +36,14 @@ interface ModelFiles {
   readonly windowsCompatibleSince?: string;
 }
 
-const basalt = 'https://github.com/jesdga95/basalt/blob/v0.7.3';
-const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.29/docs/MODELS.md';
-const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.13';
-const ninfer = 'https://github.com/Neroued/ninfer/blob/22fefbb3784a7416c15b3995a0c1365311b95777/README.md#get-weights';
+const basalt = 'https://github.com/jesdga95/basalt/blob/v0.8.0';
+const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.33/docs/MODELS.md';
+const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.16';
+const ninfer = 'https://github.com/Neroued/ninfer/blob/06013e643f84b02ed73b3b01a21ff26dfb3aa224/README.md#get-weights';
 const ninferWindows = 'https://github.com/natpate/ninfer-windows/blob/v0.9.1/README.md';
-const llama = 'https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1';
-const freeToken = 'https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md';
-const vllm = 'https://github.com/vllm-project/vllm/blob/v0.34.0/docs/models/supported_models.md';
+const llama = 'https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0';
+const freeToken = 'https://github.com/FlashML-org/FreeToken/blob/v0.2.5/docs/models.md';
+const vllm = 'https://github.com/vllm-project/vllm/blob/v0.35.0/docs/models/supported_models.md';
 
 function file(quant: string, name: string, provenance: CatalogProvenance = 'upstream-option', pairId?: string): FileChoice {
   return { quant, file: name, provenance, ...(pairId === undefined ? {} : { pairId }) };
@@ -54,7 +54,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
     { label: 'Qwen4-35B-A3B', repo: 'ggml-org/Qwen4-35B-A3B-GGUF', source: 'https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF', compatibleSince: 'b12977',
       files: [file('Q4_K_M', qwen4Shard('Q4_K_M'), 'upstream-default', 'qwen4-35b-a3b-q4-k-m'),
         file('Q8_0', qwen4Shard('Q8_0'), 'upstream-option', 'qwen4-35b-a3b-q8-0')] },
-    { label: 'Qwen3.5 0.8B', repo: 'ggml-org/Qwen3.5-0.8B-GGUF', compatibleSince: 'b12774', source: 'https://github.com/ggml-org/llama.cpp/blob/b12977/README.md#quick-start',
+    { label: 'Qwen3.5 0.8B', repo: 'ggml-org/Qwen3.5-0.8B-GGUF', compatibleSince: 'b12774', source: 'https://github.com/ggml-org/llama.cpp/blob/b13368/README.md#quick-start',
       files: ['Q4_0', 'Q8_0', 'BF16'].map((quant) => file(quant, `Qwen3.5-0.8B-${quant}.gguf`)) },
   ],
   basalt: [
@@ -114,7 +114,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
     { ...strata023, label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', source: strata + '#inkling-2-mini', files: [file('UD-Q4_K_XL', 'Inkling-2-Mini-UD-Q4_K_XL.gguf')] },
   ],
   polystrata: [
-    { label: 'Qwen4-35B-A3B', repo: 'unsloth/Qwen4-35B-A3B-GGUF', source: 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.13/docs/models/qwen4.md', compatibleSince: '0.2.20-poly.10',
+    { label: 'Qwen4-35B-A3B', repo: 'unsloth/Qwen4-35B-A3B-GGUF', source: 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.16/docs/models/qwen4.md', compatibleSince: '0.2.20-poly.10',
       files: qwen4PolyQuants.map((q) =>
         file(q, qwen4Shard(q), q === 'UD-Q4_K_XL' ? 'upstream-default' : 'upstream-option')) },
     { label: 'GLM 5.3 Flash', repo: 'neuralll/GLM-5.3-Flash-GSQ-RCO-3.0bit-Q4Kattn-GGUF', compatibleSince: '0.2.20-poly.6', source: poly + '/docs/models/glm.md', linuxOnly: true, files: [
@@ -203,7 +203,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
     ] },
   ],
   ninfer: [
-    { label: 'Qwen4-35B-A3B', repo: 'neroued/Qwen4-35B-A3B-NInfer', source: 'https://github.com/Neroued/ninfer/blob/22fefbb3784a7416c15b3995a0c1365311b95777/examples/configs/rtx5090-qwen4-35b-a3b.toml', compatibleSince: '22fefbb', linuxOnly: true,
+    { label: 'Qwen4-35B-A3B', repo: 'neroued/Qwen4-35B-A3B-NInfer', source: 'https://github.com/Neroued/ninfer/blob/06013e643f84b02ed73b3b01a21ff26dfb3aa224/examples/configs/rtx5090-qwen4-35b-a3b.toml', compatibleSince: '22fefbb', linuxOnly: true,
       files: [file('NVFP4 / FP8 / NF4 PLE', 'qwen4_35b_a3b.ninfer', 'upstream-default')] },
     { label: 'Inkling 2 Mini', repo: 'neroued/Inkling-2-Mini-NInfer', compatibleSince: '22c225b', source: ninfer, linuxOnly: true,
       files: [file('NVFP4_MUL / MXFP8', 'inkling2_mini.ninfer', 'upstream-option')] },
@@ -234,7 +234,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
     }))),
   ],
   freetoken: [
-    { label: 'Qwen4-35B-A3B', repo: 'ggml-org/Qwen4-35B-A3B-GGUF', source: 'https://github.com/FlashML-org/FreeToken/blob/v0.2.4/docs/models.md', compatibleSince: '0.2.4',
+    { label: 'Qwen4-35B-A3B', repo: 'ggml-org/Qwen4-35B-A3B-GGUF', source: 'https://github.com/FlashML-org/FreeToken/blob/v0.2.5/docs/models.md', compatibleSince: '0.2.4',
       files: qwen4GgufQuants.map((q) => file(q, qwen4Shard(q))) },
     { label: 'Flint', repo: 'RecursiveSI/flint-nvfp4-gguf', compatibleSince: '0.2.3', source: freeToken, files: [file('NVFP4', 'flint-nvfp4.gguf')] },
     { label: 'Ripple 65B Preview', repo: 'AtomicChat/Ripple-65B-Preview-GGUF', compatibleSince: '0.2.3', source: freeToken,
@@ -257,9 +257,9 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
 };
 
 const versions: Readonly<Record<string, readonly [string, string, string?]>> = {
-  basalt: ['Basalt', '0.7.3'], strata: ['Strata', '0.1.73'],
-  polystrata: ['PolyStrata', '0.2.20-poly.13'], ninfer: ['NInfer', '22fefbb', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
-  vllm: ['vLLM', '0.34.0'], freetoken: ['FreeToken', '0.2.4', '0.2.4+g86eea7515'], 'llama-cpp': ['llama.cpp', 'b12977'],
+  basalt: ['Basalt', '0.8.0'], strata: ['Strata', '0.1.83'],
+  polystrata: ['PolyStrata', '0.2.20-poly.16'], ninfer: ['NInfer', '06013e6', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
+  vllm: ['vLLM', '0.35.0'], freetoken: ['FreeToken', '0.2.5', '0.2.5+g8a920adc1'], 'llama-cpp': ['llama.cpp', 'b13368'],
 };
 
 /** PolyStrata's default is UD-Q4_K_XL. Its Qwen4 guide names smaller choices below 32 GB RAM. */

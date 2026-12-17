@@ -273,8 +273,8 @@ mod host_recipes {
         let tmp = TempDir::new("product-recipes-pins");
         let interpreter = tmp.write("python3", b"x");
         for (backend, package, program) in [
-            ("freetoken", "freetoken[accel]==0.2.4", "bin/python"),
-            ("vllm", "vllm==0.34.0", "bin/vllm"),
+            ("freetoken", "freetoken[accel]==0.2.5", "bin/python"),
+            ("vllm", "vllm==0.35.0", "bin/vllm"),
         ] {
             let plan = find(backend, interpreter.to_str()).unwrap();
 

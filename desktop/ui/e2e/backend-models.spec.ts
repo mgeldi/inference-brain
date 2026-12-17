@@ -79,7 +79,7 @@ test('a missing Basalt runtime still exposes its recommended packs without start
   await page.getByRole('link', { name: 'Models for Basalt' }).click();
   const row = catalog(page).getByRole('listitem').filter({ hasText: 'Gemma-4-12B-it-F8.basalt' });
   await expect(row).toContainText('Upstream recommendation');
-  await expect(row.getByRole('link', { name: 'Upstream recommendation' })).toHaveAttribute('href', /jesdga95\/basalt\/blob\/v0\.7\.3\/docs\/models\/gemma4\.md/u);
+  await expect(row.getByRole('link', { name: 'Upstream recommendation' })).toHaveAttribute('href', /jesdga95\/basalt\/blob\/v0\.8\.0\/docs\/models\/gemma4\.md/u);
   await expect(row.getByRole('button', { name: 'Add model' })).toBeDisabled();
   await expect(catalog(page).getByText(/Install or adopt Basalt/u)).toHaveCount(1);
   await expect(catalog(page).getByRole('link', { name: 'Manage Basalt' })).toBeVisible();
@@ -98,10 +98,10 @@ test('one GGUF registered for llama.cpp stays available to Strata', async ({ pag
     const file = 'Inkling-2-Mini-UD-Q4_K_XL.gguf';
     const runtime = snapshot.runtimes.find((entry) => entry.backend === 'strata');
     if (!runtime) throw new Error('fixture needs a Strata runtime');
-    const current = { ...runtime, id: 'strata-current', backend: 'strata', version: '0.1.73', ownership: 'managed' as const };
+    const current = { ...runtime, id: 'strata-current', backend: 'strata', version: '0.1.83', ownership: 'managed' as const };
     const row = {
       ...example, key: 'inkling-on-llama', display_name: 'My Inkling on llama.cpp', backend: 'llama-cpp',
-      runtime_id: 'llama-cpp-b12977', model_ref: repo, artifact: `/models/${repo}/${file}`,
+      runtime_id: 'llama-cpp-b13368', model_ref: repo, artifact: `/models/${repo}/${file}`,
       fields: { source: { repo, files: [file] } }, available: true, files: [],
     };
     fixture.push({ kind: 'product', snapshot: { ...snapshot, runtimes: [...snapshot.runtimes.filter((entry) => entry.backend !== 'strata'), current], catalog: { ...snapshot.catalog, models: [...snapshot.catalog.models, row] } } });

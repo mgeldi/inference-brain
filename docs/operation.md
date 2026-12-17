@@ -815,7 +815,7 @@ the offer.
 
 The engines that publish release archives of their own are read the same way, each with its own
 rule: Basalt (`jesdga95/basalt`) and NInfer (`natpate/ninfer-windows`) name the archive of a
-build after the version (`basalt-v0.7.3-windows-x64.zip`), and Strata (`Niko1221/Strata`)
+build after the version (`basalt-v0.8.0-windows-x64.zip`), and Strata (`Niko1221/Strata`)
 publishes a feed of its own beside its archives (`strata-feed.json`) that names the Control
 bundle and the engine package of every platform and build. The app asks for the releases of each
 repository and for that feed, reads the digest of every file from the release that carries it, and
@@ -841,7 +841,7 @@ the release's CUDA 13 file, a processor build the processor file). So the instal
 of its own beside it and the old build stays for a roll back. The engines that publish archives
 follow the same rule with their own versions: the release must be newer than the installed build
 **and** newer than the pinned one, part by part (`0.7.10` is newer than `0.7.9`), and the
-build of the installed runtime is the one offered (a Strata build of `0.1.73-cuda13` is offered
+build of the installed runtime is the one offered (a Strata build of `0.1.83-cuda13` is offered
 the CUDA 13 package of the release).
 
 A check that fails changes nothing the screen shows: the offer of the last round that answered

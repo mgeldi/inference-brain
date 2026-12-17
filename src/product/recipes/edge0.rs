@@ -15,7 +15,7 @@
 //! documentation states.
 //!
 //! The release ships no picture reader, and the engine reads a picture only when its launch
-//! template names one. A third part puts the CPU reader of Strata 0.1.73 beside the engine
+//! template names one. A third part puts the CPU reader of Strata 0.1.83 beside the engine
 //! (`edge0-strata\build\strata-vision.exe`, [`READER_WINDOWS`]); the launcher writes the template
 //! before a start that states images (`launcher::reader_template`). An install made before this
 //! part has no reader: a start that states images is refused with the words that name the
@@ -52,16 +52,16 @@ const CUBLAS: Zip = Zip {
 
 /// The Windows CPU picture reader, extracted from Strata's RDNA2 archive.
 pub(super) const READER_WINDOWS: Zip = Zip {
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-hip-rdna2.tar.gz",
-    sha256: "f27a226bae58a19f7f16c8d3309cd56d10b7023860b76476935c519a035f84a9",
-    bytes: 167_481_121,
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-engine-0.1.83-windows-x86_64-hip-rdna2.tar.gz",
+    sha256: "b89552ec3af34dc6289b6f058ab35621b394ef0c15eb722e8ea9a54ffeef02aa",
+    bytes: 185_541_558,
 };
 
 /// The Linux CPU picture reader, extracted from the Qwen engine archive in the stable feed.
 pub(super) const READER_LINUX: Zip = Zip {
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-hip-rx6000.tar.gz",
-    sha256: "c1f8a2871c185d1dec88277ce48fff89ec87e4d2e2157b3b2a9acf93a73d679e",
-    bytes: 191_964_205,
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-engine-0.1.83-linux-x86_64-hip-rx6000.tar.gz",
+    sha256: "e7ff8f72d23b6e4a8b231211bd7197448e756c4d81636dedde36b4a4f1c4c269",
+    bytes: 210_214_696,
 };
 
 const PROGRAM: &str = "edge0-infer.exe";
@@ -186,7 +186,7 @@ mod tests {
         assert_eq!(parts[1].dest, PathBuf::from("edge0-strata/build"));
         assert_eq!(
             plan.known_download_bytes,
-            Some(276_690_734 + 391_875_500 + 167_481_121)
+            Some(276_690_734 + 391_875_500 + 185_541_558)
         );
         assert!(
             required_files

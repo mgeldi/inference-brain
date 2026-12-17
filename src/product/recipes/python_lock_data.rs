@@ -11,8 +11,8 @@ pub(super) const LOCKS: [PythonLock; 2] = [
     PythonLock {
         engine: "freetoken",
         distribution: "freetoken",
-        version: "0.2.4",
-        requirement: "freetoken[accel]==0.2.4",
+        version: "0.2.5",
+        requirement: "freetoken[accel]==0.2.5",
         platform: "linux-x86_64",
         python: PythonRange { low: 10, high: 13 },
         text: include_str!("../../../python-locks/freetoken/linux-x86_64/requirements.txt"),
@@ -20,8 +20,8 @@ pub(super) const LOCKS: [PythonLock; 2] = [
     PythonLock {
         engine: "vllm",
         distribution: "vllm",
-        version: "0.34.0",
-        requirement: "vllm==0.34.0",
+        version: "0.35.0",
+        requirement: "vllm==0.35.0",
         platform: "linux-x86_64",
         python: PythonRange { low: 11, high: 14 },
         text: include_str!("../../../python-locks/vllm/linux-x86_64/requirements.txt"),
@@ -32,8 +32,8 @@ pub(super) const WINDOWS_LOCKS: [PythonLock; 2] = [
     PythonLock {
         engine: "freetoken",
         distribution: "freetoken",
-        version: "0.2.4+g86eea7515",
-        requirement: "freetoken==0.2.4+g86eea7515",
+        version: "0.2.5+g8a920adc1",
+        requirement: "freetoken==0.2.5+g8a920adc1",
         platform: "windows-x86_64",
         python: PythonRange { low: 12, high: 12 },
         text: include_str!("../../../python-locks/freetoken/windows-x86_64/requirements.txt"),

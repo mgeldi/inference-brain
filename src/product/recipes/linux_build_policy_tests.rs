@@ -79,7 +79,7 @@ fn each_engine_with_no_linux_binary_is_a_pinned_source_build_on_an_rtx_5090() {
     // (backend, version, parts, steps, checks, the files its runtime must hold)
     let expected = [
         ("edge0", "0.3.2", 4, 4, 3, 7),
-        ("ninfer", "22fefbb", 1, 2, 1, 3),
+        ("ninfer", "06013e6", 1, 2, 1, 3),
     ];
     for (backend, version, parts, steps, checks, files) in expected {
         let plan = linux(backend, &pc).unwrap_or_else(|error| panic!("{backend}: {error}"));
@@ -110,13 +110,13 @@ fn the_download_of_each_plan_is_the_sum_of_its_pinned_files() {
     // archive that holds the picture reader
     assert_eq!(
         bytes("edge0"),
-        Some(38_567_152 + 37_513_049 + 96_682_154 + 191_964_205)
+        Some(38_567_152 + 37_513_049 + 96_812_207 + 210_214_696)
     );
     assert_eq!(
         bytes("polystrata"),
-        Some(61_394_106 + 96_682_154 + 116_601_731)
+        Some(65_671_775 + 96_812_207 + 152_430_133)
     );
-    assert_eq!(bytes("ninfer"), Some(14_331_902));
+    assert_eq!(bytes("ninfer"), Some(14_474_304));
 }
 
 /// Whether a step argument would let CMake or a tool fetch something that no digest pins.
@@ -173,7 +173,7 @@ fn the_pins_are_the_commits_the_windows_and_gguf_pins_name() {
     // compiled against the ggml commit the product pins for gguf-py.
     assert!(url("edge0", 0).ends_with("/64d30fd497b8d28602b4ec1870fcaee7d42c9375"));
     assert!(url("edge0", 1).ends_with("/3cf03257f219afbe7334045ff7c6a06ac68c627d"));
-    assert!(url("ninfer", 0).ends_with("/22fefbb3784a7416c15b3995a0c1365311b95777"));
+    assert!(url("ninfer", 0).ends_with("/06013e643f84b02ed73b3b01a21ff26dfb3aa224"));
 }
 
 #[test]
@@ -223,12 +223,12 @@ fn polystrata_installs_the_cuda_13_release_and_its_matching_server_without_a_com
     assert!(
         parts[1]
             .url
-            .ends_with("/7c055a76967ea96006c82a996472f66daf0cad96")
+            .ends_with("/bb3381bda362cfac82dd15ae5ff791f95672f9ce")
     );
     assert!(parts[1].include.contains(&PathBuf::from("terminal/serve")));
     assert_eq!(
         parts[2].sha256,
-        "11a4de913ee0361530b47d54a403eca5bb79a3a7d8cc5181f1d6d4151279a6f3"
+        "bbf278341a361c2d1399981ae3252365093c50b4821887df05f1066b27eb4404"
     );
     assert_eq!(parts[2].dest, PathBuf::from("engine-poly"));
     assert_eq!(executable, PathBuf::from("python/bin/python3"));

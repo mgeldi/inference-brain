@@ -122,14 +122,14 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     let urls = parts(&plan);
     assert_eq!(
         urls[0],
-        "https://github.com/jesdga95/basalt/releases/download/v0.7.3/basalt-v0.7.3-linux-x64.tar.gz",
+        "https://github.com/jesdga95/basalt/releases/download/v0.8.0/basalt-v0.8.0-linux-x64.tar.gz",
         "the release the brief pins"
     );
-    let release = part(&plan, "basalt-v0.7.3-linux-x64.tar.gz");
-    assert_eq!(release.bytes, Some(84_640_150));
+    let release = part(&plan, "basalt-v0.8.0-linux-x64.tar.gz");
+    assert_eq!(release.bytes, Some(95_759_592));
     assert_eq!(
         release.sha256,
-        "800395a6520157e02096d9397548e8da0f492077e13b4c8fbc409659132852a3"
+        "f398fc998b1d54136c400684607c6e0ee2bb2c4169f179c700976c7da0da85bd"
     );
     assert_eq!(
         urls.len(),
@@ -151,7 +151,7 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
         [
             "bin/basalt",
             "bin/basalt-vision",
-            "requirements.txt",
+            "pyproject.toml",
             "serve/server.py",
             "tools/model_file.py",
             "python/bin/python3",
@@ -244,7 +244,7 @@ fn the_linux_plan_installs_only_the_three_cuda_13_libraries_into_one_folder() {
     );
 }
 
-/// Both plans stage `pypdf` — the pin of the makers' `requirements.txt`, which the server imports
+/// Both plans stage `pypdf` — the pin of the makers' `pyproject.toml`, which the server imports
 /// lazily to read a PDF — into the `site-packages` folder of the interpreter they unpack themselves.
 #[test]
 fn both_plans_unpack_pypdf_into_the_site_packages_of_their_python() {
@@ -319,7 +319,7 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
             "bin/cudart64_13.dll",
             "bin/cublas64_13.dll",
             "bin/cublasLt64_13.dll",
-            "requirements.txt",
+            "pyproject.toml",
             "serve/server.py",
             "tools/model_file.py",
             "python/python.exe",
@@ -338,12 +338,12 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
     let release = &parts[0];
     assert_eq!(
         release.url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.7.3/basalt-v0.7.3-windows-x64.zip"
+        "https://github.com/jesdga95/basalt/releases/download/v0.8.0/basalt-v0.8.0-windows-x64.zip"
     );
-    assert_eq!(release.bytes, Some(81_687_865));
+    assert_eq!(release.bytes, Some(91_517_185));
     assert_eq!(
         release.sha256,
-        "7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb"
+        "2fdcc6b2a0644152b075539fbabb11671398afb20a45163283024eed8b5a26bd"
     );
     let beside_the_program = parts
         .iter()
