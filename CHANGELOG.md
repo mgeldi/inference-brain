@@ -4,6 +4,22 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.7.0 (2026-12-17)
+
+- Managed engine pins move to their latest upstream releases, in place: llama.cpp build `b13368`
+  (stable release v1.2.0), Basalt 0.8.0, Strata v0.2.33 with Control and Qwen engine `0.1.83` and
+  Qwen4 shape component `q4-lite-0.1.83`, PolyStrata `0.2.20-poly.16`, Edge0 0.3.2 on Linux and
+  0.3.1 on Windows (with its picture reader moved to Strata 0.1.83), NInfer commit `06013e6` on
+  Linux and 0.9.1 on Windows, FreeToken 0.2.5 on Linux and `0.2.5+g8a920adc1` on Windows, and
+  vLLM 0.35.0 on Linux while the Windows community port stays at `v0.34.0-win-cu132-py314`.
+- The Linux Python locks move to FreeToken 0.2.5 and vLLM 0.35.0, and the Windows FreeToken lock
+  to `0.2.5+g8a920adc1`. FreeToken 0.2.5 asks for CUDA toolkit headers and runtime on Windows;
+  the lock holds those wheels and no compiler package.
+- Basalt 0.8.0 ships `pyproject.toml` and `uv.lock` instead of `requirements.txt` and drops
+  `basalt-probe`; the installer checks the new layout and still bundles `pypdf` 7.0.1.
+
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.6.0 (2026-12-11)
 
 - **Unload** frees the GPU and parks the model for a cold start on the next inference request.
