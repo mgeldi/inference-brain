@@ -372,7 +372,11 @@ A plan holds at most eight parts, none of them a raw executable.
     restores the previous revision.
   - An error of one archive names it ("archive 2 of 2 (name.tar.gz): SHA-256 mismatch ...").
 - **One set of hostile-archive rules.** Every part is held to the rules of a single archive:
-  - a name that is absolute, climbs out (`..`) or has a Windows drive is refused;
+  - a name that is absolute, climbs out (`..`) or has a Windows drive is refused; `.` components
+    are dropped, so `./` is the archive root and `./name` is `name` (the PolyStrata release
+    archive names its members that way);
+  - a gzip-compressed tar may be several concatenated gzip members (the Strata engine archive has
+    242); every member is read;
   - members are private to their owner (an owner-execute bit is kept, group and other bits, setuid
     and setgid are not);
   - entries and unpacked bytes are limited (the unpacked bytes of all parts count against one

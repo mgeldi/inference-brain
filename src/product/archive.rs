@@ -513,7 +513,7 @@ fn extract_tar(extraction: &Extraction<'_>, scope: &Scope<'_>) -> Result<u64, Ar
     let mut total = scope.unpacked;
     let file = File::open(extraction.archive)?;
     let reader: Box<dyn Read> = match extraction.format {
-        ArchiveFormat::TarGz => Box::new(flate2::read::GzDecoder::new(file)),
+        ArchiveFormat::TarGz => Box::new(flate2::read::MultiGzDecoder::new(file)),
         _ => Box::new(file),
     };
     let mut tar = tar::Archive::new(reader);
@@ -631,12 +631,15 @@ fn extract_raw(extraction: &Extraction<'_>) -> Result<(), ArchiveError> {
 /// `None` when nothing is left of it.
 ///
 /// Every component of the name is judged before any is dropped, so a stripped component cannot
-/// hide a problem. A name with a Windows drive in any component is refused, on every host: a
-/// `C:` after a stripped `top/` becomes `C:x` once joined on Windows, which replaces the
-/// destination, and on Unix the same name would pass as an ordinary one. A component that is
-/// `<letter>:` followed by anything (`C:`, `C:x`, and so `a:b`) is refused on purpose: the
-/// archives we install are engine releases, none of which needs such a name, and one rule that
-/// reads the same everywhere beats one that depends on where the archive is opened.
+/// hide a problem. A `.` component names the same place as the folder it is in (`./` is the
+/// archive root, `./name` the same member as `name`) and is dropped; the PolyStrata release
+/// archive writes its members that way. A `..` component is refused wherever it stands. A name
+/// with a Windows drive in any component is refused, on every host: a `C:` after a stripped
+/// `top/` becomes `C:x` once joined on Windows, which replaces the destination, and on Unix the
+/// same name would pass as an ordinary one. A component that is `<letter>:` followed by anything
+/// (`C:`, `C:x`, and so `a:b`) is refused on purpose: the archives we install are engine
+/// releases, none of which needs such a name, and one rule that reads the same everywhere beats
+/// one that depends on where the archive is opened.
 fn strip_path(name: &str, strip: usize) -> Result<Option<PathBuf>, ArchiveError> {
     let path = Path::new(name);
     if path.is_absolute() {
@@ -653,18 +656,22 @@ fn strip_path(name: &str, strip: usize) -> Result<Option<PathBuf>, ArchiveError>
             name: name.to_owned(),
         });
     }
-    if components
-        .iter()
-        .any(|component| !matches!(component, Component::Normal(_)))
-    {
-        return Err(ArchiveError::UnsafePath {
-            name: name.to_owned(),
-        });
+    let mut parts = Vec::new();
+    for component in components {
+        match component {
+            Component::Normal(part) => parts.push(part),
+            Component::CurDir => {}
+            _ => {
+                return Err(ArchiveError::UnsafePath {
+                    name: name.to_owned(),
+                });
+            }
+        }
     }
-    if components.len() <= strip {
+    if parts.len() <= strip {
         return Ok(None);
     }
-    let result = components[strip..].iter().collect::<PathBuf>();
+    let result = parts[strip..].iter().collect::<PathBuf>();
     if result.as_os_str().is_empty() {
         Ok(None)
     } else {

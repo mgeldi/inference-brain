@@ -594,6 +594,56 @@ fn tar_gz_extracts_nested_files_and_empty_directories() {
     );
 }
 
+#[test]
+fn tar_gz_reads_every_member_of_a_concatenated_gzip_stream() {
+    let tar = tar_of(vec![
+        file("BUILD.json", 0o644, b"build"),
+        file("libcublas.so.13", 0o755, &[b'x'; 8192]),
+        file("SYSTEM-LIBS.txt", 0o644, b"libs"),
+    ]);
+    let split = tar.len() / 2;
+    let mut archive = gzip(&tar[..split]);
+    archive.extend_from_slice(&gzip(&tar[split..]));
+    let staged = Staged::with_archive(&archive);
+
+    staged.extract(&ArchiveFormat::TarGz, 0).unwrap();
+
+    assert_eq!(
+        staged.extracted(),
+        ["BUILD.json", "SYSTEM-LIBS.txt", "libcublas.so.13"]
+    );
+    assert_eq!(
+        std::fs::read(staged.payload().join("libcublas.so.13"))
+            .unwrap()
+            .len(),
+        8192
+    );
+}
+
+#[test]
+fn tar_gz_extracts_members_named_with_a_leading_dot() {
+    let archive = gzip(&tar_of(vec![
+        directory("./"),
+        file("./strata-vision", 0o755, b"vision"),
+        directory("./profiles/"),
+        file("./profiles/qwen4.prof", 0o644, b"profile"),
+        file("./strata-poly", 0o755, b"engine"),
+    ]));
+    let staged = Staged::with_archive(&archive);
+
+    staged.extract(&ArchiveFormat::TarGz, 0).unwrap();
+
+    assert_eq!(
+        staged.extracted(),
+        [
+            "profiles/",
+            "profiles/qwen4.prof",
+            "strata-poly",
+            "strata-vision"
+        ]
+    );
+}
+
 // ---- strip components -------------------------------------------------------------------
 
 #[test]
@@ -664,6 +714,16 @@ fn strip_path_removes_leading_components_and_refuses_unsafe_names() {
     assert_eq!(stripped("top", 1), None);
     assert_eq!(stripped("top/", 1), None);
     assert_eq!(stripped("a/b", 5), None);
+    assert_eq!(stripped("./", 0), None);
+    assert_eq!(stripped("./", 1), None);
+    assert_eq!(
+        stripped("./top/bin/tool", 0),
+        Some(PathBuf::from("top/bin/tool"))
+    );
+    assert_eq!(
+        stripped("./top/bin/tool", 1),
+        Some(PathBuf::from("bin/tool"))
+    );
 
     assert!(
         strip_path("../x", 0)
