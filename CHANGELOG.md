@@ -4,6 +4,43 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.7.2 (2026-12-18)
+
+Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
+
+- Managed engine pins move to their latest upstream releases, in place: llama.cpp build `b13465`
+  (nightly published 2026-12-18; the latest stable release v1.2.0 stands for `b13368`, so the
+  release feed offers no further update while the pin is newer), Basalt 0.9.0, Strata v0.2.34 with
+  Control and Qwen engine `0.1.84`, the Qwen4 shape component `q4-lite-0.1.84`, and the CPU
+  picture reader of Edge0 from Strata `0.1.84`. Edge0 stays 0.3.2 on Linux and 0.3.1 on Windows;
+  PolyStrata `0.2.20-poly.16`, NInfer, FreeToken `0.2.5`, vLLM 0.35.0 and the Windows vLLM port
+  keep their pins.
+- **Mistral 5 Nano Preview** is supported by both engines that can run it:
+  - Basalt 0.9.0 installs the official `jesdga/Mistral-5-Nano-Basalt` MXFP4 pack, one
+    1,048,576-token NemoChonk 95B-A7B file with its tokenizer, chat template, MTP drafter and
+    vision tower inside; the Basalt example and the catalogs add a row with `--kv int8 --vision
+    dynamic`.
+  - llama.cpp `b13465` runs the official `ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF` files
+    MXFP4 and IQ2_M with the BF16 picture projector.
+  - The `mistral-5-nano` context family records the makers' 1,048,576-token limit for both
+    engines, offered from 8,192 to 32,768 tokens. Candidate headers accept a per-layer
+    `head_count_kv` list for hybrid-attention GGUFs such as NemoChonk (`0` for a layer without
+    attention), with the KV cache sized from the sum of its entries; the candidate checker reads
+    Basalt v2 metadata and skips `ssm.*` keys of a model that names no full-attention interval.
+  - The desktop engine catalog, the Hugging Face catalog and their wire fixtures list the model
+    for Basalt 0.9.0 and llama.cpp `b13465`.
+- Basalt slot options follow the installed release: 0.8 and later declare their parser flags in
+  `data/flags.toml` as well as in `serve/config.py`, and `--kv-pool` takes `on`, `full` or a token
+  floor instead of being a bare switch. The adapter reads either source, keeps an explicit token
+  floor, renders `--kv-pool full` for fixed per-slot contexts and the older boolean flags for
+  older releases, and the gateway's model list reports `replicated` slots for `--kv-pool full`.
+- The Basalt installer handles the 0.9.0 layout: it includes `uv.lock`, and because `basalt serve`
+  checks the locked Pillow version at start, it leaves the Control interpreter's Pillow 13.0.0 out
+  and installs the makers' pinned Pillow 12.3.0 wheel on Linux and Windows. Archive parts can now
+  exclude paths, with an excluded path winning over an included one.
+
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.7.1 (2026-12-17)
 
 - PolyStrata 0.2.20-poly.16 installs again: its release archive names every member with a leading
