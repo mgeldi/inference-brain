@@ -598,7 +598,7 @@ fn offer(
     })
 }
 
-/// The build of the installed runtime, as the folder of the install names it: `0.1.83-cuda13` is
+/// The build of the installed runtime, as the folder of the install names it: `0.1.84-cuda13` is
 /// the CUDA 13 build, and an engine with one build names none.
 fn installed_build(installed: &RuntimeRegistration) -> Option<String> {
     let dir = installed.runtime_dir.as_ref()?;

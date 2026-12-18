@@ -94,6 +94,7 @@ pub(crate) fn bootstrap(lock: &PythonLock) -> Option<ArchivePart> {
         dest: "".into(),
         strip_components: 0,
         include: Vec::new(),
+        exclude: Vec::new(),
     })
 }
 

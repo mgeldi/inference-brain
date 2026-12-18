@@ -159,6 +159,14 @@ pub(crate) enum PairsError {
     )]
     HeaderShape { name: String },
     #[error(
+        "{name}: header.head_count_kv lists {found} layers, but header.block_count is {layers}"
+    )]
+    KvLayers {
+        name: String,
+        found: usize,
+        layers: u64,
+    },
+    #[error(
         "{name}: header.dense_bytes = {dense} with header.table_bytes = {table} is more than the \
          files of the model, {size} bytes"
     )]

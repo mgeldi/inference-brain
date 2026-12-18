@@ -823,3 +823,39 @@ fn a_split_gguf_requires_the_following_shards_in_order() {
         Err(PairsError::IncompleteShards { .. })
     ));
 }
+
+#[test]
+fn per_layer_kv_heads_must_match_the_layers_and_stay_in_range() {
+    // 36 layers, one of them attends with four key/value heads: the cache is that one layer's.
+    let layers = (0..36)
+        .map(|index| if index == 0 { "4" } else { "0" })
+        .collect::<Vec<_>>()
+        .join(", ");
+    let valid = base().replacen(
+        "head_count_kv = 8",
+        &format!("head_count_kv = [{layers}]"),
+        1,
+    );
+    let offers = check::parse("c.toml", &valid).expect("a per-layer list is a header");
+    assert_eq!(offers[0].kv().expect("a cache").mib(32_768, 1), 64);
+    let short = vec!["0"; 35].join(", ");
+    let words = refused_with("head_count_kv = 8", &format!("head_count_kv = [{short}]"));
+    assert!(
+        words.contains("header.head_count_kv lists 35 layers, but header.block_count is 36"),
+        "{words}"
+    );
+    let big = (0..36)
+        .map(|index| if index == 0 { "4294967297" } else { "0" })
+        .collect::<Vec<_>>()
+        .join(", ");
+    let words = refused_with("head_count_kv = 8", &format!("head_count_kv = [{big}]"));
+    assert!(
+        words.contains("header.head_count_kv[0] = 4294967297 is outside 0..=4294967296"),
+        "{words}"
+    );
+    names(
+        "head_count_kv = 8",
+        "head_count_kv = 0",
+        "header.head_count_kv = 0 is outside 1..=4294967296",
+    );
+}

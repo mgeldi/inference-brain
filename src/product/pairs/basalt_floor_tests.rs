@@ -1,11 +1,13 @@
 //! What a Basalt pack states as the memory its load needs, and what the judge makes of it. The
-//! three packs that ship are the files and the figures of the brief: the sizes and digests are the
-//! hub's (the first two files downloaded and checked against it on 2026-11-18), and each floor is
-//! the load measured on one RTX 5090 (32 GB) with 91 GiB of system memory on Basalt 0.4.1: the 27B
-//! pack 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5 GiB on the card and
-//! 40.3 GiB of page-locked RAM. The third, the Qwen4 pack, was not measured here: its floor is the
-//! makers' own figures (the published file less the n-gram table the engine reads from the SSD).
-//! Synthetic throughout: nothing reaches the hub and no engine is started.
+//! four packs that ship are the files and the figures of the brief: the sizes and digests are the
+//! hub's (the first two files downloaded and checked against it on 2026-11-18), and the first two
+//! floors are the load measured on one RTX 5090 (32 GB) with 91 GiB of system memory on Basalt
+//! 0.4.1: the 27B pack 16.0 GiB on the card and 2.4 GiB in RAM, the Flash-Next pack 27.5 GiB on
+//! the card and 40.3 GiB of page-locked RAM. The Qwen4 pack was not measured here: its floor is
+//! the makers' own figures (the published file less the n-gram table the engine reads from the
+//! SSD). The Mistral 5 Nano pack is not measured here either: its floor is the makers' hardware
+//! figure (one 32 GB Blackwell card, and system RAM about the file's size). Synthetic throughout:
+//! nothing reaches the hub and no engine is started.
 
 use super::check;
 use super::judge;
@@ -16,7 +18,7 @@ use crate::backend_kind::BackendKind;
 const GIB: u64 = 1024;
 
 /// (id, repository, file, bytes, SHA-256, RAM floor MiB, card plus RAM MiB) of each shipped pack.
-const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 3] = [
+const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 4] = [
     (
         "qwen38-27b-basalt",
         "jesdga/Qwen3.8-27B-Basalt",
@@ -52,6 +54,17 @@ const PACKS: [(&str, &str, &str, u64, &str, u64, u64); 3] = [
         // from the SSD, and the RAM above.
         21_540 + 2048,
     ),
+    (
+        "mistral-5-nano-basalt",
+        "jesdga/Mistral-5-Nano-Basalt",
+        "Mistral-5-Nano-Preview-MXFP4.basalt",
+        59_214_119_810,
+        "a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200",
+        // "plan RAM of about the size of the file": 56,471.5 MiB, rounded up.
+        56_472,
+        // One 32 GB Blackwell card (30,720 MiB) plus the RAM above.
+        30_720 + 56_472,
+    ),
 ];
 
 fn basalt_offers() -> Vec<&'static Offer> {
@@ -62,10 +75,10 @@ fn basalt_offers() -> Vec<&'static Offer> {
 }
 
 #[test]
-fn the_three_packs_are_the_files_and_the_digests_the_hub_states() {
+fn the_four_packs_are_the_files_and_the_digests_the_hub_states() {
     let offers = basalt_offers();
     let ids: Vec<&str> = offers.iter().map(|offer| offer.id.as_str()).collect();
-    assert_eq!(ids, [PACKS[0].0, PACKS[1].0, PACKS[2].0]);
+    assert_eq!(ids, [PACKS[0].0, PACKS[1].0, PACKS[2].0, PACKS[3].0]);
     for (offer, (id, repo, file, bytes, sha256, _, _)) in offers.iter().zip(PACKS) {
         assert_eq!(offer.repo, repo, "{id}");
         assert_eq!(offer.file, file, "{id}");
@@ -93,11 +106,11 @@ fn each_pack_states_the_floor_it_was_measured_at_and_needs_answers_with_it() {
     }
 }
 
-/// The Flash-Next pack asks for much more system memory and card than the other two, which is
-/// what makes the 27B pack the pick of a PC with less (the statements of the three are in
+/// The Flash-Next pack asks for much more system memory and card than the 27B and Qwen4 packs,
+/// which is what makes the 27B pack the pick of a PC with less (the statements are in
 /// `curation_tests`).
 #[test]
-fn the_flash_next_pack_asks_more_of_system_memory_and_card_than_the_two_others() {
+fn the_flash_next_pack_asks_more_of_system_memory_and_card_than_the_27b_and_qwen4_packs() {
     let offers = basalt_offers();
     let needs = |id: &str| {
         judge::needs(

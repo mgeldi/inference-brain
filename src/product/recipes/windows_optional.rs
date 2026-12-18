@@ -84,6 +84,7 @@ fn ninfer_part(file: &ReleaseFile) -> ArchivePart {
         dest: PathBuf::from(""),
         strip_components: 1,
         include: Vec::new(),
+        exclude: Vec::new(),
     }
 }
 
@@ -305,6 +306,7 @@ impl Zip {
             dest: dest.into(),
             strip_components,
             include: include.iter().map(PathBuf::from).collect(),
+            exclude: Vec::new(),
         }
     }
 }

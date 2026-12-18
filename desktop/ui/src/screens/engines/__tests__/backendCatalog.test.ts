@@ -90,6 +90,33 @@ describe('the model catalog of each installed engine', () => {
     }
   });
 
+  it('offers Mistral 5 Nano Preview on Basalt 0.9.0 and llama.cpp b13465 with its picture reader', () => {
+    const basalt = backendCatalog('basalt', 'linux').filter((entry) => entry.label === 'Mistral 5 Nano Preview');
+    expect(basalt).toHaveLength(1);
+    expect(basalt[0]).toMatchObject({
+      quant: 'MXFP4', provenance: 'upstream-default', pairId: 'mistral-5-nano-basalt',
+      target: { repo: 'jesdga/Mistral-5-Nano-Basalt', file: 'Mistral-5-Nano-Preview-MXFP4.basalt' },
+    });
+    expect(basalt[0]?.target.release.version).toBe('0.9.0');
+    expect(basalt[0]?.target.release.compatibleSince).toBe('0.9.0');
+    expect(releaseDefaults('basalt', 'jesdga/mistral-5-nano-basalt', 'Mistral-5-Nano-Preview-MXFP4.basalt')).toMatchObject({
+      context: 8192, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
+    });
+    const llama = backendCatalog('llama-cpp', 'linux').filter((entry) => entry.label === 'Mistral 5 Nano Preview');
+    expect(llama.map(({ quant, provenance, pairId }) => [quant, provenance, pairId])).toEqual([
+      ['MXFP4', 'upstream-default', 'mistral-5-nano-mxfp4'],
+      ['IQ2_M', 'upstream-option', 'mistral-5-nano-iq2-m'],
+    ]);
+    expect(llama.every((entry) => entry.target.release.version === 'b13465' && entry.target.release.compatibleSince === 'b13465')).toBe(true);
+    expect(llama.map((entry) => entry.target.file)).toEqual([
+      'NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf',
+      'NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf',
+    ]);
+    const choices = releaseChoices('linux', 'llama-cpp');
+    expect(choices.find((choice) => choice.repo === 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF' && choice.file.endsWith('MXFP4.gguf'))?.group).toBe('llama.cpp b13465');
+    expect(releaseChoices('windows', 'llama-cpp').every((choice) => choice.version === 'b13465')).toBe(true);
+  });
+
   it('offers only working setup routes on the selected platform', () => {
     expect(backendCatalog('ninfer', 'windows').every((entry) => entry.target.release.version === '0.9.1')).toBe(true);
     expect(backendCatalog('ninfer', 'windows').some((entry) => entry.label === 'Inkling 2 Mini')).toBe(false);

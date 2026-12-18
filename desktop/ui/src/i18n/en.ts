@@ -1363,7 +1363,7 @@ export const en = {
       strataWindowsDriverOlder: 'An NVIDIA graphics card with driver 576.02 or newer.',
       strataSystem: 'A reasonably recent Linux, such as Ubuntu 22.04 or newer. This is checked before anything is downloaded.',
       strataDiskNewer: 'About 1.3 GiB of disk space once installed, 1.9 GiB while it installs.',
-      strataDiskOlder: 'About 1.6 GiB of disk space once installed, 2.4 GiB while it installs.',
+      strataDiskOlder: 'About 1.7 GiB of disk space once installed, 2.5 GiB while it installs.',
       strataSelfContained:
         'Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.',
       polystrataInstaller:

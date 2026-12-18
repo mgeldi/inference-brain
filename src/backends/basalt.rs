@@ -323,7 +323,7 @@ fn build_command(
     let mut engine_args = engine_options(model, typed, sources, cli.per_request);
     slots::adapt_count(&mut engine_args, &cli);
     let context = match &model.profile {
-        _ if cli.per_request => slots::adapt(&mut engine_args, model)?,
+        _ if cli.per_request => slots::adapt(&mut engine_args, model, &cli)?,
         Some(profile) if profile.context_per_slot.is_some() => profile
             .v1_context(BackendKind::Basalt, &engine_args)
             .ok_or_else(|| crate::config::ConfigError::ProfileContextOverflow {

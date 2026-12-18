@@ -343,6 +343,38 @@ quote = "text_config: max_position_embeddings: 131072; rope_theta: 1000000000.0;
 checked = "2026-11-17"
 note = "The makers state 128k and describe no extension."
 
+# ---- Mistral 5 Nano Preview: the Basalt pack and the two GGUF conversions ---------------------
+
+[[family]]
+id = "mistral-5-nano"
+label = "Mistral 5 Nano Preview"
+trained_context = 1048576
+repos = [
+    "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+    "jesdga/Mistral-5-Nano-Basalt",
+]
+names = [
+    "NemoChonk-Nano-95B-A7B-Preview",
+    "Mistral-5-Nano-Preview MXFP4",
+    "Mistral 5 Nano Preview",
+]
+candidates = [
+    "mistral-5-nano-basalt",
+    "mistral-5-nano-mxfp4",
+    "mistral-5-nano-iq2-m",
+]
+
+[[family.reach]]
+method = "native"
+max_context = 1048576
+engines = ["basalt", "llama-cpp"]
+basis = "maker"
+source = "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+quote = "1M-token context window for long documents and extended agentic sessions."
+checked = "2026-12-18"
+note = "The native limit is in both files: the Basalt pack's metadata states mistral5.context_length 1,048,576 and the GGUF header states nemochonk.context_length 1,048,576. No rope scaling is needed, and the makers describe no extension."
+
 [[family]]
 id = "edge0-145b-120b"
 label = "Edge0 145B and 120B"

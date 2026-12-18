@@ -36,12 +36,12 @@ interface ModelFiles {
   readonly windowsCompatibleSince?: string;
 }
 
-const basalt = 'https://github.com/jesdga95/basalt/blob/v0.8.0';
-const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.33/docs/MODELS.md';
+const basalt = 'https://github.com/jesdga95/basalt/blob/v0.9.0';
+const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.34/docs/MODELS.md';
 const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.16';
 const ninfer = 'https://github.com/Neroued/ninfer/blob/06013e643f84b02ed73b3b01a21ff26dfb3aa224/README.md#get-weights';
 const ninferWindows = 'https://github.com/natpate/ninfer-windows/blob/v0.9.1/README.md';
-const llama = 'https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0';
+const llama = 'https://github.com/ggml-org/llama.cpp/releases/tag/b13465';
 const freeToken = 'https://github.com/FlashML-org/FreeToken/blob/v0.2.5/docs/models.md';
 const vllm = 'https://github.com/vllm-project/vllm/blob/v0.35.0/docs/models/supported_models.md';
 
@@ -54,13 +54,20 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
     { label: 'Qwen4-35B-A3B', repo: 'ggml-org/Qwen4-35B-A3B-GGUF', source: 'https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF', compatibleSince: 'b12977',
       files: [file('Q4_K_M', qwen4Shard('Q4_K_M'), 'upstream-default', 'qwen4-35b-a3b-q4-k-m'),
         file('Q8_0', qwen4Shard('Q8_0'), 'upstream-option', 'qwen4-35b-a3b-q8-0')] },
-    { label: 'Qwen3.5 0.8B', repo: 'ggml-org/Qwen3.5-0.8B-GGUF', compatibleSince: 'b12774', source: 'https://github.com/ggml-org/llama.cpp/blob/b13368/README.md#quick-start',
+    { label: 'Mistral 5 Nano Preview', repo: 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF', compatibleSince: 'b13465',
+      source: 'https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF',
+      files: [file('MXFP4', 'NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf', 'upstream-default', 'mistral-5-nano-mxfp4'),
+        file('IQ2_M', 'NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf', 'upstream-option', 'mistral-5-nano-iq2-m')] },
+    { label: 'Qwen3.5 0.8B', repo: 'ggml-org/Qwen3.5-0.8B-GGUF', compatibleSince: 'b12774', source: 'https://github.com/ggml-org/llama.cpp/blob/b13465/README.md#quick-start',
       files: ['Q4_0', 'Q8_0', 'BF16'].map((quant) => file(quant, `Qwen3.5-0.8B-${quant}.gguf`)) },
   ],
   basalt: [
     {
       label: 'Qwen4-35B-A3B', repo: 'jesdga/Qwen4-35B-A3B-Basalt', source: basalt + '/docs/models/qwen4-35b-a3b.md', compatibleSince: '0.7.1',
       files: [file('NVFP4', 'Qwen4-35B-A3B-NVFP4.basalt', 'upstream-default')] },
+    {
+      label: 'Mistral 5 Nano Preview', repo: 'jesdga/Mistral-5-Nano-Basalt', source: basalt + '/docs/models/mistral5.md', compatibleSince: '0.9.0',
+      files: [file('MXFP4', 'Mistral-5-Nano-Preview-MXFP4.basalt', 'upstream-default', 'mistral-5-nano-basalt')] },
     {
       label: 'Qwen3.8 Flash-Next', repo: 'jesdga/Qwen3.8-Flash-Next-Basalt', source: basalt + '/docs/models/qwen38-flash-next.md', compatibleSince: '0.6.0',
       files: [
@@ -257,9 +264,9 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
 };
 
 const versions: Readonly<Record<string, readonly [string, string, string?]>> = {
-  basalt: ['Basalt', '0.8.0'], strata: ['Strata', '0.1.83'],
+  basalt: ['Basalt', '0.9.0'], strata: ['Strata', '0.1.84'],
   polystrata: ['PolyStrata', '0.2.20-poly.16'], ninfer: ['NInfer', '06013e6', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
-  vllm: ['vLLM', '0.35.0'], freetoken: ['FreeToken', '0.2.5', '0.2.5+g8a920adc1'], 'llama-cpp': ['llama.cpp', 'b13368'],
+  vllm: ['vLLM', '0.35.0'], freetoken: ['FreeToken', '0.2.5', '0.2.5+g8a920adc1'], 'llama-cpp': ['llama.cpp', 'b13465'],
 };
 
 /** PolyStrata's default is UD-Q4_K_XL. Its Qwen4 guide names smaller choices below 32 GB RAM. */

@@ -10,10 +10,10 @@ use crate::product::archive::validate_plan;
 use crate::product::types::GpuDevice;
 use std::path::{Path, PathBuf};
 
-const WINDOWS_ARCHIVE: &str = "strata-engine-0.1.83-windows-x86_64-hip-rdna2.tar.gz";
-const WINDOWS_SHA256: &str = "b89552ec3af34dc6289b6f058ab35621b394ef0c15eb722e8ea9a54ffeef02aa";
-const LINUX_ARCHIVE: &str = "strata-engine-0.1.83-linux-x86_64-hip-rx6000.tar.gz";
-const LINUX_SHA256: &str = "e7ff8f72d23b6e4a8b231211bd7197448e756c4d81636dedde36b4a4f1c4c269";
+const WINDOWS_ARCHIVE: &str = "strata-engine-0.1.84-windows-x86_64-hip-rdna2.tar.gz";
+const WINDOWS_SHA256: &str = "bc11fb60bd608b840652493de0d0b51e5bd355a19ec1ceafba6676a04b49f217";
+const LINUX_ARCHIVE: &str = "strata-engine-0.1.84-linux-x86_64-hip-rx6000.tar.gz";
+const LINUX_SHA256: &str = "ca6ed40419648e4ae9887e1a433b5ab20b75c76a62214fd17cddde537a9ae475";
 
 fn rtx_5090(driver: &str) -> TestPc {
     let mut pc = TestPc::default();
@@ -52,10 +52,10 @@ fn the_windows_plan_unpacks_the_cpu_reader_beside_the_engine() {
     let reader = parts.last().unwrap();
     assert_eq!(
         reader.url,
-        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.33/{WINDOWS_ARCHIVE}")
+        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.34/{WINDOWS_ARCHIVE}")
     );
     assert_eq!(reader.sha256, WINDOWS_SHA256);
-    assert_eq!(reader.bytes, Some(185_541_558));
+    assert_eq!(reader.bytes, Some(191_979_376));
     assert_eq!(reader.format, ArchiveFormat::TarGz);
     assert_eq!(reader.dest, Path::new("edge0-strata/build"));
     assert_eq!(reader.strip_components, 0);
@@ -73,7 +73,7 @@ fn the_windows_plan_unpacks_the_cpu_reader_beside_the_engine() {
     );
     let sum: u64 = parts.iter().filter_map(|part| part.bytes).sum();
     assert_eq!(plan.known_download_bytes, Some(sum));
-    assert_eq!(sum, 276_690_734 + 391_875_500 + 185_541_558);
+    assert_eq!(sum, 276_690_734 + 391_875_500 + 191_979_376);
 }
 
 #[test]
@@ -93,10 +93,10 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     let reader = parts.last().unwrap();
     assert_eq!(
         reader.url,
-        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.33/{LINUX_ARCHIVE}")
+        format!("https://github.com/Niko1221/Strata/releases/download/v0.2.34/{LINUX_ARCHIVE}")
     );
     assert_eq!(reader.sha256, LINUX_SHA256);
-    assert_eq!(reader.bytes, Some(210_214_696));
+    assert_eq!(reader.bytes, Some(216_816_170));
     assert_eq!(reader.format, ArchiveFormat::TarGz);
     assert_eq!(reader.dest, Path::new("strata-reader"));
     assert_eq!(reader.strip_components, 0);
@@ -128,7 +128,7 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     );
     assert_eq!(
         plan.known_download_bytes,
-        Some(38_567_152 + 37_513_049 + 96_812_207 + 210_214_696)
+        Some(38_567_152 + 37_513_049 + 96_857_790 + 216_816_170)
     );
 }
 
@@ -137,12 +137,12 @@ fn both_archives_are_the_release_the_strata_recipe_pins() {
     for (plan, tag, version) in [
         (
             plan_on(ProductPlatform::Windows, "621.14"),
-            "v0.2.33",
+            "v0.2.34",
             strata::WINDOWS_VERSION,
         ),
         (
             plan_on(ProductPlatform::Linux, "580.95"),
-            "v0.2.33",
+            "v0.2.34",
             strata::VERSION,
         ),
     ] {

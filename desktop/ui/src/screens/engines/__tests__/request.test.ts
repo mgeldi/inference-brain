@@ -12,7 +12,7 @@ import { requestOf } from '../request';
 // person asked and the models of that build keep running on it. An engine that is not there names
 // none and is installed under the plan's own id.
 
-const TESTED = 'llama-cpp-b13368';
+const TESTED = 'llama-cpp-b13465';
 
 async function loaded(): Promise<{ product: ProductSnapshot; dashboard: Dashboard | null }> {
   const scenario = await loadScenario('ready');

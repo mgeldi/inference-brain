@@ -183,6 +183,15 @@ pub(crate) struct CandidateProjector {
     pub(crate) sha256: String,
 }
 
+/// The key/value heads of a layer: one number for every layer, or a list per layer in layer order
+/// (a layer without attention states 0).
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum CandidateKvHeads {
+    One(u64),
+    PerLayer(Vec<u64>),
+}
+
 /// The GGUF header's own figures, by the names of its keys.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -190,7 +199,7 @@ pub(crate) struct CandidateHeader {
     pub(crate) context_length: Option<u64>,
     pub(crate) block_count: Option<u64>,
     pub(crate) head_count: Option<u64>,
-    pub(crate) head_count_kv: Option<u64>,
+    pub(crate) head_count_kv: Option<CandidateKvHeads>,
     pub(crate) key_length: Option<u64>,
     pub(crate) value_length: Option<u64>,
     pub(crate) dense_bytes: Option<u64>,

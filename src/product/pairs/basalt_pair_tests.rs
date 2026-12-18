@@ -130,8 +130,8 @@ fn a_pack_without_a_floor_states_no_need_and_a_shipped_pack_states_its_measured_
         .collect();
     assert_eq!(
         shipped.len(),
-        3,
-        "the 27B, the Flash-Next and the Qwen4 pack"
+        4,
+        "the 27B, the Flash-Next, the Qwen4 and the Mistral 5 Nano pack"
     );
     for offer in shipped {
         let floor = offer.floor.expect("a shipped pack states its floor");

@@ -15,7 +15,7 @@ use std::time::Duration;
 #[derive(Debug, thiserror::Error)]
 enum QwenError {
     #[error(
-        "Install or update the managed Strata runtime to add a Qwen4 native pack. An adopted runtime needs the q4-lite-0.1.83 component and its converted tokenizer."
+        "Install or update the managed Strata runtime to add a Qwen4 native pack. An adopted runtime needs the q4-lite-0.1.84 component and its converted tokenizer."
     )]
     Runtime,
     #[error("The Qwen4 component at {} is incomplete. Repair the managed Strata runtime.", .0.display())]
@@ -218,27 +218,27 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
     let (os, bytes, sha256) = match (&platform, variant) {
         (ProductPlatform::Linux, "cuda12") => (
             "linux",
-            863_293_259,
-            "ae23cd19ba3e550e0daa826ae3eae43acf8d881a02f58c109a79f0e97b6c2d98",
+            875_716_206,
+            "2721617be69dc37159d8b0f6603126d2e87aea475c5521e9f6cdb6787a589e16",
         ),
         (ProductPlatform::Linux, "cuda13") => (
             "linux",
-            555_937_360,
-            "0246ef46406122beaf94a7646db4ffa99fb38dd492dea4ee282dc3b759c6c927",
+            562_491_703,
+            "3af144ef6d58f1a8a57a7f4a4a6f600716858158715700a61e32e7ddbf293163",
         ),
         (ProductPlatform::Windows, "cuda12") => (
             "windows",
-            794_616_121,
-            "ec22119d343a062952cdb33d77c878b0af27244e85c6657d5257a25d1f56932d",
+            807_132_095,
+            "631f1f608f57cdbea499b60b0834585b893b69b6308ff5ac1a97f42b17783d4f",
         ),
         (ProductPlatform::Windows, "cuda13") => (
             "windows",
-            532_511_735,
-            "16760826261733fd46a5707fd23f4f90011babf01a794aa394e41942aadaea3a",
+            539_093_894,
+            "6c7802119c9f179e1c1a39e6c15e55c02df3763a0066ac831d59217e5281b795",
         ),
         _ => return None,
     };
-    let file = format!("strata-q4-lite-0.1.83-{os}-x86_64-cuda-{variant}.tar.gz");
+    let file = format!("strata-q4-lite-0.1.84-{os}-x86_64-cuda-{variant}.tar.gz");
     let exe = if platform == ProductPlatform::Windows {
         "strata-q4-lite.exe"
     } else {
@@ -248,12 +248,12 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
         id: "strata-q4-lite".into(),
         backend: "strata".into(),
         label: "Strata Qwen4".into(),
-        version: "0.1.83".into(),
+        version: "0.1.84".into(),
         platform,
         architecture: "x86_64".into(),
         known_download_bytes: Some(bytes),
         source: InstallSource::Archive {
-            url: format!("https://github.com/Niko1221/Strata/releases/download/v0.2.33/{file}"),
+            url: format!("https://github.com/Niko1221/Strata/releases/download/v0.2.34/{file}"),
             sha256: sha256.into(),
             format: ArchiveFormat::TarGz,
             executable: exe.into(),

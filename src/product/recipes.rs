@@ -50,7 +50,7 @@ pub use tuning::TuningError;
 pub(crate) use windows_optional::ninfer_card;
 pub(crate) use windows_optional::ninfer_release_plan;
 
-const LLAMA_RELEASE: &str = "b13368";
+const LLAMA_RELEASE: &str = "b13465";
 /// The one architecture every install recipe writes its files for: `find_on` refuses any other, and
 /// a feed that offers a build judges the host by the same rule.
 const RECIPE_ARCH: &str = "x86_64";
@@ -367,10 +367,10 @@ const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
 };
 
 const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
-    name: "llama-b13368-bin-win-rocm-10.0-x64.zip",
-    sha256: "9c3ccbb938e3bb9eee8028ca7f5ab635448741ba2a3c0d230cf59dce91a65dcc",
+    name: "llama-b13465-bin-win-rocm-10.0-x64.zip",
+    sha256: "aa474e178e7151fbbbb36acf531f6e3ccf3355694a7e91892d07df46e924a2c4",
     format: ArchiveFormat::Zip,
-    bytes: 445_525_120,
+    bytes: 150_927_202,
     required: &["ggml-hip.dll"],
 };
 
@@ -378,52 +378,52 @@ const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
 fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsset> {
     let (name, sha256, format, bytes) = match (platform, variant) {
         (ProductPlatform::Linux, Variant::Cpu) => (
-            "llama-b13368-bin-ubuntu-x64.tar.gz",
-            "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83",
+            "llama-b13465-bin-ubuntu-x64.tar.gz",
+            "9e3aa2bfe94f6c991dda3ad4b1f5b4b73cec563123eb9b0a67d2bd0e5012d096",
             ArchiveFormat::TarGz,
-            24_501_903,
+            24_774_780,
         ),
         (ProductPlatform::Linux, Variant::Vulkan) => (
-            "llama-b13368-bin-ubuntu-vulkan-x64.tar.gz",
-            "cf3808175fe69d93f2b5283a9585638603cb61a7b4e6bb7e03fc2f8994ebddd5",
+            "llama-b13465-bin-ubuntu-vulkan-x64.tar.gz",
+            "c47129c62dbf55a860acd0e4bb0414fbe557d4998f0a0b74b1f5ba70fd71bb53",
             ArchiveFormat::TarGz,
-            29_003_767,
+            29_342_044,
         ),
         (ProductPlatform::Linux, Variant::Cuda12) => (
-            "llama-b13368-bin-ubuntu-cuda-12.8-x64.tar.gz",
-            "ded84158a9ea5af84349398dee449a17ab266584a2aa77ddfd1cf8dd7729cf82",
+            "llama-b13465-bin-ubuntu-cuda-12.8-x64.tar.gz",
+            "6faf21a7b717ad25646bd2ff26c079d3820d1dab73f13171bda076d0ae972bec",
             ArchiveFormat::TarGz,
-            242_645_820,
+            246_086_112,
         ),
         (ProductPlatform::Linux, Variant::Cuda13) => (
-            "llama-b13368-bin-ubuntu-cuda-13.5-x64.tar.gz",
-            "5e02a5c20816617e12a1a80bccb28adb796effd60a277280bedece458d7f3ebd",
+            "llama-b13465-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "e4078b7a78aea389ffdfd27a30b77c3ddbb43fa0aa923db1253c01a49a559294",
             ArchiveFormat::TarGz,
-            227_579_048,
+            230_952_691,
         ),
         (ProductPlatform::Linux, Variant::Rocm) => (
-            "llama-b13368-bin-ubuntu-rocm-10.0-x64.tar.gz",
-            "3f1557a2e9a5c19f4eebb2d43a8b5a3a98c82a89083e9e0b2ea7134480437ad0",
+            "llama-b13465-bin-ubuntu-rocm-10.0-x64.tar.gz",
+            "386fdf4610d0c5f817aec1177a7bdba4dd33f03eb37f17a20a3ba6f2dbbd8a23",
             ArchiveFormat::TarGz,
-            447_712_489,
+            135_977_373,
         ),
         (ProductPlatform::Windows, Variant::Cpu) => (
-            "llama-b13368-bin-win-cpu-x64.zip",
-            "6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f",
+            "llama-b13465-bin-win-cpu-x64.zip",
+            "0561a1aa8ec8f4ae3417f272be7ff2b9071460ba9e2baefce8b48203cdd33be5",
             ArchiveFormat::Zip,
-            27_446_602,
+            27_690_439,
         ),
         (ProductPlatform::Windows, Variant::Vulkan) => (
-            "llama-b13368-bin-win-vulkan-x64.zip",
-            "77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07",
+            "llama-b13465-bin-win-vulkan-x64.zip",
+            "1cdabd064494ce60e818d11f43eef7898f0ac84f5bbfb867a8ef41d34624acd1",
             ArchiveFormat::Zip,
-            30_696_248,
+            31_011_026,
         ),
         (ProductPlatform::Windows, Variant::Cuda13) => (
-            "llama-b13368-bin-win-cuda-13.5-x64.zip",
-            "587ec596e095bfdfa796197e47a8cd7116e580bf654d853f46fa5dd6e4efe70e",
+            "llama-b13465-bin-win-cuda-13.5-x64.zip",
+            "af606b137d93c491b9c9cc3620d70ca9a7fb5e81736a6c503b55c88a98aac041",
             ArchiveFormat::Zip,
-            229_711_961,
+            233_089_908,
         ),
         (ProductPlatform::Windows, Variant::Rocm) => return Some(WINDOWS_ROCM),
         _ => return None,
@@ -642,6 +642,7 @@ fn windows_cuda_source(
                 dest: PathBuf::new(),
                 strip_components: 0,
                 include: Vec::new(),
+                exclude: Vec::new(),
             })
             .collect(),
         checks: vec![ValidationCheck {

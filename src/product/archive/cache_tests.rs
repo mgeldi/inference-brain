@@ -102,6 +102,7 @@ fn archives_plan(parts: &[(String, String)]) -> InstallPlan {
                     dest: PathBuf::new(),
                     strip_components: 0,
                     include: Vec::new(),
+                    exclude: Vec::new(),
                 })
                 .collect(),
             executable: PathBuf::from("tool"),

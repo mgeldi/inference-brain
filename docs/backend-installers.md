@@ -21,8 +21,9 @@ main model. Record native model runs and measured recommendations separately fro
 
 ## Verified binary recipes
 
-The llama.cpp recipe is pinned to release `b13368` (the build of the stable release
-v1.2.0, published 2026-12-16). Each artifact is downloaded
+The llama.cpp recipe is pinned to release `b13465` (a nightly build published 2026-12-18, the
+first with the `nemochonk` architecture of Mistral 5 Nano Preview; the latest stable release
+v1.2.0 still stands for `b13368`). Each artifact is downloaded
 over HTTPS, checked against the upstream SHA-256 value, extracted into an
 isolated version directory, then checked with `llama-server --version` before
 the runtime registration is published.
@@ -41,30 +42,30 @@ it.
 
 | System | Variant | Artifact | SHA-256 | Download |
 | --- | --- | --- | --- | ---: |
-| Linux x86-64 | CPU | `llama-b13368-bin-ubuntu-x64.tar.gz` | `20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83` | 23.4 MB |
-| Linux x86-64 | Vulkan | `llama-b13368-bin-ubuntu-vulkan-x64.tar.gz` | `cf3808175fe69d93f2b5283a9585638603cb61a7b4e6bb7e03fc2f8994ebddd5` | 27.7 MB |
-| Linux x86-64 | CUDA 12.8 (`cuda-12.8`) | `llama-b13368-bin-ubuntu-cuda-12.8-x64.tar.gz` | `ded84158a9ea5af84349398dee449a17ab266584a2aa77ddfd1cf8dd7729cf82` | 231.4 MB |
-| Linux x86-64 | CUDA 13.5 (`cuda-13.5`) | `llama-b13368-bin-ubuntu-cuda-13.5-x64.tar.gz` | `5e02a5c20816617e12a1a80bccb28adb796effd60a277280bedece458d7f3ebd` | 217.0 MB |
-| Linux x86-64 | ROCm 10.0 (`rocm-10.0`, named only) | `llama-b13368-bin-ubuntu-rocm-10.0-x64.tar.gz` | `3f1557a2e9a5c19f4eebb2d43a8b5a3a98c82a89083e9e0b2ea7134480437ad0` | 427.0 MB |
-| Windows x86-64 | CPU | `llama-b13368-bin-win-cpu-x64.zip` | `6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f` | 26.2 MB |
-| Windows x86-64 | Vulkan | `llama-b13368-bin-win-vulkan-x64.zip` | `77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07` | 29.3 MB |
-| Windows x86-64 | CUDA 13.5 (`cuda-13.5`) | `llama-b13368-bin-win-cuda-13.5-x64.zip` | `587ec596e095bfdfa796197e47a8cd7116e580bf654d853f46fa5dd6e4efe70e` | 219.1 MB |
-| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, opt-in; offered, untested, no AMD hardware) | `llama-b13368-bin-win-rocm-10.0-x64.zip` | `9c3ccbb938e3bb9eee8028ca7f5ab635448741ba2a3c0d230cf59dce91a65dcc` | 424.9 MB |
+| Linux x86-64 | CPU | `llama-b13465-bin-ubuntu-x64.tar.gz` | `9e3aa2bfe94f6c991dda3ad4b1f5b4b73cec563123eb9b0a67d2bd0e5012d096` | 23.6 MB |
+| Linux x86-64 | Vulkan | `llama-b13465-bin-ubuntu-vulkan-x64.tar.gz` | `c47129c62dbf55a860acd0e4bb0414fbe557d4998f0a0b74b1f5ba70fd71bb53` | 28.0 MB |
+| Linux x86-64 | CUDA 12.8 (`cuda-12.8`) | `llama-b13465-bin-ubuntu-cuda-12.8-x64.tar.gz` | `6faf21a7b717ad25646bd2ff26c079d3820d1dab73f13171bda076d0ae972bec` | 234.7 MB |
+| Linux x86-64 | CUDA 13.5 (`cuda-13.5`) | `llama-b13465-bin-ubuntu-cuda-13.5-x64.tar.gz` | `e4078b7a78aea389ffdfd27a30b77c3ddbb43fa0aa923db1253c01a49a559294` | 220.3 MB |
+| Linux x86-64 | ROCm 10.0 (`rocm-10.0`, named only) | `llama-b13465-bin-ubuntu-rocm-10.0-x64.tar.gz` | `386fdf4610d0c5f817aec1177a7bdba4dd33f03eb37f17a20a3ba6f2dbbd8a23` | 129.7 MB |
+| Windows x86-64 | CPU | `llama-b13465-bin-win-cpu-x64.zip` | `0561a1aa8ec8f4ae3417f272be7ff2b9071460ba9e2baefce8b48203cdd33be5` | 26.4 MB |
+| Windows x86-64 | Vulkan | `llama-b13465-bin-win-vulkan-x64.zip` | `1cdabd064494ce60e818d11f43eef7898f0ac84f5bbfb867a8ef41d34624acd1` | 29.6 MB |
+| Windows x86-64 | CUDA 13.5 (`cuda-13.5`) | `llama-b13465-bin-win-cuda-13.5-x64.zip` | `af606b137d93c491b9c9cc3620d70ca9a7fb5e81736a6c503b55c88a98aac041` | 222.3 MB |
+| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, opt-in; offered, untested, no AMD hardware) | `llama-b13465-bin-win-rocm-10.0-x64.zip` | `aa474e178e7151fbbbb36acf531f6e3ccf3355694a7e91892d07df46e924a2c4` | 143.9 MB |
 | Windows x86-64 | CUDA 13.5 runtime DLLs | `cudart-llama-bin-win-cuda-13.5-x64.zip` | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` | 406.6 MB |
 
-Sizes and SHA-256 digests come from the b13368 release API. The Linux CPU binary reported `1.2.0-dev (build 13368, commit 7b923e60a)`. Earlier inference measurements used b12359.
+Sizes and SHA-256 digests come from the b13465 release API. The release is a nightly build (commit `42d85ab2`, 2026-12-18); the latest stable release v1.2.0 stands for `b13368`. Earlier inference measurements used b12359.
 
 The CUDA 13 build was `cuda-13.4` up to `b11960` and is `cuda-13.5` from `b12359` on. The folder of
 an install made then (`b11960-cuda-13.4`) still reads as the CUDA 13 build (`Variant::from_key`), so
 such an install keeps its reading on the Engines screen, its rows keep starting on it, and "Update"
-installs `b13368` beside it, in a folder of its own.
+installs `b13465` beside it, in a folder of its own.
 
 The digests are the ones the GitHub release API states for each asset, and the sizes are the
 byte counts it states, shown the way the window shows them: binary units labelled MB (1 MB is
 1,048,576 bytes). The pins in `src/product/recipes.rs` hold the byte counts.
 The release has no other
 Linux x86-64 asset that runs llama.cpp without more files: the OpenVINO and SYCL builds are for
-Intel hardware, and the x64 `cudart-llama-b13368-bin-ubuntu-cuda-*` archives hold only the CUDA runtime libraries the CUDA builds need. The installer
+Intel hardware, and the x64 `cudart-llama-b13465-bin-ubuntu-cuda-*` archives hold only the CUDA runtime libraries the CUDA builds need. The installer
 extracts one archive on Linux, so the Linux CUDA builds are installed only on a PC that has those libraries
 already (see [Which build is installed](#which-build-is-installed)).
 
@@ -76,7 +77,7 @@ the server executable and DLLs together. The Windows CUDA recipe checks both arc
 the CUDA runtime DLLs beside `llama-server.exe` in the same version directory. An update offer needs
 both SHA-256 pins from the new release. These layouts were inspected from the
 release assets; setup never executes an archive before checksum verification.
-See the [upstream llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b13368).
+See the [upstream llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b13465).
 
 These recipes do not install drivers, system libraries or alter system-wide files.
 
@@ -119,7 +120,7 @@ A100 (8.0) and Hopper (9.0), and PTX of 13.5 is compiled by a driver of its bran
 Other graphics cards and NVIDIA cards with older or unknown drivers use Vulkan when the loader is
 available; for a driver below 620 the plan says so and names the driver update
 (`nvidia_old_driver`). A CUDA 13.4 build of `b11960` installed before keeps running on such a
-driver: nothing replaces it unasked, and its "Update" is the Vulkan build of `b13368`, which the plan
+driver: nothing replaces it unasked, and its "Update" is the Vulkan build of `b13465`, which the plan
 dialog names before anything is installed.
 
 A PC without a usable graphics build gets the CPU build. With several NVIDIA cards the oldest
@@ -236,13 +237,13 @@ later does not change what it says, but the switch below is offered from what th
 
 ## Switching builds
 
-The folder of an install carries the build: `runtimes/llama-cpp/b13368` for the processor build (the
+The folder of an install carries the build: `runtimes/llama-cpp/b13465` for the processor build (the
 folder every install had before builds had folders, so an installed one keeps working) and
-`b13368-vulkan`, `b13368-cuda-12.8`, `b13368-cuda-13.5` for the others (`InstallPlan::folder`, from
+`b13465-vulkan`, `b13465-cuda-12.8`, `b13465-cuda-13.5` for the others (`InstallPlan::folder`, from
 the plan's `variant`). Two builds of one release therefore sit beside each other, and installing the
 build the PC offers over one that runs on the processor is an ordinary install of the same engine:
 the registration moves to the new folder and the old one stays as the revision a roll back returns
-to, until the person removes the engine. The version stays the recipe pin (`b13368`), so the
+to, until the person removes the engine. The version stays the recipe pin (`b13465`), so the
 build is still "tested".
 
 When the installed build runs on the processor and the PC could use its card, the Engines row and
@@ -342,6 +343,9 @@ Each part has its own:
 - `dest`, the folder of the runtime it is unpacked into, default the runtime root;
 - `include`, when not empty, only entries at or below one of these paths, as named after the
   strip, are unpacked;
+- `exclude`, when not empty, entries at or below one of these paths, as named after the strip,
+  are skipped; an excluded path wins over an included one (Basalt uses it to leave out the Control
+  interpreter's Pillow 13.0.0 before unpacking the pinned Pillow 12.3.0 wheel);
 - optionally `bytes`, the size the release states: a download that goes past it is refused.
 
 A plan holds at most eight parts, none of them a raw executable.
@@ -638,9 +642,9 @@ pin `vllm==0.35.0` and `freetoken[accel]==0.2.5`.
 
 ### Inkling and Groot model files
 
-Adding a Qwen4-35B-A3B native pack installs the CUDA-matched `strata-q4-lite` 0.1.83 component (533–863 MB) under `q4-lite-0.1.83/` in the managed runtime. The first add converts the four tokenizer files in `tokenizer/` beside the pack. The Compact, Balanced and Ultra packs read a separate Q4 or Q8_0 PLE table from the same directory as the weights. A sibling `Qwen4-35B-A3B-MTP.strata` enables the upstream automatic draft mode. This text-only path uses one slot and supports up to 524,288 tokens. [Strata Qwen4 release](https://www.stratat.com/en/releases/v0.2.33) · [Packs and required files](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
+Adding a Qwen4-35B-A3B native pack installs the CUDA-matched `strata-q4-lite` 0.1.84 component (539–876 MB) under `q4-lite-0.1.84/` in the managed runtime. The first add converts the four tokenizer files in `tokenizer/` beside the pack. The Compact, Balanced and Ultra packs read a separate Q4 or Q8_0 PLE table from the same directory as the weights. A sibling `Qwen4-35B-A3B-MTP.strata` enables the upstream automatic draft mode. This text-only path uses one slot and supports up to 524,288 tokens. [Strata Qwen4 release](https://www.stratat.com/en/releases/v0.2.34) · [Packs and required files](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata)
 
-The custom Qwen4 GGUF route uses `strata` from the Q4 shape component. A two-shard file with the 41-block Qwen4 geometry, embedded MTP block and a PLE-only second shard can be prepared from its own weights. Control's `qwen4_split_gguf.py` writes the 40-layer trunk and `iq_pack.py --compat-bf16` writes its pack and tokenizer. The first shard's SHA-256 selects a private prepared directory. For Heretic UD-Q4_K_XL allow around 27 GB of additional space. This route serves text using the fine-tune's own tokenizer and template. Its separate MTP drafter and image projector are optional upstream capabilities outside this route. [Strata setup](https://github.com/Niko1221/Strata/blob/v0.2.33/terminal/setup.py) · [Heretic model card](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md)
+The custom Qwen4 GGUF route uses `strata` from the Q4 shape component. A two-shard file with the 41-block Qwen4 geometry, embedded MTP block and a PLE-only second shard can be prepared from its own weights. Control's `qwen4_split_gguf.py` writes the 40-layer trunk and `iq_pack.py --compat-bf16` writes its pack and tokenizer. The first shard's SHA-256 selects a private prepared directory. For Heretic UD-Q4_K_XL allow around 27 GB of additional space. This route serves text using the fine-tune's own tokenizer and template. Its separate MTP drafter and image projector are optional upstream capabilities outside this route. [Strata setup](https://github.com/Niko1221/Strata/blob/v0.2.34/terminal/setup.py) · [Heretic model card](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md)
 
 Strata Control 0.1.70 prepares Inkling 2 Mini on the first model add. The Linux and Windows
 NVIDIA paths use the strata-inkling 0.1.71 archive matching the registered Qwen engine's
@@ -668,16 +672,16 @@ CUDA engine. The Control bundle brings its own Python 3.12. A model and its prep
 are downloaded separately when setting up a pair.
 [Installing several archives in one runtime](#several-archives-in-one-runtime)
 
-The installer follows Strata release `v0.2.33` (2026-12-16), with Control **0.1.83** and Qwen engine **0.1.83** from the same release. The checksums identify the complete archives. Unpacked sizes are from
-the release's signed shared feed, sequence 158. The Control archive supplies the interpreter,
+The installer follows Strata release `v0.2.34` (2026-12-18), with Control **0.1.84** and Qwen engine **0.1.84** from the same release. The checksums identify the complete archives. Unpacked sizes are from
+the release's signed shared feed, sequence 159. The Control archive supplies the interpreter,
 server and preparation tools. The selected CUDA archive supplies the engine.
-[Strata 0.2.33 release and assets](https://github.com/Niko1221/Strata/releases/tag/v0.2.33)
+[Strata 0.2.34 release and assets](https://github.com/Niko1221/Strata/releases/tag/v0.2.34)
 
 | Part | Archive | SHA-256 | Download | Unpacked |
 | --- | --- | --- | ---: | ---: |
-| Control bundle, at the runtime root | `strata-control-0.1.83-linux-x86_64.tar.gz` | `128fef84f3cf8ea335133f93b7aaf44882514ae5e1cd0e4db8dc14459ba8c2dd` | 96,812,207 B | 341,270,338 B |
-| engine `cuda13`, into `engine/` | `strata-engine-0.1.83-linux-x86_64-cuda-cuda13.tar.gz` | `332dbde31aa521422351eeb2a8eda3c977c063928b5bb4d52c7cf8d0226aedc0` | 637,608,286 B | 1,011,170,674 B |
-| engine `cuda12`, into `engine/` | `strata-engine-0.1.83-linux-x86_64-cuda-cuda12.tar.gz` | `fec233116cc1e6bffcd3de520accd5fb09a29bdba86ce06ed779d0b6c2df30e1` | 854,169,762 B | 1,425,209,837 B |
+| Control bundle, at the runtime root | `strata-control-0.1.84-linux-x86_64.tar.gz` | `31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7` | 96,857,790 B | 341,435,720 B |
+| engine `cuda13`, into `engine/` | `strata-engine-0.1.84-linux-x86_64-cuda-cuda13.tar.gz` | `795996ff0d4f898b98787f64796f189d7ca868287444a2b5678756da54c1ee28` | 648,208,822 B | 1,028,181,770 B |
+| engine `cuda12`, into `engine/` | `strata-engine-0.1.84-linux-x86_64-cuda-cuda12.tar.gz` | `222fa2d30899b44011e771a5b18c25b0f146fb2fe61e1be1a4e1830a04ff8620` | 865,142,529 B | 1,446,777,085 B |
 
 Both archives unpack directly at their destination (`strip_components = 0`). The installer
 accepts the Control bundle's relative symlinks within the runtime. It checks the downloaded
@@ -707,15 +711,15 @@ entries, including 1,047 relative links, of which 300 were terminfo links with a
   `serve/server.py`, `data/expert-profile.bin`, `engine/strata`, `engine/strata-vision` (the picture reader a
   launch with images starts) and `engine/BUILD.json` must exist.
 - **In the window.** The Engines page and the setup's engine step offer "Install" for Strata like for
-  llama.cpp. The plan dialog shows the sum of the two archives (734,420,493 bytes for `cuda13`,
-  950,981,969 for `cuda12` on Linux), their host and the requirements. During a transfer the
+  llama.cpp. The plan dialog shows the sum of the two archives (745,066,612 bytes for `cuda13`,
+  962,000,319 for `cuda12` on Linux), their host and the requirements. During a transfer the
   bar reports bytes downloaded across the archives. The window displays the checksum, unpacking,
   validation and publication stages by name. Cancel leaves nothing registered. A refusal is worded
   from its code in both languages: the driver found and the one needed for `strata_driver_old`, the
   card's capability for `strata_card_old`. A cancelled transfer can resume from its saved partial
   ([Downloads](#downloads)).
-- **Where it ends up.** `runtimes/strata/0.1.83-cuda13` (or `-cuda12`), registered `Managed` as runtime
-  `strata` with `version` 0.1.83 (the version `engine/BUILD.json` states, which is also what an adopted
+- **Where it ends up.** `runtimes/strata/0.1.84-cuda13` (or `-cuda12`), registered `Managed` as runtime
+  `strata` with `version` 0.1.84 (the version `engine/BUILD.json` states, which is also what an adopted
   Strata reports, and the `tested_version` the ranking shows), `program` `python/bin/python3` (a small
   `sh` stub that `exec`s the interpreter beside it) and `runtime_dir` the folder. The adapter needs no
   change for this layout: it reads `<runtime_dir>/engine/strata`, `serve/server.py` and
@@ -756,7 +760,7 @@ engine package (its signed `engine-component.json`) and a lease run exist.
 
 The Linux x86-64 recipe installs the PolyStrata 0.2.20-poly.16 release binary into `engine-poly/`,
 the matching tagged Python server and tools into `terminal/`, and the interpreter from Strata
-Control 0.1.83 into `python/`. The three downloads total 314,914,115 bytes. The upstream archive
+Control 0.1.84 into `python/`. The three downloads total 314,959,698 bytes. The upstream archive
 `strata-poly-linux-x64-cuda13-5b8b827ef8390f97.tar.gz` is 152,430,133 bytes and has SHA-256
 `bbf278341a361c2d1399981ae3252365093c50b4821887df05f1066b27eb4404`.
 
@@ -864,13 +868,13 @@ the digest and need a new pin. The Windows PolyStrata recipe takes the same risk
 | PolyStrata `0.2.20-poly.16` source (commit `bb3381b`, ZIP, the Windows source pin) | `https://codeload.github.com/simplexai-labs/PolyStrata/zip/bb3381bda362cfac82dd15ae5ff791f95672f9ce` | 65,671,775 | `649df0881ff681ae3bcd8264b2832f535f152f995aae6e6193be1ecf35f9ae38` |
 | NInfer `06013e6` source | `https://codeload.github.com/Neroued/ninfer/tar.gz/06013e643f84b02ed73b3b01a21ff26dfb3aa224` | 14,474,304 | `c6b77a999850a83b34c2a070f9014944771108584633349d79a7dee28da1737b` |
 | ggml source (llama.cpp `3cf03257`), for Edge0 | `https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d` | 37,513,049 | `c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280` |
-| Strata Control `0.1.83` for Linux, only its `python/` folder, for Edge0 and PolyStrata | [Strata on Linux](#strata-on-linux-with-an-nvidia-card) | 96,812,207 | `128fef84f3cf8ea335133f93b7aaf44882514ae5e1cd0e4db8dc14459ba8c2dd` |
-| Strata engine `0.1.83` (`hip-rx6000`), only the CPU picture reader of Edge0 | `strata-engine-0.1.83-linux-x86_64-hip-rx6000.tar.gz` from Strata v0.2.33 | 210,214,696 | `e7ff8f72d23b6e4a8b231211bd7197448e756c4d81636dedde36b4a4f1c4c269` |
+| Strata Control `0.1.84` for Linux, only its `python/` folder, for Edge0 and PolyStrata | [Strata on Linux](#strata-on-linux-with-an-nvidia-card) | 96,857,790 | `31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7` |
+| Strata engine `0.1.84` (`hip-rx6000`), only the CPU picture reader of Edge0 | `strata-engine-0.1.84-linux-x86_64-hip-rx6000.tar.gz` from Strata v0.2.34 | 216,816,170 | `ca6ed40419648e4ae9887e1a433b5ab20b75c76a62214fd17cddde537a9ae475` |
 
 The ggml commit is the one Edge0's setup pins. The Python of the Control bundle is relocatable (`python/bin/python3` is a short `sh` script that
 starts the `python3.12` beside it) and holds numpy, jinja2, requests, pillow, regex, pyyaml, psutil and
 tqdm; the Windows PolyStrata recipe already runs the server with it. No recipe uses `uv`, `pip` or the
-Python of the system. The downloads add up to 383,107,104 bytes for Edge0,
+Python of the system. The downloads add up to 389,754,161 bytes for Edge0,
 and 14,474,304 for NInfer.
 
 The Edge0 build extracts only `strata-vision` from Strata's `hip-rx6000` archive. This CPU
@@ -1095,7 +1099,7 @@ version label without moving or changing the external installation.
   GGUF models behind Strata's HTTP server. Engines lists PolyStrata separately. The managed
   Windows and Linux recipes use pinned release archives. See [PolyStrata on Linux](#polystrata-on-linux),
   [PolyStrata upstream](https://github.com/simplexai-labs/PolyStrata) and [Windows CUDA builds](#additional-windows-cuda-builds).
-- **Basalt:** the installer pins Basalt 0.8.0 on Linux and Windows x86-64 with an NVIDIA Blackwell
+- **Basalt:** the installer pins Basalt 0.9.0 on Linux and Windows x86-64 with an NVIDIA Blackwell
   card and downloads the release archive. A build you made yourself is adopted by its `bin/basalt`
   program (`basalt.exe` on Windows); the archive states its version in no file the launcher reads
   and the program is never run to ask, so the version of an install is the one the recipe pinned.
@@ -1202,19 +1206,19 @@ build.
 
 ## Strata on Windows with an NVIDIA card
 
-The Windows x64 recipe uses Control **0.1.83** and Qwen engine **0.1.83** from the same Strata
-`v0.2.33` release feed as Linux. The CUDA 13 build requires NVIDIA driver 580.65 or newer.
+The Windows x64 recipe uses Control **0.1.84** and Qwen engine **0.1.84** from the same Strata
+`v0.2.34` release feed as Linux. The CUDA 13 build requires NVIDIA driver 580.65 or newer.
 The CUDA 12 build requires 576.02 or newer. Both checks include the card's compute
 capability. The archives provide the interpreter in `python/` and the CUDA engine and its
 DLLs in `engine/`. The installer checks the file hashes and runs the bundled Python import
 and engine-version checks before publishing the runtime.
-[Strata 0.2.33 release and assets](https://github.com/Niko1221/Strata/releases/tag/v0.2.33)
+[Strata 0.2.34 release and assets](https://github.com/Niko1221/Strata/releases/tag/v0.2.34)
 
 | Part | Archive | SHA-256 | Download | Unpacked |
 | --- | --- | --- | ---: | ---: |
-| Control bundle, at the runtime root | `strata-control-0.1.83-windows-x86_64.zip` | `1fc43802429150967a2bcbe511162e4c9ae7ba058a46c331e453eddb69ba6382` | 63,808,642 B | 209,209,415 B |
-| engine `cuda13`, into `engine/` | `strata-engine-0.1.83-windows-x86_64-cuda-cuda13.tar.gz` | `6d21f4d56f2944aa63b37768819295ef9aca3c784e96c5f0f2f9204f7996f63f` | 527,320,485 B | 785,445,204 B |
-| engine `cuda12`, into `engine/` | `strata-engine-0.1.83-windows-x86_64-cuda-cuda12.tar.gz` | `c2f41293ec2cd3d539fd8441ddf461366704e60406d6c4a387dffd071e77ae32` | 785,608,670 B | 1,224,243,548 B |
+| Control bundle, at the runtime root | `strata-control-0.1.84-windows-x86_64.zip` | `f3e80c9286b5d9af1a75a136d7ce0e29d2d913447e06875acd6c6c782b18e826` | 63,855,273 B | 209,374,797 B |
+| engine `cuda13`, into `engine/` | `strata-engine-0.1.84-windows-x86_64-cuda-cuda13.tar.gz` | `17ad9e29bb3670d3708f717fd2371aa0da441836ab61e0a35051c57bda917740` | 532,961,619 B | 796,121,428 B |
+| engine `cuda12`, into `engine/` | `strata-engine-0.1.84-windows-x86_64-cuda-cuda12.tar.gz` | `3ba08df873a650918499527719ae262a6207fe8896b120d956f7eb32b4582d09` | 796,672,299 B | 1,245,863,772 B |
 
 This recipe installs the Qwen engine. Upstream distributes separate executables for Hy4-Flash
 (`strata-hy4`) and Inkling 2 Mini (`strata-inkling`). Their model packs,
@@ -1326,10 +1330,10 @@ beside `strata.exe`, where Windows finds a DLL first. On that wheel:
 
 The release ships no picture reader, and the engine reads a picture only when its launch template
 names one. A third part installs the CPU reader `strata-vision.exe` from the Strata
-`v0.2.33` archive `strata-engine-0.1.83-windows-x86_64-hip-rdna2.tar.gz`
-(185,541,558 bytes, SHA-256 `b89552ec3af34dc6289b6f058ab35621b394ef0c15eb722e8ea9a54ffeef02aa`).
+`v0.2.34` archive `strata-engine-0.1.84-windows-x86_64-hip-rdna2.tar.gz`
+(191,979,376 bytes, SHA-256 `bc11fb60bd608b840652493de0d0b51e5bd355a19ec1ceafba6676a04b49f217`).
 It is installed as `edge0-strata\build\strata-vision.exe`. All three downloads
-total 854,107,792 bytes. The launcher writes the template before a start with images enabled.
+total 860,545,610 bytes. The launcher writes the template before a start with images enabled.
 An install from before the reader was included prompts the user to reinstall when starting a
 model with images enabled.
 
@@ -1410,25 +1414,27 @@ lets the start go on. See the [upstream cache contract](https://github.com/Flash
 
 ## Basalt on Linux and Windows with an NVIDIA Blackwell card
 
-The installer pins **Basalt 0.8.0** on Linux and Windows x86-64 and downloads the release
+The installer pins **Basalt 0.9.0** on Linux and Windows x86-64 and downloads the release
 archive, the Python interpreter, the CUDA 13 runtime libraries and the PDF reader. Both
 Basalt archives were checked against the release digests. The Linux archive requires glibc 2.38
 and libstdc++ with `GLIBCXX_3.4.32` or later.
-[Basalt 0.8.0 release and assets](https://github.com/jesdga95/basalt/releases/tag/v0.8.0)
+[Basalt 0.9.0 release and assets](https://github.com/jesdga95/basalt/releases/tag/v0.9.0)
 
 | System | Artifact | SHA-256 | Download |
 | --- | --- | --- | ---: |
-| Linux x86-64 | `basalt-v0.8.0-linux-x64.tar.gz` | `f398fc998b1d54136c400684607c6e0ee2bb2c4169f179c700976c7da0da85bd` | 95,759,592 B |
+| Linux x86-64 | `basalt-v0.9.0-linux-x64.tar.gz` | `7fc79fd3fd88f37cc8d3327cb806718020ac53d316eb7b52901302c729c4e37c` | 101,638,801 B |
 | Linux x86-64 | NVIDIA CUDA runtime wheel `nvidia_cuda_runtime-13.5.37` | `df2b79a8852f10d1fef8c848489c49eebb5754051bf870202a862831412b179d` | 2,504,024 B |
 | Linux x86-64 | NVIDIA cuBLAS wheel `nvidia_cublas-13.5.1.27` | `db3a1f0c8bc24945a4d195ba199d83f27e650ffdfc0c32e6b8362c314f14d553` | 407,748,877 B |
-| Linux x86-64 | Strata Control 0.1.83, only `python/` | [Linux Control digest](#strata-on-linux-with-an-nvidia-card) | 96,812,207 B |
-| Windows x64 | `basalt-v0.8.0-windows-x64.zip` | `2fdcc6b2a0644152b075539fbabb11671398afb20a45163283024eed8b5a26bd` | 91,517,185 B |
+| Linux x86-64 | Strata Control 0.1.84, only `python/` | [Linux Control digest](#strata-on-linux-with-an-nvidia-card) | 96,857,790 B |
+| Windows x64 | `basalt-v0.9.0-windows-x64.zip` | `7fef245fec8d8a5e75df2b5723fc55007305eed248485e1001aec667b23b5685` | 96,839,802 B |
 | Windows x64 | CUDA 13.5 runtime DLLs | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` | 426,314,199 B |
-| Windows x64 | Strata Control 0.1.83, only `python/` | [Windows Control digest](#strata-on-windows-with-an-nvidia-card) | 63,808,642 B |
+| Windows x64 | Strata Control 0.1.84, only `python/` | [Windows Control digest](#strata-on-windows-with-an-nvidia-card) | 63,855,273 B |
+| Linux x86-64 | `pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl` | `78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91` | 6,940,830 B |
+| Windows x64 | `pillow-12.3.0-cp312-cp312-win_amd64.whl` | `a2b55dd6b2a4c4b7d87ffa56bdb33fdc5fdb9a462173861a7bc097f17d91cb09` | 7,227,137 B |
 | Both | `pypdf-7.0.1-py3-none-any.whl` | `6131b764b046282357037309e7ef2a1b7679d4a5c53eed3db2bfbf7c673ddc2b` | 416,136 B |
 
 Both release archives
-hold a top folder of their own name with `bin/` (`basalt`, `basalt-bench`,
+hold a top folder of their own name with `bin/` (`basalt`, `basalt-bench`, `basalt-device`,
 `basalt-vision`), `serve/`, `tools/`, `data/`, `pyproject.toml` and `uv.lock`; each is unpacked with one
 component stripped, at the runtime root. The Python is unpacked as `python/` beside `bin/`, the way
 the Strata recipe carries its own CPython.
@@ -1445,11 +1451,15 @@ folder it unpacked, so the launch names `python/bin/python3` (`python\python.exe
 server; see [Basalt models](configuration.md#basalt-models).
 
 Both recipes check for the server and vision executables, the interpreter, `pyproject.toml`,
-`serve/server.py`, `tools/model_file.py`, the six expert profiles `qwen4exp-40x256.prof`,
-`qwen4exp-48x512.prof`, `hy4flash-42x512.prof`, `inkling2-24x128.prof`, `gemma4-30x128.prof` and
-`ernie55-43x512.prof` under `data/profiles/`, the CUDA libraries and the installed `pypdf` package.
-The interpreter check imports `numpy, jinja2, regex, yaml, psutil, PIL, pypdf`. The Control
-interpreter supplies Pillow 13.0.0. Basalt's upstream requirements pin Pillow 12.3.0.
+`uv.lock`, `serve/server.py`, `tools/model_file.py`, the nine expert profiles
+`qwen4exp-40x256.prof`, `qwen4exp-48x512.prof`, `hy4flash-42x512.prof`, `inkling2-24x128.prof`,
+`gemma4-30x128.prof`, `ernie55-43x512.prof`, `deepseek41-40x384.prof`,
+`deepseek41-dspark-3x128.prof` and `mistral5-72x512.prof` under `data/profiles/`, the CUDA libraries, the installed `pypdf` package
+and the `pillow-12.3.0` metadata. The interpreter check imports `numpy, jinja2, regex, yaml,
+psutil, PIL, pypdf` and asserts that Pillow is 12.3.0. `basalt serve` checks the packages against
+its `uv.lock` at start, so the recipe leaves out the Control interpreter's Pillow 13.0.0
+(`PIL/`, `pillow.libs/` and `pillow-13.0.0.dist-info/`) and unpacks the pinned Pillow 12.3.0 wheel
+into the interpreter's `site-packages`.
 
 **GPU and driver.** The managed archives require a primary NVIDIA Blackwell GPU with compute
 capability 12.0. A standalone RTX 4090 (8.9) is incompatible on both operating systems. Upstream
@@ -1459,7 +1469,7 @@ were built with that option disabled. For CUDA 13.0.2, upstream specifies Linux 
 driver's first two components against 580.95 on Linux and 580.0 on Windows. The compatible
 GPU and driver must belong to the same card. A confirmed GPU mismatch disables install and
 adoption in Engines. Unknown hardware and older drivers have separate errors.
-[Basalt platform requirements](https://github.com/jesdga95/basalt/blob/v0.8.0/docs/platforms.md)
+[Basalt platform requirements](https://github.com/jesdga95/basalt/blob/v0.9.0/docs/platforms.md)
 
 **The CUDA 13 runtime libraries.** `bin/basalt` is linked against `libcudart.so.13`, `libcublas.so.13`
 and `libcublasLt.so.13` on Linux and against the three DLLs on Windows. On Windows the plan unpacks

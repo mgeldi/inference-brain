@@ -1,4 +1,4 @@
-//! Strata's Linux recipe: the plan carries the digests of the v0.2.33 feed for the build the PC
+//! Strata's Linux recipe: the plan carries the digests of the v0.2.34 feed for the build the PC
 //! runs, the choice follows the cards, and every refusal comes with words. The digests below are
 //! written out here a second time, from the release's `SHA256SUMS.txt`, so that a typo in the
 //! recipe fails a test instead of an install.
@@ -8,12 +8,12 @@ use crate::product::recipes::{TestPc, find_on, support_matrix_for, tested_versio
 use crate::product::{ComputeCap, HardwareInventory};
 use std::path::Path;
 
-const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-control-0.1.83-linux-x86_64.tar.gz";
-const CONTROL_SHA: &str = "128fef84f3cf8ea335133f93b7aaf44882514ae5e1cd0e4db8dc14459ba8c2dd";
-const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-engine-0.1.83-linux-x86_64-cuda-cuda13.tar.gz";
-const CUDA13_SHA: &str = "332dbde31aa521422351eeb2a8eda3c977c063928b5bb4d52c7cf8d0226aedc0";
-const CUDA12_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-engine-0.1.83-linux-x86_64-cuda-cuda12.tar.gz";
-const CUDA12_SHA: &str = "fec233116cc1e6bffcd3de520accd5fb09a29bdba86ce06ed779d0b6c2df30e1";
+const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-control-0.1.84-linux-x86_64.tar.gz";
+const CONTROL_SHA: &str = "31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7";
+const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-engine-0.1.84-linux-x86_64-cuda-cuda13.tar.gz";
+const CUDA13_SHA: &str = "795996ff0d4f898b98787f64796f189d7ca868287444a2b5678756da54c1ee28";
+const CUDA12_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-engine-0.1.84-linux-x86_64-cuda-cuda12.tar.gz";
+const CUDA12_SHA: &str = "222fa2d30899b44011e771a5b18c25b0f146fb2fe61e1be1a4e1830a04ff8620";
 
 fn card(name: &str, driver: Option<&str>, capability: Option<(u8, u8)>) -> GpuDevice {
     GpuDevice {
@@ -81,29 +81,29 @@ fn the_plan_of_a_cuda13_pc_pins_the_control_bundle_and_the_cuda13_engine_by_dige
             (
                 CONTROL_URL.to_owned(),
                 CONTROL_SHA.to_owned(),
-                Some(96_812_207),
+                Some(96_857_790),
                 PathBuf::new()
             ),
             (
                 CUDA13_URL.to_owned(),
                 CUDA13_SHA.to_owned(),
-                Some(637_608_286),
+                Some(648_208_822),
                 PathBuf::from("engine")
             ),
         ]
     );
-    assert_eq!(plan.known_download_bytes, Some(96_812_207 + 637_608_286));
+    assert_eq!(plan.known_download_bytes, Some(96_857_790 + 648_208_822));
     assert_eq!(
         (
             plan.id.as_str(),
             plan.backend.as_str(),
             plan.version.as_str()
         ),
-        ("strata", "strata", "0.1.83")
+        ("strata", "strata", "0.1.84")
     );
-    assert_eq!(plan.label, "Strata 0.1.83 (cuda13)");
+    assert_eq!(plan.label, "Strata 0.1.84 (cuda13)");
     assert_eq!(plan.variant.as_deref(), Some("cuda13"));
-    assert_eq!(plan.folder(), "0.1.83-cuda13");
+    assert_eq!(plan.folder(), "0.1.84-cuda13");
     assert_eq!(plan.platform, ProductPlatform::Linux);
     assert_eq!(plan.architecture, "x86_64");
     assert!(
@@ -122,20 +122,20 @@ fn the_plan_of_a_cuda12_pc_swaps_only_the_engine() {
             (
                 CONTROL_URL.to_owned(),
                 CONTROL_SHA.to_owned(),
-                Some(96_812_207),
+                Some(96_857_790),
                 PathBuf::new()
             ),
             (
                 CUDA12_URL.to_owned(),
                 CUDA12_SHA.to_owned(),
-                Some(854_169_762),
+                Some(865_142_529),
                 PathBuf::from("engine")
             ),
         ]
     );
-    assert_eq!(plan.known_download_bytes, Some(96_812_207 + 854_169_762));
-    assert_eq!(plan.label, "Strata 0.1.83 (cuda12)");
-    assert_eq!(plan.folder(), "0.1.83-cuda12");
+    assert_eq!(plan.known_download_bytes, Some(96_857_790 + 865_142_529));
+    assert_eq!(plan.label, "Strata 0.1.84 (cuda12)");
+    assert_eq!(plan.folder(), "0.1.84-cuda12");
     assert_eq!(
         plan.requirements[0],
         "An NVIDIA graphics card with driver 575.51 or newer."
@@ -225,7 +225,7 @@ fn the_requirements_say_in_plain_words_what_the_pc_needs_and_what_the_install_ta
     );
     assert_eq!(
         older.requirements[2],
-        "About 1.6 GiB of disk space once installed, 2.4 GiB while it installs."
+        "About 1.7 GiB of disk space once installed, 2.5 GiB while it installs."
     );
 }
 
@@ -234,10 +234,10 @@ fn the_disk_sentences_state_the_sizes_of_the_pinned_archives() {
     // The bytes the release's feed states for each archive once unpacked, and the size of the
     // downloads: the Control bundle is unpacked and its archive gone before the engine is fetched,
     // so the peak holds the unpacked Control, the engine's archive and the engine's files.
-    const CONTROL_INSTALLED: u64 = 341_270_338;
+    const CONTROL_INSTALLED: u64 = 341_435_720;
     for (sentence, engine_archive, engine_installed) in [
-        (notes::STRATA_DISK_NEWER, 637_608_286, 1_011_170_674),
-        (notes::STRATA_DISK_OLDER, 854_169_762, 1_425_209_837),
+        (notes::STRATA_DISK_NEWER, 648_208_822, 1_028_181_770),
+        (notes::STRATA_DISK_OLDER, 865_142_529, 1_446_777_085),
     ] {
         assert_eq!(
             sentence,
@@ -466,13 +466,13 @@ fn the_windows_recipe_chooses_the_driver_compatible_bundle_with_its_dlls() {
             "580.65",
             "cuda13",
             "engine/cublas64_13.dll",
-            63_808_642 + 527_320_485,
+            63_855_273 + 532_961_619,
         ),
         (
             "576.02",
             "cuda12",
             "engine/cudart64_12.dll",
-            63_808_642 + 785_608_670,
+            63_855_273 + 796_672_299,
         ),
     ] {
         let pc = pc(vec![card(

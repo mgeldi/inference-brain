@@ -49,7 +49,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 31);
+    assert_eq!(shipped_offers().len(), 34);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
     // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one); the
     // Basalt packs lead where backed and are the balanced picks of their classes (Flash-Next on a
@@ -208,6 +208,32 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                         card_mib: 30_720,
                         ram_mib: 20_480,
                         stated_on: "2026-12-07".to_owned(),
+                        maintainer: false,
+                    }],
+                }
+            ),
+            // The llama.cpp Mistral pair may lead where backed, as the other very strong ones do;
+            // no statement gives it a class of its own yet.
+            "mistral-5-nano-mxfp4" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: Vec::new(),
+                }
+            ),
+            // The Mistral 5 Nano Basalt pack: the class comes from the makers' hardware figure and
+            // is not a measurement of the maintainer, so it is labelled estimated too.
+            "mistral-5-nano-basalt" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: vec![Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 30_720,
+                        ram_mib: 60_000,
+                        stated_on: "2026-12-18".to_owned(),
                         maintainer: false,
                     }],
                 }

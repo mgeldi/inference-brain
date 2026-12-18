@@ -50,6 +50,7 @@ fn plan(url: String, sha256: String) -> InstallPlan {
                 dest: PathBuf::new(),
                 strip_components: 1,
                 include: Vec::new(),
+                exclude: Vec::new(),
             }],
             needs: Box::new(BuildNeeds {
                 cmake: "3.24".into(),

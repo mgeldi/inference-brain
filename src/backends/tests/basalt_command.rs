@@ -391,3 +391,114 @@ fn basalt_07_renders_both_count_spellings_as_max_running() {
     assert!(single.has_option("--kv-pool"));
     assert!(!single.has_option("--no-kv-pool"));
 }
+
+/// Basalt 0.8 builds its parser from the `[server]` table of `data/flags.toml`, so no
+/// `add_argument` literal names the slot flags. Only the server table counts: the engine table
+/// also has a `max-running` entry and is not the server's option set.
+#[test]
+fn basalt_08_reads_slot_flags_from_the_server_section_of_the_flag_table() {
+    let root = TempDir::new("basalt-flag-table");
+    let mut config = row_with(&root, &["--max-running", "1"]);
+    config.backends.get_mut("basalt").unwrap().program = root.join("bin/basalt");
+    root.write(
+        "serve/config.py",
+        b"SERVER_FLAGS = flag_table.load()[\"server\"]\nfor key, entry in SERVER_FLAGS.items():\n    ap.add_argument(f\"--{key}\")",
+    );
+    root.write(
+        "data/flags.toml",
+        b"[engine]\nmax-running.flag = { value = \"N\" }\n",
+    );
+    let legacy = plan_of(&config, &["--parallel=2"]);
+    assert_eq!(
+        last_stated_value(&legacy.built().args, "--parallel"),
+        Some("2")
+    );
+    assert!(!legacy.has_option("--kv-pool"));
+
+    root.write(
+        "data/flags.toml",
+        b"[engine]\nmax-running.flag = { value = \"N\" }\n\n[server]\nkv-pool.flag = { value = \"on|full|N\" }\nmax-running.flag = { value = \"N\" }\n",
+    );
+    let plan = plan_of(&config, &["--parallel=2"]);
+    assert_eq!(
+        last_stated_value(&plan.built().args, "--max-running"),
+        Some("2")
+    );
+    assert!(!plan.has_option("--parallel"));
+    assert_eq!(plan.facts().shape.effective_slots, Some(2));
+    assert_eq!(plan.facts().window.request_ceiling, Some(262_144));
+    assert_eq!(
+        last_stated_value(&plan.built().args, "--kv-pool"),
+        Some("on")
+    );
+    assert_eq!(
+        plan.facts().shape.policy,
+        None,
+        "a shared pool is model-dependent"
+    );
+
+    let fixed = plan_of(&config, &["--parallel=2", "--no-kv-pool"]);
+    assert_eq!(
+        last_stated_value(&fixed.built().args, "--kv-pool"),
+        Some("full")
+    );
+    assert!(!fixed.has_option("--no-kv-pool"));
+    assert_eq!(
+        fixed.facts().shape.policy,
+        Some(crate::launch::slots::SlotPolicy::Replicated)
+    );
+    assert_eq!(fixed.facts().slots.slot_context, Some(262_144));
+
+    let token_pool = plan_of(&config, &["--parallel=2", "--kv-pool", "300k"]);
+    assert_eq!(
+        last_stated_value(&token_pool.built().args, "--kv-pool"),
+        Some("300k"),
+        "an explicit floor is kept"
+    );
+    assert_eq!(
+        token_pool
+            .built()
+            .args
+            .iter()
+            .filter(|arg| arg.as_str() == "--kv-pool")
+            .count(),
+        1,
+        "{:?}",
+        token_pool.built().args
+    );
+}
+
+/// A legacy row spelling `--kv-pool=full` on a new release is read as the fixed mode once.
+#[test]
+fn basalt_08_reads_inline_pool_values_once() {
+    let root = TempDir::new("basalt-inline-pool");
+    let mut config = row_with(&root, &["--parallel", "2"]);
+    config.backends.get_mut("basalt").unwrap().program = root.join("bin/basalt");
+    root.write(
+        "serve/config.py",
+        b"SERVER_FLAGS = flag_table.load()[\"server\"]\n",
+    );
+    root.write(
+        "data/flags.toml",
+        b"[server]\nkv-pool.flag = { value = \"on|full|N\" }\nmax-running.flag = { value = \"N\" }\n",
+    );
+    let plan = plan_of(&config, &["--kv-pool=full"]);
+    assert_eq!(
+        last_stated_value(&plan.built().args, "--kv-pool"),
+        Some("full")
+    );
+    assert_eq!(
+        plan.built()
+            .args
+            .iter()
+            .filter(|arg| arg.as_str() == "--kv-pool")
+            .count(),
+        1,
+        "{:?}",
+        plan.built().args
+    );
+    assert_eq!(
+        plan.facts().shape.policy,
+        Some(crate::launch::slots::SlotPolicy::Replicated)
+    );
+}

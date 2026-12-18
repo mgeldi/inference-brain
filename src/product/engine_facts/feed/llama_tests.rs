@@ -700,12 +700,13 @@ fn a_document_whose_build_is_not_a_build_number_reads_as_nothing() {
 }
 
 #[test]
-fn the_pinned_build_is_not_offered_over_the_build_that_is_installed() {
+fn a_stable_release_below_the_nightly_pin_is_not_offered() {
     let temp = TempDir::new("llama-feed-pin");
     let root = paths(&temp);
-    let installed = managed(&temp, "b13368", "b13368-cuda-13.5", "libggml-cuda.so");
+    let installed = managed(&temp, "b13465", "b13465-cuda-13.5", "libggml-cuda.so");
     let feed = feed(&temp);
-    // Today's real state: the newest stable release v1.2.0 stands for b13368, the pin.
+    // Today's real state: the newest stable release v1.2.0 stands for b13368, below the b13465
+    // nightly the recipe pins for Mistral 5 Nano Preview.
     write_document(
         &root,
         "b13368",
@@ -715,7 +716,7 @@ fn the_pinned_build_is_not_offered_over_the_build_that_is_installed() {
         feed.reads()
             .newer(BackendKind::LlamaCpp, &installed)
             .is_none(),
-        "the pin is not newer than the installed build"
+        "a stable release below the pin is not newer than anything tried"
     );
     // An older build than the pin is never an offer either.
     write_document(
@@ -728,6 +729,14 @@ fn the_pinned_build_is_not_offered_over_the_build_that_is_installed() {
             .newer(BackendKind::LlamaCpp, &installed)
             .is_none()
     );
+    // Nor is the stable release below the pin offered over an installed build older than the pin.
+    let older = managed(&temp, "b11000", "b11000-cuda-13.4", "libggml-cuda.so");
+    write_document(
+        &root,
+        "b13368",
+        vec![asset(CUDA_13_5, 'a', 1, "github.com")],
+    );
+    assert!(feed.reads().newer(BackendKind::LlamaCpp, &older).is_none());
 }
 
 #[test]
@@ -738,7 +747,7 @@ fn a_build_at_the_pin_is_not_offered_over_an_older_installed_one() {
     let installed = managed(&temp, "b11000", "b11000-cuda-13.4", "libggml-cuda.so");
     write_document(
         &root,
-        "b13368",
+        "b13465",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(

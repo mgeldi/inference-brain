@@ -1,7 +1,7 @@
 //! The picture readers the build ships (`[candidate.projector]` of `pairs/candidates.toml`): the
 //! pins as the hub lists them, the row of each candidate finds its pin, and what the judge says of
-//! them on the classes of card the pairs are offered on. The facts are the hub's of 2026-11-15,
-//! checked by `scripts/check-pair-candidates.py`.
+//! them on the classes of card the pairs are offered on. The facts are the hub's, checked by
+//! `scripts/check-pair-candidates.py` (2026-11-15, and 2026-12-18 for the Mistral 5 Nano pairs).
 
 use super::offer::Offer;
 use super::rank::recommend;
@@ -14,7 +14,7 @@ use std::path::Path;
 /// The pins: candidate, the repository the reader is fetched from, its file, its size and the first
 /// eight digits of its SHA-256. Edge0 145B's is a file of its own folder (revision a19f88cc of
 /// `Edge0/Edge0-145B-q3k`), the very file the Strata pair of the same base model pins.
-const PINS: [(&str, &str, &str, u64, &str); 13] = [
+const PINS: [(&str, &str, &str, u64, &str); 15] = [
     (
         "qwen4-35b-a3b-q4-k-m",
         "ggml-org/Qwen4-35B-A3B-GGUF",
@@ -105,6 +105,20 @@ const PINS: [(&str, &str, &str, u64, &str); 13] = [
         "mmproj-BF16.gguf",
         907_543_008,
         "b1a82259",
+    ),
+    (
+        "mistral-5-nano-mxfp4",
+        "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
+        3_375_478_720,
+        "89b57b7d",
+    ),
+    (
+        "mistral-5-nano-iq2-m",
+        "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
+        3_375_478_720,
+        "89b57b7d",
     ),
 ];
 

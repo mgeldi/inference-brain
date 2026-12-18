@@ -6,8 +6,8 @@
 //! takes them strictly in turn: download into the part's entry of the **download cache**
 //! (`product::fetch`, resumable, and the entry outlives this job), SHA-256 of the whole file
 //! against the part's own pin **there**, the verified file moved into the job's staging and
-//! unpacked below the part's `dest` with its own `strip` and `include` filter, and that staged copy
-//! deleted before the next part is fetched. A part that fails ends the install with its number and
+//! unpacked below the part's `dest` with its own `strip`, `include` and `exclude` filters, and that
+//! staged copy deleted before the next part is fetched. A part that fails ends the install with its number and
 //! file name; nothing is published by this module, and the caller removes the stage on any error,
 //! so a bad digest on the last part leaves nothing behind — the cache entry of a cancelled part is
 //! the exception, and is there for the next install of the same file.
@@ -89,6 +89,7 @@ pub(super) fn validate_part(part: &ArchivePart) -> Result<(), ArchiveError> {
     }
     part.include
         .iter()
+        .chain(part.exclude.iter())
         .try_for_each(|path| validate_relative(path))
 }
 
@@ -311,6 +312,7 @@ impl Staging<'_> {
             &Scope {
                 root: self.payload,
                 include: &part.include,
+                exclude: &part.exclude,
                 unpacked,
             },
         )

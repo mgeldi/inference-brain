@@ -421,13 +421,18 @@ struct Scope<'a> {
     /// Only entries at or below one of these paths (as named after the strip) are unpacked; empty
     /// takes all of them.
     include: &'a [PathBuf],
+    /// Entries at or below one of these paths (as named after the strip) are skipped; an excluded
+    /// path wins over an included one.
+    exclude: &'a [PathBuf],
     /// Bytes the earlier parts unpacked, counted against the same limit.
     unpacked: u64,
 }
 
 impl Scope<'_> {
     fn takes(&self, path: &Path) -> bool {
-        self.include.is_empty() || self.include.iter().any(|prefix| path.starts_with(prefix))
+        let included =
+            self.include.is_empty() || self.include.iter().any(|prefix| path.starts_with(prefix));
+        included && !self.exclude.iter().any(|prefix| path.starts_with(prefix))
     }
 
     /// `target`, a path below the destination, as a path below the root.
@@ -445,6 +450,7 @@ fn extract(extraction: &Extraction<'_>) -> Result<(), ArchiveError> {
     let scope = Scope {
         root: extraction.destination,
         include: &[],
+        exclude: &[],
         unpacked: 0,
     };
     extract_scoped(extraction, &scope).map(|_| ())

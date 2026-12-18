@@ -5,8 +5,8 @@
 //! same row agree.
 
 use super::candidate::{
-    CandidateExtra, CandidateFloor, CandidateHeader, CandidateLowRam, CandidatePrepare,
-    CandidateProjector, PrepareNeed,
+    CandidateExtra, CandidateFloor, CandidateHeader, CandidateKvHeads, CandidateLowRam,
+    CandidatePrepare, CandidateProjector, PrepareNeed,
 };
 use super::curation::Curation;
 use super::types::{Purpose, QualityTier};
@@ -219,13 +219,20 @@ impl Offer {
     /// The header as the facts a model file states.
     fn facts(&self) -> GgufFacts {
         let header = &self.header;
+        let (head_count_kv, head_count_kv_sum, head_count_kv_layers) = match &header.head_count_kv {
+            Some(CandidateKvHeads::One(count)) => (Some(LayerCounts::Shared(*count)), None, None),
+            Some(CandidateKvHeads::PerLayer(layers)) => kv_layers_of(layers),
+            None => (None, None, None),
+        };
         GgufFacts {
             context_length: header.context_length,
             block_count: header.block_count,
             key_length: header.key_length,
             value_length: header.value_length,
             head_count: header.head_count.map(LayerCounts::Shared),
-            head_count_kv: header.head_count_kv.map(LayerCounts::Shared),
+            head_count_kv,
+            head_count_kv_sum,
+            head_count_kv_layers,
             sliding_window: header.sliding_window,
             kv_lora_rank: header.kv_lora_rank,
             full_attention_interval: header.full_attention_interval,
@@ -236,4 +243,18 @@ impl Offer {
             ..GgufFacts::default()
         }
     }
+}
+
+/// The per-layer key/value heads folded as the GGUF reader folds them: the shared count when every
+/// layer states one, the sum of all layers, and the list itself.
+fn kv_layers_of(layers: &[u64]) -> (Option<LayerCounts>, Option<u64>, Option<Vec<u64>>) {
+    let sum = layers
+        .iter()
+        .fold(0_u64, |total, count| total.saturating_add(*count));
+    let shared = layers
+        .first()
+        .copied()
+        .filter(|first| layers.iter().all(|count| count == first));
+    let counts = shared.map_or(LayerCounts::Varies, LayerCounts::Shared);
+    (Some(counts), Some(sum), Some(layers.to_vec()))
 }

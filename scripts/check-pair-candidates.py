@@ -14,7 +14,9 @@ release. For each candidate it checks
    and `dense_bytes`, the bytes of the tensors that are not routed experts (their names do not
    contain `_exps`) and not a table, and `table_bytes`, the bytes of a per-layer embedding table.
    A model in shards (`model` the first, the others in `[[candidate.extra]]`) is checked file by
-   file, and the two byte figures are summed over the shards;
+   file, and the two byte figures are summed over the shards. A Basalt v2 pack (`.basalt`) has its
+   own header: the section directory points at a JSON `meta` section that states the same
+   `gguf_kv`, and the check reads its `<arch>.context_length` by two ranged requests;
 4. the picture reader of a candidate that states `[candidate.projector]`: its file is in the hub's
    listing of the projector's repository (the model's own unless `repo` names another, which must not
    be gated either), with the stated size and SHA-256.
@@ -46,6 +48,14 @@ FIRST_RANGE = 8 * 1024 * 1024
 MAX_RANGE = 256 * 1024 * 1024
 DEFAULT_ALIGNMENT = 32
 TIMEOUT_SECONDS = 60
+# The Basalt v2 pack header: magic and version, the section count, then 128-byte section records with
+# the name at 0, the offset at 64 and the size at 72. The meta section is bounded by the reader
+# (model_file/basalt.rs).
+BASALT_HEADER = 64
+BASALT_SECTION = 128
+BASALT_MAX_SECTIONS = 511
+BASALT_ALIGNMENT = 2 * 1024 * 1024
+BASALT_MAX_META = 32 * 1024 * 1024
 
 # GGUF value types: name -> (struct format, size) for the fixed-size ones.
 FIXED = {0: ("<B", 1), 1: ("<b", 1), 2: ("<H", 2), 3: ("<h", 2), 4: ("<I", 4), 5: ("<i", 4),
@@ -177,8 +187,13 @@ def tensor_bytes(tensors, data_end):
 def header_figures(metadata, tensors, data_start, size_bytes):
     """The figures of a candidate's `[candidate.header]` that the header states."""
     arch = metadata.get("general.architecture", "")
+    interval = metadata.get(f"{arch}.full_attention_interval")
     figures = {}
     for key, name in HEADER_KEYS.items():
+        # The SSM figures size the recurrent state of a hybrid model beside the interval that says
+        # which layers hold it; a model without one keeps no state this product sizes.
+        if key.startswith("ssm.") and interval is None:
+            continue
         value = metadata.get(f"{arch}.{key}")
         if value is not None:
             figures[name] = value
@@ -218,6 +233,13 @@ class Hub:
         body, _ = self.get(url, {"Range": f"bytes=0-{count - 1}"}, limit=count)
         return body
 
+    def range(self, repo, file, start, end):
+        """The bytes `start` to `end` inclusive of a file, read past no further than that."""
+        url = f"{HUB}/{repo}/resolve/main/{urllib.parse.quote(file)}"
+        count = end - start + 1
+        body, _ = self.get(url, {"Range": f"bytes={start}-{end}"}, limit=count)
+        return body
+
     def whole(self, repo, file):
         """A small file of a folder, whole (at most MAX_SMALL_FILE bytes)."""
         url = f"{HUB}/{repo}/resolve/main/{urllib.parse.quote(file)}"
@@ -247,11 +269,60 @@ def read_header(hub, repo, file, size_bytes):
             count *= 2
 
 
+def read_basalt_meta(hub, repo, file, size_bytes):
+    """The native context length from the `meta` section of a Basalt v2 pack.
+
+    The pack's `[candidate.header]` states only its native length; the product does not size a
+    launch from a pack's head shapes. Two ranged requests read the section directory and the JSON
+    meta; no tensor section is touched."""
+    header = hub.range(repo, file, 0, BASALT_HEADER - 1)
+    if len(header) < BASALT_HEADER or header[:8] != b"BASALTMF":
+        raise Unreadable(f"{file} is not a Basalt pack")
+    version = struct.unpack_from("<I", header, 8)[0]
+    if version != 2:
+        raise Unreadable(f"{file} is Basalt pack version {version}, not 2")
+    count = struct.unpack_from("<I", header, 12)[0]
+    if count > BASALT_MAX_SECTIONS or size_bytes < 65_536:
+        raise Unreadable(f"{file} has no readable section directory")
+    end = BASALT_HEADER + count * BASALT_SECTION - 1
+    directory = hub.range(repo, file, BASALT_HEADER, end)
+    if len(directory) < count * BASALT_SECTION:
+        raise Unreadable(f"{file} ends inside its section directory")
+    for index in range(count):
+        section = directory[index * BASALT_SECTION:(index + 1) * BASALT_SECTION]
+        if section[:5] != b"meta\0":
+            continue
+        offset, length = struct.unpack_from("<QQ", section, 64)
+        valid = (
+            offset >= 65_536
+            and offset % BASALT_ALIGNMENT == 0
+            and length <= BASALT_MAX_META
+            and offset + length <= size_bytes
+        )
+        if not valid or length < 2:
+            raise Unreadable(f"{file} has an invalid meta section")
+        body = hub.range(repo, file, offset, offset + length - 1)
+        try:
+            meta = json.loads(body)
+        except ValueError as error:
+            raise Unreadable(f"{file} has no JSON meta section: {error}") from error
+        kv = meta.get("gguf_kv") or {}
+        arch = kv.get("general.architecture", "")
+        context = kv.get(f"{arch}.context_length")
+        if context is None:
+            raise Unreadable(f"{file} states no context length in its meta section")
+        return {"context_length": context}
+    raise Unreadable(f"{file} has no meta section")
+
+
 def figures_of(hub, repo, file, size):
-    """The header figures one file of a model states: a GGUF's header, a folder's `config.json`,
-    a folder's `.safetensors` weights as dense bytes, and nothing for its other files."""
+    """The header figures one file of a model states: a GGUF's header, a Basalt pack's meta, a
+    folder's `config.json`, a folder's `.safetensors` weights as dense bytes, and nothing for its
+    other files."""
     if file.endswith(".gguf"):
         return read_header(hub, repo, file, size)
+    if file.endswith(".basalt"):
+        return read_basalt_meta(hub, repo, file, size)
     if file.endswith(".safetensors"):
         return {"dense_bytes": size}
     if file.rsplit("/", 1)[-1] != "config.json":

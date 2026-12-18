@@ -10,7 +10,9 @@
 //!
 //! The names themselves are the repository's privacy gate's, which reads every file a change adds.
 
-use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
+use super::candidate::{
+    Candidate, CandidateHeader, CandidateKvHeads, CandidateModel, CandidatesFile,
+};
 use super::curation::curation_of;
 use super::error::PairsError;
 use super::offer::{Offer, candidate_format, is_folder_weights};
@@ -460,7 +462,6 @@ fn check_header(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
         ("header.context_length", header.context_length),
         ("header.block_count", header.block_count),
         ("header.head_count", header.head_count),
-        ("header.head_count_kv", header.head_count_kv),
         ("header.key_length", header.key_length),
         ("header.value_length", header.value_length),
         ("header.sliding_window", header.sliding_window),
@@ -479,8 +480,47 @@ fn check_header(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
             ranged(name, field, value, 1, MAX_HEADER_FIGURE)?;
         }
     }
+    if let Some(heads) = &header.head_count_kv {
+        check_kv_heads(name, header, heads)?;
+    }
     check_experts(name, header)?;
     check_hybrid(name, header)
+}
+
+/// The key/value heads: one figure in range, or one per layer of the model (a layer without
+/// attention states 0).
+fn check_kv_heads(
+    name: &str,
+    header: &CandidateHeader,
+    heads: &CandidateKvHeads,
+) -> Result<(), PairsError> {
+    let layers = match heads {
+        CandidateKvHeads::One(count) => {
+            return ranged(name, "header.head_count_kv", *count, 1, MAX_HEADER_FIGURE);
+        }
+        CandidateKvHeads::PerLayer(layers) => layers,
+    };
+    if let Some(count) = header.block_count
+        && u64::try_from(layers.len()).ok() != Some(count)
+    {
+        return Err(PairsError::KvLayers {
+            name: name.to_owned(),
+            found: layers.len(),
+            layers: count,
+        });
+    }
+    for (index, count) in layers.iter().enumerate() {
+        if *count > MAX_HEADER_FIGURE {
+            return Err(PairsError::OutOfRange {
+                name: name.to_owned(),
+                field: format!("header.head_count_kv[{index}]"),
+                value: *count,
+                least: 0,
+                most: MAX_HEADER_FIGURE,
+            });
+        }
+    }
+    Ok(())
 }
 
 /// The recurrent state is stated whole and with the interval that says which layers hold it, and

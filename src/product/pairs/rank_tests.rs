@@ -219,23 +219,25 @@ fn a_longer_memory_is_offered_when_the_top_had_to_lower_its_own() {
 fn what_is_left_out_is_counted_by_cause() {
     let fixture = Fixture::new(None, 32);
     let recommendation = recommended(&fixture, &llama_cpp_offers());
-    // The 120B model does not fit; the 32B and the 24B models would answer too slowly.
+    // The 120B model and the two Mistral 5 Nano files do not fit; the 32B and the 24B models
+    // would answer too slowly.
     assert_eq!(
         list(&recommendation, Purpose::General).left_out,
         LeftOut {
-            too_big: 3,
+            too_big: 5,
             too_slow: 2,
             disk_short: 0,
             engine_unavailable: 0
         }
     );
     // An 8 GiB card with 16 GiB of memory runs the 8B and 14B models on the processor; the 32B, the
-    // two 30B-A3B, the two 35B-A3B, the 120B and the 24B models are too big for it.
+    // two 30B-A3B, the two 35B-A3B, the 120B, the 24B and the two Mistral 5 Nano models are too
+    // big for it.
     let small = recommended(&Fixture::new(Some(8), 16), &llama_cpp_offers());
     assert_eq!(
         list(&small, Purpose::General).left_out,
         LeftOut {
-            too_big: 8,
+            too_big: 10,
             ..LeftOut::default()
         }
     );
@@ -828,8 +830,8 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 31);
-    assert_eq!(llama_cpp_offers().len(), 18);
+    assert_eq!(shipped::candidates().len(), 34);
+    assert_eq!(llama_cpp_offers().len(), 20);
 }
 
 /// The shipped list on a PC of `card_mib` and `ram_mib` with Strata registered, the six shipped

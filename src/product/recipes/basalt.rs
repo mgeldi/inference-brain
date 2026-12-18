@@ -1,9 +1,9 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.8.0` of `jesdga95/basalt` attaches `basalt-v0.8.0-linux-x64.tar.gz` and
-//! `basalt-v0.8.0-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
-//! `basalt-bench`, `basalt-vision`), `serve/`, `tools/`, `data/`, `pyproject.toml` and
+//! Release `v0.9.0` of `jesdga95/basalt` attaches `basalt-v0.9.0-linux-x64.tar.gz` and
+//! `basalt-v0.9.0-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! `basalt-bench`, `basalt-device`, `basalt-vision`), `serve/`, `tools/`, `data/`, `pyproject.toml` and
 //! `uv.lock`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
 //! The same page states what the archive does *not* hold, and this recipe installs each of the
@@ -32,11 +32,12 @@
 //!   `strata::windows_python_part`), unpacked at the runtime root as `python/`. The launcher names
 //!   it to the server with `--python` (see `backends::basalt`), because the folder this product
 //!   stages is not named `.venv`. The import line the plan checks is the packages both archives
-//!   name: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf. The archive holds none of them
-//!   beyond what its bundle holds, so [`PYPDF_WHEEL`] — the pin of the makers' `pyproject.toml` —
-//!   is unpacked into the staged interpreter's `site-packages`: the server imports `pypdf` lazily
+//!   name: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf. `basalt serve` checks those
+//!   versions against `uv.lock` at start, so the recipe leaves out the Control interpreter's Pillow
+//!   13.0.0 and unpacks the makers' pinned 12.3.0 wheel ([PILLOW_LINUX_WHEEL],
+//!   [PILLOW_WINDOWS_WHEEL]) into the staged interpreter's `site-packages`, where it also unpacks
+//!   [`PYPDF_WHEEL`] — the pin of the makers' `pyproject.toml`: the server imports `pypdf` lazily
 //!   (`serve/api/documents.py`) and, without it, answers "this server cannot read PDF documents".
-//!   The Control interpreter carries Pillow 13.0.0 in place of upstream's 12.3.0.
 //!
 //! Nothing here downloads a model, starts one or needs a compiler. `bin/basalt --help` is the
 //! engine's documented way to its flags (`docs/running.md`, "Diagnostic flags: `bin/basalt
@@ -60,22 +61,22 @@ use std::path::PathBuf;
 const REPOSITORY: &str = "jesdga95/basalt";
 
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.8.0";
+pub(super) const VERSION: &str = "0.9.0";
 
 /// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/`, `pyproject.toml` and `uv.lock`.
 const RELEASE_LINUX: Release = Release {
-    name: "basalt-v0.8.0-linux-x64.tar.gz",
-    tag: "v0.8.0",
-    sha256: "f398fc998b1d54136c400684607c6e0ee2bb2c4169f179c700976c7da0da85bd",
-    bytes: 95_759_592,
+    name: "basalt-v0.9.0-linux-x64.tar.gz",
+    tag: "v0.9.0",
+    sha256: "7fc79fd3fd88f37cc8d3327cb806718020ac53d316eb7b52901302c729c4e37c",
+    bytes: 101_638_801,
 };
 
 /// The Windows release archive, the same tree.
 const RELEASE_WINDOWS: Release = Release {
-    name: "basalt-v0.8.0-windows-x64.zip",
-    tag: "v0.8.0",
-    sha256: "2fdcc6b2a0644152b075539fbabb11671398afb20a45163283024eed8b5a26bd",
-    bytes: 91_517_185,
+    name: "basalt-v0.9.0-windows-x64.zip",
+    tag: "v0.9.0",
+    sha256: "7fef245fec8d8a5e75df2b5723fc55007305eed248485e1001aec667b23b5685",
+    bytes: 96_839_802,
 };
 
 /// Where the release archive of a Basalt build is served from: the one home of that address, asked
@@ -96,6 +97,7 @@ fn release_part(file: &ReleaseFile, format: ArchiveFormat) -> ArchivePart {
         dest: PathBuf::from(""),
         strip_components: 1,
         include: RELEASE_INCLUDE.iter().map(PathBuf::from).collect(),
+        exclude: Vec::new(),
     }
 }
 
@@ -111,6 +113,7 @@ fn cuda_dll_part() -> ArchivePart {
         dest: PathBuf::from("bin"),
         strip_components: 0,
         include: CUDA_DLL_NAMES.iter().map(PathBuf::from).collect(),
+        exclude: Vec::new(),
     }
 }
 
@@ -129,6 +132,21 @@ const CUBLAS_WHEEL: Zip = Zip {
     url: "https://files.pythonhosted.org/packages/ce/0d/cc77458e8fb0634597e3994650c2853ee785f2fc61bf370bbb304021cca1/nvidia_cublas-13.5.1.27-py3-none-manylinux_2_27_x86_64.whl",
     sha256: "db3a1f0c8bc24945a4d195ba199d83f27e650ffdfc0c32e6b8362c314f14d553",
     bytes: 407_748_877,
+};
+
+/// `pillow` 12.3.0 for CPython 3.12 on Linux, the version the makers' `uv.lock` pins. A wheel is
+/// a zip; only `PIL`, its bundled libraries and the record of the version are unpacked.
+const PILLOW_LINUX_WHEEL: Zip = Zip {
+    url: "https://files.pythonhosted.org/packages/84/21/a35af28dcc61f37ed850a2d64c65c701321dfbf25085e469d5559360cbbf/pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    sha256: "78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91",
+    bytes: 6_940_830,
+};
+
+/// The same pin for CPython 3.12 on Windows.
+const PILLOW_WINDOWS_WHEEL: Zip = Zip {
+    url: "https://files.pythonhosted.org/packages/45/89/da2f7971a317f83d807fdd4065c0af40208e59e692cc43d315a71a0e96d1/pillow-12.3.0-cp312-cp312-win_amd64.whl",
+    sha256: "a2b55dd6b2a4c4b7d87ffa56bdb33fdc5fdb9a462173861a7bc097f17d91cb09",
+    bytes: 7_227_137,
 };
 
 /// `pypdf` 7.0.1, the PDF reader of the makers' pinned `pyproject.toml`. A pure-Python wheel.
@@ -175,6 +193,45 @@ fn pypdf_required_file(platform: &ProductPlatform) -> String {
     format!("{}/pypdf/__init__.py", site_packages(platform))
 }
 
+/// The pinned Pillow wheel of the platform, unpacked into the interpreter's `site-packages` after
+/// the Control interpreter's own Pillow is left out. Linux carries its bundled libraries beside
+/// `PIL`; the Windows wheel embeds them.
+fn pillow_part(platform: &ProductPlatform) -> ArchivePart {
+    let (wheel, include) = if *platform == ProductPlatform::Windows {
+        (
+            &PILLOW_WINDOWS_WHEEL,
+            &["PIL", "pillow-12.3.0.dist-info"][..],
+        )
+    } else {
+        (
+            &PILLOW_LINUX_WHEEL,
+            &["PIL", "pillow.libs", "pillow-12.3.0.dist-info"][..],
+        )
+    };
+    wheel.part(site_packages(platform), 0, include)
+}
+
+/// The record of the pinned Pillow in the interpreter's `site-packages`: the version `basalt serve`
+/// checks against its `uv.lock` at start.
+fn pillow_required_file(platform: &ProductPlatform) -> String {
+    format!(
+        "{}/pillow-12.3.0.dist-info/METADATA",
+        site_packages(platform)
+    )
+}
+
+/// What the Control interpreter keeps under its `site-packages` that this recipe replaces: its
+/// Pillow 13.0.0 (`PIL`, the libraries beside it and the record of that version). A part never
+/// writes over an earlier part's file, so the pinned wheel is unpacked only after these are left
+/// out.
+fn control_pillow_paths(platform: &ProductPlatform) -> Vec<PathBuf> {
+    let site = site_packages(platform);
+    ["PIL", "pillow.libs", "pillow-13.0.0.dist-info"]
+        .into_iter()
+        .map(|name| PathBuf::from(format!("{site}/{name}")))
+        .collect()
+}
+
 /// The two wheels' parts: the three CUDA 13 libraries, all of them into the one `cuda/` folder of
 /// the runtime, which the launch puts on the loader's path.
 fn cuda_library_parts() -> [ArchivePart; 2] {
@@ -193,23 +250,28 @@ fn cuda_library_parts() -> [ArchivePart; 2] {
 }
 
 /// The tree of the release, without the archive's own top folder.
-const RELEASE_INCLUDE: [&str; 5] = ["bin", "serve", "tools", "data", "pyproject.toml"];
+const RELEASE_INCLUDE: [&str; 6] = ["bin", "serve", "tools", "data", "pyproject.toml", "uv.lock"];
 
-/// Routing profiles the shipped Basalt model offers load from the managed runtime. The Qwen4
-/// pair of profiles is the Flash Next shape (48 layers, 512 experts) and the Qwen4-35B-A3B shape
-/// (40 layers, 256 experts), the one its pack names.
-const EXPERT_PROFILES: [&str; 6] = [
+/// Routing profiles the shipped Basalt models load from the managed runtime: the Qwen4 pair
+/// (40 layers, 256 experts; 48 layers, 512 experts), Hy4-flash, Inkling 2 Mini, Gemma 4,
+/// ERNIE 5.5 Flash, DeepSeek V4.1 Flash with its DSpark drafter, and Mistral 5 Nano
+/// (72 layers, 512 experts).
+const EXPERT_PROFILES: [&str; 9] = [
     "data/profiles/qwen4exp-40x256.prof",
     "data/profiles/qwen4exp-48x512.prof",
     "data/profiles/hy4flash-42x512.prof",
     "data/profiles/inkling2-24x128.prof",
     "data/profiles/gemma4-30x128.prof",
     "data/profiles/ernie55-43x512.prof",
+    "data/profiles/deepseek41-40x384.prof",
+    "data/profiles/deepseek41-dspark-3x128.prof",
+    "data/profiles/mistral5-72x512.prof",
 ];
 
 /// What the server's Python layer imports, of the archive's `pyproject.toml`, that the staged
-/// interpreter holds: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf.
-const SERVER_IMPORTS: &str = "import numpy, jinja2, regex, yaml, psutil, PIL, pypdf";
+/// interpreter holds: numpy, jinja2, regex, PyYAML, Pillow, psutil and pypdf. It also proves the
+/// Pillow version `basalt serve` checks against its `uv.lock`.
+const SERVER_IMPORTS: &str = "import importlib.metadata as m; import numpy, jinja2, regex, yaml, psutil, PIL, pypdf; assert m.version('pillow') == '12.3.0'";
 
 /// The install plan for Basalt on Linux x86-64: the release archive, the Python that runs its
 /// server and the CUDA 13 runtime libraries, all of it in the runtime's own folders.
@@ -249,17 +311,22 @@ pub(crate) fn release_plan(
 fn linux_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
     let mut parts = vec![release_part(file, ArchiveFormat::TarGz)];
     parts.extend(cuda_library_parts());
-    parts.push(strata::linux_python_part(""));
+    let mut python = strata::linux_python_part("");
+    python.exclude = control_pillow_paths(&ProductPlatform::Linux);
+    parts.push(python);
+    parts.push(pillow_part(&ProductPlatform::Linux));
     parts.push(pypdf_part(&ProductPlatform::Linux));
     let mut required = vec![
         "bin/basalt".to_owned(),
         "bin/basalt-vision".to_owned(),
         "pyproject.toml".to_owned(),
+        "uv.lock".to_owned(),
         "serve/server.py".to_owned(),
         "tools/model_file.py".to_owned(),
         "python/bin/python3".to_owned(),
     ];
     required.extend(cuda_required_files());
+    required.push(pillow_required_file(&ProductPlatform::Linux));
     required.push(pypdf_required_file(&ProductPlatform::Linux));
     plan(Platform {
         platform: ProductPlatform::Linux,
@@ -274,11 +341,11 @@ fn linux_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
 
 /// The plan of a Basalt build on Windows, with the release archive it installs.
 fn windows_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
-    let mut parts = vec![
-        release_part(file, ArchiveFormat::Zip),
-        cuda_dll_part(),
-        strata::windows_python_part(),
-    ];
+    let mut parts = vec![release_part(file, ArchiveFormat::Zip), cuda_dll_part()];
+    let mut python = strata::windows_python_part();
+    python.exclude = control_pillow_paths(&ProductPlatform::Windows);
+    parts.push(python);
+    parts.push(pillow_part(&ProductPlatform::Windows));
     parts.push(pypdf_part(&ProductPlatform::Windows));
     let mut required = vec![
         "bin/basalt.exe".to_owned(),
@@ -287,10 +354,12 @@ fn windows_plan_of(version: &str, file: &ReleaseFile) -> InstallPlan {
         "bin/cublas64_13.dll".to_owned(),
         "bin/cublasLt64_13.dll".to_owned(),
         "pyproject.toml".to_owned(),
+        "uv.lock".to_owned(),
         "serve/server.py".to_owned(),
         "tools/model_file.py".to_owned(),
         "python/python.exe".to_owned(),
     ];
+    required.push(pillow_required_file(&ProductPlatform::Windows));
     required.push(pypdf_required_file(&ProductPlatform::Windows));
     plan(Platform {
         platform: ProductPlatform::Windows,

@@ -190,6 +190,10 @@ pub(crate) const FULL_CONTEXT: &str = "--slot-full-context";
 /// Release 0.6 enables model-specific pooling or fixes one full context per slot.
 pub(crate) const KV_POOL: &str = "--kv-pool";
 pub(crate) const NO_KV_POOL: &str = "--no-kv-pool";
+/// Release 0.8 takes the pool flag's value: `on` shares it, and `full` holds a whole context
+/// per slot from start, the mode earlier releases spell `--no-kv-pool`.
+pub(crate) const KV_POOL_VALUE_ON: &str = "on";
+pub(crate) const KV_POOL_VALUE_FULL: &str = "full";
 
 const BASALT_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     // `docs/configuration/sampling.md` reads `reasoning_effort` among the request's fields.

@@ -1,5 +1,5 @@
 # Copy to the checkout root before use; all paths are relative to this catalog.
-# Basalt 0.8.0 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
+# Basalt 0.9.0 on `basalt serve`, on a PC with one NVIDIA Blackwell card (a compute capability of
 # 12.0) and driver 580.95.05 or newer. The install puts the release, its `data/` folder, its Python
 # and the CUDA 13 runtime libraries it needs under `runtimes/basalt/`, and the launch names that
 # Python to the server and the libraries' folder to the loader; a `.basalt` file is one file that
@@ -85,6 +85,29 @@ context = 32768
 quant = "NVFP4"
 kv = "int8"
 hint = "The pack of Qwen4-35B-A3B itself, for Basalt 0.7.1 or later. It holds the vision tower, the MTP drafter and the DFlash 2 drafter inside, so no other file is named. The row asks for 32768 of the model's own 1048576 tokens. The pack needs about 21 GiB on the card and 2 GiB of system memory; the n-gram table it holds is read from the SSD."
+capabilities = ["reasoning", "vision"]
+backend = "Basalt"
+backend_kind = "basalt"
+backend_runtime = "basalt"
+args = ["--kv", "int8", "--vision", "dynamic"]
+
+# The pack of Mistral 5 Nano Preview itself, from jesdga/Mistral-5-Nano-Basalt on Hugging Face.
+# It needs Basalt 0.9.0 or later: the loader of the NemoChonk architecture arrived there. The pack
+# holds the 95B MXFP4 weights, tokenizer, chat template, MTP drafter and vision tower inside, so no
+# other file is named and "--vision dynamic" is what turns images on. Upstream sizes the load for
+# one 32 GB Blackwell card, with the rest of the 512 experts a layer in page-locked system RAM:
+# plan RAM about the size of the file. The row asks for 32768 of the model's own 1,048,576 tokens.
+[[models]]
+key = "mistral-5-nano"
+model_ref = "jesdga/Mistral-5-Nano-Basalt"
+display_name = "Mistral 5 Nano Preview MXFP4"
+file = "Mistral-5-Nano-Preview-MXFP4.basalt"
+alias = "mistral-5-nano"
+purpose = "general"
+context = 32768
+quant = "MXFP4"
+kv = "int8"
+hint = "The pack of Mistral 5 Nano Preview, for Basalt 0.9.0 or later. It holds the 95B MXFP4 weights, tokenizer, chat template, MTP drafter and vision tower inside, so no other file is named. Upstream sizes it for a 32 GB Blackwell card with system RAM about the size of the 55.15 GiB file; the row asks for 32768 of the model's own 1048576 tokens. Under the Mistral 5 Ecosystem Open-Weight License."
 capabilities = ["reasoning", "vision"]
 backend = "Basalt"
 backend_kind = "basalt"

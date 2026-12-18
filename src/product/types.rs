@@ -752,6 +752,10 @@ pub struct ArchivePart {
     /// strip). Empty means all of them.
     #[serde(default)]
     pub include: Vec<PathBuf>,
+    /// Which entries are skipped: those at or below one of these paths (as named after the strip).
+    /// Empty means none, and an excluded path wins over an included one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exclude: Vec<PathBuf>,
 }
 /// One file of an upstream release that a plan installs: the name it is carried under, the
 /// release that carries it, the digest that pins it, and the size the release states.

@@ -198,7 +198,7 @@ fn a_32_gb_card_that_is_not_blackwell_is_offered_neither_pack() {
                     "{name}: {id} is too big"
                 );
             }
-            assert_eq!(list.left_out.engine_unavailable, 3, "{name}: the engine");
+            assert_eq!(list.left_out.engine_unavailable, 4, "{name}: the engine");
         }
     }
 }

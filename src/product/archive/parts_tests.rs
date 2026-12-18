@@ -58,7 +58,7 @@ fn assert_refused(plan: &InstallPlan, expected: &str, what: &str) {
 #[test]
 fn a_plan_that_is_incomplete_or_unsafe_is_refused_before_the_stage_exists() {
     type Edit = fn(&mut InstallPlan);
-    let cases: [(&str, &str, Edit); 14] = [
+    let cases: [(&str, &str, Edit); 15] = [
         ("an empty id", "missing a safe ID", |plan| plan.id.clear()),
         ("no archive", "missing a safe ID", |plan| {
             parts_of(plan).clear();
@@ -94,6 +94,13 @@ fn a_plan_that_is_incomplete_or_unsafe_is_refused_before_the_stage_exists() {
             "relative and contain no traversal",
             |plan| {
                 parts_of(plan)[0].include = vec![PathBuf::from("/python")];
+            },
+        ),
+        (
+            "an absolute exclude",
+            "relative and contain no traversal",
+            |plan| {
+                parts_of(plan)[0].exclude = vec![PathBuf::from("/python")];
             },
         ),
         (
@@ -237,6 +244,7 @@ fn the_unpacked_bytes_of_all_parts_count_against_one_limit() {
         &Scope {
             root: &payload,
             include: &[],
+            exclude: &[],
             unpacked: MAX_EXTRACTED_BYTES - 1,
         },
     )
@@ -279,6 +287,7 @@ fn a_zip_part_goes_below_its_folder_and_takes_only_what_the_filter_names() {
         &Scope {
             root: &payload,
             include: &[PathBuf::from("lib")],
+            exclude: &[],
             unpacked: 0,
         },
     )
@@ -289,6 +298,57 @@ fn a_zip_part_goes_below_its_folder_and_takes_only_what_the_filter_names() {
     assert!(payload.join("z/lib/empty").is_dir());
     assert!(!payload.join("z/doc").exists());
     assert!(!payload.join("lib").exists());
+}
+
+#[test]
+fn an_exclude_filter_skips_entries_the_include_filter_would_take() {
+    use super::archive_tests::{file, tar_of};
+    use super::{Extraction, Scope, extract_scoped};
+    let tmp = TempDir::new("parts-exclude");
+    let archive = tmp.write(
+        "a.tar",
+        tar_of(vec![
+            file("python/lib/site-packages/PIL/__init__.py", 0o644, b"old"),
+            file(
+                "python/lib/site-packages/pillow-13.0.0.dist-info/METADATA",
+                0o644,
+                b"old",
+            ),
+            file("python/lib/site-packages/numpy/__init__.py", 0o644, b"keep"),
+        ]),
+    );
+    let payload = tmp.join("payload");
+    std::fs::create_dir(&payload).unwrap();
+    let job = JobStore::default().create("exclude", tmp.join("job.log"));
+    let site = "python/lib/site-packages";
+    let keep = PathBuf::from(site);
+    let exclude = [
+        format!("{site}/PIL"),
+        format!("{site}/pillow-13.0.0.dist-info"),
+    ]
+    .map(PathBuf::from);
+
+    extract_scoped(
+        &Extraction {
+            archive: &archive,
+            destination: &payload,
+            format: &ArchiveFormat::Tar,
+            executable: Path::new(""),
+            strip: 0,
+            job: &job,
+        },
+        &Scope {
+            root: &payload,
+            include: std::slice::from_ref(&keep),
+            exclude: &exclude,
+            unpacked: 0,
+        },
+    )
+    .unwrap();
+
+    assert!(payload.join(site).join("numpy/__init__.py").is_file());
+    assert!(!payload.join(site).join("PIL").exists());
+    assert!(!payload.join(site).join("pillow-13.0.0.dist-info").exists());
 }
 
 // ---- the install, against servers ----------------------------------------------------------

@@ -234,10 +234,19 @@ impl SlotContext {
         if !matches!(self, Self::SplitOrReplicated { .. }) {
             return None;
         }
-        args.iter().rev().find_map(|arg| match arg.as_str() {
-            super::basalt::KV_POOL => Some(true),
-            super::basalt::NO_KV_POOL => Some(false),
-            _ => None,
+        args.iter().enumerate().rev().find_map(|(index, arg)| {
+            if arg == super::basalt::KV_POOL {
+                let full = args.get(index + 1).map(String::as_str)
+                    == Some(super::basalt::KV_POOL_VALUE_FULL);
+                return Some(!full);
+            }
+            if let Some(value) = arg
+                .strip_prefix(super::basalt::KV_POOL)
+                .and_then(|rest| rest.strip_prefix('='))
+            {
+                return Some(value != super::basalt::KV_POOL_VALUE_FULL);
+            }
+            (arg == super::basalt::NO_KV_POOL).then_some(false)
         })
     }
 

@@ -1419,10 +1419,11 @@ How each backend states and divides them:
   all four: the engine's own default is not declared.
 - **Basalt**: `--max-running` (current) or `--parallel` (older releases) sets the slot count,
   which defaults to one. From 0.6 onward, `--max-context` is the ceiling of one request,
-  including with several simultaneous requests. With `--no-kv-pool`, slots are
-  `replicated`. With `--kv-pool` the pack decides whether the KV pool is shared, so the
-  plan leaves the policy and the guaranteed share of multiple slots unknown. On an older
-  server, two slots divide the aggregate evenly unless `--slot-full-context` is set.
+  including with several simultaneous requests. With `--no-kv-pool`, or `--kv-pool full`
+  on 0.8 and later, slots are `replicated`. With `--kv-pool` (or `--kv-pool on` and a token
+  floor on 0.8 and later) the pack decides whether the KV pool is shared, so the plan leaves
+  the policy and the guaranteed share of multiple slots unknown. On an older server, two slots
+  divide the aggregate evenly unless `--slot-full-context` is set.
 - **vLLM, FreeToken**: the count is published as `effective_slots`. `parallel_slots` and
   `slot_context` are `null`.
 

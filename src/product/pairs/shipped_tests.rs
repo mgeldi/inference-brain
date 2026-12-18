@@ -1,6 +1,6 @@
 //! The candidates and measurements the build ships: the embedded file loads and validates, holds
 //! the curated model and engine pairs — the llama.cpp list,
-//! the Strata and Edge0 entries and the two Basalt packs — and each of them is what one button
+//! the Strata and Edge0 entries and the four Basalt packs — and each of them is what one button
 //! needs.
 
 use super::check;
@@ -11,7 +11,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 31] = [
+const IDS: [&str; 34] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -43,6 +43,9 @@ const IDS: [&str; 31] = [
     "qwen4-strata-compact",
     "qwen4-strata-balanced",
     "qwen4-strata-ultra",
+    "mistral-5-nano-basalt",
+    "mistral-5-nano-mxfp4",
+    "mistral-5-nano-iq2-m",
 ];
 
 #[test]
@@ -81,13 +84,14 @@ fn it_holds_the_candidates_in_order_with_one_per_model_and_engine() {
 }
 
 #[test]
-fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_llama_cpp() {
+fn every_candidate_is_ungated_with_a_32k_context_and_its_hub_licence() {
     for offer in candidates() {
         // The Strata candidates' Hub licence field says "other"; a Swift summary names both licences.
         let strata = offer.backend == BackendKind::Strata;
         let swift = offer.id.starts_with("strata-swift-");
         let edge0 = offer.backend == BackendKind::Edge0;
         let basalt = offer.backend == BackendKind::Basalt;
+        let mistral = offer.id.starts_with("mistral-5-nano-");
         let (backend, licence) = if offer.is_strata_pack() {
             (BackendKind::Strata, "apache-2.0")
         } else if strata {
@@ -107,6 +111,9 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         } else if offer.is_folder() {
             // A model folder runs on the engine that reads that layout.
             (offer.backend, "apache-2.0")
+        } else if mistral {
+            // Mistral 5 Nano Preview's Hub licence is the makers' own terms.
+            (BackendKind::LlamaCpp, "other")
         } else {
             (BackendKind::LlamaCpp, "apache-2.0")
         };
@@ -117,7 +124,12 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         assert!(
             !edge0 || says("Edge0 Community Model License 1.0") && says("Qwen Community License")
         );
-        assert!(!basalt || says("NVFP4"));
+        assert!(!basalt || says("NVFP4") || says("MXFP4"));
+        assert!(
+            !mistral || says("Mistral 5 Ecosystem Open-Weight License"),
+            "{}",
+            offer.id
+        );
         assert!(offer.id != "qwen38-27b-basalt" || says("Apache-2.0"));
         assert!(offer.id != "qwen38-flash-next-basalt" || says("NVIDIA"));
         assert!(offer.id != "qwen4-35b-a3b-basalt" || says("Apache-2.0"));
@@ -181,7 +193,9 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "strata-swift-1-5-iq3-xxs",
             "strata-swift-1-5-iq2-xs",
             "strata-unsloth-ud-iq4-xs",
-            "edge0-145b-q3k"
+            "edge0-145b-q3k",
+            "mistral-5-nano-mxfp4",
+            "mistral-5-nano-iq2-m"
         ]
     );
 }
@@ -256,15 +270,16 @@ fn the_shipped_measurements_are_the_files_of_the_directory() {
 /// The cache the daemon sizes from a file that states what `offer`'s header states: the same
 /// keys as a real `qwen35` GGUF, read by `KvShape::of`.
 fn daemon_mib(offer: &super::offer::Offer, tokens: u64) -> u64 {
+    use super::candidate::CandidateKvHeads;
     use crate::launch::kv_precision::StatedCache;
     use crate::launch::kv_size::KvSize;
     use crate::model_file::gguf::{Want, read_from};
     use crate::testkit::Gguf;
+    use crate::testkit::gguf::UINT32;
     let header = &offer.header;
     let fields = [
         ("block_count", header.block_count),
         ("attention.head_count", header.head_count),
-        ("attention.head_count_kv", header.head_count_kv),
         ("attention.key_length", header.key_length),
         ("attention.value_length", header.value_length),
         ("full_attention_interval", header.full_attention_interval),
@@ -277,6 +292,17 @@ fn daemon_mib(offer: &super::offer::Offer, tokens: u64) -> u64 {
     for (key, value) in fields {
         file = file.number(&format!("qwen35.{key}"), value.expect("a stated figure"));
     }
+    file = match &header.head_count_kv {
+        Some(CandidateKvHeads::One(count)) => file.number("qwen35.attention.head_count_kv", *count),
+        Some(CandidateKvHeads::PerLayer(layers)) => {
+            let values = layers
+                .iter()
+                .filter_map(|count| i64::try_from(*count).ok())
+                .collect::<Vec<_>>();
+            file.integers("qwen35.attention.head_count_kv", UINT32, &values)
+        }
+        None => file,
+    };
     let bytes = file.bytes();
     let facts = read_from(
         &mut std::io::BufReader::new(bytes.as_slice()),
