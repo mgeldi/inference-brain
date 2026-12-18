@@ -95,6 +95,9 @@ An AI agent that uses a running Inference Brain as its model provider reads
 [for agents](docs/integrations/for-agents.md); `llms.txt` indexes both. The operator and developer
 reference is listed under [Contributing](#contributing).
 
+The [IB Role Selector for DeepSeek Harness](https://github.com/mgeldi/ib-dsh-roles) brings
+Inference Brain models and roles into the Orchestrator and Implementer picker in DSH Web.
+
 ## Install on Windows (preview)
 
 Windows 11 on x86-64 (Windows 10 has not been tried). The installer is an unsigned preview; it installs for your own account
