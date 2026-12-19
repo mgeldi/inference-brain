@@ -19,8 +19,8 @@ export function strataPcOf(search: string): StrataPc {
   return STRATA_PCS.find((candidate) => candidate === asked) ?? 'cuda13';
 }
 
-/** The size of the Control bundle and of each engine package of the v0.2.34 feed, as the recipe pins them. */
-const CONTROL_BYTES = 96_857_790;
+/** The size of the Control bundle and of each engine package of the v0.2.35 feed, as the recipe pins them. */
+const CONTROL_BYTES = 96_941_706;
 const ENGINE_BYTES = { cuda13: 648_208_822, cuda12: 865_142_529 } as const;
 
 const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
@@ -75,11 +75,11 @@ export function strataPlan(id: string, version: string, pc: StrataPc | undefined
   const build = pc === 'cuda12' ? 'cuda12' : 'cuda13';
   const windows = platform === 'windows';
   const engine = windows ? { cuda12: 796_672_299, cuda13: 532_961_619 }[build] : ENGINE_BYTES[build];
-  const control = windows ? 63_855_273 : CONTROL_BYTES;
+  const control = windows ? 63_938_706 : CONTROL_BYTES;
   const python = windows ? 'python/python.exe' : 'python/bin/python3';
   const executable = windows ? 'engine/strata.exe' : 'engine/strata';
   const parts = [
-    windows ? { ...part('strata-control-0.1.84-windows-x86_64.zip', control, ''), format: 'zip' } : part('strata-control-0.1.84-linux-x86_64.tar.gz', control, ''),
+    windows ? { ...part('strata-control-0.1.85-windows-x86_64.zip', control, '', 'v0.2.35'), format: 'zip' } : part('strata-control-0.1.85-linux-x86_64.tar.gz', control, '', 'v0.2.35'),
     part(`strata-engine-0.1.84-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine'),
   ];
   const requirements = windows

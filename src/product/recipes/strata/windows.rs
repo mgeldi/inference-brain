@@ -11,10 +11,10 @@ use crate::product::types::{
 use std::path::PathBuf;
 
 const CONTROL: super::Release = super::Release {
-    name: "strata-control-0.1.84-windows-x86_64.zip",
+    name: "strata-control-0.1.85-windows-x86_64.zip",
     tag: super::RELEASE_TAG,
-    sha256: "f3e80c9286b5d9af1a75a136d7ce0e29d2d913447e06875acd6c6c782b18e826",
-    bytes: 63_855_273,
+    sha256: "f31c7dc6de6d907797736df7f40160b2a53d430ef9b95dd7ed3a5656678fd1e0",
+    bytes: 63_938_706,
 };
 const CUDA13: super::Release = super::Release {
     name: "strata-engine-0.1.84-windows-x86_64-cuda-cuda13.tar.gz",

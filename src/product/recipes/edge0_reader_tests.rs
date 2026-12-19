@@ -128,7 +128,7 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     );
     assert_eq!(
         plan.known_download_bytes,
-        Some(38_567_152 + 37_513_049 + 96_857_790 + 216_816_170)
+        Some(38_567_152 + 37_513_049 + 96_941_706 + 216_816_170)
     );
 }
 

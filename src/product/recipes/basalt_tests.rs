@@ -122,14 +122,14 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     let urls = parts(&plan);
     assert_eq!(
         urls[0],
-        "https://github.com/jesdga95/basalt/releases/download/v0.9.0/basalt-v0.9.0-linux-x64.tar.gz",
+        "https://github.com/jesdga95/basalt/releases/download/v0.10.0/basalt-v0.10.0-linux-x64.tar.gz",
         "the release the brief pins"
     );
-    let release = part(&plan, "basalt-v0.9.0-linux-x64.tar.gz");
-    assert_eq!(release.bytes, Some(101_638_801));
+    let release = part(&plan, "basalt-v0.10.0-linux-x64.tar.gz");
+    assert_eq!(release.bytes, Some(102_612_356));
     assert_eq!(
         release.sha256,
-        "7fc79fd3fd88f37cc8d3327cb806718020ac53d316eb7b52901302c729c4e37c"
+        "9770620da927d1cb6e6d3e0a5235f04f3cd12d49457ae837060ded0833251392"
     );
     assert_eq!(
         urls.len(),
@@ -196,9 +196,9 @@ fn both_plans_unpack_and_require_the_uv_lock_the_server_reads() {
     ] {
         let plan = plan(&platform, &blackwell_pc(driver)).expect("Blackwell card");
         let file = if platform == ProductPlatform::Linux {
-            "basalt-v0.9.0-linux-x64.tar.gz"
+            "basalt-v0.10.0-linux-x64.tar.gz"
         } else {
-            "basalt-v0.9.0-windows-x64.zip"
+            "basalt-v0.10.0-windows-x64.zip"
         };
         let release = part(&plan, file);
         assert!(
@@ -454,12 +454,12 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
     let release = &parts[0];
     assert_eq!(
         release.url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.9.0/basalt-v0.9.0-windows-x64.zip"
+        "https://github.com/jesdga95/basalt/releases/download/v0.10.0/basalt-v0.10.0-windows-x64.zip"
     );
-    assert_eq!(release.bytes, Some(96_839_802));
+    assert_eq!(release.bytes, Some(98_286_673));
     assert_eq!(
         release.sha256,
-        "7fef245fec8d8a5e75df2b5723fc55007305eed248485e1001aec667b23b5685"
+        "4b73a23ae413702caa71bf60c27fcbc089a5cdb1756b135b4dc9d1ab848a19b6"
     );
     let beside_the_program = parts
         .iter()

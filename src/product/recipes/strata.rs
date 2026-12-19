@@ -1,10 +1,10 @@
 //! Strata's install recipe for Linux x86-64 with an NVIDIA card: the runtime without a model.
 //!
-//! The stable feed for Strata `v0.2.34` lists the Qwen
-//! runtime as two separate archives, and this recipe installs exactly those, each pinned by its
-//! SHA-256 (the release API's digests and sizes agree with feed sequence 159):
+//! The stable feed for Strata `v0.2.35` lists the Control bundle `0.1.85` and the Qwen
+//! engine `0.1.84` from `v0.2.34`, as separate archives, and this recipe installs exactly those,
+//! each pinned by its SHA-256 (the release API's digests and sizes agree with feed sequence 160):
 //!
-//! - the **Control** bundle (`strata-control-0.1.84-linux-x86_64.tar.gz`): its own CPython 3.12
+//! - the **Control** bundle (`strata-control-0.1.85-linux-x86_64.tar.gz`): its own CPython 3.12
 //!   with the hash-locked wheels, the HTTP server (`serve/`), the command line (`bin/strata`),
 //!   the preparation tools and the data files. No top folder, so it unpacks at the runtime root;
 //! - the **engine** package of the PC's CUDA build (`strata-engine-0.1.84-linux-x86_64-cuda-cuda13`
@@ -29,7 +29,8 @@
 //!
 //! The version is the engine's, `0.1.84`, which is what the runtime's own build record
 //! (`engine/BUILD.json`) states, so an adopted and a managed Strata compare as the same line. The
-//! release as a whole is `0.2.34`. A bump is a review of the tag, the version, the digests
+//! release that carries the Control bundle is `0.2.35`; the Qwen engine packages remain from
+//! `0.2.34`. A bump is a review of the tag, the version, the digests
 //! and sizes of the platform archives and the sentences of `notes` that name a driver or a size;
 //! `tested_version` follows from [`VERSION`].
 //!
@@ -51,7 +52,7 @@ mod windows;
 /// The version recorded in the Linux Qwen engine’s `BUILD.json`.
 pub(super) const VERSION: &str = "0.1.84";
 /// The release the archives are published in: a tag folder, which never moves.
-const RELEASE_TAG: &str = "v0.2.34";
+const RELEASE_TAG: &str = "v0.2.35";
 /// The release that publishes the Qwen engine packages.
 const ENGINE_TAG: &str = "v0.2.34";
 /// Windows Qwen engine version.
@@ -63,12 +64,12 @@ const GLIBCXX_MINIMUM: &str = "3.4.30";
 /// The import line of the third-party layer of the bundle, run with its own interpreter.
 const IMPORT_LINE: &str = "import numpy, jinja2, regex, yaml, psutil, requests, PIL";
 
-/// `strata-control-0.1.84-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
+/// `strata-control-0.1.85-linux-x86_64.tar.gz`: the Linux Control the release's feed names.
 const CONTROL: Release = Release {
-    name: "strata-control-0.1.84-linux-x86_64.tar.gz",
+    name: "strata-control-0.1.85-linux-x86_64.tar.gz",
     tag: RELEASE_TAG,
-    sha256: "31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7",
-    bytes: 96_857_790,
+    sha256: "bd4875799f35bba0c9a32992ad6aa3f14248453a839629cdfed51ab17c23b51b",
+    bytes: 96_941_706,
 };
 
 /// The engine package for the CUDA 13 build.

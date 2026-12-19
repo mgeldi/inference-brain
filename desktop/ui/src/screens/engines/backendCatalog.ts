@@ -36,8 +36,8 @@ interface ModelFiles {
   readonly windowsCompatibleSince?: string;
 }
 
-const basalt = 'https://github.com/jesdga95/basalt/blob/v0.9.0';
-const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.34/docs/MODELS.md';
+const basalt = 'https://github.com/jesdga95/basalt/blob/v0.10.0';
+const strata = 'https://github.com/Niko1221/Strata/blob/v0.2.35/docs/MODELS.md';
 const poly = 'https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.16';
 const ninfer = 'https://github.com/Neroued/ninfer/blob/06013e643f84b02ed73b3b01a21ff26dfb3aa224/README.md#get-weights';
 const ninferWindows = 'https://github.com/natpate/ninfer-windows/blob/v0.9.1/README.md';
@@ -264,7 +264,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
 };
 
 const versions: Readonly<Record<string, readonly [string, string, string?]>> = {
-  basalt: ['Basalt', '0.9.0'], strata: ['Strata', '0.1.84'],
+  basalt: ['Basalt', '0.10.0'], strata: ['Strata', '0.1.84'],
   polystrata: ['PolyStrata', '0.2.20-poly.16'], ninfer: ['NInfer', '06013e6', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
   vllm: ['vLLM', '0.35.0'], freetoken: ['FreeToken', '0.2.5', '0.2.5+g8a920adc1'], 'llama-cpp': ['llama.cpp', 'b13465'],
 };

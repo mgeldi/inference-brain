@@ -94,7 +94,7 @@ describe('what the shell writes for the engine facts', () => {
       strata: '0.1.84',
       polystrata: '0.2.20-poly.16',
       edge0: '0.3.2',
-      basalt: '0.9.0',
+      basalt: '0.10.0',
     });
     expect(pins('windows_ready').freetoken).toBe('0.2.5+g8a920adc1');
     expect(pins('windows_ready').strata).toBe('0.1.84');

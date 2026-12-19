@@ -13,7 +13,7 @@ import { archivesOf, sourceOf } from '../plan';
 // the sizes up so that the bar fills once. The plan here is the fixture's, which copies the pins of
 // `src/product/recipes/strata.rs`.
 
-const CONTROL = 96_857_790;
+const CONTROL = 96_941_706;
 const CUDA13 = 648_208_822;
 const CUDA12 = 865_142_529;
 

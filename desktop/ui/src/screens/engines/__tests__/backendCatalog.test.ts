@@ -90,14 +90,14 @@ describe('the model catalog of each installed engine', () => {
     }
   });
 
-  it('offers Mistral 5 Nano Preview on Basalt 0.9.0 and llama.cpp b13465 with its picture reader', () => {
+  it('offers Mistral 5 Nano Preview on Basalt 0.10.0 and llama.cpp b13465 with its picture reader', () => {
     const basalt = backendCatalog('basalt', 'linux').filter((entry) => entry.label === 'Mistral 5 Nano Preview');
     expect(basalt).toHaveLength(1);
     expect(basalt[0]).toMatchObject({
       quant: 'MXFP4', provenance: 'upstream-default', pairId: 'mistral-5-nano-basalt',
       target: { repo: 'jesdga/Mistral-5-Nano-Basalt', file: 'Mistral-5-Nano-Preview-MXFP4.basalt' },
     });
-    expect(basalt[0]?.target.release.version).toBe('0.9.0');
+    expect(basalt[0]?.target.release.version).toBe('0.10.0');
     expect(basalt[0]?.target.release.compatibleSince).toBe('0.9.0');
     expect(releaseDefaults('basalt', 'jesdga/mistral-5-nano-basalt', 'Mistral-5-Nano-Preview-MXFP4.basalt')).toMatchObject({
       context: 8192, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },

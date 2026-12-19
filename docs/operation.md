@@ -818,7 +818,7 @@ the offer.
 
 The engines that publish release archives of their own are read the same way, each with its own
 rule: Basalt (`jesdga95/basalt`) and NInfer (`natpate/ninfer-windows`) name the archive of a
-build after the version (`basalt-v0.9.0-windows-x64.zip`), and Strata (`Niko1221/Strata`)
+build after the version (`basalt-v0.10.0-windows-x64.zip`), and Strata (`Niko1221/Strata`)
 publishes a feed of its own beside its archives (`strata-feed.json`) that names the Control
 bundle and the engine package of every platform and build. The app asks for the releases of each
 repository and for that feed, reads the digest of every file from the release that carries it, and

@@ -1,8 +1,8 @@
 //! Basalt's install recipes for Linux x86-64 and Windows x64: the release archive, the Python its
 //! server runs under and the CUDA 13 runtime libraries. The runtime, with no model.
 //!
-//! Release `v0.9.0` of `jesdga95/basalt` attaches `basalt-v0.9.0-linux-x64.tar.gz` and
-//! `basalt-v0.9.0-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
+//! Release `v0.10.0` of `jesdga95/basalt` attaches `basalt-v0.10.0-linux-x64.tar.gz` and
+//! `basalt-v0.10.0-windows-x64.zip` (`docs/platforms.md`, "Release archives"): `bin/` (`basalt`,
 //! `basalt-bench`, `basalt-device`, `basalt-vision`), `serve/`, `tools/`, `data/`, `pyproject.toml` and
 //! `uv.lock`, under a top folder of the archive's own name (`cd basalt-vX.Y.Z-linux-x64`
 //! after `tar xzf`, so the part is unpacked with one component stripped, at the runtime root).
@@ -61,22 +61,22 @@ use std::path::PathBuf;
 const REPOSITORY: &str = "jesdga95/basalt";
 
 /// The release the recipe installs, by its tag. The archives' names carry it.
-pub(super) const VERSION: &str = "0.9.0";
+pub(super) const VERSION: &str = "0.10.0";
 
 /// The Linux release archive: `bin/`, `serve/`, `tools/`, `data/`, `pyproject.toml` and `uv.lock`.
 const RELEASE_LINUX: Release = Release {
-    name: "basalt-v0.9.0-linux-x64.tar.gz",
-    tag: "v0.9.0",
-    sha256: "7fc79fd3fd88f37cc8d3327cb806718020ac53d316eb7b52901302c729c4e37c",
-    bytes: 101_638_801,
+    name: "basalt-v0.10.0-linux-x64.tar.gz",
+    tag: "v0.10.0",
+    sha256: "9770620da927d1cb6e6d3e0a5235f04f3cd12d49457ae837060ded0833251392",
+    bytes: 102_612_356,
 };
 
 /// The Windows release archive, the same tree.
 const RELEASE_WINDOWS: Release = Release {
-    name: "basalt-v0.9.0-windows-x64.zip",
-    tag: "v0.9.0",
-    sha256: "7fef245fec8d8a5e75df2b5723fc55007305eed248485e1001aec667b23b5685",
-    bytes: 96_839_802,
+    name: "basalt-v0.10.0-windows-x64.zip",
+    tag: "v0.10.0",
+    sha256: "4b73a23ae413702caa71bf60c27fcbc089a5cdb1756b135b4dc9d1ab848a19b6",
+    bytes: 98_286_673,
 };
 
 /// Where the release archive of a Basalt build is served from: the one home of that address, asked

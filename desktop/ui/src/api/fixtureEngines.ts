@@ -141,7 +141,7 @@ const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
-  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.0' },
+  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.10.0' },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
@@ -247,7 +247,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   strata: '0.9.2',
   polystrata: '0.2.20-poly.16',
   edge0: '0.3.2',
-  basalt: '0.9.0',
+  basalt: '0.10.0',
   ninfer: '0.7.0',
   vllm: '0.35.0',
   freetoken: '0.4.1',
@@ -366,7 +366,7 @@ export function installPlan(
   if (backend === 'polystrata' && platform === 'linux') {
     const release = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.16';
     const parts = [
-      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-control-0.1.84-linux-x86_64.tar.gz', bytes: 96_857_790 },
+      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.35/strata-control-0.1.85-linux-x86_64.tar.gz', bytes: 96_941_706 },
       { url: 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/bb3381bda362cfac82dd15ae5ff791f95672f9ce', bytes: 65_671_775 },
       { url: `${release}/strata-poly-linux-x64-cuda13-5b8b827ef8390f97.tar.gz`, bytes: 152_430_133 },
     ];

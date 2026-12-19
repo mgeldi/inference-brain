@@ -42,7 +42,7 @@ function part(url: string, bytes: number, dest: string, include: string[] = []) 
 }
 
 const GGML = part('https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d', 37_513_049, '');
-const CONTROL = { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-control-0.1.84-linux-x86_64.tar.gz', 96_857_790, 'strata-python', ['python']), strip_components: 0 };
+const CONTROL = { ...part('https://github.com/Niko1221/Strata/releases/download/v0.2.35/strata-control-0.1.85-linux-x86_64.tar.gz', 96_941_706, 'strata-python', ['python']), strip_components: 0 };
 
 /** The compilers that produce wrong answers for the newest cards (nvcc 13.2.0 to 13.2.85). */
 const REFUSED = { from: '13.2.0', below: '13.2.86' };
