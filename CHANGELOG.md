@@ -6,7 +6,8 @@ release notes say so.
 
 ## 0.7.4 (2026-12-21)
 
-Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
+Verified on Linux x86-64: every step of `scripts/check.sh --release` passed on this machine; the desktop gate
+was run again on its own after a preview server left over from an earlier run held its port.
 
 - **Qwen4-35B-A3B Compact, Balanced and Ultra start again.** 0.7.3 fixed the component install, but the
   native route still spoke the removed `strata-q4-lite` engine's dialect (`--model <pack>.strata
