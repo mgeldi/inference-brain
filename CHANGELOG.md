@@ -4,6 +4,19 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.7.3 (2026-12-21)
+
+Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
+
+- **The Qwen4 shape component installs again.** Its plan named `strata-q4-lite` as the executable
+  of the component archive, an engine Strata 0.2.34 removed from every package: the archives kept
+  their `strata-q4-lite-0.1.84-…` names and ship the main `strata` engine. Every install of the
+  component therefore ended with `runtime archive is missing executable strata-q4-lite[.exe]`, on
+  Linux and on Windows, for the native pack and for the GGUF route. A setup that stopped there
+  wrote no catalog row, so the downloaded model stayed invisible and no daemon was started. The
+  plan now installs the engine the package holds, the launcher passes that same file as
+  `--engine-exe`, and a test holds the two together.
+
 ## 0.7.2 (2026-12-18)
 
 Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
