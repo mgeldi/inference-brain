@@ -4,6 +4,34 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.7.4 (2026-12-21)
+
+Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
+
+- **Qwen4-35B-A3B Compact, Balanced and Ultra start again.** 0.7.3 fixed the component install, but the
+  native route still spoke the removed `strata-q4-lite` engine's dialect (`--model <pack>.strata
+  --max-ctx N`, the MTP sidecar as `--mtp <file>`). The engine the package ships takes neither: it
+  ended the start with its own argument help, which the server turned into a traceback. Since Strata
+  0.2.32 a `.strata` tier is converted once for the main `strata` engine and started with that
+  engine's own arguments.
+  - The first setup now makes that conversion with the installed Control's own converter
+    (`setup.qwen4_main_prepare`) in `main/<tier>/` beside the pack: the dense GGUF, the engine pack
+    with its tokenizer, the expert profile and the draft layer's runtime directory. It downloads
+    nothing and installs no package, takes about two minutes for Compact and needs about 9 GB of free
+    space on the models drive (11 GB for Ultra); a short disk ends it with the reason.
+  - The start hands the engine the main route's arguments (`--pack … --native <Tier>.gguf
+    --native-dense-gguf … --ple-gguf … --expert-profile … --ple-io direct --expert-cache auto
+    --kv-grow --prefill 4096 --kv … --spec … --max-context N`), the converted tokenizer and the
+    converted draft layer. The adapter builds them with the Control's own `main_paths` and
+    `main_engine_args`, so a tier is read the way the installed Strata reads it.
+  - A start whose conversion is not on the disk is refused before anything is stopped and says to set
+    the model up again, instead of ending in the engine's help text.
+  - A model that was set up with 0.7.2 or 0.7.3 needs its setup run once more, which makes the
+    conversion.
+- The custom Qwen4 GGUF route and every other backend are unchanged.
+
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.7.3 (2026-12-21)
 
 Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
