@@ -1,6 +1,6 @@
 [package]
 name = "inference-brain"
-version = "0.7.4"
+version = "0.7.5"
 edition = "2024"
 rust-version = "1.95"
 description = "Local inference supervisor for multiple model backends"

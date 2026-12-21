@@ -4,6 +4,30 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.7.5 (2026-12-21)
+
+Verified on Linux x86-64: every step of `scripts/check.sh` passed on this machine on the code of this
+release; after the version bump the checks that read the version were run again. The Windows and Linux
+packages are built from the tag by the hosted workflow.
+
+- **Newer versions are looked up when you ask, and the newest Strata is listed.** With "Offer newer,
+  untested versions" on, every click on an engine, the opening of the Engines screen, the end of an
+  install or an update and the new **"Check now"** button beside the switch ask the product for a
+  background check of the makers' releases. One check runs and one more may wait behind it, so a burst
+  of clicks is two checks; a read of the facts starts none, so the card can no longer show the time
+  of an old check as a fresh one.
+  - A check that finds nothing new asks GitHub for three or four requests instead of a dozen: it
+    reuses what the last document holds while the newest release has not moved. At most twelve checks
+    start in an hour, and the Versions card says whether one is running, when the last one ended,
+    when the next may start and what the last one refused with.
+  - Strata's newest release may pair a newer Control bundle with the engine package of an older
+    release. That pair is offered now, as `Control <version>`, where the installed engine is the one
+    the release names and the installed Control is older than both the feed's and the version this
+    release has tried.
+  - The desktop shell answers the new `engine_release_check` command, with a permission of its own.
+
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.7.4 (2026-12-21)
 
 Verified on Linux x86-64: every step of `scripts/check.sh --release` passed on this machine; the desktop gate
