@@ -17,6 +17,8 @@ Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
   plan now installs the engine the package holds, the launcher passes that same file as
   `--engine-exe`, and a test holds the two together.
 
+The Windows installer is unsigned. Native Windows desktop acceptance is still pending.
+
 ## 0.7.2 (2026-12-18)
 
 Verified on Linux x86-64: `scripts/check.sh --release` passed on this machine.
