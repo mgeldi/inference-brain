@@ -239,10 +239,11 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
         _ => return None,
     };
     let file = format!("strata-q4-lite-0.1.84-{os}-x86_64-cuda-{variant}.tar.gz");
+    // The engine the package holds, which is the file the launcher runs (`qwen::program`).
     let exe = if platform == ProductPlatform::Windows {
-        "strata-q4-lite.exe"
+        format!("{}.exe", qwen::ENGINE)
     } else {
-        "strata-q4-lite"
+        qwen::ENGINE.to_owned()
     };
     Some(InstallPlan {
         id: "strata-q4-lite".into(),
@@ -257,16 +258,7 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
             sha256: sha256.into(),
             format: ArchiveFormat::TarGz,
             executable: exe.into(),
-            required_files: vec![
-                "engine-component.json".into(),
-                "BUILD.json".into(),
-                if os == "windows" {
-                    "strata.exe"
-                } else {
-                    "strata"
-                }
-                .into(),
-            ],
+            required_files: vec!["engine-component.json".into(), "BUILD.json".into()],
             strip_components: 0,
         },
         validation_args: vec!["--version".into()],
@@ -274,4 +266,45 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
         build: None,
         variant: Some(variant.into()),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::plan;
+    use crate::backends::strata_qwen4 as qwen;
+    use crate::product::types::{InstallPlan, InstallSource, ProductPlatform};
+    use std::path::{Path, PathBuf};
+
+    /// The executable a plan names; the component is one archive.
+    fn executable_of(plan: Option<InstallPlan>) -> PathBuf {
+        match plan.expect("a pinned variant").source {
+            InstallSource::Archive { executable, .. } => executable,
+            _ => panic!("the component is one archive"),
+        }
+    }
+
+    /// A plan that names an executable the archive does not hold fails every install with
+    /// `MissingExecutable`: the removed `strata-q4-lite` engine did, on both platforms.
+    #[test]
+    fn every_pinned_variant_installs_the_engine_the_package_holds() {
+        for (platform, variant, name) in [
+            (ProductPlatform::Linux, "cuda12", "strata"),
+            (ProductPlatform::Linux, "cuda13", "strata"),
+            (ProductPlatform::Windows, "cuda12", "strata.exe"),
+            (ProductPlatform::Windows, "cuda13", "strata.exe"),
+        ] {
+            assert_eq!(
+                executable_of(plan(platform, variant)),
+                PathBuf::from(name),
+                "{variant}"
+            );
+        }
+    }
+
+    /// The plan and the launcher name the same file on the platform this test runs on.
+    #[test]
+    fn the_plan_installs_the_engine_the_launcher_runs() {
+        let executable = executable_of(plan(ProductPlatform::current(), "cuda13"));
+        assert_eq!(executable, qwen::program(Path::new("")));
+    }
 }

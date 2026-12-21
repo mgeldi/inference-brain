@@ -397,10 +397,6 @@ fn qwen4_custom_gguf_reuses_its_own_digest_and_ignores_the_model_filename() {
         crate::backends::strata_qwen4::program(&component),
         b"fixture",
     );
-    t.write(
-        crate::backends::strata_qwen4::gguf_program(&component),
-        b"fixture",
-    );
     t.write("runtime/strata_control/qwen4_family.py", b"fixture");
     let job = service.inner.jobs.create("add", t.join("job.log"));
     let digest = "a".repeat(64);

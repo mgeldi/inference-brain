@@ -67,7 +67,7 @@ impl ProductService {
             .as_deref()
             .map(|root| root.join(qwen::DIRECTORY))
             .ok_or_else(|| failed(CustomError::Tools))?;
-        if !qwen::gguf_program(&component).is_file() {
+        if !qwen::program(&component).is_file() {
             return Err(failed(CustomError::Tools));
         }
         let digest = match verified {

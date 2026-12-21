@@ -1,4 +1,4 @@
-//! The Qwen4 native pack, its CPU lookup table and its dedicated Strata shape engine.
+//! The Qwen4 native pack, its CPU lookup table and the Strata shape component it runs on.
 
 use super::common::{
     CommandParts, assemble_command, parse_policy, push_path_options, push_server_identity,
@@ -26,12 +26,15 @@ pub(crate) const GGUF_FLAG: &str = "--qwen4-gguf";
 pub(crate) fn gguf_row(args: &[String]) -> bool {
     crate::launch::argv::has_option(args, GGUF_FLAG)
 }
-pub(crate) fn gguf_program(component: &Path) -> PathBuf {
-    component.join(format!("strata{}", std::env::consts::EXE_SUFFIX))
-}
+/// The engine of the Qwen4 shape component, as its package names it. Strata 0.2.34 removed the
+/// separate `strata-q4-lite` engine from every package: the archives kept their name and ship
+/// the main engine under this one, which the native pack and the GGUF route both run.
+pub(crate) const ENGINE: &str = "strata";
 
+/// The engine of the component directory `component`, the file the launcher passes as
+/// `--engine-exe`.
 pub(crate) fn program(component: &Path) -> PathBuf {
-    component.join(format!("strata-q4-lite{}", std::env::consts::EXE_SUFFIX))
+    component.join(format!("{ENGINE}{}", std::env::consts::EXE_SUFFIX))
 }
 
 pub(crate) fn table_from_args(pack: &Path, args: &[String]) -> PathBuf {
@@ -142,7 +145,7 @@ fn gguf_paths(
     push_path_options(
         args,
         [
-            ("--engine-exe", gguf_program(component)),
+            ("--engine-exe", program(component)),
             ("--pack", work.join("pack")),
             ("--tokenizer", work.join("pack/tokenizer")),
             ("--ple-gguf", ple.clone()),
