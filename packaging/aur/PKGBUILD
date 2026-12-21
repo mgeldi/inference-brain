@@ -60,8 +60,8 @@ conflicts=('inference-brain' 'inference-brain-git')
 # built tarball works too), and `_pkgrel` moves the recipe without a new version.
 _default_source="https://github.com/mgeldi/inference-brain/releases/download/v${_version}/${_pkgname}-${_version}-x86_64-linux.tar.gz"
 source=("${_source:-$_default_source}")
-# This digest is for the 0.7.4 hosted tarball.
-sha256sums=('2b72afcb58a524333aa96d12a213ce4fec5be1baf8b17a5df1ca42b723700724')
+# This digest is for the 0.7.5 hosted tarball.
+sha256sums=('a4b1d01a9ac25f5fc7a558d51cc3507a62e4a6c96487015f1200ace0983e0cc3')
 
 package() {
   cd "$srcdir/$_pkgname-$_version-x86_64-linux"
