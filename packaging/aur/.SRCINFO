@@ -28,6 +28,6 @@ pkgbase = inference-brain-bin
 	conflicts = inference-brain
 	conflicts = inference-brain-git
 	source = https://github.com/mgeldi/inference-brain/releases/download/v0.7.3/inference-brain-0.7.3-x86_64-linux.tar.gz
-	sha256sums = ae4f4f4456a381fa6408de305a62e7443d8441544c94f74d0bbec3b617fb0579
+	sha256sums = 41d1aef2aacd997223145446d7f2f1ee3cf3529eaf3f12a3527ce631f1b59518
 
 pkgname = inference-brain-bin
