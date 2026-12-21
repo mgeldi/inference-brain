@@ -356,7 +356,13 @@
         "runs_on": [],
         "guided": null
       }
-    ]
+    ],
+    "feed": {
+      "checking": false,
+      "checked_ms": null,
+      "retry_at_ms": null,
+      "refused": null
+    }
   },
   "linux_offers_off": {
     "offers_enabled": false,
@@ -535,7 +541,13 @@
         "runs_on": [],
         "guided": null
       }
-    ]
+    ],
+    "feed": {
+      "checking": false,
+      "checked_ms": null,
+      "retry_at_ms": null,
+      "refused": null
+    }
   },
   "linux_no_feed": {
     "offers_enabled": true,
@@ -714,7 +726,13 @@
         "runs_on": [],
         "guided": null
       }
-    ]
+    ],
+    "feed": {
+      "checking": false,
+      "checked_ms": null,
+      "retry_at_ms": null,
+      "refused": null
+    }
   },
   "windows_ready": {
     "offers_enabled": false,
@@ -923,7 +941,13 @@
         "runs_on": [],
         "guided": null
       }
-    ]
+    ],
+    "feed": {
+      "checking": false,
+      "checked_ms": null,
+      "retry_at_ms": null,
+      "refused": null
+    }
   },
   "windows_nothing": {
     "offers_enabled": false,
@@ -1117,7 +1141,13 @@
         "runs_on": [],
         "guided": null
       }
-    ]
+    ],
+    "feed": {
+      "checking": false,
+      "checked_ms": null,
+      "retry_at_ms": null,
+      "refused": null
+    }
   },
   "windows_wsl_failed": {
     "offers_enabled": false,
@@ -1326,6 +1356,12 @@
         "runs_on": [],
         "guided": null
       }
-    ]
+    ],
+    "feed": {
+      "checking": false,
+      "checked_ms": null,
+      "retry_at_ms": null,
+      "refused": null
+    }
   }
 }

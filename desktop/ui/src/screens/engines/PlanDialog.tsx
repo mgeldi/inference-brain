@@ -129,7 +129,9 @@ function Ready({ plan, request, i18n }: { readonly plan: InstallPlan; readonly r
 
 function titleOf(request: PlanRequest, plan: InstallPlan | null, i18n: I18n): string {
   const { t } = i18n;
-  const version = plan?.version ?? request.offer?.version ?? '';
+  // What an offer names is what the person is asked about (a newer Control beside an engine that did
+  // not move names the Control), so the offer's own words stand over the version of its plan.
+  const version = request.offer?.version ?? plan?.version ?? '';
   if (request.intent === 'repair') return t('engines.plan.repairTitle', { engine: request.engine });
   if (request.intent === 'switch' && request.switchTo !== undefined) {
     return t('engines.plan.switchTitle', { engine: request.engine, build: buildKindName(i18n, request.switchTo.kind) });

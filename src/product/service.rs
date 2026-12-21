@@ -68,8 +68,8 @@ use std::collections::BTreeSet;
 use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::AtomicU64;
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 pub trait CatalogValidator: Send + Sync {
@@ -218,13 +218,10 @@ struct Inner {
     /// The wall clock the age of the feed document is judged against: `clock::unix_ms`, or the one
     /// a test names (`with_release_clock`). A leaf: it reads no lock and no file.
     release_clock: Arc<dyn Fn() -> u64 + Send + Sync>,
-    /// The one release check that is running, if any (`service::engines`): the flag that keeps a
-    /// facts read from starting a second one, and the handle of the thread. Held only to read or
-    /// set the slot, never across the requests.
-    release_slot: Mutex<ReleaseSlot>,
-    /// The next id of a release check: the thread that finishes empties the slot only when the
-    /// slot still names its own check.
-    release_id: AtomicU64,
+    /// The state of the checks of the release feeds (`service::engines`): the check that runs, the
+    /// one that waits behind it, this hour's budget, the last refusal and the signal a caller that
+    /// waits for the answer wakes on.
+    release: ReleaseState,
     /// Whether `release_check` is a runner a **test** handed in: the only case in which a test
     /// process starts a check thread at all (`service::engines`).
     release_check_injected: bool,
@@ -256,7 +253,9 @@ struct Inner {
 /// The one release check that is running, if any (`service::engines`): at most one at a time, and
 /// the `id` says which one the thread that finishes is, so a check that ended cannot empty a slot a
 /// newer one took.
+#[derive(Default)]
 enum ReleaseSlot {
+    #[default]
     Idle,
     Running {
         id: u64,
@@ -265,6 +264,39 @@ enum ReleaseSlot {
         /// (`ProductService::wait_release_check`).
         handle: std::thread::JoinHandle<()>,
     },
+}
+
+/// The checks of one hour: when the first of them started and how many ran. GitHub answers sixty
+/// unauthenticated API requests an hour to one address and a check that finds nothing new asks for
+/// three or four, so the service starts a bounded number of them and says when the next may start.
+#[derive(Default)]
+struct ReleaseBudget {
+    /// When the first check of the hour started, in Unix milliseconds; zero before the first one.
+    since_ms: u64,
+    /// How many checks started since then.
+    used: usize,
+}
+
+/// The state of the checks of the release feeds (`service::engines`): what a request leaves behind,
+/// what the facts read of the checks and what a caller that waits for the answer wakes on.
+#[derive(Default)]
+struct ReleaseState {
+    /// The one release check that is running, if any: the flag that keeps a request from starting a
+    /// second thread, and the handle of the thread. Held only to read or set the slot, never across
+    /// the requests.
+    slot: Mutex<ReleaseSlot>,
+    /// Whether one more check waits behind the one that runs: what a request leaves behind while a
+    /// thread is at work, so nine of them are at most two checks.
+    pending: AtomicBool,
+    /// The checks of this hour: when the first of them started and how many ran. A leaf lock.
+    budget: Mutex<ReleaseBudget>,
+    /// Woken when a check ends, for a caller that waits for the answer.
+    idle: Condvar,
+    /// The words of the last check that refused, for the facts. A leaf lock.
+    refusal: Mutex<Option<String>>,
+    /// The next id of a release check: the thread that finishes empties the slot only when the slot
+    /// still names its own check.
+    id: AtomicU64,
 }
 
 /// What a service reads of the Engines screen's world, made at the open of its data root.
@@ -582,8 +614,7 @@ impl ProductService {
                 archives_check: engines.archives_check,
                 release_check_injected: engines.release_check_injected,
                 release_clock: engines.release_clock,
-                release_slot: Mutex::new(ReleaseSlot::Idle),
-                release_id: AtomicU64::new(1),
+                release: ReleaseState::default(),
                 rankings: Rankings::default(),
                 membw: pairs::membw::Job::default(),
                 pair_setup: Mutex::new(None),
@@ -614,8 +645,8 @@ impl ProductService {
     fn engines_at(paths: &ProductPaths) -> EnginesReaders {
         EnginesReaders {
             sources: super::engine_facts::Sources::system(paths),
-            release_check: Arc::new(Self::production_release_check()),
-            archives_check: Arc::new(Self::production_archives_check()),
+            release_check: Arc::new(Self::production_release_check(paths.clone())),
+            archives_check: Arc::new(Self::production_archives_check(paths.clone())),
             release_check_injected: false,
             release_clock: Arc::new(clock::unix_ms),
         }

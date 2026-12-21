@@ -4,7 +4,7 @@ import { BUILD_VERIFICATIONS, EngineFactsSchema } from '../engines';
 import { PINNED } from '../fixtureEngines';
 import enginesWire from '../wire/engines.json';
 
-// The real window answers the Engines screen with two commands of the shell. `wire/engines.json`
+// The real window answers the Engines screen with three commands of the shell. `wire/engines.json`
 // is what the Rust types write for `engine_facts` (src/product/engine_facts/wire_tests.rs compares it
 // with the types and regenerates it), and these tests read it with the schema the Tauri API uses. The
 // reader is tolerant and fills defaults, which would hide a key the Rust side renamed, so each test
@@ -119,7 +119,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: () => Promise.resolve(() => un
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: (command: string, args?: unknown) => {
     asked.push({ command, args });
-    if (command === 'engine_facts') return Promise.resolve(enginesWire.linux_offers_on);
+    if (command === 'engine_facts' || command === 'engine_release_check') return Promise.resolve(enginesWire.linux_offers_on);
     return Promise.resolve(null);
   },
 }));
@@ -139,6 +139,14 @@ describe('the Tauri API answers the engine reads', () => {
     const facts = await api.engines?.facts();
     expect(facts?.builds.map((build) => build.runtime_id)).toEqual(enginesWire.linux_offers_on.builds.map((build) => build.runtime_id));
     expect(asked).toEqual([{ command: 'engine_facts', args: undefined }]);
+  });
+
+  it('asks for a check of the release feeds with one command and reads the facts it answers with', async () => {
+    const api = await shell();
+    const facts = await api.engines?.checkNow();
+    expect(facts?.builds.map((build) => build.runtime_id)).toEqual(enginesWire.linux_offers_on.builds.map((build) => build.runtime_id));
+    expect(facts?.feed).toEqual(enginesWire.linux_offers_on.feed);
+    expect(asked).toEqual([{ command: 'engine_release_check', args: undefined }]);
   });
 
   it('turns the offers on and off with the flag as the command takes it', async () => {

@@ -136,11 +136,15 @@ pub(crate) trait Bridge: Send + Sync {
     /// One at a time, with `setup_pair`.
     fn setup_model_folder(&self, request: FolderSetupRequest) -> Result<String, ShellError>;
     /// The facts of the Engines screen: how far each registered build is known, whether its program
-    /// is there, the tested version of each engine, the guided setup and the opt-in for offers.
-    /// It reads files and writes nothing.
+    /// is there, the tested version of each engine, the guided setup, the opt-in for offers and what
+    /// the checks of the release feeds came to. It reads files, writes nothing and starts no check.
     fn engine_facts(&self) -> Result<EngineFacts, ShellError>;
     /// Turns the offers of newer, untested versions on or off; the setting is kept for the next run.
     fn engine_offers_set(&self, enabled: bool) -> Result<(), ShellError>;
+    /// Asks for a check of the release feeds now, waits for it to end and answers with the facts as
+    /// that check left them. Nothing is installed, and nothing is asked of the network while the
+    /// offers are off or this hour's share of checks is used up.
+    fn engine_release_check(&self) -> Result<EngineFacts, ShellError>;
     /// Puts the gateway token on the clipboard. The value is in no reply.
     fn token_copy(&self) -> Result<(), ShellError>;
     /// The gateway token, for the one component that shows it for thirty seconds.

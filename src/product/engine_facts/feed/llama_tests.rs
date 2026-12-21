@@ -932,7 +932,7 @@ fn a_check_asks_the_three_questions_and_answers_with_the_document() {
             asset_json("llama-b99000-bin-ubuntu-vulkan-x64.tar.gz", None, 1),
         ])),
     ]);
-    let document = check(&GitHubApi::loopback(api_server.port)).expect("the document");
+    let document = check(&GitHubApi::loopback(api_server.port), None).expect("the document");
     assert_eq!(document.stable_version, "v0.9.0");
     assert_eq!(document.build, "b99000");
     let names: Vec<&str> = document
@@ -993,7 +993,7 @@ fn a_hop_to_a_host_the_feed_does_not_speak_to_is_refused_and_never_asked() {
         "http://127.0.0.1:{}/nightly-tag.txt",
         tag_server.port
     )))]);
-    let error = check(&GitHubApi::loopback(api_server.port)).expect_err("the hop is refused");
+    let error = check(&GitHubApi::loopback(api_server.port), None).expect_err("the hop is refused");
     assert!(
         matches!(error, FeedError::RedirectOffEndpoint { .. }),
         "{error}"
@@ -1020,7 +1020,7 @@ fn a_redirect_chain_past_three_hops_is_refused() {
         tag_server.port
     )))]);
     let error =
-        check(&GitHubApi::loopback(api_server.port)).expect_err("four hops is one too many");
+        check(&GitHubApi::loopback(api_server.port), None).expect_err("four hops is one too many");
     assert!(
         matches!(error, FeedError::TooManyHops { limit } if limit == 3),
         "{error}"
@@ -1036,7 +1036,7 @@ fn a_redirect_chain_past_three_hops_is_refused() {
 fn the_production_rule_refuses_a_plain_http_endpoint_before_a_request() {
     let server = serve_once(vec![http_ok("{}")]);
     let base = format!("http://127.0.0.1:{}", server.port);
-    let error = check(&GitHubApi::guarded(&base)).expect_err("the scheme is refused");
+    let error = check(&GitHubApi::guarded(&base), None).expect_err("the scheme is refused");
     assert!(matches!(error, FeedError::OffEndpoint { .. }), "{error}");
     // negative assertion: bounded observation window
     std::thread::sleep(std::time::Duration::from_millis(200));
@@ -1053,7 +1053,7 @@ fn an_answer_past_the_cap_is_refused_and_a_status_is_the_refusal_that_names_it()
         &format!("\"pad\": \"{}\", \"tag_name\"", "x".repeat(4 * 1024 * 1024)),
     );
     let large = serve_once(vec![http_ok(&padded)]);
-    let error = check(&GitHubApi::loopback(large.port)).expect_err("the cap stands");
+    let error = check(&GitHubApi::loopback(large.port), None).expect_err("the cap stands");
     assert!(
         matches!(
             error,
@@ -1062,7 +1062,7 @@ fn an_answer_past_the_cap_is_refused_and_a_status_is_the_refusal_that_names_it()
         "{error}"
     );
     let gone = serve_once(vec![status_answer(404, "Not Found")]);
-    let error = check(&GitHubApi::loopback(gone.port)).expect_err("a 404 is a refusal");
+    let error = check(&GitHubApi::loopback(gone.port), None).expect_err("a 404 is a refusal");
     assert!(
         matches!(error, FeedError::Status { status, .. } if status == 404),
         "{error}"

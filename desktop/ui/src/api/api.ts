@@ -118,7 +118,7 @@ export interface IbApi {
   /**
    * What the Engines screen reads beyond the product snapshot (how far a build is tested, whether
    * its program is there, the pinned versions, the guided setup, the offers of newer versions). The
-   * real shell answers it with `engine_facts` and `engine_offers_set`; the member is absent on
+   * real shell answers it with `engine_facts`, `engine_offers_set` and `engine_release_check`; the member is absent on
    * a page whose API cannot say, and the screen then says what it cannot tell.
    */
   readonly engines?: EnginesApi;

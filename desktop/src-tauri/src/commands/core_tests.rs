@@ -37,7 +37,7 @@ use inference_brain::desktop::{
 use inference_brain::product::recipes::tuning::{self, AutoFit, RecipeView};
 use inference_brain::product::{
     BuildHealth, CatalogDocument, CatalogState, EngineBuildFact, EngineFacts, EngineRanking,
-    Expects, FolderSetupRequest, HardwareInventory, LocateError, LocatedRuntime,
+    Expects, FeedFacts, FolderSetupRequest, HardwareInventory, LocateError, LocatedRuntime,
     PairRecommendation, PairSetupRequest, Picked, ProductAction, ProductPaths, ProductSnapshot,
     RuntimeCandidate, Verification,
 };
@@ -57,7 +57,7 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// A token value no command may carry anywhere but through `token_reveal`.
 const CANARY: &str = "ib_test_canary_0f1e2d3c4b5a";
 /// The commands of the shell task, in the order the shell registers them.
-pub(super) const DOCUMENTED: [&str; 41] = [
+pub(super) const DOCUMENTED: [&str; 42] = [
     "app_info",
     "dashboard",
     "telemetry_history",
@@ -80,6 +80,7 @@ pub(super) const DOCUMENTED: [&str; 41] = [
     "setup_model_folder",
     "engine_facts",
     "engine_offers_set",
+    "engine_release_check",
     "token_copy",
     "token_reveal",
     "token_regenerate",
@@ -249,6 +250,7 @@ fn the_facts() -> EngineFacts {
             answered_here: false,
         }],
         backends: Vec::new(),
+        feed: FeedFacts::default(),
     }
 }
 
@@ -634,6 +636,11 @@ impl Bridge for Fake {
             "engine_offers_set:off"
         });
         Ok(())
+    }
+
+    fn engine_release_check(&self) -> Result<EngineFacts, ShellError> {
+        self.asked("engine_release_check");
+        Ok(the_facts())
     }
 
     fn token_copy(&self) -> Result<(), ShellError> {
@@ -1601,5 +1608,21 @@ fn the_engine_facts_answer_with_the_document_the_window_reads_and_the_switch_tak
     assert!(
         refused.to_string().contains("enabled"),
         "a call without the flag is refused at the edge: {refused}"
+    );
+}
+
+#[test]
+fn the_release_check_command_asks_the_shell_once_and_answers_with_the_facts() {
+    let (fake, calls, _events, _pasted) = Fake::new();
+    let app = mock_app(fake as Arc<dyn Bridge>);
+
+    let facts = call(&app, "engine_release_check", json!({}));
+    assert_eq!(facts["offers_enabled"], false, "{facts}");
+    assert_eq!(facts["feed"]["checking"], false, "{facts}");
+    assert_eq!(facts["feed"]["checked_ms"], Value::Null, "{facts}");
+    assert_eq!(
+        calls.try_iter().collect::<Vec<_>>(),
+        ["engine_release_check"],
+        "one command, one call, and the answer is the facts the window reads"
     );
 }

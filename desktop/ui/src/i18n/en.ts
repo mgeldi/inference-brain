@@ -1085,6 +1085,14 @@ export const en = {
       offersNone: 'Checked at {time}: no newer version',
       offersFound: 'Newer version {version} available for {engine}',
       offersNoEngines: 'Applies only to engines Inference Brain installed — here none',
+      // The last check did not answer: the card says so instead of showing the time of an older one.
+      offersRefused: 'The last check did not get an answer from the release feed',
+      // No check has written what the feeds say yet.
+      offersNever: 'Not checked yet',
+      // This hour's share of checks is used up: when the next one may start.
+      offersRetry: 'The next check can start at {time}',
+      // The button that asks for a check right now.
+      checkNow: 'Check now',
       // The engine of the panel has no source of newer versions: nothing was looked up for it, so
       // the card does not say that a check found nothing newer.
       noSource: 'No newer versions are looked up for this engine.',

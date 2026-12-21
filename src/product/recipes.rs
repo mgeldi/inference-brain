@@ -171,6 +171,21 @@ pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&
     }
 }
 
+/// The version of the Control bundle this release installs beside Strata's engine, for an engine
+/// that has one; `None` for every other engine and platform. A feed that reads a newer Control out
+/// of the engine's own feed offers it against this pin (`engine_facts::feed::releases`).
+pub(crate) fn tested_control_version(
+    kind: BackendKind,
+    platform: &ProductPlatform,
+) -> Option<&'static str> {
+    match (kind, platform) {
+        (BackendKind::Strata, ProductPlatform::Linux | ProductPlatform::Windows) => {
+            Some(strata::CONTROL_VERSION)
+        }
+        _ => None,
+    }
+}
+
 /// How a person sets an engine up by hand where `find` has no installer: the layer it runs in and the
 /// command of the step that installs it there.
 #[derive(Clone, Debug, PartialEq, Eq)]

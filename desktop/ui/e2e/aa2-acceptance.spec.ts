@@ -132,6 +132,24 @@ test.describe('1 — the versions switch answers with what the feed found', () =
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   });
 
+  test('"Check now" asks for a check at once, and a click on an engine asks for one too', async ({ page }) => {
+    await open(page, 'scenario=ready', '/engines');
+    await offersSwitch(page).click();
+    await expect(answer(page)).toHaveAttribute('data-offers-state', 'found');
+    const checks = async (): Promise<number> => (await calls(page)).filter((call) => call === 'engines.checkNow').length;
+    const before = await checks();
+
+    await versions(page).getByRole('button', { name: 'Jetzt prüfen' }).click();
+    await expect(answer(page)).toHaveAttribute('data-offers-state', 'found');
+    expect(await checks(), 'the button asked for a check').toBeGreaterThan(before);
+
+    const afterButton = await checks();
+    await page.locator('[data-family]').first().click();
+    await settled(page);
+    expect(await checks(), 'a click on an engine asked for one too').toBeGreaterThan(afterButton);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
   test('turning the switch off takes the answer away again', async ({ page }) => {
     await open(page, 'scenario=ready', '/engines');
     await offersSwitch(page).click();

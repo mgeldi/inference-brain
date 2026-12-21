@@ -95,6 +95,7 @@ fn engine_release(version: &str, name: &str, tag: &str) -> EngineRelease {
             },
         )]),
         control: None,
+        control_version: None,
     }
 }
 
@@ -314,6 +315,7 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
                 tag: "v0.3.0".to_owned(),
                 engines,
                 control: Some(control),
+                control_version: None,
             },
         )]),
     };
@@ -335,6 +337,171 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
             .ends_with("strata-engine-0.1.85-windows-x86_64-cuda-cuda13.tar.gz"),
         "{}",
         parts[1].url
+    );
+}
+
+/// The release of Strata the document holds when the engine package is the one already installed
+/// and only the Control beside it moved.
+fn strata_release(control_version: &str, engine_version: &str) -> EngineRelease {
+    let mut engines = BTreeMap::new();
+    for build in ["cuda12", "cuda13"] {
+        engines.insert(
+            build.to_owned(),
+            ReleaseBuild {
+                version: engine_version.to_owned(),
+                file: ReleaseFile {
+                    name: format!(
+                        "strata-engine-{engine_version}-windows-x86_64-cuda-{build}.tar.gz"
+                    ),
+                    tag: "v0.3.0".to_owned(),
+                    sha256: hex64('c'),
+                    bytes: Some(513_439_435),
+                },
+            },
+        );
+    }
+    EngineRelease {
+        tag: "v0.3.0".to_owned(),
+        engines,
+        control: Some(ReleaseFile {
+            name: format!("strata-control-{control_version}-windows-x86_64.zip"),
+            tag: "v0.3.0".to_owned(),
+            sha256: hex64('b'),
+            bytes: Some(63_667_055),
+        }),
+        control_version: Some(control_version.to_owned()),
+    }
+}
+
+/// The document of one Strata release.
+fn strata_document(control_version: &str, engine_version: &str) -> ReleasesDocument {
+    ReleasesDocument {
+        checked_ms: 1_762_000_000_000,
+        engines: BTreeMap::from([(
+            "strata".to_owned(),
+            strata_release(control_version, engine_version),
+        )]),
+    }
+}
+
+/// The record a Control bundle carries, written where an install unpacked it.
+fn write_bundle(temp: &TempDir, folder: &str, version: &str) {
+    temp.write(
+        format!("runtimes/strata/{folder}/BUNDLE.json"),
+        format!(
+            r#"{{"schema_version": 1, "component": "strata-control", "version": "{version}"}}"#
+        )
+        .as_bytes(),
+    );
+}
+
+#[test]
+fn a_newer_control_beside_the_engine_that_did_not_move_is_offered() {
+    let temp = TempDir::new("feed-release-control");
+    let (feed, paths) = feed(&temp, ProductPlatform::Windows);
+    // The engine is the one installed and the one this release pins; only the Control moved.
+    let found = strata_document("0.1.87", "0.1.84");
+    storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
+    let installed = managed(&temp, "strata", "0.1.84", "0.1.84-cuda13");
+    write_bundle(&temp, "0.1.84-cuda13", "0.1.85");
+    let offer = feed
+        .reads()
+        .newer(BackendKind::Strata, &installed)
+        .expect("the offer of the newer Control");
+    assert_eq!(offer.version, "Control 0.1.87");
+    assert_eq!(
+        offer.plan.version, "0.1.84",
+        "the engine of the plan is the one installed"
+    );
+    let InstallSource::Archives { parts, .. } = &offer.plan.source else {
+        panic!("a plan of archives");
+    };
+    assert!(
+        parts[0]
+            .url
+            .ends_with("strata-control-0.1.87-windows-x86_64.zip"),
+        "{}",
+        parts[0].url
+    );
+    assert!(
+        parts[1]
+            .url
+            .ends_with("strata-engine-0.1.84-windows-x86_64-cuda-cuda13.tar.gz"),
+        "{}",
+        parts[1].url
+    );
+}
+
+#[test]
+fn a_control_that_is_not_newer_or_that_the_install_does_not_state_is_no_offer() {
+    let temp = TempDir::new("feed-release-control-none");
+    let (feed, paths) = feed(&temp, ProductPlatform::Windows);
+    let installed = managed(&temp, "strata", "0.1.84", "0.1.84-cuda13");
+    // The Control of the pin, which is what the install states: nothing newer is there.
+    let same = strata_document("0.1.85", "0.1.84");
+    storage::write_json_atomic(&document_path(&paths), &same).expect("the document");
+    write_bundle(&temp, "0.1.84-cuda13", "0.1.85");
+    assert!(
+        feed.reads()
+            .newer(BackendKind::Strata, &installed)
+            .is_none(),
+        "the Control of the pin is not newer than the pin"
+    );
+    // A newer Control, and an install that states none: nothing is claimed of a version nobody read.
+    let newer_control = strata_document("0.1.87", "0.1.84");
+    storage::write_json_atomic(&document_path(&paths), &newer_control).expect("the document");
+    std::fs::remove_file(temp.join("runtimes/strata/0.1.84-cuda13/BUNDLE.json"))
+        .expect("the record is gone");
+    assert!(
+        feed.reads()
+            .newer(BackendKind::Strata, &installed)
+            .is_none(),
+        "without the record of the installed Control nothing is offered"
+    );
+    // A Control the install already has is none either.
+    write_bundle(&temp, "0.1.84-cuda13", "0.1.88");
+    assert!(
+        feed.reads()
+            .newer(BackendKind::Strata, &installed)
+            .is_none(),
+        "a Control older than the installed one is no offer"
+    );
+}
+
+#[test]
+fn a_check_that_finds_the_same_newest_releases_reads_the_lists_and_nothing_else() {
+    // Three answers are all this check may have: the engines whose newest release is the one the
+    // document was read from are not read again, which is what lets a click ask for a check.
+    let api_server = serve_once(vec![
+        http_ok(&format!(
+            r#"[{{"tag_name": "v0.7.3", "draft": false, "prerelease": false, "assets": [
+  {{"id": 1, "name": "basalt-v0.7.3-windows-x64.zip", "digest": "sha256:{basalt}", "size": 80145993,
+    "browser_download_url": "https://github.com/jesdga95/basalt/releases/download/v0.7.3/basalt-v0.7.3-windows-x64.zip"}}
+]}}]"#,
+            basalt = hex64('a'),
+        )),
+        http_ok("[]"),
+        http_ok(r#"[{"tag_name": "v0.3.0", "draft": false, "prerelease": false, "assets": []}]"#),
+    ]);
+    let client = GitHubApi::loopback(api_server.port);
+    let previous = ReleasesDocument {
+        checked_ms: 1,
+        engines: BTreeMap::from([
+            (
+                "basalt".to_owned(),
+                engine_release("0.7.3", "basalt-v0.7.3-windows-x64.zip", "v0.7.3"),
+            ),
+            ("strata".to_owned(), strata_release("0.1.79", "0.1.74")),
+        ]),
+    };
+    let found = check(&client, &ProductPlatform::Windows, Some(&previous)).expect("the document");
+    assert_eq!(
+        found.engines, previous.engines,
+        "what the last check read is what this one answers"
+    );
+    assert!(
+        found.checked_ms > previous.checked_ms,
+        "and it is a new check"
     );
 }
 
@@ -422,7 +589,7 @@ fn the_check_reads_the_releases_of_every_engine_and_the_feed_of_strata() {
         http_ok(&strata_engine_release_json()),
     ]);
     let client = GitHubApi::loopback(api_server.port);
-    let found = check(&client, &ProductPlatform::Windows).expect("the document");
+    let found = check(&client, &ProductPlatform::Windows, None).expect("the document");
     let basalt = found.engines.get("basalt").expect("the release of Basalt");
     assert_eq!(
         basalt.engines.get("").expect("the one build").version,
@@ -495,7 +662,7 @@ fn a_document_that_names_no_version_or_carries_a_path_is_left_out() {
 #[ignore = "asks GitHub"]
 fn the_check_reads_the_real_releases() {
     let client = GitHubApi::github().expect("the client");
-    let found = check(&client, &ProductPlatform::Windows).expect("the document");
+    let found = check(&client, &ProductPlatform::Windows, None).expect("the document");
     for (kind, release) in &found.engines {
         println!("{kind}: {} ({})", release.tag, release.engines.len());
         for (build, engine) in &release.engines {

@@ -1080,6 +1080,14 @@ export const de: Catalog = {
       offersNone: 'Geprüft um {time}: keine neuere Version',
       offersFound: 'Neuere Version {version} für {engine} verfügbar',
       offersNoEngines: 'Gilt nur für Engines, die Inference Brain installiert hat — hier keine',
+      // Die letzte Prüfung hat nicht geantwortet: die Karte sagt das, statt die Zeit einer älteren zu zeigen.
+      offersRefused: 'Die letzte Prüfung hat keine Antwort vom Release-Feed bekommen',
+      // Noch keine Prüfung hat festgehalten, was die Feeds sagen.
+      offersNever: 'Noch nicht geprüft',
+      // Das Kontingent dieser Stunde ist verbraucht: wann die nächste Prüfung starten kann.
+      offersRetry: 'Die nächste Prüfung kann ab {time} starten',
+      // Die Schaltfläche, die jetzt sofort eine Prüfung anfordert.
+      checkNow: 'Jetzt prüfen',
       // Die Engine des Panels hat keine Quelle für neuere Versionen: für sie wurde nichts gesucht,
       // deshalb sagt die Karte nicht, dass eine Prüfung nichts Neueres gefunden hat.
       noSource: 'Für diese Engine werden keine neueren Versionen gesucht.',

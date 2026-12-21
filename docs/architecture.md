@@ -2083,10 +2083,26 @@ The layers, lowest first:
     published and the recipe's own address (`https://github.com/<owner>/<repo>/releases/
     download/<tag>/<file>`), and the card rule of the PC is not asked again — an offer
     exists only for an engine that is installed on this PC.
-  - A check runs only while the setting is on: the facts read starts one when the document
-    is missing, unreadable, older than 24 hours or dated in the future,
-    `set_engine_offers(true)` does the same, and the service's slot keeps at most one at a
-    time (`service::engines` owns the thread and its handle, which ends with the requests).
+  - Strata's newest release may pair a newer Control bundle with the engine package of an older
+    release, and that pair is the newest Strata there is. `feed::releases::control_offer` offers it
+    as `Control <version>` where the installed engine is the one the document names and the Control
+    installed beside it (read from the bundle's own `BUNDLE.json`, 256 KiB at most) is older than
+    both the one the feed names and the one this release has tried
+    (`recipes::tested_control_version`); the plan installs that Control beside the engine package
+    the document already holds.
+  - A check runs only while the setting is on, and only when it is asked for: a read of the facts
+    starts none, `set_engine_offers(true)` asks for one at once, and so does
+    `ProductService::request_release_check`, which the window calls when the Engines screen opens,
+    on every click on an engine, when the registered runtimes change and for "Check now"
+    (`DesktopCore::check_engine_releases` waits for it with `release_check_idle`). One check runs
+    at a time and one more may wait behind it (`service::engines` owns the thread and its handle,
+    which ends with the requests), so a burst of requests is two checks. GitHub answers sixty
+    unauthenticated requests an hour to one address and a 304 costs one of them, so a check that
+    finds nothing new reuses what the last document holds while the newest release has not moved,
+    and at most `CHECKS_PER_HOUR` (12) checks start in an hour. The facts carry what the checks came
+    to (`EngineFacts::feed`: `checking`, `checked_ms` of the older of the two documents,
+    `retry_at_ms` while this hour's share is used up, and the words of the last refusal), so the
+    card can say why nothing was looked up.
     The facts read answers from the file it has and never waits for a request, a refused
     check keeps the old document and leaves one line in `logs/engine-releases.log` (the
     llama.cpp feed) or `logs/engine-archives.log` (the release archives), and
@@ -2516,9 +2532,10 @@ The layers, lowest first:
     the process group named by one `GET /status` read the core makes, which is the model a switch
     stops, so a preview taken while a model runs counts what it holds as coming free (the row that
     runs and every other row alike). A card the host cannot read answers `unknown`, never `nofit`.
-  - The `engine_facts` and `engine_offers_set` commands are `DesktopCore::engine_facts` and
-    `set_engine_offers`, two doors over the product service's Engines facts and the opt-in flag it
-    keeps (`product::engine_facts`).
+  - The `engine_facts`, `engine_offers_set` and `engine_release_check` commands are
+    `DesktopCore::engine_facts`, `set_engine_offers` and `check_engine_releases`: three doors
+    over the product service's Engines facts, the opt-in flag it keeps (`product::engine_facts`) and
+    the check of the release feeds that is asked for now.
   - `costs` answers the price of every option of the model page at once (`DesktopCore::profile_costs`,
     behind the `profile_costs` command, `desktop::preview_costs`): a bounded list (24 candidates,
     longer refused with `TooManyCandidates` before anything is read) of candidate launches, each the

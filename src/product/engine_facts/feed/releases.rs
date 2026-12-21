@@ -59,6 +59,10 @@ const RELEASES_PER_PAGE: u32 = 10;
 const STRATA_FEED: &str = "strata-feed.json";
 /// The backend the engine packages of Strata are built for, the one this product installs.
 const STRATA_BACKEND: &str = "cuda";
+/// The record a Control bundle carries beside its files, which states what it is and its version.
+const BUNDLE_RECORD: &str = "BUNDLE.json";
+/// The most bytes of that record this feed reads.
+const MAX_BUNDLE_BYTES: u64 = 256 * 1024;
 
 /// One build of an engine: its version and the file of the release that carries it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -80,6 +84,9 @@ pub(crate) struct EngineRelease {
     pub(crate) engines: BTreeMap<String, ReleaseBuild>,
     /// The control bundle, for an engine that has one beside its engine.
     pub(crate) control: Option<ReleaseFile>,
+    /// The version of that control bundle, when the engine's own feed states one.
+    #[serde(default)]
+    pub(crate) control_version: Option<String>,
 }
 
 /// What one check answered: the newest release of every engine the feed covers.
@@ -144,7 +151,10 @@ pub(crate) fn sources_for(platform: &ProductPlatform) -> Vec<BackendKind> {
     sources
 }
 
-/// The newest release of every engine the feed covers, with the files its plan needs.
+/// The newest release of every engine the feed covers, with the files its plan needs. `previous` is
+/// what the last check wrote: an engine whose newest release is still the one the document was read
+/// from is not read again, so a check that finds nothing new asks GitHub for the release lists and
+/// for nothing else.
 ///
 /// # Errors
 ///
@@ -153,6 +163,7 @@ pub(crate) fn sources_for(platform: &ProductPlatform) -> Vec<BackendKind> {
 pub(crate) fn check(
     client: &GitHubApi,
     platform: &ProductPlatform,
+    previous: Option<&ReleasesDocument>,
 ) -> Result<ReleasesDocument, FeedError> {
     let mut engines = BTreeMap::new();
     for source in &SOURCES {
@@ -160,7 +171,16 @@ pub(crate) fn check(
             continue;
         }
         let releases = client.releases_of(source.repository, RELEASES_PER_PAGE)?;
-        let Some(found) = (source.reader)(client, platform, &releases)? else {
+        let newest = newest(&releases).map(|(_, release)| release.tag_name.as_str());
+        let kept = previous
+            .and_then(|found| found.engines.get(source.kind.as_str()))
+            .filter(|entry| newest == Some(entry.tag.as_str()))
+            .cloned();
+        let found = match kept {
+            Some(entry) => Some(entry),
+            None => (source.reader)(client, platform, &releases)?,
+        };
+        let Some(found) = found else {
             continue;
         };
         engines.insert(source.kind.as_str().to_owned(), found);
@@ -198,6 +218,7 @@ pub(super) fn basalt(
         tag: release.tag_name.clone(),
         engines: BTreeMap::from([(String::new(), ReleaseBuild { version, file })]),
         control: None,
+        control_version: None,
     }))
 }
 
@@ -226,6 +247,7 @@ pub(super) fn ninfer(
         tag: release.tag_name.clone(),
         engines: BTreeMap::from([(String::new(), ReleaseBuild { version, file })]),
         control: None,
+        control_version: None,
     }))
 }
 
@@ -273,6 +295,12 @@ pub(super) fn strata(
         tag: release.tag_name.clone(),
         engines,
         control,
+        // The version of the Control bundle, when the feed states one that reads as a version.
+        control_version: feed
+            .control
+            .version
+            .clone()
+            .filter(|version| plain_version(version)),
     }))
 }
 
@@ -496,7 +524,10 @@ pub(crate) fn read_document(path: &Path) -> Option<ReleasesDocument> {
                 && plain_name(&build.file.tag)
         }) && release.control.as_ref().is_none_or(|control| {
             pinned_digest(&control.sha256) && plain_name(&control.name) && plain_name(&control.tag)
-        })
+        }) && release
+            .control_version
+            .as_ref()
+            .is_none_or(|version| plain_version(version))
     });
     Some(found)
 }
@@ -575,7 +606,8 @@ impl ReleaseFeed for CachedReleasesFeed {
 
 /// The offer of one engine: a version newer than the installed one **and** newer than the
 /// recipe's pin, with the plan the engine's own recipe builds for the files the release
-/// published.
+/// published — or, for an engine whose newest release pairs a newer Control with the engine
+/// package of an older release, that Control ([`control_offer`]).
 ///
 /// Nothing here installs: the plan goes to the window, and the person's click installs it.
 fn offer(
@@ -588,14 +620,59 @@ fn offer(
     let build = installed_build(installed)?;
     let offered = release.engines.get(&build)?;
     let pin = recipes::tested_version(kind, platform)?;
-    if !newer(&offered.version, &installed.version) || !newer(&offered.version, pin) {
+    if newer(&offered.version, &installed.version) && newer(&offered.version, pin) {
+        let plan = plan_of(platform, kind, release, &build, offered)?;
+        return Some(NewerVersion {
+            version: offered.version.clone(),
+            plan,
+        });
+    }
+    control_offer(platform, kind, release, installed)
+}
+
+/// The offer of a newer Control beside an engine that did not move: upstream's newest release pairs
+/// its Control bundle with the engine package of an older release, and that pair is the newest
+/// Strata there is. It is offered only where the engine installed is the one the document names and
+/// the Control installed is read from its own bundle record and is older than both the one the feed
+/// names and the one this release pins. The plan then installs that Control beside the engine
+/// package the document already holds.
+fn control_offer(
+    platform: &ProductPlatform,
+    kind: BackendKind,
+    release: &EngineRelease,
+    installed: &RuntimeRegistration,
+) -> Option<NewerVersion> {
+    let build = installed_build(installed)?;
+    let offered = release.engines.get(&build)?;
+    if offered.version != installed.version {
+        return None;
+    }
+    let newest = release.control_version.as_deref()?;
+    let pin = recipes::tested_control_version(kind, platform)?;
+    let at = installed_control_version(installed.runtime_dir.as_ref()?)?;
+    if !newer(newest, &at) || !newer(newest, pin) {
         return None;
     }
     let plan = plan_of(platform, kind, release, &build, offered)?;
     Some(NewerVersion {
-        version: offered.version.clone(),
+        version: format!("Control {newest}"),
         plan,
     })
+}
+
+/// The version of the Control bundle installed in `dir`, from the record the bundle carries
+/// (`BUNDLE.json`): `None` when there is none, when it is not a Control bundle, and when it states
+/// no version. Nothing is started and no program is asked.
+fn installed_control_version(dir: &Path) -> Option<String> {
+    let file = open_regular_within(&dir.join(BUNDLE_RECORD), MAX_BUNDLE_BYTES).ok()?;
+    let mut bytes = Vec::new();
+    file.take(MAX_BUNDLE_BYTES).read_to_end(&mut bytes).ok()?;
+    let record: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+    if record.get("component")?.as_str()? != "strata-control" {
+        return None;
+    }
+    let version = record.get("version")?.as_str()?;
+    plain_version(version).then(|| version.to_owned())
 }
 
 /// The build of the installed runtime, as the folder of the install names it: `0.1.84-cuda13` is
@@ -655,6 +732,9 @@ struct StrataFeed {
 /// The Control bundles of Strata's feed.
 #[derive(Debug, Default, Deserialize)]
 struct StrataControl {
+    /// The version of the bundles the feed names.
+    #[serde(default)]
+    version: Option<String>,
     /// The bundles, one per platform.
     #[serde(default)]
     packages: Vec<StrataControlPackage>,

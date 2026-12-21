@@ -40,6 +40,7 @@ async function panel(language: 'en' | 'de', pick: (row: Row) => boolean, recomme
           engine="Engine"
           job={null}
           onOffers={null}
+          onCheckNow={null}
           offersState={{ kind: 'idle' } as never}
           engineName={() => 'Engine'}
           onRepair={noop}

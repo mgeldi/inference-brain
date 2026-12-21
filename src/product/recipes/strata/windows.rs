@@ -10,8 +10,12 @@ use crate::product::types::{
 };
 use std::path::PathBuf;
 
+/// The name of the pinned Windows Control archive, which the test of the pinned Control version
+/// reads beside the Linux one.
+pub(super) const CONTROL_NAME: &str = "strata-control-0.1.85-windows-x86_64.zip";
+
 const CONTROL: super::Release = super::Release {
-    name: "strata-control-0.1.85-windows-x86_64.zip",
+    name: CONTROL_NAME,
     tag: super::RELEASE_TAG,
     sha256: "f31c7dc6de6d907797736df7f40160b2a53d430ef9b95dd7ed3a5656678fd1e0",
     bytes: 63_938_706,

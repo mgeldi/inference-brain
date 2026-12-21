@@ -808,11 +808,17 @@ refusal names the host, the status or the shape — never the body. Each request
 `Accept: application/vnd.github+json` and the product's name; no account, no token and no cookie
 goes out.
 
-The app asks in the background, and only while the switch is on: a check starts when the Engines
-facts are read and the answer kept on disk is missing, unreadable, stamped in the future, or older
-than 24 hours, and turning the switch on starts one. Only one runs at a time, the screen answers
-from the answer it already has and never waits for a request, and nothing at all is asked while the
-switch is off. What a check answers is kept in `feeds/llama-cpp.json` and `feeds/releases.json`
+The app asks in the background, and only while the switch is on. A check is **asked for**: turning the
+switch on asks at once, the Engines screen asks when it opens and whenever an engine is clicked (a
+row, a family tile or a row's button), it asks again when the registered engines change (an install,
+an update or a removal has ended), and "Check now" beside the switch asks for one right now. A read of
+the Engines facts never asks for anything: it answers from the documents on disk and says when they
+were written. One check runs at a time and one more may wait behind it, so a burst of clicks is two
+checks and not nine. GitHub answers sixty requests an hour to one address, and a check that finds
+nothing new asks for three or four of them (it reuses what the last document already holds while the
+newest release has not moved), so at most twelve checks start in an hour; the Versions card then says
+when the next one may start instead of showing an old time as a new one. Nothing at all is asked while
+the switch is off. What a check answers is kept in `feeds/llama-cpp.json` and `feeds/releases.json`
 under the app's data folder ([Runtime data](#runtime-data)), and the next reading of the screen shows
 the offer.
 
@@ -847,12 +853,20 @@ follow the same rule with their own versions: the release must be newer than the
 build of the installed runtime is the one offered (a Strata build of `0.1.84-cuda13` is offered
 the CUDA 13 package of the release).
 
+Strata publishes its Control bundle and its engine packages separately, and its newest release may
+pair a newer Control with the engine package of an older release. Where the installed engine is the
+one that release names and the Control installed beside it (read from the bundle's own `BUNDLE.json`)
+is older than both the feed's and the version this release has tried, the app offers that pair as
+`Control <version>`: the engine stays the version it is, and the update installs the newer Control
+beside it.
+
 A check that fails changes nothing the screen shows: the offer of the last round that answered
 stays, the old document is kept, and one line naming the host, the status or the shape it refused
 goes to `logs/engine-releases.log` (the llama.cpp releases) or `logs/engine-archives.log` (the
 release archives; never the answer's body). The line is left by the last failed
-round and is removed by the next one that answers. The facts read never fails because of a check,
-and no engine is updated by it.
+round and is removed by the next one that answers. The Versions card says that the last check got no
+answer, with the feed's own words, instead of the time of an older one. The facts read never fails
+because of a check, and no engine is updated by it.
 
 ### Restart the daemon
 

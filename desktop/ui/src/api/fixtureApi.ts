@@ -14,6 +14,7 @@ import { FixtureKeyring, keyringMode } from './fixtureCredentials';
 import { installFixtureChrome, mountSwitcher } from './fixtureChrome';
 import { OPEN_CRASH_FOLDER_CALL, crashSummaryOf } from './fixtureCrash';
 import type { CrashSummary } from './crash';
+import type { EngineFacts } from './engines';
 import { HubFixture, type HubHost } from './fixtureHuggingFace';
 import { expertOptions, expertPreview, expertSlice, factsOf, savedArgsOf, withExpertCatalog } from './fixtureExpert';
 import { fixtureCosts } from './fixtureCosts';
@@ -898,16 +899,27 @@ class Fixture implements FixtureApi, FixtureHandle {
     },
   };
 
-  /** The engine facts of the fixtures (`engines.ts`): `facts=off` takes them away, `facts=nofeed` leaves them with no source of newer versions, `offers=none` is a feed that names nothing newer, `offers=slow` answers the switch late. */
+  /** The engine facts of the fixtures (`engines.ts`): `facts=off` takes them away, `facts=nofeed` leaves them with no source of newer versions, `offers=none` is a feed that names nothing newer, `offers=slow` answers the switch and a check late. */
   private readonly engineSlice = {
-    facts: () => Promise.resolve(engineFacts(this.product, this.options.platform, this.offers, this.options.facts !== 'nofeed', this.options.facts === 'cpubuild', this.options.facts === 'unreadable', offersMode(this.search) !== 'none')),
+    facts: () => Promise.resolve(this.engineFactsNow()),
     setOffers: (enabled: boolean) => {
       this.offers = enabled;
       const written = this.record(`engines.setOffers ${String(enabled)}`);
       // A product service that answers slowly: the window has time to say it is looking.
       return offersMode(this.search) === 'slow' ? this.settles(750).then(() => written) : written;
     },
+    /** A check of the release feeds: it looks nothing up in the fixture, it answers with the facts as they stand. */
+    checkNow: () => {
+      this.recorded.push('engines.checkNow');
+      const answered = this.engineFactsNow();
+      return offersMode(this.search) === 'slow' ? this.settles(750).then(() => answered) : Promise.resolve(answered);
+    },
   };
+
+  /** The facts of this moment, as `engineFacts` makes them from the product and the options of the page. */
+  private engineFactsNow(): EngineFacts {
+    return engineFacts(this.product, this.options.platform, this.offers, this.options.facts !== 'nofeed', this.options.facts === 'cpubuild', this.options.facts === 'unreadable', offersMode(this.search) !== 'none');
+  }
 
   get engines(): typeof this.engineSlice | undefined {
     return this.options.facts === 'off' ? undefined : this.engineSlice;

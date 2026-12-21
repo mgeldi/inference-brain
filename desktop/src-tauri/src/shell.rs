@@ -611,6 +611,17 @@ impl Shell {
         self.cut_short();
         self.leave();
     }
+
+    /// The refusal of the catalog that the Engines facts carry, said to the log once while it
+    /// stays: the window says it in plain words, and what the loader said is for the log.
+    fn note_facts(&self, facts: &EngineFacts) {
+        let fresh = self.facts_error.fresh(facts.configuration_error.as_deref());
+        if let (true, Some(error)) = (fresh, &facts.configuration_error) {
+            say!(
+                "inference-brain: the catalog does not load whole, so the engines come from the catalog file alone: {error}"
+            );
+        }
+    }
 }
 
 /// One control command through the core's dispatch, as the tray sends it.
@@ -765,18 +776,18 @@ impl Bridge for Shell {
 
     fn engine_facts(&self) -> Result<EngineFacts, ShellError> {
         let facts = self.core()?.engine_facts()?;
-        // The window says it in plain words; what the loader said is for the log, once while it stays.
-        let fresh = self.facts_error.fresh(facts.configuration_error.as_deref());
-        if let (true, Some(error)) = (fresh, &facts.configuration_error) {
-            say!(
-                "inference-brain: the catalog does not load whole, so the engines come from the catalog file alone: {error}"
-            );
-        }
+        self.note_facts(&facts);
         Ok(facts)
     }
 
     fn engine_offers_set(&self, enabled: bool) -> Result<(), ShellError> {
         Ok(self.core()?.set_engine_offers(enabled)?)
+    }
+
+    fn engine_release_check(&self) -> Result<EngineFacts, ShellError> {
+        let facts = self.core()?.check_engine_releases()?;
+        self.note_facts(&facts);
+        Ok(facts)
     }
 
     fn token_copy(&self) -> Result<(), ShellError> {

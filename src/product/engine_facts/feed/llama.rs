@@ -236,14 +236,20 @@ fn build_path(build: &str) -> String {
     format!("/repos/{REPOSITORY}/releases/tags/{build}")
 }
 
-/// The three requests, in order: the newest stable release, the build its tag file names, and that
-/// build's digest-pinned files.
+/// The requests of one check, in order: the newest stable release, the build its tag file names,
+/// and that build's digest-pinned files. `previous` is what the last check wrote: a build it
+/// already pinned is not asked for a second time, because the release that carries its files is the
+/// same one and the digests in the document came from it. A check that finds nothing new is then
+/// one API request and one file, which is what lets every click on an engine ask for a check.
 ///
 /// # Errors
 ///
 /// Any [`FeedError]: a host the feed does not speak to, a status that is not an answer, an answer
 /// past a cap, and a shape that is not the feed's.
-pub(crate) fn check(client: &GitHubApi) -> Result<FeedDocument, FeedError> {
+pub(crate) fn check(
+    client: &GitHubApi,
+    previous: Option<&FeedDocument>,
+) -> Result<FeedDocument, FeedError> {
     let latest = parse_latest(&client.json(&latest_path())?)?;
     let tag_url = GitHubApi::absolute(&latest.tag_url)?;
     let build = parse_build_text(&client.get(
@@ -252,7 +258,13 @@ pub(crate) fn check(client: &GitHubApi) -> Result<FeedDocument, FeedError> {
         Target::ReleaseHop,
         MAX_TAG_BYTES,
     )?)?;
-    let assets = parse_build(&client.json(&build_path(&build))?, &build)?;
+    let assets = match previous.filter(|found| found.build == build) {
+        Some(found) => BuildAssets {
+            build: found.build.clone(),
+            assets: found.assets.clone(),
+        },
+        None => parse_build(&client.json(&build_path(&build))?, &build)?,
+    };
     Ok(FeedDocument {
         checked_ms: clock::unix_ms(),
         stable_version: latest.version,

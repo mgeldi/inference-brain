@@ -115,6 +115,9 @@ mod first_run;
 /// How long a Force stop waits for a quit that is under way to finish its kill: the shutdown
 /// request is bound to five seconds, and the kill itself is immediate.
 const FORCE_WAIT: Duration = Duration::from_secs(15);
+/// How long a call that asked for a check of the release feeds waits for it to end: a check is
+/// bounded per request (20 s each), and the person who asked for one sees what it found.
+const RELEASE_CHECK_WAIT: Duration = Duration::from_secs(60);
 
 /// Tells the window what the start found out before it had a window to tell: the notices of the
 /// preferences file.
@@ -771,10 +774,10 @@ impl DesktopCore {
     /// is there, the version this release has tried for each engine, the guided setup, and the
     /// opt-in for offers (`product::engine_facts`). Regular files are read (4 GiB at most each); on
     /// Windows `wsl.exe` is run once to list the distributions. No engine, model or daemon is
-    /// started, no daemon is asked, and the facts are made from the files that are there. While the
-    /// offers switch is on, a llama.cpp feed document that is missing or older than a day starts
-    /// one background check of GitHub on the product service's own thread — it is not waited for
-    /// here, and the only thing this writes is that document and, of a refusal, one line of log.
+    /// started, no daemon is asked, and the facts are made from the files that are there. This read
+    /// asks GitHub nothing and starts no check: it answers from the documents the last check wrote
+    /// and says when that was, whether a check runs and what the last one refused with (`feed`). A
+    /// check is asked for by [`DesktopCore::check_engine_releases`].
     ///
     /// # Errors
     ///
@@ -799,6 +802,26 @@ impl DesktopCore {
             .map_err(|source| DesktopError::Product {
                 source: DesktopError::cause(source),
             })
+    }
+
+    /// Asks for a check of the release feeds now, waits for it to end and answers with the facts
+    /// as that check left them — the newest upstream release of every engine the feeds cover.
+    ///
+    /// The check is one background thread of the product service; requests that arrive while one
+    /// runs are not stacked (one waits behind it, so a burst of clicks is two checks). Nothing is
+    /// asked of the network while the offers switch is off, and nothing while this hour's share of
+    /// checks is used up: the facts then say when the next one may start. Nothing is installed here;
+    /// the plan an offer names is installed by the person's click, through the ordinary install
+    /// action.
+    ///
+    /// # Errors
+    ///
+    /// [`DesktopError::Product`] when the state file cannot be read.
+    pub fn check_engine_releases(&self) -> Result<EngineFacts, DesktopError> {
+        self.service.request_release_check();
+        // The wait is for the check the service started, not for a request of this call's own.
+        self.service.release_check_idle(RELEASE_CHECK_WAIT);
+        self.engine_facts()
     }
 
     /// The token door's first way: Rust reads the keyring and hands the value to `sink` (the

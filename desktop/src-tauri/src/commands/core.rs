@@ -261,9 +261,9 @@ pub(crate) async fn setup_model_folder(
 /// known, whether its program is there, the version this release has tried for each engine, the
 /// guided setup, and the opt-in for offers of newer versions. Regular files are read (4 GiB at most
 /// each); on Windows `wsl.exe` is run once to list the distributions. No engine, model or daemon is
-/// started, and the facts are made from what is on disk. With the offers switch on, an out-of-date
-/// llama.cpp feed document starts one background check on the product service's thread: this call
-/// does not wait for it, and writes nothing of its own.
+/// started, and the facts are made from what is on disk. This read asks GitHub nothing and starts no
+/// check: it answers from the documents the last check wrote and says when that was, whether a check
+/// runs and what the last one refused with. A check is asked for by `engine_release_check`.
 #[tauri::command]
 pub(crate) async fn engine_facts(bridge: State<'_, Shared>) -> Result<EngineFacts, ShellError> {
     blocking(&bridge, |shell| shell.engine_facts()).await
@@ -276,6 +276,18 @@ pub(crate) async fn engine_offers_set(
     enabled: bool,
 ) -> Result<(), ShellError> {
     blocking(&bridge, move |shell| shell.engine_offers_set(enabled)).await
+}
+
+/// Asks for a check of the release feeds now and answers with the facts as that check left them:
+/// the newest upstream release of every engine the feeds cover. The check is one background thread
+/// of the product service, which this call waits for; requests that arrive while one runs are not
+/// stacked. Nothing is installed here, and nothing is asked of the network while the offers switch
+/// is off or this hour's share of checks is used up — the facts then say when the next may start.
+#[tauri::command]
+pub(crate) async fn engine_release_check(
+    bridge: State<'_, Shared>,
+) -> Result<EngineFacts, ShellError> {
+    blocking(&bridge, |shell| shell.engine_release_check()).await
 }
 
 /// The gateway token, onto the clipboard. The reply is nothing.
@@ -459,6 +471,7 @@ registry![
     setup_model_folder,
     engine_facts,
     engine_offers_set,
+    engine_release_check,
     token_copy,
     token_reveal,
     token_regenerate,

@@ -677,8 +677,9 @@ the product service's own sentences when it refuses.
 The engine facts (`src/api/engines.ts`: how far a build is tested, whether its program is there,
 the pinned versions, the steps of a guided setup that can be seen, the offers of newer versions)
 are the product's own reading of its runtimes (`product::engine_facts`). The real shell answers
-them with the `engine_facts` command and keeps the offers switch with `engine_offers_set`, and the
-fixture answers them from `fixtureEngines.ts`.
+them with the `engine_facts` command, keeps the offers switch with `engine_offers_set` and asks
+for a check of the release feeds with `engine_release_check`, and the fixture answers them from
+`fixtureEngines.ts`.
 
 `&facts=off` is a shell without the command, which draws the Engines screen from the product
 snapshot alone and says what it cannot tell.
@@ -1182,9 +1183,12 @@ What the support matrix says an engine reads (`BackendSupport::model_formats`) i
 `hf_directory`, `ninfer_artifact`, `ftw_directory`, `gguf_pack`, `gguf_single`), never a sentence: the window words each in
 `engines.format.<code>` in English and German, and a code it does not know shows as it is.
 
-**The Engines facts in the real window.** Two more commands, each with its own permission and a few
+**The Engines facts in the real window.** Three more commands, each with its own permission and a few
 lines over `inference_brain::desktop`: `engine_facts` (`DesktopCore::engine_facts`, which asks
-`ProductService::engine_facts`) and `engine_offers_set` (`DesktopCore::set_engine_offers`).
+`ProductService::engine_facts`), `engine_offers_set` (`DesktopCore::set_engine_offers`) and
+`engine_release_check` (`DesktopCore::check_engine_releases`, which asks
+`ProductService::request_release_check`, waits for the check with `release_check_idle` and answers
+with the facts it left).
 
 The facts are the library's:
 

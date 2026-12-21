@@ -217,6 +217,26 @@ pub struct EngineBackendFact {
     pub guided: Option<GuidedSetup>,
 }
 
+/// What the checks of the release feeds came to, for the card that says so: whether one is running
+/// or waiting, when the last one that wrote both documents ended, when the next one may start
+/// (GitHub's hourly limit for this address), and the words of the last refusal.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FeedFacts {
+    /// A check is running right now, or one waits behind it.
+    pub checking: bool,
+    /// When the last check that wrote both documents ended, in Unix milliseconds; `None` while one
+    /// of them is missing, because then nothing was looked up for every engine the feeds cover.
+    #[serde(default)]
+    pub checked_ms: Option<u64>,
+    /// When the next check may start, while this hour's share is used up; `None` while one may
+    /// start now.
+    #[serde(default)]
+    pub retry_at_ms: Option<u64>,
+    /// The words of the last check that refused; `None` when the last one answered.
+    #[serde(default)]
+    pub refused: Option<String>,
+}
+
 /// Everything the Engines screen reads beyond the snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EngineFacts {
@@ -229,6 +249,10 @@ pub struct EngineFacts {
     pub builds: Vec<EngineBuildFact>,
     /// One per backend kind.
     pub backends: Vec<EngineBackendFact>,
+    /// What the checks of the release feeds came to; the state of a check is the service's, so a
+    /// reader that makes the facts from its own feed states none of it.
+    #[serde(default)]
+    pub feed: FeedFacts,
     /// Why the catalog (with the machine overlay and the user catalog beside it) does not load as the
     /// daemon loads it, or could not be read again after the daemon reloaded it, for the logs: the
     /// engines of `builds` are then the ones the catalog file names itself (or the last ones read),
@@ -369,6 +393,7 @@ impl Sources {
                 .into_iter()
                 .map(|kind| self.backend_fact(kind, &feed))
                 .collect(),
+            feed: FeedFacts::default(),
             configuration_error: None,
         }
     }

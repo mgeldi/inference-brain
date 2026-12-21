@@ -261,6 +261,7 @@ fn the_other_writers_of_the_state_file_keep_the_offers_setting() {
 
 // --- the background check of the release feed ---------------------------------------------------------
 
+use super::engines::CHECKS_PER_HOUR;
 use crate::product::engine_facts::{
     FeedAsset, FeedDocument, FeedError, ReleasesDocument, archives_document_path, document_path,
     read_archives_document, read_document,
@@ -411,7 +412,7 @@ fn started(runs: &Arc<AtomicUsize>, wanted: usize) -> usize {
 }
 
 #[test]
-fn a_fresh_document_starts_no_check_and_is_the_offer_the_facts_read() {
+fn a_facts_read_starts_no_check_and_answers_from_the_document() {
     let temp = TempDir::new("service-feed-fresh");
     let runs = Arc::new(AtomicUsize::new(0));
     let paths = ProductPaths::from_root(temp.join("app"));
@@ -435,12 +436,18 @@ fn a_fresh_document_starts_no_check_and_is_the_offer_the_facts_read() {
     assert_eq!(
         counted(&service, &runs),
         0,
-        "a document of the last hour asks for nothing"
+        "a read asks GitHub nothing: a check is asked for"
     );
+    assert_eq!(
+        facts.feed.checked_ms,
+        Some(NOW - HOUR),
+        "and it says when the document it answered from was written"
+    );
+    assert!(!facts.feed.checking, "with no check running");
 }
 
 #[test]
-fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
+fn a_request_starts_one_check_whose_answer_the_next_read_shows() {
     let temp = TempDir::new("service-feed-stale");
     let runs = Arc::new(AtomicUsize::new(0));
     let (release, gate) = std::sync::mpsc::channel::<()>();
@@ -456,8 +463,8 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
         move || {
             let first = counter.fetch_add(1, Ordering::AcqRel) == 0;
             if first {
-                // The check is held by the test, with its own deadline: the facts read that
-                // started it is seen answering from the file it has, not waiting for a request.
+                // The check is held by the test, with its own deadline: the request that started
+                // it is answered at once, and the facts read from the file that is there.
                 waiting
                     .lock_recover()
                     .recv_timeout(PATIENCE)
@@ -466,14 +473,12 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
             Ok(feed_document("b14000", NOW))
         },
     );
+    service.request_release_check();
+    assert_eq!(started(&runs, 1), 1, "the request started one check");
     let facts = service
         .engine_facts()
         .expect("the facts answer while a check runs");
-    assert_eq!(
-        started(&runs, 1),
-        1,
-        "the read started the one check the document was due for"
-    );
+    assert!(facts.feed.checking, "and say that a check is running");
     assert_eq!(
         facts.builds[0]
             .newer
@@ -503,12 +508,12 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
     assert_eq!(
         counted(&service, &runs),
         1,
-        "a fresh document starts no second check"
+        "and nothing asked for a second check"
     );
 }
 
 #[test]
-fn offers_off_starts_no_check_however_stale_the_document_is() {
+fn a_request_starts_no_check_while_the_switch_is_off() {
     let temp = TempDir::new("service-feed-off");
     let runs = Arc::new(AtomicUsize::new(0));
     let paths = ProductPaths::from_root(temp.join("app"));
@@ -525,10 +530,11 @@ fn offers_off_starts_no_check_however_stale_the_document_is() {
         facts.builds.is_empty(),
         "with the switch off no build is read for an offer"
     );
+    service.request_release_check();
     assert_eq!(
         counted(&service, &runs),
         0,
-        "nothing is asked of the network while the switch is off"
+        "nothing is asked of the network while the switch is off, however old the document"
     );
 }
 
@@ -603,7 +609,7 @@ fn on_a_fresh_root_the_switch_is_offered_and_turning_it_on_starts_one_check() {
 }
 
 #[test]
-fn at_most_one_check_runs_at_a_time() {
+fn requests_while_a_check_runs_do_not_stack() {
     let temp = TempDir::new("service-feed-one");
     let runs = Arc::new(AtomicUsize::new(0));
     let (release, gate) = std::sync::mpsc::channel::<()>();
@@ -622,59 +628,34 @@ fn at_most_one_check_runs_at_a_time() {
                 .recv_timeout(PATIENCE)
                 .expect("the test releases the check");
         }
-        // Stamped in the past on purpose, so every later read wants a check again: this test judges
-        // the slot, not the age.
+        // The age of the document is not what this test judges: it judges how many checks a burst
+        // of requests starts.
         Ok(feed_document("b14000", 1))
     });
-    service.engine_facts().expect("facts");
+    service.request_release_check();
     started(&runs, 1);
-    service.engine_facts().expect("facts");
-    service.engine_facts().expect("facts");
-    service.engine_facts().expect("facts");
+    for _ in 0..8 {
+        service.request_release_check();
+    }
     assert_eq!(
         runs.load(Ordering::Acquire),
         1,
-        "four reads, one check: the running one holds the slot"
+        "nine requests, one check: the running one holds the slot"
+    );
+    assert!(
+        service.inner.release.pending.load(Ordering::Acquire),
+        "and one request is remembered behind it"
     );
     release.send(()).expect("release the check");
-    service.wait_release_check();
-    service.engine_facts().expect("facts");
     started(&runs, 2);
-    service.wait_release_check();
+    assert!(
+        service.release_check_idle(PATIENCE),
+        "the check that waited ran and ended"
+    );
     assert_eq!(
         runs.load(Ordering::Acquire),
         2,
-        "the slot is free for the next read once the thread ended"
-    );
-}
-
-#[test]
-fn a_document_stamped_in_the_future_is_stale() {
-    let temp = TempDir::new("service-feed-future");
-    let runs = Arc::new(AtomicUsize::new(0));
-    let paths = ProductPaths::from_root(temp.join("app"));
-    // A stamp the clock cannot agree with is no proof of a recent check.
-    write_feed(&paths, &feed_document("b99000", NOW + DAY));
-    let service = feed_service(
-        &temp,
-        std::slice::from_ref(&cuda_build(&temp, "b11960")),
-        true,
-        counting(&runs, feed_document("b14000", NOW)),
-    );
-    service.engine_facts().expect("facts");
-    started(&runs, 1);
-    service.wait_release_check();
-    assert_eq!(
-        runs.load(Ordering::Acquire),
-        1,
-        "the future stamp asked for a check"
-    );
-    assert_eq!(
-        read_document(&document_path(&paths))
-            .expect("the document")
-            .build,
-        "b14000",
-        "and the stamp the clock agrees with replaced it"
+        "nine requests were two checks, and nothing is left to run"
     );
 }
 
@@ -696,6 +677,8 @@ fn a_refused_check_keeps_the_document_and_leaves_one_line_of_log() {
             })
         },
     );
+    service.request_release_check();
+    started(&runs, 1);
     let facts = service
         .engine_facts()
         .expect("the facts answer despite the check");
@@ -720,6 +703,21 @@ fn a_refused_check_keeps_the_document_and_leaves_one_line_of_log() {
         "b99000",
         "a refusal changes nothing the feed reads"
     );
+    let facts = service.engine_facts().expect("facts");
+    assert!(
+        facts
+            .feed
+            .refused
+            .as_deref()
+            .is_some_and(|words| words.contains("example.com")),
+        "the facts say what the last check refused with: {:?}",
+        facts.feed.refused
+    );
+    assert_eq!(
+        facts.feed.checked_ms,
+        Some(NOW - DAY - HOUR),
+        "and when the document it kept was written"
+    );
 }
 
 #[test]
@@ -737,7 +735,7 @@ fn a_check_that_panics_leaves_the_slot_free() {
         }
         Ok(feed_document("b14000", NOW))
     });
-    service.engine_facts().expect("facts");
+    service.request_release_check();
     started(&runs, 1);
     assert_eq!(
         runs.load(Ordering::Acquire),
@@ -752,16 +750,20 @@ fn a_check_that_panics_leaves_the_slot_free() {
         PATIENCE,
         || {
             matches!(
-                *service.inner.release_slot.lock_recover(),
+                *service.inner.release.slot.lock_recover(),
                 ReleaseSlot::Idle
             )
             .then_some(ReleaseSlot::Idle)
         },
     );
-    service.engine_facts().expect("facts");
+    service.request_release_check();
     started(&runs, 2);
-    service.wait_release_check();
-    assert_eq!(runs.load(Ordering::Acquire), 2, "a later read asks again");
+    assert!(service.release_check_idle(PATIENCE));
+    assert_eq!(
+        runs.load(Ordering::Acquire),
+        2,
+        "a later request asks again"
+    );
     assert_eq!(
         read_document(&document_path(&paths))
             .expect("the document")
@@ -789,7 +791,7 @@ fn a_check_writes_the_document_of_the_release_archives_where_the_feed_reads_it()
             engines: BTreeMap::new(),
         })
     });
-    service.engine_facts().expect("facts");
+    service.request_release_check();
     service.wait_release_check();
     let document = read_archives_document(&archives_document_path(&paths)).expect("the document");
     assert_eq!(
@@ -815,7 +817,7 @@ fn a_refusal_of_the_release_archives_leaves_the_answer_of_llama_cpp_where_it_is(
             target: "example.com/releases".to_owned(),
         })
     });
-    service.engine_facts().expect("facts");
+    service.request_release_check();
     service.wait_release_check();
     assert_eq!(
         read_document(&document_path(&paths))
@@ -828,4 +830,67 @@ fn a_refusal_of_the_release_archives_leaves_the_answer_of_llama_cpp_where_it_is(
     let words = std::fs::read_to_string(&log).expect("the one line of the refusal");
     assert_eq!(words.lines().count(), 1, "{words}");
     assert!(words.contains("example.com"), "{words}");
+}
+
+#[test]
+fn the_hour_bounds_the_checks_and_the_facts_say_when_the_next_may_start() {
+    let temp = TempDir::new("service-feed-budget");
+    let runs = Arc::new(AtomicUsize::new(0));
+    let service = feed_service(
+        &temp,
+        &[],
+        true,
+        counting(&runs, feed_document("b14000", NOW)),
+    );
+    for _ in 0..CHECKS_PER_HOUR {
+        service.request_release_check();
+        assert!(service.release_check_idle(PATIENCE));
+    }
+    assert_eq!(
+        runs.load(Ordering::Acquire),
+        CHECKS_PER_HOUR,
+        "this hour's share of checks ran"
+    );
+    service.request_release_check();
+    assert_eq!(
+        runs.load(Ordering::Acquire),
+        CHECKS_PER_HOUR,
+        "and one more is not started"
+    );
+    let facts = service.engine_facts().expect("facts");
+    assert_eq!(
+        facts.feed.retry_at_ms,
+        Some(NOW + HOUR),
+        "the facts say when the next check may start"
+    );
+}
+
+#[test]
+fn waiting_for_a_check_ends_with_it_and_not_before() {
+    let temp = TempDir::new("service-feed-wait");
+    let runs = Arc::new(AtomicUsize::new(0));
+    let (release, gate) = std::sync::mpsc::channel::<()>();
+    let gate = Arc::new(Mutex::new(gate));
+    let counter = Arc::clone(&runs);
+    let waiting = Arc::clone(&gate);
+    let service = feed_service(&temp, &[], true, move || {
+        if counter.fetch_add(1, Ordering::AcqRel) == 0 {
+            waiting
+                .lock_recover()
+                .recv_timeout(PATIENCE)
+                .expect("the test releases the check");
+        }
+        Ok(feed_document("b14000", NOW))
+    });
+    service.request_release_check();
+    started(&runs, 1);
+    assert!(
+        !service.release_check_idle(Duration::from_millis(200)),
+        "a check that is held is not waited out"
+    );
+    release.send(()).expect("release the check");
+    assert!(
+        service.release_check_idle(PATIENCE),
+        "and the wait ends with it"
+    );
 }

@@ -190,11 +190,26 @@ SQ-96 and SQ-128 names refer to Strata’s Hy4 packs.
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions
 of the engines it installed. Tested versions stay pinned; an offer is never installed by itself.
 
+With the switch on, the app checks the makers' releases in the background: when the Engines screen
+opens, whenever you click an engine, when an install or an update has finished, and when you press
+**"Check now"** beside the switch. A check that is already running is not queued up again: one may
+wait behind it, so a burst of clicks is two checks. The card under the switch says what the last
+check came to — the offer with its engine and version, that there is nothing newer with the time it
+looked, that the last check got no answer, or that this hour's checks are used up with the time the
+next one may start. GitHub answers sixty requests an hour to one address, so the app starts at most
+twelve checks in an hour and reuses what the last check already read while the newest release has
+not moved.
+
 The app looks up newer versions of **llama.cpp**, **Basalt** and **Strata** today, and of
 **NInfer** on Windows: their makers publish the release archives on GitHub, and the app reads the
 newest one, checks its digest and offers it. For every other engine it says so, instead
 of claiming that a check found nothing newer. A newer **tested** version of an engine is offered in
 its row, where "Update" installs it.
+
+Strata publishes its Control bundle and its engine packages separately, and a release may pair a
+newer Control with the engine package of an older release. Where that is the newest Strata there is,
+the app offers it as **"Control <version>"**: the engine stays the version you have, and the update
+installs the newer Control beside it.
 
 ## When an engine has no model on offer
 

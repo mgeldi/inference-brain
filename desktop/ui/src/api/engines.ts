@@ -7,8 +7,9 @@
 // (`src/product/engine_facts.rs`, which reads `BuildVerification` of src/backends/builds.rs and the
 // pins of src/product/recipes.rs).
 //
-// The shell answers them with the `engine_facts` command and keeps the offers switch with
-// `engine_offers_set` (`tauriApi.ts`); the fixture answers them too (`fixtureEngines.ts`). The wire
+// The shell answers them with the `engine_facts` command, keeps the offers switch with
+// `engine_offers_set` and checks the release feeds with `engine_release_check` (`tauriApi.ts`); the
+// fixture answers them too (`fixtureEngines.ts`). The wire
 // is the library's: `api/wire/engines.json` is written by the Rust types (`engine_facts::wire_tests`)
 // and `__tests__/enginesWire.test.ts` reads it with the schemas below. A build the product reads
 // nothing of leaves its keys out, and so does the document for a fact it does not state (`runs_on`,
@@ -195,6 +196,30 @@ export const EngineBackendFactSchema = z.object({
   guided: maybe(GuidedSetupSchema),
 });
 
+const FeedFactsObject = z.object({
+  /** A check is running right now, or one waits behind it. */
+  checking: flag,
+  /** When the last check that wrote both documents ended, in Unix milliseconds; `null` while there is none. */
+  checked_ms: maybe(num),
+  /** When the next check may start, while this hour's share of checks is used up; `null` while one may start now. */
+  retry_at_ms: maybe(num),
+  /** The words of the last check that refused; `null` when the last one answered. */
+  refused: maybe(str),
+});
+
+export type FeedFacts = z.output<typeof FeedFactsObject>;
+
+/** What a document that says nothing of the checks reads as: nothing was looked up, and nothing refused. */
+const NO_FEED: FeedFacts = { checking: false, checked_ms: null, retry_at_ms: null, refused: null };
+
+/**
+ * What the checks of the release feeds came to (`FeedFacts` of `engine_facts.rs`): whether one runs or
+ * waits, when the last one that wrote both documents ended, when the next may start (GitHub's hourly
+ * limit for this address) and the words of the last refusal. A document that says nothing of it (an
+ * older shell) reads as no check and no refusal.
+ */
+export const FeedFactsSchema = FeedFactsObject.nullish().transform((value): FeedFacts => value ?? NO_FEED);
+
 export const EngineFactsSchema = z.object({
   /** The opt-in: newer, untested versions appear as offers. Off by default. */
   offers_enabled: flag,
@@ -206,6 +231,8 @@ export const EngineFactsSchema = z.object({
   offers_available: flag,
   builds: list(EngineBuildFactSchema),
   backends: list(EngineBackendFactSchema),
+  /** What the checks of the release feeds came to; a document that says nothing of them reads as none. */
+  feed: FeedFactsSchema,
   /**
    * Why the catalog does not load as the daemon loads it (for the logs; the window words its own sentence
    * and shows none of this text): the engines are then the ones the catalog file names. `null` when it loads.
@@ -239,6 +266,12 @@ export interface EnginesApi {
   facts(): Promise<EngineFacts>;
   /** Turns the offers of newer, untested versions on or off. */
   setOffers(enabled: boolean): Promise<void>;
+  /**
+   * Asks for a check of the release feeds now and answers with the facts as that check left them. The
+   * shell waits for the check; requests that overlap are folded into one. Nothing is asked of the
+   * network while the offers are off.
+   */
+  checkNow(): Promise<EngineFacts>;
 }
 
 // --- the engine of one row ---------------------------------------------------------------------

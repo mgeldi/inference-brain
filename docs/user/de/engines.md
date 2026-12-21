@@ -200,11 +200,27 @@ Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen an
 neuere Versionen der Engines anbietet, die sie selbst installiert hat. Getestete Versionen bleiben
 angepinnt; ein Angebot wird nie von selbst installiert.
 
+Mit eingeschaltetem Schalter prüft die App im Hintergrund die Releases der Hersteller: wenn sich der
+Bildschirm „Engines“ öffnet, bei jedem Klick auf eine Engine, wenn eine Installation oder ein Update
+fertig ist, und wenn du neben dem Schalter auf **„Jetzt prüfen“** drückst. Eine laufende Prüfung wird
+nicht noch einmal eingereiht: eine einzige wartet hinter ihr, sodass ein Schwall von Klicks zwei
+Prüfungen sind. Die Karte unter dem Schalter sagt, was die letzte Prüfung ergeben hat — das Angebot
+mit Engine und Version, dass es nichts Neueres gibt, mit der Uhrzeit der Prüfung, dass die letzte
+Prüfung keine Antwort bekommen hat, oder dass die Prüfungen dieser Stunde verbraucht sind, mit der
+Uhrzeit, zu der die nächste starten kann. GitHub beantwortet sechzig Anfragen pro Stunde von einer
+Adresse, deshalb startet die App höchstens zwölf Prüfungen in der Stunde und verwendet wieder, was
+die letzte Prüfung schon gelesen hat, solange sich das neueste Release nicht geändert hat.
+
 Neue Versionen sucht die App heute für **llama.cpp**, **Basalt** und **Strata** sowie auf Windows
 für **NInfer**: Ihre Hersteller veröffentlichen die Release-Archive auf GitHub, und die App liest das
 neueste, prüft dessen Prüfsumme und bietet es an. Für jede andere Engine sagt sie das, statt
 zu behaupten, eine Prüfung habe nichts Neueres gefunden. Eine neuere **getestete** Version bietet die
 Zeile der Engine an; „Aktualisieren“ installiert sie.
+
+Strata veröffentlicht sein Control-Bundle und seine Engine-Pakete getrennt, und ein Release kann ein
+neueres Control mit dem Engine-Paket eines älteren Releases verbinden. Wo das das neueste Strata ist,
+bietet die App es als **„Control <Version>“** an: Die Engine bleibt die Version, die du hast, und das
+Update installiert das neuere Control daneben.
 
 ## Wenn eine Engine kein Modell im Angebot hat
 

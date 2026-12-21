@@ -32,6 +32,7 @@
     "allow-setup-model-folder",
     "allow-engine-facts",
     "allow-engine-offers-set",
+    "allow-engine-release-check",
     "allow-token-copy",
     "allow-token-reveal",
     "allow-token-regenerate",

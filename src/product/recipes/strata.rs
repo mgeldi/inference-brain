@@ -51,6 +51,9 @@ mod windows;
 
 /// The version recorded in the Linux Qwen engine’s `BUILD.json`.
 pub(super) const VERSION: &str = "0.1.84";
+/// The version of the Control bundle this recipe installs beside the engine, the one the names of
+/// its files carry (Linux and Windows alike).
+pub(super) const CONTROL_VERSION: &str = "0.1.85";
 /// The release the archives are published in: a tag folder, which never moves.
 const RELEASE_TAG: &str = "v0.2.35";
 /// The release that publishes the Qwen engine packages.

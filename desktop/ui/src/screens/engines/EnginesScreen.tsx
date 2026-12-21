@@ -6,7 +6,7 @@
 // the engine facts (tested, broken, pinned, offers). Nothing here works on a file itself.
 import { Cpu } from 'lucide-react';
 import { useLocation } from 'react-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { InstallPlan, JobSnapshot } from '../../api';
 import type { BuildSwitch } from '../../api/engines';
@@ -77,13 +77,15 @@ export function EnginesScreen() {
   const control = useControl();
   // A build installed beside another of the same version (a switch) changes the folder, not the version.
   const watch = useMemo(() => (product?.runtimes ?? []).map((runtime) => `${runtime.id}@${runtime.version}@${runtime.program}`).join(' '), [product?.runtimes]);
-  const { facts, reload, available, loaded, readAtMs } = useFacts(api, watch);
+  const { facts, reload, apply, available, loaded } = useFacts(api, watch);
   const location = useLocation();
   const requested: unknown = location.state;
   const requestedBackend = typeof requested === 'object' && requested !== null && 'backend' in requested && typeof requested.backend === 'string' ? requested.backend : null;
   const [selected, setSelected] = useState<string | null>(null);
-  /** A write of the offers setting and the read of the facts that follows it: the card says it is looking. */
-  const [checking, setChecking] = useState(false);
+  /** The write of the offers setting is open: the card says it is looking, whatever the facts still say. */
+  const [writingOffers, setWritingOffers] = useState(false);
+  /** How many checks of the release feeds the window is waiting for. */
+  const [pendingChecks, setPendingChecks] = useState(0);
   const [planning, setPlanning] = useState<PlanRequest | null>(null);
   const [removing, setRemoving] = useState<Build | null>(null);
   /** EN5: the models of `from` move onto `to`, the build whose card asked; the dialog confirms first. */
@@ -99,22 +101,67 @@ export function EnginesScreen() {
   const shown = useMemo(() => rows.find((row) => row.key === selected) ?? rows.find((row) => (row.kind === 'build' ? row.runtime.backend : row.backend) === requestedBackend) ?? (overview === null ? null : firstToShow(overview)), [rows, selected, requestedBackend, overview]);
   const nameOf = useCallback((id: Row['family']) => familyName(i18n, id), [i18n]);
 
-  // What the Versions card says of the switch: the engines it applies to and what the feed found,
-  // from the same facts the rows are drawn from, and the time the window read them. Whether the
-  // engine of the panel has a source of newer versions at all decides what the card may claim: only
-  // an engine the feed covers can have been looked up for.
+  // What the Versions card says of the switch: the engines it applies to and what the feeds found,
+  // from the same facts the rows are drawn from, and what the checks of the feeds came to (when the
+  // last one ended, when the next may start, what the last one refused with). Whether the engine of
+  // the panel has a source of newer versions at all decides what the card may claim: only an engine
+  // the feeds cover can have been looked up for.
   const offers = useMemo<OffersState>(() => {
     if (overview === null) return { state: 'off' };
     const { applies, found } = offersOf(overview);
+    const feed = facts?.feed ?? null;
     return offersState({
       enabled: overview.offersEnabled,
-      checking,
+      // A check is only looked at while the switch is on: with the offers off the product asks the
+      // feeds nothing, and the card must not say that it is looking.
+      checking: writingOffers || (pendingChecks > 0 && overview.offersEnabled) || feed?.checking === true,
       applies,
       offers: found,
-      checkedAtMs: readAtMs,
+      checkedAtMs: feed?.checked_ms ?? null,
+      retryAtMs: feed?.retry_at_ms ?? null,
+      refused: feed?.refused ?? null,
       source: shown?.newerSource ?? false,
     });
-  }, [overview, checking, readAtMs, shown]);
+  }, [overview, facts, writingOffers, pendingChecks, shown]);
+
+  const engines = api.engines;
+
+  /**
+   * Asks the shell for a check of the release feeds now and takes the facts it answers with. The shell
+   * waits for the check; the window does not: it says it is looking and draws what comes back. Requests
+   * that overlap are the product's to fold into one check.
+   */
+  const checkNow = useCallback((): void => {
+    if (engines === undefined || !available) return;
+    setPendingChecks((count) => count + 1);
+    void engines
+      .checkNow()
+      .then((found) => {
+        apply(found);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setPendingChecks((count) => count - 1);
+      });
+  }, [engines, available, apply]);
+
+  // A check is asked for when the screen opens and whenever the registered runtimes change (an install,
+  // an update or a removal ended): what upstream offers is read against what is installed now.
+  const askedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (askedFor.current === watch) return;
+    askedFor.current = watch;
+    checkNow();
+  }, [watch, checkNow]);
+
+  /** Every click on an engine asks for a check in the background, as the person asked. */
+  const select = useCallback(
+    (key: string): void => {
+      setSelected(key);
+      checkNow();
+    },
+    [checkNow],
+  );
 
   const jobOf = useCallback(
     (key: string): JobSnapshot | null => {
@@ -144,8 +191,10 @@ export function EnginesScreen() {
     (request: PlanRequest) => {
       setSelected(request.rowKey);
       setPlanning(request);
+      // The button of a row is a click on that engine, too.
+      checkNow();
     },
-    [],
+    [checkNow],
   );
 
   /** Asks for the build that would use the graphics card, in place of the one that runs on the processor; `offer` names another build the person chose (the optional one). */
@@ -168,7 +217,7 @@ export function EnginesScreen() {
         const job = jobOf(row.key);
         if (job !== null) control.cancel(job.id);
       } else if (kind === 'setUp') {
-        setSelected(row.key);
+        select(row.key);
       } else if (kind === 'adopt' && row.kind === 'missing') {
         setAdopting({ backend: row.backend });
       } else if (kind === 'install' && row.kind === 'missing') {
@@ -182,7 +231,7 @@ export function EnginesScreen() {
         else setSelected(row.key);
       }
     },
-    [ask, control, jobOf, nameOf, startSwitch],
+    [ask, control, jobOf, nameOf, select, startSwitch],
   );
 
   const confirm = useCallback(
@@ -195,23 +244,26 @@ export function EnginesScreen() {
 
   // The switch writes the setting only where something can be offered: a product with no source of
   // newer versions holds it back with its reason (the facts say so), and so does one with no facts.
-  // After the write the facts are read again, and the card answers with what that read found.
-  const onOffers = available && api.engines !== undefined && overview?.offersAvailable === true
-    ? (enabled: boolean): void => {
-        setChecking(true);
-        void (async (): Promise<void> => {
-          try {
-            await api.engines?.setOffers(enabled);
-            await reload();
-          } catch {
-            // A refusal of the setting leaves the card as it stands: the switch keeps the state the
-            // product has, and the read that follows says what the feed found.
-          } finally {
-            setChecking(false);
-          }
-        })();
-      }
-    : null;
+  // Turning it on asks the product for a check at once, which this waits for and takes the answer of;
+  // turning it off changes no fact, so the facts are only read again.
+  const onOffers = useMemo<((enabled: boolean) => void) | null>(() => {
+    if (!available || engines === undefined || overview?.offersAvailable !== true) return null;
+    return (enabled: boolean): void => {
+      setWritingOffers(true);
+      void (async (): Promise<void> => {
+        try {
+          await engines.setOffers(enabled);
+          if (enabled) apply(await engines.checkNow());
+          else await reload();
+        } catch {
+          // A refusal of the setting leaves the card as it stands: the switch keeps the state the
+          // product has, and the next read says what the feeds found.
+        } finally {
+          setWritingOffers(false);
+        }
+      })();
+    };
+  }, [available, engines, overview?.offersAvailable, apply, reload]);
 
   const header = overview === null || !loaded ? null : <EnginesHead overview={overview} onAdopt={() => { setAdopting({ backend: null }); }} />;
   const shownJob = shown === null ? null : jobOf(shown.key);
@@ -233,7 +285,7 @@ export function EnginesScreen() {
           overview={overview}
           selected={shown?.key ?? null}
           onSelect={(key) => {
-            setSelected(key);
+            select(key);
             document.querySelector(`[data-row="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest' });
           }}
         />
@@ -255,7 +307,7 @@ export function EnginesScreen() {
             overview={overview}
             selected={shown?.key ?? null}
             jobOf={jobOf}
-            onSelect={setSelected}
+            onSelect={select}
             onPrimary={onPrimary}
             onRollback={(build) => {
               void control.rollback(build, nameOf(build.family));
@@ -276,6 +328,7 @@ export function EnginesScreen() {
             engine={shown === null ? '' : nameOf(shown.family)}
             job={shownJob}
             onOffers={onOffers}
+            onCheckNow={engines !== undefined && available ? checkNow : null}
             offersState={offers}
             engineName={nameOf}
             onRepair={(build) => {

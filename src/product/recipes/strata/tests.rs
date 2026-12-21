@@ -9,6 +9,18 @@ use crate::product::{ComputeCap, HardwareInventory};
 use std::path::Path;
 
 const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.35/strata-control-0.1.85-linux-x86_64.tar.gz";
+
+/// The pinned Control version is the one the files of both platforms carry: a bump of one without
+/// the other would leave the offer of a newer Control comparing against a version no file has.
+#[test]
+fn the_pinned_control_version_is_the_one_the_control_files_carry() {
+    for name in [CONTROL.name, super::windows::CONTROL_NAME] {
+        assert!(
+            name.contains(CONTROL_VERSION),
+            "{name} does not carry {CONTROL_VERSION}"
+        );
+    }
+}
 const CONTROL_SHA: &str = "bd4875799f35bba0c9a32992ad6aa3f14248453a839629cdfed51ab17c23b51b";
 const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.34/strata-engine-0.1.84-linux-x86_64-cuda-cuda13.tar.gz";
 const CUDA13_SHA: &str = "795996ff0d4f898b98787f64796f189d7ca868287444a2b5678756da54c1ee28";

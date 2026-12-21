@@ -139,7 +139,7 @@ describe('what the first step says of the PC', () => {
       runs_on: ['WSL2'],
       guided: { steps: [{ id: 'wsl', done, found: done ? 'WSL 2.6 with Ubuntu 24.04' : null }, { id: 'install', done: false, found: null }], command: null, version: null },
     });
-    const facts = (backends: EngineFacts['backends']): EngineFacts => ({ offers_enabled: false, offers_available: false, builds: [], backends, configuration_error: null });
+    const facts = (backends: EngineFacts['backends']): EngineFacts => ({ offers_enabled: false, offers_available: false, builds: [], backends, feed: { checking: false, checked_ms: null, retry_at_ms: null, refused: null }, configuration_error: null });
     // No facts, or no engine with the step (vLLM installs natively): no row, never a false "Not set up".
     expect(wslOf(null)).toBeNull();
     expect(wslOf(facts([{ ...guided(false), guided: null }]))).toBeNull();

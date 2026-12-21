@@ -61,6 +61,7 @@ const COMMAND = {
   setupModelFolder: 'setup_model_folder',
   engineFacts: 'engine_facts',
   engineOffersSet: 'engine_offers_set',
+  engineReleaseCheck: 'engine_release_check',
   prefsGet: 'prefs_get',
   prefsSet: 'prefs_set',
   sessionLanguage: 'session_language',
@@ -248,6 +249,9 @@ export function createTauriApi(): IbApi {
         return read(EngineFactsSchema, await call(COMMAND.engineFacts), 'the engine facts');
       },
       setOffers: (enabled) => nothing(COMMAND.engineOffersSet, { enabled }),
+      async checkNow() {
+        return read(EngineFactsSchema, await call(COMMAND.engineReleaseCheck), 'the engine facts');
+      },
     },
     async preview(modelKey, edits, reader, unset) {
       return read(

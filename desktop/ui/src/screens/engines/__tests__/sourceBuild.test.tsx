@@ -209,6 +209,7 @@ describe('the engines screen on Linux', () => {
               engine="Edge0"
               job={job()}
               onOffers={null}
+              onCheckNow={null}
               offersState={{ kind: 'idle' } as never}
               engineName={() => 'Edge0'}
               onRepair={noop}

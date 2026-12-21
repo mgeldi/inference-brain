@@ -74,10 +74,8 @@ impl<T> LockExt<T> for Mutex<T> {
 }
 
 /// `Condvar` waits that recover from poison: the poison flag outlives `lock_recover`, so a wait on
-/// a recovered mutex would otherwise return the error again.
-// Its only caller is the dashboard mailbox's test-only `recv_timeout`; drop the `cfg` with the
-// first production wait.
-#[cfg(test)]
+/// a recovered mutex would otherwise return the error again. The caller that waits in production is
+/// the release check (`product::service::engines`).
 pub(crate) trait CondvarExt {
     /// Waits like `Condvar::wait_timeout` and returns the guard of a poisoned mutex as if it were
     /// healthy.
@@ -88,7 +86,6 @@ pub(crate) trait CondvarExt {
     ) -> (MutexGuard<'a, T>, std::sync::WaitTimeoutResult);
 }
 
-#[cfg(test)]
 impl CondvarExt for std::sync::Condvar {
     fn wait_timeout_recover<'a, T>(
         &self,

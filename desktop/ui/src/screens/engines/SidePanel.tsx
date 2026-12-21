@@ -24,6 +24,8 @@ interface SidePanelProps {
   readonly engine: string;
   readonly job: JobSnapshot | null;
   readonly onOffers: ((enabled: boolean) => void) | null;
+  /** Asks for a check of the release feeds right now; `null` when the shell has no such command. */
+  readonly onCheckNow: (() => void) | null;
   /** What the switch's reading came to, for the Versions card to answer with. */
   readonly offersState: OffersState;
   /** The engine an offer belongs to, in the screen's words. */
@@ -39,7 +41,7 @@ interface SidePanelProps {
   readonly onMove: (from: Build, to: Build) => void;
 }
 
-export function SidePanel({ row, overview, product, family, engine, job, onOffers, offersState, engineName, onRepair, onSwitch, onCheckAgain, onCancel, onInstall, onAdopt, onRemove, onMove }: SidePanelProps) {
+export function SidePanel({ row, overview, product, family, engine, job, onOffers, onCheckNow, offersState, engineName, onRepair, onSwitch, onCheckAgain, onCancel, onInstall, onAdopt, onRemove, onMove }: SidePanelProps) {
   const { t } = useI18n();
   // An engine the library offers no model for on this PC is installed by a button like the others;
   // that nothing then sets a model up for it by a button is said before anyone installs it. Only
@@ -67,6 +69,7 @@ export function SidePanel({ row, overview, product, family, engine, job, onOffer
         state={offersState}
         engineName={engineName}
         onOffers={onOffers}
+        onCheckNow={onCheckNow}
       />
     </div>
   );

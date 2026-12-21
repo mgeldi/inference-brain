@@ -5,7 +5,7 @@
 // is in the production bundle.
 import { IbError } from './api';
 import { en } from '../i18n/en';
-import type { BuildCompute, EngineBackendFact, EngineBuildFact, EngineFacts, PlanFact } from './engines';
+import type { BuildCompute, EngineBackendFact, EngineBuildFact, EngineFacts, FeedFacts, PlanFact } from './engines';
 import type { LocatedRuntime, RuntimeCandidate } from './locate';
 import type { Platform } from './fixtureOptions';
 import { EngineRankingSchema } from './ranking';
@@ -322,13 +322,17 @@ export function offersMode(search: string): 'found' | 'none' | 'slow' {
   return word === 'none' || word === 'slow' ? word : 'found';
 }
 
+/** When the fixture's last check of the release feeds ended: a fixed moment, so a test can say what the card shows. */
+const CHECKED_MS = 1_700_000_000_000;
+
 /**
  * What the product would read of the engines of `product`, with the offers on or off. `feed` is
  * whether anything names newer versions at all; without one, nothing is offered however the switch
  * stands (the product has no such source today). `offersFound` is what a feed that exists answers:
  * `false` is a check that found nothing newer (`?offers=none`), which the card says in words.
+ * `feedState` says what the checks came to, over the answer of a feed that was looked up.
  */
-export function engineFacts(product: ProductSnapshot, platform: Platform, offers: boolean, feed = true, cpuBuilds = false, unreadable = false, offersFound = true): EngineFacts {
+export function engineFacts(product: ProductSnapshot, platform: Platform, offers: boolean, feed = true, cpuBuilds = false, unreadable = false, offersFound = true, feedState: Partial<FeedFacts> = {}): EngineFacts {
   const builds = product.runtimes.map((runtime): EngineBuildFact => {
     const known = BUILDS[runtime.id] ?? CONFIGURED_BUILDS[runtime.id];
     const health: EngineBuildFact['health'] =
@@ -350,7 +354,8 @@ export function engineFacts(product: ProductSnapshot, platform: Platform, offers
     };
   });
   const backends = product.support.map((entry) => backendFacts(entry, platform, feed));
-  return { offers_enabled: offers, offers_available: feed, builds, backends, configuration_error: unreadable ? 'the machine overlay has a key the loader refuses' : null };
+  const checks: FeedFacts = { checking: false, checked_ms: feed ? CHECKED_MS : null, retry_at_ms: null, refused: null, ...feedState };
+  return { offers_enabled: offers, offers_available: feed, builds, backends, feed: checks, configuration_error: unreadable ? 'the machine overlay has a key the loader refuses' : null };
 }
 
 // --- plans ------------------------------------------------------------------------------------------

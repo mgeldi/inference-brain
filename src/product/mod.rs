@@ -49,8 +49,8 @@ pub use archive::{ArchiveError, BuildError, InstallFault, PythonStep};
 pub use catalog_error::CatalogError;
 pub use engine_facts::{
     BuildCompute, BuildHealth, BuildSwitch, ComputeOn, EngineBackendFact, EngineBuildFact,
-    EngineFacts, GuidedSetup, GuidedStep, NewerVersion, ProcessorWhy, RepairCode, StepId,
-    Verification,
+    EngineFacts, FeedFacts, GuidedSetup, GuidedStep, NewerVersion, ProcessorWhy, RepairCode,
+    StepId, Verification,
 };
 pub use engine_recommendation::{
     EngineRank, EngineRanking, InstallRoute, RankingBasis, Reason, Unavailable,
