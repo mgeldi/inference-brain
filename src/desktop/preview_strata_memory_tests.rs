@@ -295,6 +295,17 @@ hint = "test"
 args = ["--ple-file", "Qwen4-35B-A3B-PLE-Q4.gguf"]
 "#;
     let case = Case::with_rows(rows);
+    // The engine reads the tier's conversion, which the setup makes beside the pack.
+    let main = case.dir().join("models/main/compact");
+    std::fs::create_dir_all(main.join("pack/tokenizer")).unwrap();
+    for member in [
+        "Compact.gguf",
+        "profile.bin",
+        "pack/native_experts.txt",
+        "pack/tokenizer/vocab.json",
+    ] {
+        std::fs::write(main.join(member), b"fixture").unwrap();
+    }
     let p = case.try_preview("compact", &[memory(524_288)]).unwrap();
     assert_eq!(p.max_context.as_ref().unwrap().tokens, 524_288);
     let reach = p.context_reach.unwrap();

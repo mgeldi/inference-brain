@@ -132,10 +132,11 @@ impl ProductService {
         if offer.is_strata_pack() {
             let pack = model_target(&self.inner.paths, &offer.repo, &offer.file)
                 .map_err(|error| failed(PrepareError::Model(error.to_string())))?;
-            self.qwen4_prepare(runtime, &pack, job)?;
+            let table = crate::backends::strata_qwen4::ple(&pack);
+            self.qwen4_prepare(runtime, &pack, &table, job)?;
             return Ok((
                 json!({"ran": 1}),
-                "Prepared the Qwen4 component and tokenizer".into(),
+                "Prepared the Qwen4 component, tokenizer and engine conversion".into(),
             ));
         }
         let plan = self.plan(&offer, runtime).map_err(failed)?;

@@ -32,6 +32,22 @@ fn release_name(path: &Path) -> Option<&'static str> {
 
 pub(crate) const MTP_FILE: &str = "Qwen4-35B-A3B-MTP.strata";
 
+/// The tier a pack belongs to (`Compact`, `Balanced` or `Ultra`): its released name, or the
+/// header of a renamed file that carries a released tier's bytes.
+pub(crate) fn build_of(path: &Path) -> Option<&'static str> {
+    let name = if main_pack(path) {
+        path.file_name()?.to_str()?
+    } else {
+        release_name(path)?
+    };
+    match name {
+        "Qwen4-35B-A3B-Compact.strata" => Some("Compact"),
+        "Qwen4-35B-A3B-Balanced.strata" => Some("Balanced"),
+        "Qwen4-35B-A3B-Ultra.strata" => Some("Ultra"),
+        _ => None,
+    }
+}
+
 pub(crate) fn local_pack(path: &Path) -> bool {
     main_pack(path) || release_name(path).is_some()
 }
@@ -78,5 +94,28 @@ pub(crate) fn pin(path: &Path) -> Option<(u64, &'static str)> {
             "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60",
         )),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::TempDir;
+
+    /// The tier a conversion is made for comes from the file itself: its released name, or the
+    /// length and header of a renamed one. Nothing else names a tier.
+    #[test]
+    fn a_released_name_names_its_tier_and_another_file_names_none() {
+        let dir = TempDir::new("strata-qwen4-build");
+        for (name, build) in [
+            ("Qwen4-35B-A3B-Compact.strata", "Compact"),
+            ("Qwen4-35B-A3B-Balanced.strata", "Balanced"),
+            ("Qwen4-35B-A3B-Ultra.strata", "Ultra"),
+        ] {
+            assert_eq!(build_of(&dir.join(name)), Some(build), "{name}");
+        }
+        assert_eq!(build_of(&dir.write("renamed.strata", b"short")), None);
+        assert_eq!(build_of(&dir.write("notes.txt", b"not a pack")), None);
+        assert_eq!(build_of(&dir.join("Qwen4-35B-A3B-MTP.strata")), None);
     }
 }

@@ -1,12 +1,15 @@
-//! Install the Qwen4 shape engine and its converted tokenizer together on first use.
+//! Install the Qwen4 shape engine, its converted tokenizer and the tier's conversion for that
+//! engine together on first use.
 
 use super::ProductService;
+use super::strata_qwen4_main::{Conversion, convert};
 use crate::backends::strata_qwen4 as qwen;
 use crate::control_error::Cause;
 use crate::product::archive::{self, ToolLog};
 use crate::product::jobs::JobHandle;
 use crate::product::types::{
     ArchiveFormat, InstallPlan, InstallSource, JobStage, ProductPlatform, RuntimeOwnership,
+    RuntimeRegistration,
 };
 use crate::product::{Cancelled, ProductError};
 use std::path::{Path, PathBuf};
@@ -28,12 +31,14 @@ fn failed(error: QwenError) -> ProductError {
 }
 
 /// The native host and the GGUF engine live in the same component. Only native packs need
-/// the shared converted tokenizer; a GGUF's tokenizer comes from its own weights.
+/// the shared converted tokenizer and the conversion of their tier for the engine; a GGUF's
+/// tokenizer comes from its own weights.
 impl ProductService {
     pub(super) fn qwen4_prepare(
         &self,
         runtime: &str,
         pack: &Path,
+        table: &Path,
         job: &JobHandle,
     ) -> Result<(), ProductError> {
         let registration = self.qwen4_component(runtime, job)?;
@@ -42,7 +47,9 @@ impl ProductService {
             .as_deref()
             .ok_or_else(|| failed(QwenError::Runtime))?;
         let component = root.join(qwen::DIRECTORY);
-        if tokenizer_ready(&component) {
+        let build =
+            qwen::build_of(pack).ok_or_else(|| failed(QwenError::File(pack.to_path_buf())))?;
+        if tokenizer_ready(&component) && qwen::main_ready(pack, build) {
             return Ok(());
         }
         if registration.ownership != RuntimeOwnership::Managed
@@ -54,22 +61,43 @@ impl ProductService {
             .inner
             .paths
             .staging
-            .join(format!("qwen4-tokenizer-{}", job.id()));
+            .join(format!("qwen4-prepare-{}", job.id()));
         std::fs::create_dir_all(&stage)?;
-        let result = (|| {
-            let _guard = self.lock_operations();
-            self.check_qwen4_runtime(&registration)?;
-            if tokenizer_ready(&component) {
-                return Ok(());
-            }
-            tokenizer(root, &registration.program, &stage, pack, job)?;
-            job.check_cancelled()?;
-            std::fs::rename(stage.join("tokenizer"), component.join("tokenizer"))?;
-            Ok(())
-        })();
+        let what = Conversion {
+            root,
+            python: &registration.program,
+            pack,
+            table,
+            build,
+            result: stage.join("conversion.json"),
+        };
+        let result = self.publish_qwen4(&registration, &what, &stage, job);
         // best effort: preserve the first error from conversion or publication.
         let _ = std::fs::remove_dir_all(&stage);
         result
+    }
+
+    /// Makes what a start reads, under the operations lock: the tokenizer in the component, then
+    /// the tier's conversion for the engine beside the pack.
+    fn publish_qwen4(
+        &self,
+        registration: &RuntimeRegistration,
+        what: &Conversion<'_>,
+        stage: &Path,
+        job: &JobHandle,
+    ) -> Result<(), ProductError> {
+        let component = what.root.join(qwen::DIRECTORY);
+        let _guard = self.lock_operations();
+        self.check_qwen4_runtime(registration)?;
+        if !tokenizer_ready(&component) {
+            tokenizer(what.root, what.python, stage, what.pack, job)?;
+            job.check_cancelled()?;
+            std::fs::rename(stage.join("tokenizer"), component.join("tokenizer"))?;
+        }
+        if !qwen::main_ready(what.pack, what.build) {
+            convert(job, what)?;
+        }
+        Ok(())
     }
 
     pub(super) fn qwen4_component(

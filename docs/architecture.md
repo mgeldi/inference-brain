@@ -1052,7 +1052,10 @@ The layers, lowest first:
     (`backends/strata_inkling`, installed and prepared by `product/service/strata_inkling`), and
     selects `backends::strata_qwen4` for native Qwen4 packs.
   - `product::service::strata_qwen4` installs the CUDA-matched shape engine and prepares the
-    native tokenizer on demand. `product::service::strata_qwen4_gguf` checks two-shard GGUF
+    native tokenizer on demand; `product::service::strata_qwen4_main` converts the tier once for
+    that engine beside the pack, with the installed Control's own converter, and
+    `backends::strata_qwen4` refuses a start whose conversion is not there.
+    `product::service::strata_qwen4_gguf` checks two-shard GGUF
     geometry and prepares each fine-tune under its source digest using the published converter and
     packer.
   - `product::pairs::strata_ple` selects the lookup table from the card and host memory before

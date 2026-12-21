@@ -488,12 +488,28 @@ mod tests {
     }
 
     #[test]
-    fn qwen4_native_pack_launch_uses_its_shape_program_and_sibling_lookup_table() {
+    fn qwen4_native_pack_launch_reads_its_conversion_and_sibling_lookup_table() {
         let mut f = Fixture::new();
         let model = f.model_mut();
         model.file = "Qwen4-35B-A3B-Compact.strata".into();
         model.args.clear();
         model.context = 131_072;
+        // Nothing converted yet: the engine would stop at its own argument error, so the start
+        // is refused before anything is stopped.
+        let refused = build_command(&f.config, &f.request)
+            .unwrap_err()
+            .to_string();
+        assert!(refused.contains("has not been converted"), "{refused}");
+        assert!(refused.contains("main/compact"), "{refused}");
+        for member in [
+            "Compact.gguf",
+            "profile.bin",
+            "pack/native_experts.txt",
+            "pack/tokenizer/vocab.json",
+        ] {
+            f.root
+                .write(format!("models/main/compact/{member}"), b"fixture");
+        }
         let c = build_command(&f.config, &f.request).unwrap();
         let component = f
             .root
@@ -504,7 +520,7 @@ mod tests {
                 "--engine-exe",
                 super::super::strata_qwen4::program(&component),
             ),
-            ("--tokenizer", component.join("tokenizer")),
+            ("--models-folder", f.root.join("models")),
             (
                 "--ple-gguf",
                 f.root.join("models/Qwen4-35B-A3B-PLE-Q4.gguf"),
@@ -517,6 +533,17 @@ mod tests {
                 "{flag}"
             );
         }
+        assert!(
+            c.args
+                .windows(2)
+                .any(|p| p[0] == "--build" && p[1] == "Compact")
+        );
+        // The removed standalone host's dialect is gone: the engine is handed the conversion
+        // and the folder it lives in, never the pack's own arguments or a tokenizer of the
+        // component.
+        for gone in ["--pack", "--tokenizer", "--qwen4-mtp"] {
+            assert!(!c.args.iter().any(|arg| arg == gone), "{gone}");
+        }
         let table = "Qwen4-35B-A3B-PLE-Q8_0.gguf";
         f.model_mut().args = vec!["--ple-file".into(), table.into()];
         let with_table = build_command(&f.config, &f.request).unwrap();
@@ -527,7 +554,6 @@ mod tests {
                 .any(|p| p[0] == "--ple-gguf"
                     && Path::new(&p[1]) == f.root.join("models").join(table))
         );
-        assert!(!c.args.iter().any(|arg| arg == "--pack"));
         f.request.extra_args = vec!["--slots".into(), "2".into()];
         assert!(build_command(&f.config, &f.request).is_err());
     }
@@ -596,6 +622,15 @@ mod tests {
         for member in crate::backend_kind::artifacts::STRATA_TOKENIZER_FILES {
             f.root
                 .write(component.join("tokenizer").join(member), b"fixture");
+        }
+        for member in [
+            "Compact.gguf",
+            "profile.bin",
+            "pack/native_experts.txt",
+            "pack/tokenizer/vocab.json",
+        ] {
+            f.root
+                .write(format!("models/main/compact/{member}"), b"fixture");
         }
         // Copying the harmless synthetic engine preserves its executable mode.
         std::fs::copy(

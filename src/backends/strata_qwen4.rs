@@ -1,4 +1,10 @@
 //! The Qwen4 native pack, its CPU lookup table and the Strata shape component it runs on.
+//!
+//! The engine of the component no longer reads a `.strata` tier itself: since Strata 0.2.32 a tier
+//! is converted once for the main engine and started with that engine's own arguments. The
+//! conversion lives beside the pack in `main/<tier>/` (`product::service::strata_qwen4_main`
+//! makes it); this module hands the adapter the folder and the tier, and refuses a start whose
+//! conversion is not there.
 
 use super::common::{
     CommandParts, assemble_command, parse_policy, push_path_options, push_server_identity,
@@ -12,7 +18,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub(crate) const DIRECTORY: &str = "q4-lite-0.1.84";
-pub(crate) use crate::model_file::strata_qwen4::{MTP_FILE, local_pack, local_pin, main_pack, pin};
+pub(crate) use crate::model_file::strata_qwen4::{
+    MTP_FILE, build_of, local_pack, local_pin, main_pack, pin,
+};
 pub(crate) const MAX_CONTEXT: u32 = 524_288;
 const FAMILY: &str = "Strata Qwen4";
 const ENTRYPOINT: &str = concat!(
@@ -39,12 +47,33 @@ pub(crate) fn program(component: &Path) -> PathBuf {
 
 pub(crate) fn table_from_args(pack: &Path, args: &[String]) -> PathBuf {
     if let Some(selected) = crate::launch::argv::last_option_value(args, &["--ple-file"]) {
-        return pack
-            .parent()
-            .unwrap_or_else(|| Path::new(""))
-            .join(selected);
+        return folder_of(pack).join(selected);
     }
     ple(pack)
+}
+
+/// The folder a pack and its conversion live in.
+pub(crate) fn folder_of(pack: &Path) -> PathBuf {
+    pack.parent().unwrap_or_else(|| Path::new("")).to_path_buf()
+}
+
+/// Where the installed Control converts a tier for the main engine: `main/<tier>` beside the pack.
+pub(crate) fn main_dir(pack: &Path, build: &str) -> PathBuf {
+    folder_of(pack).join("main").join(build.to_lowercase())
+}
+
+/// Whether the tier's conversion for the main engine is whole: its dense GGUF, the engine pack
+/// with its tokenizer, and the expert profile the start reads.
+pub(crate) fn main_ready(pack: &Path, build: &str) -> bool {
+    let dir = main_dir(pack, build);
+    [
+        format!("{build}.gguf"),
+        "profile.bin".to_owned(),
+        "pack/native_experts.txt".to_owned(),
+        "pack/tokenizer/vocab.json".to_owned(),
+    ]
+    .iter()
+    .all(|member| dir.join(member).is_file())
 }
 
 pub(crate) fn ple(pack: &Path) -> PathBuf {
@@ -71,6 +100,8 @@ pub(super) fn command(
         [
             ("--runtime-dir", launch.root.to_owned()),
             ("--server-script", launch.root.join("serve/server.py")),
+            // The artifact the launch is for: what the artifact check reads as the model. The
+            // adapter itself takes the conversion of this file, not the file.
             ("--model", file.clone()),
         ],
     );
@@ -85,7 +116,9 @@ pub(super) fn command(
         }
         1_048_576
     } else {
-        native_paths(&mut args, &component, &file, &model.args);
+        let build =
+            build_of(&file).ok_or_else(|| LaunchError::StrataQwen4Tier { pack: file.clone() })?;
+        native_paths(&mut args, &component, &file, &model.args, build)?;
         MAX_CONTEXT
     };
     push_server_identity(&mut args, &launch, model.context);
@@ -114,19 +147,32 @@ pub(super) fn command(
     )
 }
 
-fn native_paths(args: &mut Vec<String>, component: &Path, file: &Path, row: &[String]) {
+/// The main engine's own files of a tier: it reads the conversion beside the pack, never the
+/// `.strata` file. A conversion that is not whole is refused here, before anything is stopped.
+fn native_paths(
+    args: &mut Vec<String>,
+    component: &Path,
+    file: &Path,
+    row: &[String],
+    build: &str,
+) -> Result<(), LaunchError> {
+    let dir = main_dir(file, build);
+    if !main_ready(file, build) {
+        return Err(LaunchError::StrataQwen4NotConverted {
+            pack: file.to_path_buf(),
+            dir,
+        });
+    }
     push_path_options(
         args,
         [
             ("--engine-exe", program(component)),
-            ("--tokenizer", component.join("tokenizer")),
+            ("--models-folder", folder_of(file)),
             ("--ple-gguf", table_from_args(file, row)),
         ],
     );
-    let mtp = file.with_file_name(MTP_FILE);
-    if mtp.is_file() {
-        push_path_options(args, [("--qwen4-mtp", mtp)]);
-    }
+    args.extend(["--build".into(), build.to_owned()]);
+    Ok(())
 }
 
 fn gguf_paths(

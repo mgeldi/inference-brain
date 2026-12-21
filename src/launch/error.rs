@@ -141,6 +141,19 @@ pub(crate) enum LaunchError {
     StrataInklingFile { path: PathBuf },
     #[error("Strata Qwen4 GGUF requires the first of two shards and an absolute prepared folder")]
     StrataQwen4Layout,
+    /// A pack the Qwen4 route reached that is none of the released tiers: neither its name nor its
+    /// header names one, so no conversion exists for it.
+    #[error("Strata Qwen4 pack {} is not one of the released Compact, Balanced or Ultra files", .pack.display())]
+    StrataQwen4Tier { pack: PathBuf },
+    /// A tier whose one-time conversion for the main engine is not on the disk. The engine no
+    /// longer reads a `.strata` tier itself, so the start would end in the engine's own argument
+    /// error: refused before anything is stopped, with the way out.
+    #[error(
+        "Strata Qwen4 pack {} has not been converted for the Strata engine yet ({} is not there): run the model's setup again, or add the pack file again, so Inference Brain converts it",
+        .pack.display(),
+        .dir.display()
+    )]
+    StrataQwen4NotConverted { pack: PathBuf, dir: PathBuf },
     #[error("Strata options `--ple-file` and `--embd-file` must be given together")]
     PleWithoutEmbedding,
     #[error("Strata option `--ple-shard` cannot be combined with separate PLE and embedding files")]
@@ -494,6 +507,19 @@ mod tests {
             (
                 LaunchError::PleWithoutEmbedding,
                 "Strata options `--ple-file` and `--embd-file` must be given together",
+            ),
+            (
+                LaunchError::StrataQwen4Tier {
+                    pack: PathBuf::from("/m/renamed.strata"),
+                },
+                "Strata Qwen4 pack /m/renamed.strata is not one of the released Compact, Balanced or Ultra files",
+            ),
+            (
+                LaunchError::StrataQwen4NotConverted {
+                    pack: PathBuf::from("/m/Qwen4-35B-A3B-Compact.strata"),
+                    dir: PathBuf::from("/m/main/compact"),
+                },
+                "Strata Qwen4 pack /m/Qwen4-35B-A3B-Compact.strata has not been converted for the Strata engine yet (/m/main/compact is not there): run the model's setup again, or add the pack file again, so Inference Brain converts it",
             ),
             (
                 LaunchError::PleTableNotFound {

@@ -72,7 +72,8 @@ impl ProductService {
                 });
             }
             super::strata_qwen4::verify_local(draft, verified, job)?;
-            self.qwen4_prepare(&draft.runtime_id, &draft.artifact, job)?;
+            let table = crate::product::setup_fault::qwen4_table(&draft.artifact, &draft.fields);
+            self.qwen4_prepare(&draft.runtime_id, &draft.artifact, &table, job)?;
             return Ok(draft.clone());
         }
         if draft

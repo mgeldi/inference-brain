@@ -1892,6 +1892,7 @@ mod strata_inkling;
 mod strata_own;
 mod strata_qwen4;
 mod strata_qwen4_gguf;
+mod strata_qwen4_main;
 mod tariff;
 pub(super) mod vision;
 #[cfg(test)]
