@@ -238,12 +238,21 @@ function newerSourceOf(facts: EngineFacts | null, backend: string): boolean {
   return facts?.backends.find((entry) => entry.backend === backend)?.newer_source ?? false;
 }
 
+/** Whether version `a` is newer than `b`, by their numbers; what follows a `+` names a commit, no order. */
+function isNewerVersion(a: string, b: string): boolean {
+  const numbers = (version: string) => (version.split('+')[0]?.match(/\d+/g) ?? []).map(Number);
+  const [left, right] = [numbers(a), numbers(b)];
+  const at = left.findIndex((value, index) => value !== (right[index] ?? -1));
+  return at === -1 ? false : (left[at] ?? 0) > (right[at] ?? -1);
+}
+
 function updateOf(runtime: RuntimeRegistration, fact: EngineBuildFact | undefined, offersEnabled: boolean): Update | null {
   // An adopted build is the owner's: nothing here installs over it. A build with no pin is not on a
   // line this release has a recipe for, so there is nothing newer to say of it.
   const pinned = fact?.pinned_version ?? null;
   if (runtime.ownership !== 'managed' || pinned === null) return null;
-  if (pinned !== runtime.version) return { kind: 'pinned', version: pinned };
+  // A newer, untested version the person installed stays: the tested one is a way back, not an update.
+  if (pinned !== runtime.version && !isNewerVersion(runtime.version, pinned)) return { kind: 'pinned', version: pinned };
   const newer = fact?.newer ?? null;
   if (offersEnabled && newer !== null && newer.version !== runtime.version) {
     return { kind: 'offer', version: newer.version, newer };
