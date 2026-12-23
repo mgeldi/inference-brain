@@ -1796,8 +1796,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -1808,7 +1808,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -1823,23 +1823,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -1847,10 +1847,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -1865,16 +1865,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -2488,8 +2488,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -2500,7 +2500,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -2515,23 +2515,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -2539,10 +2539,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -2557,16 +2557,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -3290,8 +3290,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -3302,7 +3302,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -3317,23 +3317,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -3341,10 +3341,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -3359,16 +3359,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -3936,8 +3936,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -3948,7 +3948,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -3963,23 +3963,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -3987,10 +3987,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -4005,16 +4005,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -5908,8 +5908,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -5920,7 +5920,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -5935,23 +5935,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -5959,10 +5959,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -5977,16 +5977,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -6554,8 +6554,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -6566,7 +6566,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -6581,23 +6581,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -6605,10 +6605,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -6623,16 +6623,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -7383,8 +7383,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -7395,7 +7395,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -7410,23 +7410,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -7434,10 +7434,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -7452,16 +7452,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -8034,8 +8034,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -8046,7 +8046,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -8061,23 +8061,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -8085,10 +8085,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -8103,16 +8103,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -8836,8 +8836,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -8848,7 +8848,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -8863,23 +8863,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -8887,10 +8887,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -8905,16 +8905,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -9482,8 +9482,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -9494,7 +9494,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -9509,23 +9509,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -9533,10 +9533,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -9551,16 +9551,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -10387,8 +10387,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -10399,7 +10399,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -10414,23 +10414,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -10438,10 +10438,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -10456,16 +10456,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -11038,8 +11038,8 @@
           {
             "id": "mistral-5-nano-mxfp4",
             "label": "Mistral 5 Nano Preview MXFP4",
-            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
-            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -11050,7 +11050,7 @@
             "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
             "quant": "MXFP4",
             "licence": "other",
-            "size_bytes": 59897383776,
+            "size_bytes": 53382640032,
             "already_here": null,
             "upgrade": null,
             "quality": "very_strong",
@@ -11065,23 +11065,23 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 59897383776,
+            "download_bytes": 53382640032,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 4792,
+            "download_seconds": 4271,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 63191,
-            "needs_ram_mib": 77623,
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
             "basis": "estimated"
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -11089,10 +11089,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -11107,16 +11107,16 @@
               "ram_mib": null
             },
             "speed": null,
-            "download_bytes": 37037981248,
+            "download_bytes": 44222280096,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 2964,
+            "download_seconds": 3538,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated"
           }
         ]
@@ -12673,10 +12673,10 @@
             }
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -12684,10 +12684,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -12698,26 +12698,26 @@
             "placement": {
               "kind": "experts_in_memory",
               "context": 32768,
-              "card_mib": 10834,
-              "ram_mib": 30042
+              "card_mib": 9241,
+              "ram_mib": 36978
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 40413459968,
+            "download_bytes": 46049470848,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 3234,
+            "download_seconds": 3684,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated",
             "vision": {
-              "bytes": 3375478720,
+              "bytes": 1827190752,
               "on": true,
               "here": false
             }
@@ -12885,10 +12885,10 @@
                 }
               },
               {
-                "id": "mistral-5-nano-iq2-m",
-                "label": "Mistral 5 Nano Preview IQ2_M",
-                "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-                "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+                "id": "mistral-5-nano-q2-k",
+                "label": "Mistral 5 Nano Preview Q2_K",
+                "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+                "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
@@ -12896,10 +12896,10 @@
                   "kind": "automatic"
                 },
                 "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-                "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-                "quant": "IQ2_M",
+                "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+                "quant": "Q2_K",
                 "licence": "other",
-                "size_bytes": 37037981248,
+                "size_bytes": 44222280096,
                 "already_here": null,
                 "upgrade": null,
                 "quality": "strong",
@@ -12910,26 +12910,26 @@
                 "placement": {
                   "kind": "experts_in_memory",
                   "context": 32768,
-                  "card_mib": 10834,
-                  "ram_mib": 30042
+                  "card_mib": 9241,
+                  "ram_mib": 36978
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 40413459968,
+                "download_bytes": 46049470848,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 3234,
+                "download_seconds": 3684,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 39938,
-                "needs_ram_mib": 48557,
+                "needs_card_mib": 47237,
+                "needs_ram_mib": 57681,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 3375478720,
+                  "bytes": 1827190752,
                   "on": true,
                   "here": false
                 }
@@ -13204,10 +13204,10 @@
             }
           },
           {
-            "id": "mistral-5-nano-iq2-m",
-            "label": "Mistral 5 Nano Preview IQ2_M",
-            "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-            "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+            "id": "mistral-5-nano-q2-k",
+            "label": "Mistral 5 Nano Preview Q2_K",
+            "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+            "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
@@ -13215,10 +13215,10 @@
               "kind": "automatic"
             },
             "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-            "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-            "quant": "IQ2_M",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+            "quant": "Q2_K",
             "licence": "other",
-            "size_bytes": 37037981248,
+            "size_bytes": 44222280096,
             "already_here": null,
             "upgrade": null,
             "quality": "strong",
@@ -13229,26 +13229,26 @@
             "placement": {
               "kind": "experts_in_memory",
               "context": 32768,
-              "card_mib": 10834,
-              "ram_mib": 30042
+              "card_mib": 9241,
+              "ram_mib": 36978
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 40413459968,
+            "download_bytes": 46049470848,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 3234,
+            "download_seconds": 3684,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 39938,
-            "needs_ram_mib": 48557,
+            "needs_card_mib": 47237,
+            "needs_ram_mib": 57681,
             "basis": "estimated",
             "vision": {
-              "bytes": 3375478720,
+              "bytes": 1827190752,
               "on": true,
               "here": false
             }
@@ -13416,10 +13416,10 @@
                 }
               },
               {
-                "id": "mistral-5-nano-iq2-m",
-                "label": "Mistral 5 Nano Preview IQ2_M",
-                "summary": "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
-                "summary_de": "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
+                "id": "mistral-5-nano-q2-k",
+                "label": "Mistral 5 Nano Preview Q2_K",
+                "summary": "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM.",
+                "summary_de": "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
@@ -13427,10 +13427,10 @@
                   "kind": "automatic"
                 },
                 "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-                "file": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
-                "quant": "IQ2_M",
+                "file": "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+                "quant": "Q2_K",
                 "licence": "other",
-                "size_bytes": 37037981248,
+                "size_bytes": 44222280096,
                 "already_here": null,
                 "upgrade": null,
                 "quality": "strong",
@@ -13441,26 +13441,26 @@
                 "placement": {
                   "kind": "experts_in_memory",
                   "context": 32768,
-                  "card_mib": 10834,
-                  "ram_mib": 30042
+                  "card_mib": 9241,
+                  "ram_mib": 36978
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 40413459968,
+                "download_bytes": 46049470848,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 3234,
+                "download_seconds": 3684,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 39938,
-                "needs_ram_mib": 48557,
+                "needs_card_mib": 47237,
+                "needs_ram_mib": 57681,
                 "basis": "estimated",
                 "vision": {
-                  "bytes": 3375478720,
+                  "bytes": 1827190752,
                   "on": true,
                   "here": false
                 }

@@ -362,7 +362,7 @@ names = [
 candidates = [
     "mistral-5-nano-basalt",
     "mistral-5-nano-mxfp4",
-    "mistral-5-nano-iq2-m",
+    "mistral-5-nano-q2-k",
 ]
 
 [[family.reach]]

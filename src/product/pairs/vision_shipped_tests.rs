@@ -109,16 +109,16 @@ const PINS: [(&str, &str, &str, u64, &str); 15] = [
     (
         "mistral-5-nano-mxfp4",
         "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-        "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
-        3_375_478_720,
-        "89b57b7d",
+        "mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        1_827_190_752,
+        "8684b6ce",
     ),
     (
-        "mistral-5-nano-iq2-m",
+        "mistral-5-nano-q2-k",
         "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-        "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",
-        3_375_478_720,
-        "89b57b7d",
+        "mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        1_827_190_752,
+        "8684b6ce",
     ),
 ];
 

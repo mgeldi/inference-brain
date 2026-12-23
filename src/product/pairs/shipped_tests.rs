@@ -45,7 +45,7 @@ const IDS: [&str; 34] = [
     "qwen4-strata-ultra",
     "mistral-5-nano-basalt",
     "mistral-5-nano-mxfp4",
-    "mistral-5-nano-iq2-m",
+    "mistral-5-nano-q2-k",
 ];
 
 #[test]
@@ -195,7 +195,7 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "strata-unsloth-ud-iq4-xs",
             "edge0-145b-q3k",
             "mistral-5-nano-mxfp4",
-            "mistral-5-nano-iq2-m"
+            "mistral-5-nano-q2-k"
         ]
     );
 }

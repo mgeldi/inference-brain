@@ -2058,17 +2058,18 @@ ram_mib = 60000
 stated_on = "2026-12-18"
 
 # The official GGML conversion of the same model: ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF,
-# MXFP4 for the routed experts (the original precision) with the MTP head in the file and the BF16
-# picture reader as its separate projector. llama.cpp loads it from build b13465 (the first release
+# MXFP4 for the routed experts (the original precision) and the Q8_0 picture reader as its separate
+# projector. The publisher replaced the first upload between 2026-12-18 and 2026-12-19: the MTP head is a
+# file of its own now, and the BF16 reader and the IQ2_M file are gone. llama.cpp loads it from build b13465 (the first release
 # with the nemochonk architecture); that build is a nightly newer than the latest stable v1.2.0.
-# The header's per-layer head_count_kv list (41 layers, 9 with one KV head) is the GGUF's own; the
+# The header's per-layer head_count_kv list (40 layers, 8 with one KV head) is the GGUF's own; the
 # dense bytes are the tensors outside the routed experts.
 [[candidate]]
 id = "mistral-5-nano-mxfp4"
 min_engine_version = "b13465"
 label = "Mistral 5 Nano Preview MXFP4"
-summary = "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License."
-summary_de = "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License."
+summary = "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License."
+summary_de = "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License."
 backend = "llama-cpp"
 quality = "very_strong"
 leads = "where_backed"
@@ -2081,33 +2082,32 @@ repo = "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF"
 file = "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf"
 quant = "MXFP4"
 licence = "other"
-size_bytes = 59897383776
-sha256 = "52fdf74c8b99e85edf99ba063331668c2001119cc6b1c3d505ac723499928115"
+size_bytes = 53382640032
+sha256 = "ddd9c24d20d8d7b0d7c0a0f20a57f547eb09296ad45817645e0c3a2baa1d6347"
 
 [candidate.projector]
-file = "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf"
-size_bytes = 3375478720
-sha256 = "89b57b7d5c2a9b0085b7ea87cef42567d34dcf51c0918cce0d7f29bcd18fc4fd"
+file = "mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+size_bytes = 1827190752
+sha256 = "8684b6ce25ab0206fb4fdcf61d491ad9ae9d685c5f0282b580aee67778061345"
 
 [candidate.header]
 context_length = 1048576
-block_count = 41
+block_count = 40
 head_count = 16
-head_count_kv = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+head_count_kv = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
 key_length = 256
 value_length = 256
 expert_count = 512
 expert_used_count = 10
-dense_bytes = 10251130784
+dense_bytes = 5447644832
 
-# The smaller 2-bit conversion of the same GGUF repository: routed experts re-quantised with an
-# imatrix while the MTP experts stay MXFP4; the same BF16 picture reader serves both.
+# The smaller 2-bit conversion of the same GGUF repository; the same picture reader serves both.
 [[candidate]]
-id = "mistral-5-nano-iq2-m"
+id = "mistral-5-nano-q2-k"
 min_engine_version = "b13465"
-label = "Mistral 5 Nano Preview IQ2_M"
-summary = "Mistral 5 Nano Preview 95B as an IQ2_M llama.cpp GGUF with its MTP head and BF16 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM."
-summary_de = "Mistral 5 Nano Preview 95B als IQ2_M-llama.cpp-GGUF mit MTP-Kopf und BF16-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher."
+label = "Mistral 5 Nano Preview Q2_K"
+summary = "Mistral 5 Nano Preview 95B as a Q2_K llama.cpp GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License; smaller, for systems with less RAM."
+summary_de = "Mistral 5 Nano Preview 95B als Q2_K-llama.cpp-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License; kleiner, für Systeme mit weniger Arbeitsspeicher."
 backend = "llama-cpp"
 quality = "strong"
 purposes = ["general", "coding"]
@@ -2116,24 +2116,24 @@ min_context = 8192
 
 [candidate.model]
 repo = "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF"
-file = "NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf"
-quant = "IQ2_M"
+file = "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf"
+quant = "Q2_K"
 licence = "other"
-size_bytes = 37037981248
-sha256 = "b5975acc173f6369ba9d2297e2716c54dc2081b31069f719de8e86eba7459a37"
+size_bytes = 44222280096
+sha256 = "20c1720df89bcddcb00ffb9b27f99baa6473c96080219cee432451ac79b90505"
 
 [candidate.projector]
-file = "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf"
-size_bytes = 3375478720
-sha256 = "89b57b7d5c2a9b0085b7ea87cef42567d34dcf51c0918cce0d7f29bcd18fc4fd"
+file = "mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+size_bytes = 1827190752
+sha256 = "8684b6ce25ab0206fb4fdcf61d491ad9ae9d685c5f0282b580aee67778061345"
 
 [candidate.header]
 context_length = 1048576
-block_count = 41
+block_count = 40
 head_count = 16
-head_count_kv = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+head_count_kv = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
 key_length = 256
 value_length = 256
 expert_count = 512
 expert_used_count = 10
-dense_bytes = 5536266656
+dense_bytes = 5447644832
