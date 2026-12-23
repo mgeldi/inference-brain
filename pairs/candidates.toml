@@ -1813,7 +1813,8 @@ stated_on = "2026-12-07"
 
 # Native text packs, tokenizer and checksums from strata-engine/Qwen4-35B-A3B-Strata
 # at e41f3637798568c4e0f7844bf14c217bbbe0f69e. Physical GPU classes follow
-# Strata v0.2.27 terminal/strata_control/qwen4_fit.py. Q4 PLE stays in host RAM.
+# Strata v0.2.27 terminal/strata_control/qwen4_fit.py. Q4 PLE stays in host RAM. The packs list no
+# picture reader the engine opens; the one pinned is `vision::qwen4_reader`'s.
 
 [[candidate]]
 id = "qwen4-strata-compact"
@@ -1849,6 +1850,12 @@ licence = "apache-2.0"
 file = "Qwen4-35B-A3B-Compact.strata"
 size_bytes = 11489329152
 sha256 = "57bd0ebba1813cbbc0677803fe63ea35a09bb6131273da765a8a2dde979a4829"
+
+[candidate.projector]
+repo = "unsloth/Qwen4-35B-A3B-GGUF"
+file = "mmproj-BF16.gguf"
+size_bytes = 902822144
+sha256 = "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
 
 [[candidate.extra]]
 file = "Qwen4-35B-A3B-PLE-Q4.gguf"
@@ -1915,6 +1922,12 @@ file = "Qwen4-35B-A3B-Balanced.strata"
 size_bytes = 22636199936
 sha256 = "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7"
 
+[candidate.projector]
+repo = "unsloth/Qwen4-35B-A3B-GGUF"
+file = "mmproj-BF16.gguf"
+size_bytes = 902822144
+sha256 = "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
+
 [[candidate.extra]]
 file = "Qwen4-35B-A3B-PLE-Q4.gguf"
 size_bytes = 11520226288
@@ -1979,6 +1992,12 @@ licence = "apache-2.0"
 file = "Qwen4-35B-A3B-Ultra.strata"
 size_bytes = 28078309376
 sha256 = "63c6473c4e561457590e9b209ad6b0366011a60fdec12f6d74781e2bb2205438"
+
+[candidate.projector]
+repo = "unsloth/Qwen4-35B-A3B-GGUF"
+file = "mmproj-BF16.gguf"
+size_bytes = 902822144
+sha256 = "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
 
 [[candidate.extra]]
 file = "Qwen4-35B-A3B-PLE-Q4.gguf"

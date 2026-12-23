@@ -14,7 +14,7 @@ use std::path::Path;
 /// The pins: candidate, the repository the reader is fetched from, its file, its size and the first
 /// eight digits of its SHA-256. Edge0 145B's is a file of its own folder (revision a19f88cc of
 /// `Edge0/Edge0-145B-q3k`), the very file the Strata pair of the same base model pins.
-const PINS: [(&str, &str, &str, u64, &str); 15] = [
+const PINS: [(&str, &str, &str, u64, &str); 18] = [
     (
         "qwen4-35b-a3b-q4-k-m",
         "ggml-org/Qwen4-35B-A3B-GGUF",
@@ -119,6 +119,27 @@ const PINS: [(&str, &str, &str, u64, &str); 15] = [
         "mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
         1_827_190_752,
         "8684b6ce",
+    ),
+    (
+        "qwen4-strata-compact",
+        "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj-BF16.gguf",
+        902_822_144,
+        "db3ccef7",
+    ),
+    (
+        "qwen4-strata-balanced",
+        "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj-BF16.gguf",
+        902_822_144,
+        "db3ccef7",
+    ),
+    (
+        "qwen4-strata-ultra",
+        "unsloth/Qwen4-35B-A3B-GGUF",
+        "mmproj-BF16.gguf",
+        902_822_144,
+        "db3ccef7",
     ),
 ];
 
