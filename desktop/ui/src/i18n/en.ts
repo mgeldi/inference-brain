@@ -295,7 +295,7 @@ export const en = {
       folderIncomplete: 'Does not start like this: no complete model folder for {engine}',
       folderMissing: 'Does not start like this: the model folder for {engine} lacks {member}',
       freetokenArchitecture: 'FreeToken cannot read GGUF architecture {architecture}.',
-      strataCannotRun: 'Does not start: Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture})',
+      strataCannotRun: 'Does not start: Strata supports Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture})',
       strataOwnPath: 'Does not start: Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet',
       withWays: '{reason}. {ways}',
       remote: 'Runs on another machine',
@@ -521,7 +521,7 @@ export const en = {
       strata: {
         qwen4_gguf: 'For a single-file Qwen4 GGUF, choose llama.cpp. Strata accepts two-shard Qwen4 GGUFs with a separate PLE shard and the native Compact, Balanced and Ultra packs.',
         own_path: 'Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet. Add the file with llama.cpp; nothing was added.',
-        architecture: 'Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
+        architecture: 'Strata supports Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
       },
     },
   },

@@ -424,16 +424,18 @@ row](operation.md#images-on-a-model-row).
 The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux ([Strata on
 Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is registered that way by
-the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.84-cuda13` below the data
+the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.91-cuda13` below the data
 folder) and `program` is `python/bin/python3` below it, the interpreter of the runtime's own
-Python; the engine is `engine/strata` from the Strata v0.2.34 feed.
+Python; the engine is `engine/strata` from the Strata v0.2.40 feed.
 
 A Qwen row names its prepared pack and, when using MTP, the draft-layer folder. A shipped pair
 prepares these from its model files. The base managed recipe installs the Qwen engine.
 Selecting a supported Inkling 2 Mini model adds its own component. Upstream Hy4 also needs a
 separate engine and a matching Engram file.
 
-For a supported custom two-shard Qwen4 GGUF, registration writes `--qwen4-gguf <prepared-directory>`. The engine uses the converted trunk and tokenizer in that directory and reads the PLE tensor from the original second shard. A native `.strata` Qwen4 row can name its lookup table with `--ple-file`. Local registration recognizes a renamed Compact, Balanced or Ultra pack from its released length and section-header digest, then verifies the whole file against the publisher's SHA-256.
+For a supported custom two-shard Qwen4 GGUF, registration writes `--qwen4-gguf <prepared-directory>`. The engine uses the converted trunk and tokenizer in that directory and reads the PLE tensor from the original second shard. A native `.strata` Qwen4 row can name its lookup table with `--ple-file`. Local registration recognizes a renamed Compact, Balanced or Ultra pack from its length and header. A file with a released name is verified against the publisher's SHA-256; an edited pack has no such digest and is accepted on its length and header.
+
+A Muse 1.5 Glimmer row on Strata carries `--glimmer-tokenizer <folder>`, which registration writes. It selects the separate Muse engine; the row may state `--temperature`, `--top-p`, `--top-k`, `--default-max-tokens`, `--reasoning-effort`, `--slots`, `--vision`, `--image-max-tokens` and `--vram-reserve-mib`, and any other engine option is refused.
 
 Only the options below are accepted in `args`, in a preset, or in a launch
 request, and each value is judged by the rule shown. Any other option is
@@ -2910,7 +2912,7 @@ with the better place in the engine ranking stays.
     Linux with Basalt 0.4.1).
   - The Basalt measurements cover one cold decode run per pack at almost empty context on an RTX
     5090 with 91 GiB of RAM, at 232 tokens/s for 27B and 247 for Flash-Next.
-  - The current pins are llama.cpp `b13465`, Strata 0.1.84 on Linux and Windows, Edge0 0.3.2 on
+  - The current pins are llama.cpp `b13465`, Strata 0.1.91 on Linux and Windows, Edge0 0.3.2 on
     Linux and 0.3.1 on Windows and Basalt 0.10.0. The ranking shows when a measurement was taken on
     another build.
   - **A pack of an engine's own format is never estimated**: it states neither the bytes a token

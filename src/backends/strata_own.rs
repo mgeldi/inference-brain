@@ -44,6 +44,8 @@ const KV_TOKEN_BYTES: f64 = 13.0 * 1056.0;
 pub(crate) enum OwnForm {
     /// A native Inkling component and its o200k tokenizer.
     Inkling,
+    /// Muse Glimmer, which its own engine reads as it is (`strata_glimmer`).
+    Muse,
     /// A pack is prepared from the file.
     Pack(PackForm),
     /// The engine does not run the file through this adapter.
@@ -85,6 +87,7 @@ impl OwnRefusal {
 pub(crate) fn own_form(file: &Path, facts: &GgufFacts) -> OwnForm {
     match facts.architecture.as_deref() {
         Some("inkling2_loop") if super::strata_inkling::pin(file).is_some() => OwnForm::Inkling,
+        Some(super::strata_glimmer::ARCHITECTURE) => OwnForm::Muse,
         Some(PACK_ARCHITECTURE) if qwen4_gguf(file, facts) => OwnForm::Refused(OwnRefusal::Qwen4),
         Some(PACK_ARCHITECTURE) => OwnForm::Pack(PackForm {
             compat_bf16: !gsq_rco(file),

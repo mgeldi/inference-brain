@@ -330,7 +330,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.84",
+        "pinned_version": "0.1.91",
         "newer_source": true,
         "runs_on": [],
         "guided": null
@@ -515,7 +515,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.84",
+        "pinned_version": "0.1.91",
         "newer_source": true,
         "runs_on": [],
         "guided": null
@@ -700,7 +700,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.84",
+        "pinned_version": "0.1.91",
         "newer_source": false,
         "runs_on": [],
         "guided": null
@@ -915,7 +915,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.84",
+        "pinned_version": "0.1.91",
         "newer_source": false,
         "runs_on": [],
         "guided": null
@@ -1115,7 +1115,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.84",
+        "pinned_version": "0.1.91",
         "newer_source": false,
         "runs_on": [],
         "guided": null
@@ -1330,7 +1330,7 @@
       },
       {
         "backend": "strata",
-        "pinned_version": "0.1.84",
+        "pinned_version": "0.1.91",
         "newer_source": false,
         "runs_on": [],
         "guided": null

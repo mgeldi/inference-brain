@@ -172,7 +172,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 
 | Engine | What you can add |
 | --- | --- |
-| llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. The current build also reads Mistral 5 Nano Preview's MXFP4 and IQ2_M GGUFs; with the matching BF16 picture reader they also read images. |
+| llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. The current build also reads Mistral 5 Nano Preview's MXFP4 and Q2_K GGUFs and Muse 1.5 Glimmer; with the matching picture reader they also read images. |
 | PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.16 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer. Detail below |
 | Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
@@ -183,7 +183,10 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 
 Detail of the rows marked "Detail below", one per row:
 
-- Strata: Qwen3.8 Flash Next GGUFs are prepared into packs. For Inkling 2 Mini choose a released
+- Strata: Qwen3.8 Flash Next GGUFs are prepared into packs. Muse 1.5 Glimmer GGUFs run as they are,
+  also edited ones. For Qwen4-35B-A3B choose a two-shard GGUF or a Compact, Balanced or Ultra
+  .strata pack; v3 and abliterated packs work too when the lookup table and the `tokenizer` folder of
+  the original repository lie beside them. For Inkling 2 Mini choose a released
   SQ-10, SQ-15 or SQv2-20 .strata pack, or the GSQ-RCO IQ3_S or Unsloth UD-Q4_K_XL GGUF. On the
   first Inkling add, managed Strata downloads its separate native engine (444–663 MB, depending on
   the system and CUDA variant) and tokenizer data (26 MB). This integration runs text chat with

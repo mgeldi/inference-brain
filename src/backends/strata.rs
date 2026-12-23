@@ -105,6 +105,9 @@ fn build_command(
     {
         return super::strata_qwen4::command(config, request, model, typed);
     }
+    if super::strata_glimmer::row(&model.args) {
+        return super::strata_glimmer::command(config, request, model, typed);
+    }
     if super::strata_inkling::row(&model.args) {
         return super::strata_inkling::command(config, request, model, typed);
     }

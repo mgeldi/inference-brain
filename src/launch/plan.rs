@@ -134,6 +134,8 @@ pub(crate) struct PlanFacts {
     /// The model the arguments name, by the engine's artifact table (`llama.cpp`'s `-m`, NInfer's
     /// first argument, vLLM's `--model` or second argument). `None` when they name none.
     pub(crate) model_artifact: Option<String>,
+    /// The launch starts Strata's Muse engine.
+    pub(crate) muse: bool,
     /// The value of the last slot-save option of the plan's current command, `Some("")` for one
     /// with no value, `None` for none and for an engine without a slot cache: the directory the
     /// engine saves slots in, which the prompt cache is prepared against. The one fact that
@@ -158,12 +160,14 @@ pub(crate) struct PlanFacts {
 }
 
 impl PlanFacts {
-    /// The standalone Qwen4 host serves one in-memory session. Its protocol has no disk SAVE/RESTORE.
-    fn native_qwen4(&self, spec: &EngineSpec) -> bool {
+    /// Whether the engine keeps its sessions in memory alone: the host of a native Qwen4 pack and
+    /// the Muse engine, whose protocols have no disk SAVE/RESTORE.
+    fn memory_sessions(&self, spec: &EngineSpec) -> bool {
         spec.kind == crate::backend_kind::BackendKind::Strata
-            && self.model_artifact.as_deref().is_some_and(|file| {
-                crate::model_file::strata_qwen4::local_pack(std::path::Path::new(file))
-            })
+            && (self.muse
+                || self.model_artifact.as_deref().is_some_and(|file| {
+                    crate::model_file::strata_qwen4::local_pack(std::path::Path::new(file))
+                }))
     }
 
     /// What the launch turns off: what its engine declares to turn off while several slots run
@@ -172,7 +176,7 @@ impl PlanFacts {
     /// spelling. The prompt cache, the plan's admission facts and the conversation gate all read
     /// this one answer, so the facts cannot say the cache is off while the daemon saves it.
     pub(crate) fn disabled(&self, spec: &EngineSpec) -> &'static [&'static str] {
-        if self.native_qwen4(spec) {
+        if self.memory_sessions(spec) {
             return &[crate::backend_kind::capabilities::DISABLES_PROMPT_CACHE];
         }
         match spec.caps.parallel_slots {
@@ -392,7 +396,7 @@ impl LaunchPlan {
     }
 
     pub(crate) fn supports_session_files(&self) -> bool {
-        !self.facts.native_qwen4(self.spec)
+        !self.facts.memory_sessions(self.spec)
     }
 
     pub(crate) fn supports_conversations(&self) -> bool {
@@ -411,7 +415,7 @@ impl LaunchPlan {
             pin: parallel.is_some_and(|capability| capability.pin),
             disables: self.facts.disabled(self.spec),
             // Both Strata Qwen4 formats use the trunk server and allow a single request.
-            hard_limit: if self.facts.native_qwen4(self.spec)
+            hard_limit: if self.facts.memory_sessions(self.spec)
                 || (self.spec.kind == crate::backend_kind::BackendKind::Strata
                     && self.has_option("--qwen4-trunk"))
             {

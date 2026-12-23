@@ -134,6 +134,8 @@ export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
 
 /** The architecture of the models Strata packs (`backends::strata_own::PACK_ARCHITECTURE`). */
 const STRATA_ARCHITECTURE = 'qwen4exp';
+/** The other models its separate engines read as they are. */
+const STRATA_NATIVE: ReadonlySet<string> = new Set(['inkling2_loop', 'muse-glimmer']);
 /** Qwen3.6-35B-A3B, which Strata runs only on its own path (`OWN_PATH_ARCHITECTURE`). */
 const STRATA_OWN_PATH = 'qwen35moe';
 
@@ -147,7 +149,7 @@ export function strataBlockOf(repo: RepoHit, engine: string | null): Block | nul
   if (engine !== 'strata') return null;
   if (/qwen4-35b-a3b/i.test(repo.repo)) return repo.repo.toLowerCase().endsWith('-strata') ? 'strataQwen4Pack' : 'strataQwen4Gguf';
   if (repo.architecture === null) return null;
-  if (repo.architecture === 'inkling2_loop') return null;
+  if (STRATA_NATIVE.has(repo.architecture)) return null;
   if (repo.architecture === STRATA_ARCHITECTURE) return null;
   return repo.architecture === STRATA_OWN_PATH ? 'strataOwnPath' : 'strataOther';
 }
@@ -166,7 +168,7 @@ export function strataUnknown(repo: RepoHit, engine: string | null): boolean {
 export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean, engine: string | null = null, review?: 'matched' | 'changed' | null): Block | null {
   if (repo.licence === null || repo.licence.trim() === '') return 'noLicence';
   if (file !== null && (file.sha256 === null || file.sha256 === '')) return 'noChecksum';
-  if (file !== null && /^Qwen4-35B-A3B-(Compact|Balanced|Ultra)\.strata$/i.test(leaf(file.path))) return 'strataQwen4Pack';
+  if (file !== null && /^Qwen4-35B-A3B-(Compact|Balanced|Ultra)(-.+)?\.strata$/i.test(leaf(file.path))) return 'strataQwen4Pack';
   if (!hasEngine) return 'noEngine';
   if (review === 'changed') return 'changedBuild';
   // The Hub can report metadata from another file (e.g. a LoRA in the same repository).

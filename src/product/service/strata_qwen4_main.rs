@@ -1,7 +1,7 @@
 //! Convert a Qwen4 `.strata` tier for the main `strata` engine with the installed Control's own
 //! converter. The engine of the Qwen4 component reads that conversion and no longer the
 //! `.strata` file: the dense GGUF, the engine pack with its tokenizer, the expert profile and the
-//! draft layer's runtime directory, all beside the pack in `main/<tier>/`. Every download and
+//! draft layer's runtime directory, all in `main/<tier>/` of the pack's conversion folder. Every download and
 //! package install of the Control's setup is refused while it runs, and its outcome comes back as
 //! one typed reason.
 
@@ -71,9 +71,10 @@ pub(super) fn convert(job: &JobHandle, what: &Conversion<'_>) -> Result<(), Prod
         what.root.display().to_string(),
         what.pack.display().to_string(),
         what.table.display().to_string(),
-        what.root.join(qwen::DIRECTORY).display().to_string(),
+        qwen::component(what.root).display().to_string(),
         what.build.to_owned(),
         what.result.display().to_string(),
+        qwen::conversions(what.pack).display().to_string(),
     ];
     // The Control's own install mode: its preparation tools run, nothing else does.
     let install = OsStr::new("1");

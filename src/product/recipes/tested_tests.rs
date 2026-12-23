@@ -22,7 +22,7 @@ fn the_tested_version_is_the_pin_the_recipe_installs() {
         python_lock::pinned_version("vllm")
     );
     // A Strata registration uses the platform's engine/BUILD.json version.
-    assert_eq!(tested_version(BackendKind::Strata, &linux), Some("0.1.84"));
+    assert_eq!(tested_version(BackendKind::Strata, &linux), Some("0.1.91"));
     // The recipes install the pins they are named by: the package strings carry them.
     #[cfg(unix)]
     {

@@ -44,6 +44,7 @@ mod strata_knobs;
 mod strata_memory_thinking;
 mod strata_mtp_dropped;
 mod strata_render;
+mod strata_shapes;
 mod typed_paths;
 mod typed_precedence;
 mod typed_preserve;

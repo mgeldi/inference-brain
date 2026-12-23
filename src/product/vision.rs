@@ -274,6 +274,21 @@ pub(crate) fn pinned(row: &RowView) -> Option<ReaderDownload> {
         .and_then(super::pairs::Offer::reader)
 }
 
+/// The reader of a Qwen4 model on Strata whose own repository lists none: the native packs come
+/// with a vision shard no reader program opens. Every edition of the model keeps the released
+/// vision tower, so one projector serves them all.
+pub(crate) fn qwen4_reader(row: &RowView) -> Option<ReaderDownload> {
+    let qwen4 = row.kind == Some(BackendKind::Strata)
+        && (crate::backends::strata_qwen4::gguf_row(&row.args)
+            || crate::backends::strata_qwen4::local_pack(&row.file));
+    qwen4.then(|| ReaderDownload {
+        repo: "unsloth/Qwen4-35B-A3B-GGUF".to_owned(),
+        file: "mmproj-BF16.gguf".to_owned(),
+        bytes: 902_822_144,
+        sha256: "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e".to_owned(),
+    })
+}
+
 /// What the switch reads of one catalog row.
 #[derive(Clone, Debug)]
 pub(crate) struct RowView {
@@ -298,14 +313,11 @@ pub(crate) struct RowView {
 }
 
 impl RowView {
-    /// Inkling uses a different native vision artifact from the Qwen GGUF projector.
+    /// Inkling's own reader is an artifact this app does not prepare; every other Strata model
+    /// reads images through a projector GGUF.
     pub(crate) fn switch(&self) -> Option<VisionSwitch> {
         let kind = self.kind?;
-        if kind == BackendKind::Strata
-            && (crate::backends::strata_inkling::row(&self.args)
-                || crate::backends::strata_qwen4::local_pack(&self.file)
-                || crate::backends::strata_qwen4::gguf_row(&self.args))
-        {
+        if kind == BackendKind::Strata && crate::backends::strata_inkling::row(&self.args) {
             return Some(VisionSwitch::None);
         }
         Some(kind.capabilities().vision)

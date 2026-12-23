@@ -850,7 +850,7 @@ the release's CUDA 13 file, a processor build the processor file). So the instal
 of its own beside it and the old build stays for a roll back. The engines that publish archives
 follow the same rule with their own versions: the release must be newer than the installed build
 **and** newer than the pinned one, part by part (`0.7.10` is newer than `0.7.9`), and the
-build of the installed runtime is the one offered (a Strata build of `0.1.84-cuda13` is offered
+build of the installed runtime is the one offered (a Strata build of `0.1.91-cuda13` is offered
 the CUDA 13 package of the release).
 
 Strata publishes its Control bundle and its engine packages separately, and its newest release may

@@ -41,6 +41,7 @@ describe('the model catalog of each installed engine', () => {
     expect(choices('strata').map(({ quant, route, pairId }) => [quant, route, pairId])).toEqual([
       ['Compact', 'pair', 'qwen4-strata-compact'], ['Balanced', 'pair', 'qwen4-strata-balanced'],
       ['Ultra', 'pair', 'qwen4-strata-ultra'],
+      ['UD-Q4_K_XL', undefined, undefined], ['UD-IQ4_XS', undefined, undefined], ['UD-IQ2_XS', undefined, undefined],
     ]);
     expect(choices('llama-cpp').map((entry) => entry.quant)).toEqual(['Q4_K_M', 'Q8_0']);
     expect(choices('polystrata').filter((entry) => entry.provenance === 'upstream-default')
@@ -105,16 +106,27 @@ describe('the model catalog of each installed engine', () => {
     const llama = backendCatalog('llama-cpp', 'linux').filter((entry) => entry.label === 'Mistral 5 Nano Preview');
     expect(llama.map(({ quant, provenance, pairId }) => [quant, provenance, pairId])).toEqual([
       ['MXFP4', 'upstream-default', 'mistral-5-nano-mxfp4'],
-      ['IQ2_M', 'upstream-option', 'mistral-5-nano-iq2-m'],
+      ['Q2_K', 'upstream-option', 'mistral-5-nano-q2-k'],
     ]);
     expect(llama.every((entry) => entry.target.release.version === 'b13465' && entry.target.release.compatibleSince === 'b13465')).toBe(true);
     expect(llama.map((entry) => entry.target.file)).toEqual([
       'NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf',
-      'NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf',
+      'NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf',
     ]);
     const choices = releaseChoices('linux', 'llama-cpp');
     expect(choices.find((choice) => choice.repo === 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF' && choice.file.endsWith('MXFP4.gguf'))?.group).toBe('llama.cpp b13465');
     expect(releaseChoices('windows', 'llama-cpp').every((choice) => choice.version === 'b13465')).toBe(true);
+  });
+
+  it('offers the three newest models in the normal, abliterated and uncensored edition', () => {
+    const models = { 'Qwen4-35B-A3B': ['basalt', 'llama-cpp', 'strata'], 'Mistral 5 Nano Preview': ['llama-cpp'], 'Muse 1.5 Glimmer': ['llama-cpp', 'strata'] };
+    for (const os of ['windows', 'linux']) for (const [model, engines] of Object.entries(models)) for (const engine of engines) {
+      const labels = backendCatalog(engine, os).map((entry) => entry.label);
+      for (const name of [model, model + ' Abliterated', model + ' Uncensored']) expect(labels, `${engine} on ${os}`).toContain(name);
+    }
+    for (const entry of backendCatalog('basalt', 'windows').filter((item) => /Abliterated|Uncensored|Muse/.test(item.label))) {
+      expect(entry.target.release.defaults?.fields).toMatchObject({ capabilities: ['reasoning', 'vision'] });
+    }
   });
 
   it('offers only working setup routes on the selected platform', () => {

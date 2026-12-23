@@ -30,11 +30,14 @@ pub(crate) mod polystrata;
 pub(crate) mod program;
 pub(crate) mod python_environment;
 pub(crate) mod strata;
+pub(crate) mod strata_component;
+pub(crate) mod strata_glimmer;
 pub(crate) mod strata_inkling;
 pub(crate) mod strata_mtp;
 pub(crate) mod strata_own;
 pub(crate) mod strata_ple;
 pub(crate) mod strata_qwen4;
+mod strata_vision;
 pub(crate) mod vllm;
 pub(crate) mod vllm_tools;
 

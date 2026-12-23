@@ -73,16 +73,7 @@ impl ProductService {
         draft: &ModelDraft,
         job: &JobHandle,
     ) -> Result<ModelDraft, ProductError> {
-        let runtime = self
-            .snapshot()
-            .runtimes
-            .into_iter()
-            .find(|r| r.id == draft.runtime_id)
-            .ok_or_else(|| refused(InklingError::Runtime))?;
-        let (root, install) = self.inkling_runtime(&runtime)?;
-        if let Some(variant) = install {
-            self.install_inkling(&root.join(DIRECTORY), &runtime, variant, job)?;
-        }
+        self.inkling_component(&draft.runtime_id, job)?;
         let tokenizer = if crate::model_file::gguf::named_gguf(&draft.artifact) {
             Some(
                 self.write_tokenizer(draft, job)
@@ -92,6 +83,18 @@ impl ProductService {
             None
         };
         Ok(mark_row(draft, tokenizer.as_deref()))
+    }
+
+    /// Installs the Inkling engine and its tokenizer into the runtime `id` when it has none.
+    pub(super) fn inkling_component(&self, id: &str, job: &JobHandle) -> Result<(), ProductError> {
+        let runtime = self
+            .registration_of(id)?
+            .ok_or_else(|| refused(InklingError::Runtime))?;
+        let (root, install) = self.inkling_runtime(&runtime)?;
+        if let Some(variant) = install {
+            self.install_inkling(&root.join(DIRECTORY), &runtime, variant, job)?;
+        }
+        Ok(())
     }
 
     /// Decide at preflight and again at add: installed components are only read. Install into

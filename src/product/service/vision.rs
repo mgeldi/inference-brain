@@ -27,6 +27,7 @@ use super::{CatalogBinding, ProductService};
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
 use crate::backends::strata::native_engine;
+use crate::backends::{strata_glimmer as glimmer, strata_qwen4 as qwen4};
 use crate::config::Config;
 use crate::launcher::fit::screen_reserve::launch_mib;
 use crate::launcher::reader_template;
@@ -221,10 +222,14 @@ impl ProductService {
                 bytes,
             }));
         }
-        match (&view.repo, search.reach) {
-            (Some(repo), Reach::Hub) => self.listed_reader(repo, search, job),
-            _ => Ok(None),
+        if matches!(search.reach, Reach::Files) {
+            return Ok(None);
         }
+        let listed = match &view.repo {
+            Some(repo) => self.listed_reader(repo, search, job)?,
+            None => None,
+        };
+        Ok(listed.or_else(|| plan::qwen4_reader(view).map(Reader::download)))
     }
 
     /// The reader the origin repository lists for the model, chosen as the module header says.
@@ -363,7 +368,15 @@ fn missing_strata_encoder(
         .and_then(|model| config.backend_runtime(model).ok())
         .and_then(|runtime| runtime.runtime_dir.clone())
         .unwrap_or_default();
-    let program = native_engine(&root, ENCODER);
+    let view = &subject.view;
+    let program = if glimmer::row(&view.args) {
+        // The Muse engine reads the images itself.
+        glimmer::program(&glimmer::component(&root))
+    } else if qwen4::gguf_row(&view.args) || qwen4::local_pack(&view.file) {
+        qwen4::reader(&qwen4::component(&root))
+    } else {
+        native_engine(&root, ENCODER)
+    };
     Ok((!program.is_file()).then_some(program))
 }
 

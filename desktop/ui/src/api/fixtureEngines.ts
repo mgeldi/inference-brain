@@ -266,7 +266,7 @@ const GUIDED_STEPS = [
 ] as const;
 
 const WINDOWS_PINS: Readonly<Record<string, string>> = {
-  strata: '0.1.84',
+  strata: '0.1.91',
   polystrata: '0.2.20-poly.16',
   edge0: '0.3.1',
   ninfer: '0.9.1',
@@ -371,7 +371,7 @@ export function installPlan(
   if (backend === 'polystrata' && platform === 'linux') {
     const release = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.16';
     const parts = [
-      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.35/strata-control-0.1.85-linux-x86_64.tar.gz', bytes: 96_941_706 },
+      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.40/strata-control-0.1.92-linux-x86_64.tar.gz', bytes: 97_113_663 },
       { url: 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/bb3381bda362cfac82dd15ae5ff791f95672f9ce', bytes: 65_671_775 },
       { url: `${release}/strata-poly-linux-x64-cuda13-5b8b827ef8390f97.tar.gz`, bytes: 152_430_133 },
     ];

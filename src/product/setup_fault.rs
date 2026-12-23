@@ -92,6 +92,7 @@ fn unprepared(kind: BackendKind, fields: &Value) -> Option<ProductError> {
                     Some(
                         crate::backends::strata_inkling::FLAG
                             | crate::backends::strata_qwen4::GGUF_FLAG
+                            | crate::backends::strata_glimmer::TOKENIZER
                     )
                 )
             })
@@ -123,7 +124,7 @@ fn strata_cannot_run(kind: BackendKind, artifact: &Path) -> Option<ProductError>
         ..GgufFacts::default()
     };
     match own_form(artifact, &facts) {
-        OwnForm::Pack(_) | OwnForm::Inkling => None,
+        OwnForm::Pack(_) | OwnForm::Inkling | OwnForm::Muse => None,
         OwnForm::Refused(why) => Some(ProductError::StrataCannotRun {
             reason: why.code(),
             architecture: facts.architecture.unwrap_or_default(),

@@ -69,6 +69,8 @@ describe('a download for the engine the person chose', () => {
     expect(blockOf(repo('qwen3'), file, true, 'strata')).toBe('strataOther');
     expect(blockOf(repo('qwen35moe'), file, true, 'strata')).toBe('strataOwnPath');
     expect(blockOf(repo('qwen4exp'), file, true, 'strata')).toBeNull();
+    expect(blockOf(repo('muse-glimmer'), file, true, 'strata')).toBeNull();
+    expect(blockOf(repo(null), { ...file, path: 'Qwen4-35B-A3B-Balanced-v3-abliterated.strata' }, true, 'strata')).toBe('strataQwen4Pack');
     const qwen4 = { ...repo('qwen4exp'), repo: 'unsloth/Qwen4-35B-A3B-GGUF' };
     expect(blockOf(qwen4, file, true, 'strata')).toBe('strataQwen4Gguf');
     const split = { ...file, path: 'Qwen4-35B-A3B-Heretic-UD-Q4_K_XL-00001-of-00002.gguf', parts: [file, { ...file, path: 'shard2.gguf' }] };

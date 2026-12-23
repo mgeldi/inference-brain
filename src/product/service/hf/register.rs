@@ -100,6 +100,10 @@ pub(super) fn precheck(
         crate::product::service::strata_inkling::supports_download(Path::new(file), expected)?;
         service.inkling_runtime(&runtime)?;
     }
+    if runtime.backend == "strata" && file.to_ascii_lowercase().contains("muse-glimmer") {
+        // An older Strata does not know the model: said before 15 GB are fetched, not after.
+        service.component_plan(&runtime, &crate::product::service::strata_component::MUSE)?;
+    }
     let draft = draft_of(add, add.key.clone(), None, Path::new(file), None);
     let row = catalog::upsert_model("", &draft)?;
     catalog::validate_sensitive_env(&row)?;

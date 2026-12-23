@@ -83,14 +83,7 @@ impl ProductService {
             (registration.runtime_dir.clone()).ok_or_else(|| PrepareError::NoRuntimeDirectory {
                 id: runtime.clone(),
             })?;
-        // A verified Hub file may be registered under a numbered key. Anchor its tokenizer
-        // beside that file so two downloads requesting the same key cannot share one tokenizer.
-        let models = &self.inner.paths.models;
-        let work = if draft.fields.get("source").is_some() && draft.artifact.starts_with(models) {
-            draft.artifact.with_extension("prepared")
-        } else {
-            models.join(format!("{}.prepared", draft.key))
-        };
+        let work = self.prepared_dir(draft);
         // The tool writes `<out>/tokenizer/`: `--out` is the work folder, the row names the folder
         // below it.
         let folder = work.join("tokenizer");
@@ -128,6 +121,18 @@ impl ProductService {
             job,
         )?;
         Ok(folder)
+    }
+
+    /// The folder what is made of a draft's file is kept in.
+    pub(super) fn prepared_dir(&self, draft: &ModelDraft) -> PathBuf {
+        // A verified Hub file may be registered under a numbered key. Anchor its tokenizer
+        // beside that file so two downloads requesting the same key cannot share one tokenizer.
+        let models = &self.inner.paths.models;
+        if draft.fields.get("source").is_some() && draft.artifact.starts_with(models) {
+            draft.artifact.with_extension("prepared")
+        } else {
+            models.join(format!("{}.prepared", draft.key))
+        }
     }
 }
 

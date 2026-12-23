@@ -189,7 +189,7 @@ export const hf = {
     noChecksum: 'Hugging Face publishes no checksum for this file, so it could not be checked and is not downloaded.',
     strataQwen4Pack: 'Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer.',
     strataInklingFile: 'This Strata component reads the released Inkling 2 Mini SQ-10, SQ-15, SQv2-20, GSQ-RCO IQ3_S and Unsloth UD-Q4_K_XL files.',
-    strataOther: 'Strata supports native Qwen4 packs, Inkling 2 Mini and Qwen3.8 Flash Next models; Hugging Face says this is another model ({architecture}). It is not downloaded: with llama.cpp as the engine it can be loaded.',
+    strataOther: 'Strata supports Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini and Qwen3.8 Flash Next models; Hugging Face says this is another model ({architecture}). It is not downloaded: with llama.cpp as the engine it can be loaded.',
     strataOwnPath: 'Strata runs Qwen3.6-35B-A3B ({architecture}) only through its own setup, which Inference Brain does not offer yet. It is not downloaded: with llama.cpp as the engine it can be loaded.',
   },
   download: {

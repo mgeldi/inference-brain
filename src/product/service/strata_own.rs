@@ -95,6 +95,7 @@ impl ProductService {
         }
         let form = match strata_own::own_form(&draft.artifact, &read.facts) {
             OwnForm::Inkling => return self.inkling_draft(draft, job, verified),
+            OwnForm::Muse => return self.glimmer_draft(draft, job),
             OwnForm::Pack(form) => form,
             OwnForm::Refused(why) => {
                 return Err(ProductError::StrataCannotRun {

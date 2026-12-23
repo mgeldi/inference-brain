@@ -1919,6 +1919,8 @@ mod start_check;
 #[cfg(test)]
 mod start_check_tests;
 mod starter;
+mod strata_component;
+mod strata_glimmer;
 mod strata_inkling;
 mod strata_own;
 mod strata_qwen4;

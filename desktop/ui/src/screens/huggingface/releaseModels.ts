@@ -1,6 +1,7 @@
 // Released chat models with a published artifact the engine can load. Selecting one opens the
 // live Hub listing, where the product reads the current file size, checksum, and licence.
 import { heretic, openUncensored } from './qwen4Community.ts';
+import { basaltEditions, mistralEditions, museEditions, qwen4Editions } from './editions.ts';
 import { basaltInklingPacks } from './basaltInkling.ts';
 import type { HubFile } from '../../api/huggingface';
 import type { ModelDraft, RuntimeRegistration } from '../../api/types';
@@ -67,6 +68,7 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
         defaults: basaltDefaults(true, 'nvfp4', tier === '2.500bpw-8GB' ? ['--drafter', 'mtp'] : []),
         source: 'https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/qwen4-35b-a3b.md#community-stq-packs',
       })),
+      ...basaltEditions.map((model) => ({ ...model, defaults: basaltDefaults(true, 'int8') })),
       { label: 'Qwen3.6-35B-A3B · NVFP4', repo: 'jesdga/Qwen3.6-35B-A3B-Basalt', file: 'Qwen3.6-35B-A3B-NVFP4.basalt', compatibleSince: '0.6.1', defaults: basaltDefaults(true, 'int8') },
       { label: 'Gemma 4 12B IT · FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-12B-it-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(false) },
       { label: 'Gemma 4 26B A4B IT · NVFP4/FP8', repo: 'jesdga/Gemma-4-Basalt', file: 'Gemma-4-26B-A4B-it-NVFP4-F8.basalt', compatibleSince: '0.6.0', defaults: basaltDefaults(true) },
@@ -84,7 +86,10 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
       { ...openUncensored, compatibleSince: 'b12977' },
       { ...heretic, compatibleSince: 'b12977' },
       { label: 'Mistral 5 Nano Preview · MXFP4', repo: 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF', file: 'NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf', compatibleSince: 'b13465' },
-      { label: 'Mistral 5 Nano Preview · IQ2_M', repo: 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF', file: 'NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf', compatibleSince: 'b13465' },
+      { label: 'Mistral 5 Nano Preview · Q2_K', repo: 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF', file: 'NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf', compatibleSince: 'b13465' },
+      ...qwen4Editions('b12977'),
+      ...mistralEditions('b13465'),
+      ...museEditions('b13465'),
       { label: 'Domyn Edge 4B SFT', repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF', file: 'Domyn-Edge-SFT.Q4_K_M.gguf', compatibleSince: 'b12774' },
       { label: 'Hy4 Flash', repo: 'Xylolabs/Hy4-flash-GGUF', file: 'Hy4-flash-Q4_K_M-00001-of-00002.gguf', compatibleSince: 'b12774' },
       { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf', compatibleSince: 'b12774' },
@@ -96,9 +101,14 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'strata', name: 'Strata', version: '0.1.84',
+    backend: 'strata', name: 'Strata', version: '0.1.91',
     models: [
+      ...['UD-Q4_K_XL', 'UD-IQ4_XS', 'UD-IQ2_XS'].map((quant) => ({
+        label: 'Qwen4-35B-A3B · ' + quant, repo: 'unsloth/Qwen4-35B-A3B-GGUF', file: qwen4Shard(quant), compatibleSince: '0.1.73',
+      })),
       { ...heretic, compatibleSince: '0.1.73' },
+      ...qwen4Editions('0.1.73'),
+      ...museEditions('0.1.91'),
       { ...strata023, label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-15', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-15.strata' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-20 v2', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQv2-20.strata' },

@@ -294,7 +294,7 @@ export const de: Catalog = {
       folderIncomplete: 'Startet so nicht: kein vollständiger Modellordner für {engine}',
       folderMissing: 'Startet so nicht: Im Modellordner für {engine} fehlt {member}',
       freetokenArchitecture: 'FreeToken kann die GGUF-Architektur {architecture} nicht lesen.',
-      strataCannotRun: 'Startet nicht: Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture})',
+      strataCannotRun: 'Startet nicht: Strata unterstützt Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture})',
       strataOwnPath: 'Startet nicht: Strata führt Qwen3.6-35B-A3B nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet',
       withWays: '{reason}. {ways}',
       remote: 'Läuft auf einem anderen Rechner',
@@ -519,7 +519,7 @@ export const de: Catalog = {
       strata: {
         qwen4_gguf: 'Wähle llama.cpp für eine einzelne Qwen4-GGUF-Datei. Strata unterstützt zweiteilige Qwen4-GGUFs mit separater PLE-Datei sowie die nativen Pakete Compact, Balanced und Ultra.',
         own_path: 'Strata führt Qwen3.6-35B-A3B nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet. Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
-        architecture: 'Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture}). Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
+        architecture: 'Strata unterstützt Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; diese Datei ist ein anderes Modell ({architecture}). Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
       },
     },
   },

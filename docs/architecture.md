@@ -1050,10 +1050,15 @@ The layers, lowest first:
     what it drops of each source.
   - Strata selects its separate Inkling 2 Mini component for rows marked `--inkling`
     (`backends/strata_inkling`, installed and prepared by `product/service/strata_inkling`), and
-    selects `backends::strata_qwen4` for native Qwen4 packs.
-  - `product::service::strata_qwen4` installs the CUDA-matched shape engine and prepares the
+    selects `backends::strata_qwen4` for Qwen4 and `backends::strata_glimmer` for rows with
+    `--glimmer-tokenizer` (Muse Glimmer). `backends::strata_component` finds the folder of such a
+    component, `backends::strata_vision` writes the picture reader's arguments for both.
+  - `product::service::strata_component` holds the pins of the Qwen4 and Muse components, installs
+    one when a model needs it and restores the ones the catalog needs after an install of Strata;
+    `product::service::strata_glimmer` has the Muse engine write its tokenizer.
+  - `product::service::strata_qwen4` prepares the
     native tokenizer on demand; `product::service::strata_qwen4_main` converts the tier once for
-    that engine beside the pack, with the installed Control's own converter, and
+    that engine, with the installed Control's own converter, and
     `backends::strata_qwen4` refuses a start whose conversion is not there.
     `product::service::strata_qwen4_gguf` checks two-shard GGUF
     geometry and prepares each fine-tune under its source digest using the published converter and
@@ -2072,7 +2077,7 @@ The layers, lowest first:
     archives are compared the same way, part by part (`feed::releases::newer`): the
     version of the release must be greater than the registration's version **and** greater
     than the recipe's pin, and the file must be the one of the build the installed runtime
-    runs, which its folder names (`0.1.84-cuda13` is the CUDA 13 build).
+    runs, which its folder names (`0.1.91-cuda13` is the CUDA 13 build).
   - The plan is `recipes::llama_plan`, the one home of llama.cpp's URL, layout, requirements
     and label that the pinned recipe and the feed both call, with the release, the file
     name, its digest and its size taken from the document. The URL is the recipe's own

@@ -133,6 +133,7 @@ fn facts_of(spec: &EngineSpec, context: Option<u32>, built: &LaunchCommand) -> P
     let knob_values = knobs::values_of(spec, &built.args);
     let shape = crate::model_slots::shape(built.backend, &built.args, slots, &knob_values);
     PlanFacts {
+        muse: crate::backends::strata_glimmer::launched(&built.args),
         slots: ModelSlots {
             slot_context: context.and(slots.slot_context),
             ..slots

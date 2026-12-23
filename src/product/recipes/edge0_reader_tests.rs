@@ -128,22 +128,22 @@ fn the_linux_plan_unpacks_the_reader_and_publishes_it_beside_the_engine() {
     );
     assert_eq!(
         plan.known_download_bytes,
-        Some(38_567_152 + 37_513_049 + 96_941_706 + 216_816_170)
+        Some(38_567_152 + 37_513_049 + 97_113_663 + 216_816_170)
     );
 }
 
 #[test]
-fn both_archives_are_the_release_the_strata_recipe_pins() {
+fn both_archives_are_the_strata_release_the_reader_was_tried_with() {
     for (plan, tag, version) in [
         (
             plan_on(ProductPlatform::Windows, "621.14"),
             "v0.2.34",
-            strata::WINDOWS_VERSION,
+            "0.1.84",
         ),
         (
             plan_on(ProductPlatform::Linux, "580.95"),
             "v0.2.34",
-            strata::VERSION,
+            "0.1.84",
         ),
     ] {
         let parts = match &plan.source {

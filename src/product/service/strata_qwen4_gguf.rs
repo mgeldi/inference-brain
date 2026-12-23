@@ -61,15 +61,7 @@ impl ProductService {
         job: &JobHandle,
     ) -> Result<ModelDraft, ProductError> {
         released_layout(&draft.artifact)?;
-        let runtime = self.qwen4_component(&draft.runtime_id, job)?;
-        let component = runtime
-            .runtime_dir
-            .as_deref()
-            .map(|root| root.join(qwen::DIRECTORY))
-            .ok_or_else(|| failed(CustomError::Tools))?;
-        if !qwen::program(&component).is_file() {
-            return Err(failed(CustomError::Tools));
-        }
+        let (runtime, _) = self.qwen4_component(&draft.runtime_id, job)?;
         let digest = match verified {
             Some(value) => value.to_owned(),
             None => {
@@ -139,7 +131,7 @@ impl ProductService {
             return Err(failed(CustomError::Incomplete(stage.into())));
         }
         let _guard = self.lock_operations();
-        self.check_qwen4_runtime(runtime)?;
+        self.check_strata_runtime(runtime)?;
         job.check_cancelled()?;
         if !ready(work) {
             std::fs::rename(stage, work)?;

@@ -353,6 +353,40 @@ fn strata_on_is_refused_before_anything_is_fetched_when_the_install_has_no_reade
     assert_eq!(fixture.bytes(), before);
 }
 
+/// The reader a Qwen4 or a Muse model needs is the one of its own engine, not the main one's.
+#[test]
+fn images_of_the_other_strata_engines_ask_for_their_own_reader_program() {
+    let tmp = TempDir::new("set-vision-shapes");
+    tmp.write("models/swift.gguf", "model");
+    tmp.write("models/mmproj-BF16.gguf", "reader");
+    let suffix = std::env::consts::EXE_SUFFIX;
+    tmp.write(format!("strata/engine/strata-vision{suffix}"), "main");
+    for (args, folder, program) in [
+        ("--qwen4-gguf", "q4-lite-0.1.89", "strata-vision"),
+        ("--glimmer-tokenizer", "glimmer-0.1.91", "strata-glimmer"),
+    ] {
+        let rows = strata_row("swift", &format!("args = [\"{args}\", \"/p\"]"));
+        let fixture = Fixture::on(&catalog_over(
+            &tmp.join("models"),
+            &tmp.join("strata"),
+            &rows,
+        ));
+        let refused = run(&fixture, set_vision("swift", true, None)).unwrap_err();
+        let ProductError::VisionEncoderMissing { path, .. } = &refused else {
+            panic!("{args}: {refused}");
+        };
+        assert!(
+            path.ends_with(format!("{folder}/{program}{suffix}")),
+            "{path:?}"
+        );
+        tmp.write(format!("strata/{folder}/{program}{suffix}"), "program");
+        run(&fixture, set_vision("swift", true, None)).expect("on");
+        let row = row_of(&fixture.text(), "swift");
+        assert!(row["mmproj"].as_str().is_some(), "{args}");
+        assert!(args_of(&row).iter().any(|arg| arg == "--vision"), "{args}");
+    }
+}
+
 #[test]
 #[cfg_attr(
     windows,

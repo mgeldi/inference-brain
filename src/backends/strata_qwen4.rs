@@ -17,9 +17,9 @@ use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-pub(crate) const DIRECTORY: &str = "q4-lite-0.1.84";
+pub(crate) const DIRECTORY: &str = "q4-lite-0.1.89";
 pub(crate) use crate::model_file::strata_qwen4::{
-    MTP_FILE, build_of, local_pack, local_pin, main_pack, pin,
+    MTP_FILE, build_of, local_pack, main_pack, pin, whole_pack,
 };
 pub(crate) const MAX_CONTEXT: u32 = 524_288;
 const FAMILY: &str = "Strata Qwen4";
@@ -45,6 +45,16 @@ pub(crate) fn program(component: &Path) -> PathBuf {
     component.join(format!("{ENGINE}{}", std::env::consts::EXE_SUFFIX))
 }
 
+/// The component a start from the runtime folder `root` runs.
+pub(crate) fn component(root: &Path) -> PathBuf {
+    super::strata_component::installed(root, DIRECTORY, program)
+}
+
+/// The picture reader of the component directory `component`.
+pub(crate) fn reader(component: &Path) -> PathBuf {
+    component.join(format!("strata-vision{}", std::env::consts::EXE_SUFFIX))
+}
+
 pub(crate) fn table_from_args(pack: &Path, args: &[String]) -> PathBuf {
     if let Some(selected) = crate::launch::argv::last_option_value(args, &["--ple-file"]) {
         return folder_of(pack).join(selected);
@@ -57,9 +67,23 @@ pub(crate) fn folder_of(pack: &Path) -> PathBuf {
     pack.parent().unwrap_or_else(|| Path::new("")).to_path_buf()
 }
 
-/// Where the installed Control converts a tier for the main engine: `main/<tier>` beside the pack.
+/// The folder the Control keeps a pack's conversion in, as `main/<tier>`: the pack's own folder for
+/// a released name, and a folder of its own for every other pack of the tier (a v3 or an edited
+/// one), which would otherwise replace the released pack's conversion.
+pub(crate) fn conversions(pack: &Path) -> PathBuf {
+    match pack.file_stem() {
+        Some(stem) if !crate::model_file::strata_qwen4::released_name(pack) => {
+            let mut own = stem.to_os_string();
+            own.push(".converted");
+            pack.with_file_name(own)
+        }
+        _ => folder_of(pack),
+    }
+}
+
+/// Where the installed Control converts a tier for the main engine: `main/<tier>`.
 pub(crate) fn main_dir(pack: &Path, build: &str) -> PathBuf {
-    folder_of(pack).join("main").join(build.to_lowercase())
+    conversions(pack).join("main").join(build.to_lowercase())
 }
 
 /// Whether the tier's conversion for the main engine is whole: its dense GGUF, the engine pack
@@ -93,7 +117,7 @@ pub(super) fn command(
 ) -> Result<LaunchCommand, LaunchError> {
     let launch = strata_launch(FAMILY, config, model, request)?;
     let file = config.settings.model_dir.join(&model.file);
-    let component = launch.root.join(DIRECTORY);
+    let component = component(launch.root);
     let mut args = vec!["-c".into(), ENTRYPOINT.into()];
     push_path_options(
         &mut args,
@@ -122,12 +146,14 @@ pub(super) fn command(
         MAX_CONTEXT
     };
     push_server_identity(&mut args, &launch, model.context);
-    args.extend(policy(
+    let policy = policy(model, typed, resolve_preset(config, request)?, request)?;
+    args.extend(super::strata_vision::reader_args(
+        config,
         model,
-        typed,
-        resolve_preset(config, request)?,
-        request,
+        &policy,
+        Some(&reader(&component)),
     )?);
+    args.extend(policy);
     if model.context > limit {
         return Err(LaunchError::InvalidOptionValue {
             family: FAMILY,
@@ -167,7 +193,7 @@ fn native_paths(
         args,
         [
             ("--engine-exe", program(component)),
-            ("--models-folder", folder_of(file)),
+            ("--models-folder", conversions(file)),
             ("--ple-gguf", table_from_args(file, row)),
         ],
     );
@@ -229,6 +255,9 @@ fn policy(
                     | "--reasoning-effort"
                     | "--batch"
                     | "--slots"
+                    | "--vision"
+                    | "--image-max-tokens"
+                    | "--vram-reserve-mib"
             ) {
                 return Err(LaunchError::UnsupportedOption {
                     family: FAMILY,

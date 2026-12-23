@@ -212,7 +212,7 @@ Seven of the eight were set up through the app and answered through the endpoint
 PC with an NVIDIA RTX 5090. Basalt's current recipe installs 0.10.0; its 0.9.0 release added the Mistral 5 Nano Preview pack. Its 0.4.1 Linux test on an
 RTX 5090 on 2026-11-18 covered chat, streaming, the Anthropic route, images, model switching and
 unloading. Native Windows inference remains unverified for Basalt. Strata's current release is
-0.2.35 with Control 0.1.85 and the Qwen engine at 0.1.84 on Linux and Windows. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
+0.2.40 with Control 0.1.92 and the Qwen engine at 0.1.91 on Linux and Windows. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 
 On Linux all eight engines install from the app. llama.cpp, Strata, PolyStrata, vLLM, FreeToken and Basalt come

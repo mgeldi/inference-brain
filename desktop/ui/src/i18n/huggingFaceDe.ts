@@ -189,7 +189,7 @@ export const hfDe: Catalog['hf'] = {
     noChecksum: 'Hugging Face veröffentlicht für diese Datei keine Prüfsumme, sie ließe sich also nicht prüfen und wird nicht heruntergeladen.',
     strataQwen4Pack: 'Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter.',
     strataInklingFile: 'Diese Strata-Komponente unterstützt die veröffentlichten Dateien für Inkling 2 Mini in SQ-10, SQ-15, SQv2-20, GSQ-RCO IQ3_S und Unsloth UD-Q4_K_XL.',
-    strataOther: 'Strata unterstützt native Qwen4-Pakete, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; laut Hugging Face ist dies ein anderes Modell ({architecture}). Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
+    strataOther: 'Strata unterstützt Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini und Qwen3.8-Flash-Next-Modelle; laut Hugging Face ist dies ein anderes Modell ({architecture}). Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
     strataOwnPath: 'Strata führt Qwen3.6-35B-A3B ({architecture}) nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet. Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
   },
   download: {

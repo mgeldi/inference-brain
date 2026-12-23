@@ -188,7 +188,7 @@ nennt.
 
 | Engine | Was sich hinzufügen lässt |
 | --- | --- |
-| llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. Die aktuelle Version liest auch die MXFP4- und IQ2_M-GGUF-Dateien von Mistral 5 Nano Preview; mit dem passenden BF16-Bildleser verarbeiten sie auch Bilder. |
+| llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. Die aktuelle Version liest auch die MXFP4- und Q2_K-GGUF-Dateien von Mistral 5 Nano Preview sowie Muse 1.5 Glimmer; mit dem passenden Bildleser verarbeiten sie auch Bilder. |
 | PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.16 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter. Detail unten |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
@@ -199,8 +199,11 @@ nennt.
 
 Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
 
-- Strata: Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. Für Inkling 2 Mini
-  eignen sich die veröffentlichten .strata-Pakete SQ-10, SQ-15 und SQv2-20 sowie GGUF-Dateien in
+- Strata: Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. GGUF-Dateien von Muse
+  1.5 Glimmer laufen unverändert, auch bearbeitete. Für Qwen4-35B-A3B eignen sich zweiteilige
+  GGUF-Dateien und .strata-Pakete in Compact, Balanced oder Ultra; auch v3- und abliterierte Pakete
+  laufen, wenn die Nachschlagetabelle und der Ordner `tokenizer` des Originals daneben liegen. Für
+  Inkling 2 Mini eignen sich die veröffentlichten .strata-Pakete SQ-10, SQ-15 und SQv2-20 sowie GGUF-Dateien in
   GSQ-RCO IQ3_S oder Unsloth UD-Q4_K_XL. Beim ersten Hinzufügen eines Inkling-Modells lädt die
   verwaltete Strata-Installation die passende Engine (je nach System und CUDA-Version 444–663 MB)
   und Tokenizer-Daten (26 MB). Der Textchat läuft ohne Entwurfsmodell. Stratas eigenes Setup

@@ -217,10 +217,16 @@ impl ProductService {
         runtime: Option<&str>,
         job: &JobHandle,
     ) -> ActionResult {
-        match runtime {
+        let (result, message) = match runtime {
             Some(runtime) => self.update_runtime(pin, plan, runtime, job),
             None => self.install_runtime(pin, plan, job),
-        }
+        }?;
+        // The models that were there go on needing Strata's separate engines.
+        let warnings = match result["runtime"].as_str() {
+            Some(id) if plan.backend == "strata" => self.restore_components(pin, id, job),
+            _ => Vec::new(),
+        };
+        Ok((result, with_warnings(&message, &warnings)))
     }
 
     fn install_into(

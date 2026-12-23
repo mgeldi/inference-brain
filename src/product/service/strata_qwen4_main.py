@@ -2,8 +2,8 @@
 
 The engine of the Qwen4 component reads that conversion and no longer the `.strata` file: this
 runs the Control's own one-time preparation (the dense GGUF, the engine pack with its tokenizer,
-the expert profile and the draft layer's runtime directory) beside the pack, with every download
-and package install of its setup refused. The outcome is written as JSON for the caller, so a
+the expert profile and the draft layer's runtime directory) in the folder it is given, with every
+download and package install of its setup refused. The outcome is written as JSON for the caller, so a
 refusal or a failure comes back as one plain reason.
 """
 import json
@@ -11,12 +11,12 @@ import sys
 import traceback
 from pathlib import Path
 
-root, pack, table, component, build, result = sys.argv[1:7]
+root, pack, table, component, build, result, folder = sys.argv[1:8]
 sys.path[:0] = [root, str(Path(root) / "tools")]
 import setup
 from strata_control import qwen4_family as family
 
-pack, table, component, result = map(Path, (pack, table, component, result))
+pack, table, component, result, folder = map(Path, (pack, table, component, result, folder))
 
 
 def outcome(ok, reason=None, message=None):
@@ -28,7 +28,8 @@ try:
     if tokenizer is None:
         raise SystemExit("Put the four released Qwen4 tokenizer files in tokenizer/ beside the pack.")
     draft = pack.with_file_name(family.MTP_FILE)
-    paths = family.main_paths(pack.parent, build)
+    folder.mkdir(exist_ok=True)
+    paths = family.main_paths(folder, build)
     with setup.qwen4_move_no_network():
         done = setup.qwen4_main_prepare(paths, pack, table, tokenizer, draft if draft.is_file() else None,
                                         None, build=build)

@@ -1017,3 +1017,23 @@ fn inkling_text_rows_never_offer_the_qwen_picture_reader() {
     assert_eq!(offer.switch, crate::product::types::VisionSwitchWord::None);
     assert!(offer.reader.is_none() && offer.can.is_none());
 }
+
+/// Qwen4 and Muse on Strata read images through a projector GGUF, as the Flash Next models do.
+#[test]
+fn the_models_of_the_other_strata_engines_have_the_images_switch() {
+    let row = |file: &str, args: &str| {
+        let text = format!(
+            "file = '{file}'\nbackend = 'strata'\nbackend_kind = 'strata'\nargs = {args}\nmmproj = 'mm.gguf'"
+        );
+        RowView::of(&toml::from_str(&text).unwrap(), Path::new("."))
+    };
+    let pack = row("Qwen4-35B-A3B-Ultra-abliterated.strata", "[]");
+    let gguf = row("a-00001-of-00002.gguf", "['--qwen4-gguf', '/p']");
+    let muse = row("muse.gguf", "['--glimmer-tokenizer', '/t']");
+    for view in [&pack, &gguf, &muse] {
+        assert_eq!(view.switch(), Some(switch_of(BackendKind::Strata)));
+    }
+    let reader = crate::product::vision::qwen4_reader;
+    assert!(reader(&pack).is_some() && reader(&gguf).is_some());
+    assert!(reader(&muse).is_none(), "another vision tower");
+}
