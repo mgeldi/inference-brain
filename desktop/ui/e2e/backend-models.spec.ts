@@ -101,7 +101,7 @@ test('one GGUF registered for llama.cpp stays available to Strata', async ({ pag
     const current = { ...runtime, id: 'strata-current', backend: 'strata', version: '0.1.84', ownership: 'managed' as const };
     const row = {
       ...example, key: 'inkling-on-llama', display_name: 'My Inkling on llama.cpp', backend: 'llama-cpp',
-      runtime_id: 'llama-cpp-b13465', model_ref: repo, artifact: `/models/${repo}/${file}`,
+      runtime_id: 'llama-cpp-b13677', model_ref: repo, artifact: `/models/${repo}/${file}`,
       fields: { source: { repo, files: [file] } }, available: true, files: [],
     };
     fixture.push({ kind: 'product', snapshot: { ...snapshot, runtimes: [...snapshot.runtimes.filter((entry) => entry.backend !== 'strata'), current], catalog: { ...snapshot.catalog, models: [...snapshot.catalog.models, row] } } });

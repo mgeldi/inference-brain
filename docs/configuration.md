@@ -424,9 +424,9 @@ row](operation.md#images-on-a-model-row).
 The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux ([Strata on
 Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is registered that way by
-the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.91-cuda13` below the data
+the install itself: `runtime_dir` is its folder (`runtimes/strata/0.1.93-cuda13` below the data
 folder) and `program` is `python/bin/python3` below it, the interpreter of the runtime's own
-Python; the engine is `engine/strata` from the Strata v0.2.40 feed.
+Python; the engine is `engine/strata` from the Strata v0.2.41 feed.
 
 A Qwen row names its prepared pack and, when using MTP, the draft-layer folder. A shipped pair
 prepares these from its model files. The base managed recipe installs the Qwen engine.
@@ -537,7 +537,7 @@ only seeds the first start. The adapter keeps its learned expert counts in a pri
 `prompt_cache_dir/expert-profiles` and never edits the checkout's file.
 
 The runtime entry needs `program` (the Python interpreter) and `runtime_dir` (the PolyStrata
-runtime root). In 0.2.20-poly.16 the server, tokenizer tool and bundled seeds live under
+runtime root). In 0.2.20-poly.17 the server, tokenizer tool and bundled seeds live under
 `terminal/` inside that root. The engine executable stays in `engine-poly/`.
 
 Only a fixed set of engine options is accepted in `args`, in a preset, or in a launch request:
@@ -558,7 +558,7 @@ row.
 
 Options the engine has but the list leaves out are refused too, so a row runs with the engine's
 own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows
-engine is 0.2.20-poly.16):
+engine is 0.2.20-poly.17):
 
 - `--threads` left out now takes 70 % of the processors, where it took all of them
   (`--threads N` sets the count);
@@ -725,25 +725,25 @@ group, or the Job on Windows, owns both). An example catalog is
 
 ### Basalt models
 
-A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.10.0
+A Basalt row names a `.basalt` file under `model_dir`. The managed runtime pins Basalt 0.11.0
 and starts `bin/basalt serve` (`bin\basalt.exe` on Windows). The reader accepts format v2,
 the format used by the 0.4.1 Flash-Next and 27B packs. A v2 pack contains its tokenizer,
 chat template and weights, plus any drafter and vision projector the pack was built with.
 The server reads them from the file. Upstream provides an offline converter for v1 packs.
-[Basalt 0.10.0 file format](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/model-file.md)
+[Basalt 0.11.0 file format](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/model-file.md)
 
 The measured pairs use Qwen3.8 packs. The release also reads DeepSeek-V4.1-Flash, Hy4-flash,
 Inkling 2 Mini, Gemma 4, ERNIE-5.5-Flash Preview, Qwen3.6-35B-A3B, Qwen4-35B-A3B, Mistral 5 Nano Preview and GLM-5.3-Flash. The three Gemma IT packs (12B, 26B A4B and
 31B), ERNIE, Qwen4 and Mistral 5 Nano have ready-to-use rows in [the Basalt example](../examples/basalt.models.toml).
 The 26B A4B and 31B contain a vision tower. The 12B and ERNIE packs are text-only.
-[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/index.md)
+[Supported Basalt models](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/index.md)
 
 The Qwen4-35B-A3B pack (`jesdga/Qwen4-35B-A3B-Basalt`, file `Qwen4-35B-A3B-NVFP4.basalt`) needs
 Basalt 0.7.1 or later: the loader of that architecture came after 0.6.2. The pack holds the vision
 tower, the MTP drafter and the DFlash 2 drafter inside, so a row names no reader file and
 `--vision dynamic` is what turns images on. Upstream states 1,048,576 tokens as the model's own
 length and a 32 GB card as the class on which every expert is resident.
-[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/qwen4-35b-a3b.md)
+[Qwen4 guide](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/qwen4-35b-a3b.md)
 
 The Mistral 5 Nano Preview pack (`jesdga/Mistral-5-Nano-Basalt`, file
 `Mistral-5-Nano-Preview-MXFP4.basalt`) needs Basalt 0.9.0 or later: the loader of the NemoChonk
@@ -754,13 +754,13 @@ takes `fp8` (default) or `int8`. Upstream sizes the load for one 32 GB Blackwell
 the projections, the caches and about 270 of 512 experts a layer, with the rest in page-locked
 system RAM: plan RAM of about the size of the file. The model's own context is 1,048,576 tokens,
 which `--max-context` reaches up to; `--spec 4` runs the MTP drafter by default.
-[Mistral 5 guide](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/mistral5.md)
+[Mistral 5 guide](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/mistral5.md)
 
 The official Inkling 2 Mini MX8 pack runs on Basalt 0.5.6 and later. The Uncensored MX8 pack
 by ykarout includes a DFlash2 drafter and requires 0.6.0 or later. The latter file declares
 1,048,576 positions. Basalt's Inkling guide gives a default of 8,192 and describes how KV memory
 grows as the prompt fills. The configured window and the prompt that fits on a particular GPU
-are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/inkling2.md#memory)
+are separate limits. [Inkling guide](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/inkling2.md#memory)
 and [Uncensored pack](https://huggingface.co/ykarout/Inkling-2-Mini-Uncensored-Basalt).
 
 Basalt 0.6 and later use `--max-context` as the per-request limit, including with several
@@ -2120,7 +2120,7 @@ them as invalid arguments:
 
 - `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before anything is stopped,
   naming the `--load-mode` value that means the same (`none`, `mmap`, `mmap+mlock`, `dio`). No
-  build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`, `b13368`, `b13465`) has them.
+  build the product installs or has qualified (`b11574`, `b11960`, `b12359`, `b12977`, `b13368`, `b13465`, `b13677`) has them.
 - `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
   nothing with it, `b12359` refuses it.
 
@@ -2914,8 +2914,8 @@ with the better place in the engine ranking stays.
     Linux with Basalt 0.4.1).
   - The Basalt measurements cover one cold decode run per pack at almost empty context on an RTX
     5090 with 91 GiB of RAM, at 232 tokens/s for 27B and 247 for Flash-Next.
-  - The current pins are llama.cpp `b13465`, Strata 0.1.91 on Linux and Windows, Edge0 0.3.2 on
-    Linux and 0.3.1 on Windows and Basalt 0.10.0. The ranking shows when a measurement was taken on
+  - The current pins are llama.cpp `b13677`, Strata 0.1.93 on Linux and Windows, Edge0 0.3.2 on
+    Linux and 0.3.1 on Windows and Basalt 0.11.0. The ranking shows when a measurement was taken on
     another build.
   - **A pack of an engine's own format is never estimated**: it states neither the bytes a token
     reads nor a cache, so its speed is a measurement of a rig of this PC's class or nothing. A pack

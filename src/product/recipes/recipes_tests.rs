@@ -55,9 +55,14 @@ fn llama_cpp_recipe_pins_version_and_checksums() {
         let what = format!("{platform:?} {variant}");
         let (plan, archive) = archive_of(platform.clone(), variant);
 
-        assert_eq!(plan.version, LLAMA_RELEASE, "{what}");
+        // Upstream publishes no newer ROCm file for Linux.
+        let pin = match variant {
+            "rocm-10.0" => "b13468",
+            _ => LLAMA_RELEASE,
+        };
+        assert_eq!(plan.version, pin, "{what}");
         assert!(
-            plan.label.contains(LLAMA_RELEASE) && plan.label.contains(variant),
+            plan.label.contains(pin) && plan.label.contains(variant),
             "{what}"
         );
         assert_eq!(
@@ -76,7 +81,7 @@ fn llama_cpp_recipe_pins_version_and_checksums() {
         );
 
         let release = format!(
-            "https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_RELEASE}/llama-{LLAMA_RELEASE}-bin-"
+            "https://github.com/ggml-org/llama.cpp/releases/download/{pin}/llama-{pin}-bin-"
         );
         assert!(archive.url.starts_with(&release), "{what}: {}", archive.url);
         assert_eq!(

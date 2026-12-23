@@ -703,9 +703,9 @@ fn a_document_whose_build_is_not_a_build_number_reads_as_nothing() {
 fn a_stable_release_below_the_nightly_pin_is_not_offered() {
     let temp = TempDir::new("llama-feed-pin");
     let root = paths(&temp);
-    let installed = managed(&temp, "b13465", "b13465-cuda-13.5", "libggml-cuda.so");
+    let installed = managed(&temp, "b13677", "b13677-cuda-13.5", "libggml-cuda.so");
     let feed = feed(&temp);
-    // Today's real state: the newest stable release v1.2.0 stands for b13368, below the b13465
+    // Today's real state: the newest stable release v1.2.0 stands for b13368, below the b13677
     // nightly the recipe pins for Mistral 5 Nano Preview.
     write_document(
         &root,
@@ -747,7 +747,7 @@ fn a_build_at_the_pin_is_not_offered_over_an_older_installed_one() {
     let installed = managed(&temp, "b11000", "b11000-cuda-13.4", "libggml-cuda.so");
     write_document(
         &root,
-        "b13465",
+        "b13677",
         vec![asset(CUDA_13_5, 'a', 1, "github.com")],
     );
     assert!(

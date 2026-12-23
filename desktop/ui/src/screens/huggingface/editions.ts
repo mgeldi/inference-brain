@@ -46,6 +46,6 @@ export const basaltEditions: readonly ReleaseModel[] = [
   ...edition('Qwen4-35B-A3B Abliterated', 'SC117/Qwen4-35B-A3B-abliterated-Basalt', '0.7.1', [['NVFP4', 'Qwen4-35B-A3B-abliterated-NVFP4.basalt']]),
   ...edition('Qwen4-35B-A3B Uncensored', 'AtomicChat/Qwen4-35B-A3B-Uncensored-Basalt', '0.7.1', [['NVFP4', 'Qwen4-35B-A3B-Uncensored-1.8-NVFP4.basalt']]),
   ...edition('Mistral 5 Nano Preview Uncensored', 'samurai-hps/NemoChonk-Nano-95B-A7B-Uncensored-MXFP4-Basalt', '0.9.0', [['MXFP4', 'NemoChonk-Nano-95B-A7B-Uncensored-MXFP4-MTP.basalt']]),
-  ...edition('Muse 1.5 Glimmer', 'jesdga/Muse-Glimmer-1.5-Basalt', '0.10.0', [['NVFP4', 'Muse-Glimmer-1.5-30B-NVFP4.basalt']]),
-  ...edition('Muse 1.5 Glimmer Uncensored', 'pfrdn/Muse-Glimmer-1.5-30B-NVFP4-Uncensored-Basalt', '0.10.0', [['NVFP4', 'Muse-Glimmer-1.5-30B-NVFP4-Uncensored.basalt']]),
+  ...edition('Muse 1.5 Glimmer', 'jesdga/Muse-Glimmer-1.5-Basalt', '0.11.0', [['NVFP4', 'Muse-Glimmer-1.5-30B-NVFP4.basalt']]),
+  ...edition('Muse 1.5 Glimmer Uncensored', 'pfrdn/Muse-Glimmer-1.5-30B-NVFP4-Uncensored-Basalt', '0.11.0', [['NVFP4', 'Muse-Glimmer-1.5-30B-NVFP4-Uncensored.basalt']]),
 ];

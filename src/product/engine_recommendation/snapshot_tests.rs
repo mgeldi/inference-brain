@@ -129,7 +129,7 @@ fn a_registered_engine_is_judged_by_the_build_that_is_registered() {
     write(
         &temp,
         "b.toml",
-        &recipe("b", "llama-cpp", "b13465", "measured", Some(60.0)),
+        &recipe("b", "llama-cpp", "b13677", "measured", Some(60.0)),
     );
     write(
         &temp,
@@ -137,7 +137,7 @@ fn a_registered_engine_is_judged_by_the_build_that_is_registered() {
         &recipe("c", "llama-cpp", "b99000", "measured", Some(130.0)),
     );
     let mut snapshot = snapshot();
-    // The product installs b13465: Strata leads.
+    // The product installs b13677: Strata leads.
     assert_eq!(
         ranked(&snapshot, temp.path()).engines[0].backend,
         BackendKind::Strata

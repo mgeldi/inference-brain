@@ -787,7 +787,7 @@ while the "Offer newer, untested versions" switch is on (off until the person tu
 The offer is the build of the newest **stable** llama.cpp release: a `vX.Y.Z` release carries one
 file, `nightly-tag.txt`, naming the build it stands for, and that build's files carry the SHA-256
 the release publishes. The nightly builds between stable releases are never offered. A recipe pin
-may itself be a nightly ahead of the latest stable release (as `b13465` is while `v1.2.0` stands
+may itself be a nightly ahead of the latest stable release (as `b13677` is while `v1.2.0` stands
 for `b13368`); a stable release whose build is not above the pin is not offered either, and the
 offer returns when a stable release stands for a newer build.
 
@@ -824,7 +824,7 @@ the offer.
 
 The engines that publish release archives of their own are read the same way, each with its own
 rule: Basalt (`jesdga95/basalt`) and NInfer (`natpate/ninfer-windows`) name the archive of a
-build after the version (`basalt-v0.10.0-windows-x64.zip`), and Strata (`Niko1221/Strata`)
+build after the version (`basalt-v0.11.0-windows-x64.zip`), and Strata (`Niko1221/Strata`)
 publishes a feed of its own beside its archives (`strata-feed.json`) that names the Control
 bundle and the engine package of every platform and build. The app asks for the releases of each
 repository and for that feed, reads the digest of every file from the release that carries it, and
@@ -852,7 +852,7 @@ the release's CUDA 13 file, a processor build the processor file). So the instal
 of its own beside it and the old build stays for a roll back. The engines that publish archives
 follow the same rule with their own versions: the release must be newer than the installed build
 **and** newer than the pinned one, part by part (`0.7.10` is newer than `0.7.9`), and the
-build of the installed runtime is the one offered (a Strata build of `0.1.91-cuda13` is offered
+build of the installed runtime is the one offered (a Strata build of `0.1.93-cuda13` is offered
 the CUDA 13 package of the release).
 
 Strata publishes its Control bundle and its engine packages separately, and its newest release may
@@ -1578,8 +1578,8 @@ Three refusals, each with a code the window words itself and the file untouched:
   Engines": an Edge0 installed before the reader program was part of it is made whole by the reinstall of
   the same version.
 - `vision_engine_too_old`: a llama.cpp the product installed whose build does not know the model's
-  picture reader and would end at the start. Muse 1.5 Glimmer needs `b13489` or newer; its text runs on
-  the pinned build. A model that was just added keeps images off for the same reason.
+  picture reader and would end at the start. Muse 1.5 Glimmer needs `b13489` or newer, which
+  every pinned build is but the Linux ROCm one; its text runs on older builds too. A model that was just added keeps images off for the same reason.
 
 Edge0's check is the launcher's own (`launcher::reader_template::missing_program`:
 the same program next to the registered one, the same test), so the switch refuses what a start would

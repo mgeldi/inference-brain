@@ -65,7 +65,7 @@ pub(super) const STRATA_SYSTEM: &str = "A reasonably recent Linux, such as Ubunt
 pub(super) const STRATA_DISK_NEWER: &str =
     "About 1.3 GiB of disk space once installed, 1.9 GiB while it installs.";
 pub(super) const STRATA_DISK_OLDER: &str =
-    "About 1.7 GiB of disk space once installed, 2.5 GiB while it installs.";
+    "About 1.8 GiB of disk space once installed, 2.7 GiB while it installs.";
 
 /// What the plan of Strata says about what it brings and what it leaves alone.
 pub(super) const STRATA_SELF_CONTAINED: &str = "Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.";

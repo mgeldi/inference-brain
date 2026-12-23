@@ -237,26 +237,26 @@ fn a_newer_release_is_offered_with_the_plan_of_the_engine_own_recipe() {
     let temp = TempDir::new("feed-release-offer");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
     let found = document(engine_release(
-        "0.10.1",
-        "basalt-v0.10.1-windows-x64.zip",
-        "v0.10.1",
+        "0.11.1",
+        "basalt-v0.11.1-windows-x64.zip",
+        "v0.11.1",
     ));
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
-    let installed = managed(&temp, "basalt", "0.10.0", "0.10.0");
+    let installed = managed(&temp, "basalt", "0.11.0", "0.11.0");
     let offer = feed
         .reads()
         .newer(BackendKind::Basalt, &installed)
         .expect("the offer");
-    assert_eq!(offer.version, "0.10.1");
+    assert_eq!(offer.version, "0.11.1");
     assert_eq!(offer.plan.id, "basalt");
-    assert_eq!(offer.plan.version, "0.10.1");
-    assert_eq!(offer.plan.label, "Basalt 0.10.1 (CUDA 13)");
+    assert_eq!(offer.plan.version, "0.11.1");
+    assert_eq!(offer.plan.label, "Basalt 0.11.1 (CUDA 13)");
     let InstallSource::Archives { parts, .. } = &offer.plan.source else {
         panic!("a plan of archives");
     };
     assert_eq!(
         parts[0].url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.10.1/basalt-v0.10.1-windows-x64.zip",
+        "https://github.com/jesdga95/basalt/releases/download/v0.11.1/basalt-v0.11.1-windows-x64.zip",
         "the address is the recipe's, built from the release and the file"
     );
     assert_eq!(parts[0].sha256, hex64('a'));
@@ -266,8 +266,8 @@ fn a_newer_release_is_offered_with_the_plan_of_the_engine_own_recipe() {
 fn a_release_that_is_not_newer_than_the_installed_one_or_the_pin_is_no_offer() {
     let temp = TempDir::new("feed-release-no-offer");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
-    let installed = managed(&temp, "basalt", "0.10.0", "0.10.0");
-    for version in ["0.10.0", "0.9.0", "0.8.0"] {
+    let installed = managed(&temp, "basalt", "0.11.0", "0.11.0");
+    for version in ["0.11.0", "0.9.0", "0.8.0"] {
         let found = document(engine_release(
             version,
             &format!("basalt-v{version}-windows-x64.zip"),
@@ -278,7 +278,7 @@ fn a_release_that_is_not_newer_than_the_installed_one_or_the_pin_is_no_offer() {
             feed.reads()
                 .newer(BackendKind::Basalt, &installed)
                 .is_none(),
-            "{version} is not newer than the pin 0.10.0"
+            "{version} is not newer than the pin 0.11.0"
         );
     }
 }
@@ -298,9 +298,9 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
         engines.insert(
             build.to_owned(),
             ReleaseBuild {
-                version: "0.1.92".to_owned(),
+                version: "0.1.94".to_owned(),
                 file: ReleaseFile {
-                    name: format!("strata-engine-0.1.92-windows-x86_64-cuda-{build}.tar.gz"),
+                    name: format!("strata-engine-0.1.94-windows-x86_64-cuda-{build}.tar.gz"),
                     tag: "v0.3.0".to_owned(),
                     sha256: hex64('c'),
                     bytes: Some(513_439_435),
@@ -322,12 +322,12 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
         refused: None,
     };
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
-    let installed = managed(&temp, "strata", "0.1.91", "0.1.91-cuda13");
+    let installed = managed(&temp, "strata", "0.1.93", "0.1.93-cuda13");
     let offer = feed
         .reads()
         .newer(BackendKind::Strata, &installed)
         .expect("the offer");
-    assert_eq!(offer.version, "0.1.92");
+    assert_eq!(offer.version, "0.1.94");
     assert_eq!(offer.plan.variant.as_deref(), Some("cuda13"));
     let InstallSource::Archives { parts, .. } = &offer.plan.source else {
         panic!("a plan of archives");
@@ -336,7 +336,7 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
     assert!(
         parts[1]
             .url
-            .ends_with("strata-engine-0.1.92-windows-x86_64-cuda-cuda13.tar.gz"),
+            .ends_with("strata-engine-0.1.94-windows-x86_64-cuda-cuda13.tar.gz"),
         "{}",
         parts[1].url
     );
@@ -403,17 +403,17 @@ fn a_newer_control_beside_the_engine_that_did_not_move_is_offered() {
     let temp = TempDir::new("feed-release-control");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
     // The engine is the one installed and the one this release pins; only the Control moved.
-    let found = strata_document("0.1.94", "0.1.91");
+    let found = strata_document("0.1.94", "0.1.93");
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
-    let installed = managed(&temp, "strata", "0.1.91", "0.1.91-cuda13");
-    write_bundle(&temp, "0.1.91-cuda13", "0.1.92");
+    let installed = managed(&temp, "strata", "0.1.93", "0.1.93-cuda13");
+    write_bundle(&temp, "0.1.93-cuda13", "0.1.93");
     let offer = feed
         .reads()
         .newer(BackendKind::Strata, &installed)
         .expect("the offer of the newer Control");
     assert_eq!(offer.version, "Control 0.1.94");
     assert_eq!(
-        offer.plan.version, "0.1.91",
+        offer.plan.version, "0.1.93",
         "the engine of the plan is the one installed"
     );
     let InstallSource::Archives { parts, .. } = &offer.plan.source else {
@@ -429,7 +429,7 @@ fn a_newer_control_beside_the_engine_that_did_not_move_is_offered() {
     assert!(
         parts[1]
             .url
-            .ends_with("strata-engine-0.1.91-windows-x86_64-cuda-cuda13.tar.gz"),
+            .ends_with("strata-engine-0.1.93-windows-x86_64-cuda-cuda13.tar.gz"),
         "{}",
         parts[1].url
     );
@@ -439,11 +439,11 @@ fn a_newer_control_beside_the_engine_that_did_not_move_is_offered() {
 fn a_control_that_is_not_newer_or_that_the_install_does_not_state_is_no_offer() {
     let temp = TempDir::new("feed-release-control-none");
     let (feed, paths) = feed(&temp, ProductPlatform::Windows);
-    let installed = managed(&temp, "strata", "0.1.91", "0.1.91-cuda13");
+    let installed = managed(&temp, "strata", "0.1.93", "0.1.93-cuda13");
     // The Control of the pin, which is what the install states: nothing newer is there.
-    let same = strata_document("0.1.92", "0.1.91");
+    let same = strata_document("0.1.93", "0.1.93");
     storage::write_json_atomic(&document_path(&paths), &same).expect("the document");
-    write_bundle(&temp, "0.1.91-cuda13", "0.1.92");
+    write_bundle(&temp, "0.1.93-cuda13", "0.1.93");
     assert!(
         feed.reads()
             .newer(BackendKind::Strata, &installed)
@@ -451,9 +451,9 @@ fn a_control_that_is_not_newer_or_that_the_install_does_not_state_is_no_offer() 
         "the Control of the pin is not newer than the pin"
     );
     // A newer Control, and an install that states none: nothing is claimed of a version nobody read.
-    let newer_control = strata_document("0.1.94", "0.1.91");
+    let newer_control = strata_document("0.1.94", "0.1.93");
     storage::write_json_atomic(&document_path(&paths), &newer_control).expect("the document");
-    std::fs::remove_file(temp.join("runtimes/strata/0.1.91-cuda13/BUNDLE.json"))
+    std::fs::remove_file(temp.join("runtimes/strata/0.1.93-cuda13/BUNDLE.json"))
         .expect("the record is gone");
     assert!(
         feed.reads()
@@ -462,7 +462,7 @@ fn a_control_that_is_not_newer_or_that_the_install_does_not_state_is_no_offer() 
         "without the record of the installed Control nothing is offered"
     );
     // A Control the install already has is none either.
-    write_bundle(&temp, "0.1.91-cuda13", "0.1.95");
+    write_bundle(&temp, "0.1.93-cuda13", "0.1.95");
     assert!(
         feed.reads()
             .newer(BackendKind::Strata, &installed)

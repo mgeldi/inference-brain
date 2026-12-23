@@ -1,7 +1,7 @@
 //! Which installed folder of a Strata shape engine a start runs.
 //!
 //! A shape engine (Qwen4, Inkling, Muse) lies beside the main engine in the runtime folder, in a
-//! folder that ends in its version (`q4-lite-0.1.89`). This build installs the version it pins, but
+//! folder that ends in its version (`q4-lite-0.1.93`). This build installs the version it pins, but
 //! a runtime an earlier build of this app set up holds the one that build pinned: a start then runs
 //! that one, instead of naming a folder nothing ever made.
 
@@ -33,7 +33,7 @@ fn other_version(root: &Path, pinned: &str, program: fn(&Path) -> PathBuf) -> Op
         .map(|(_, path)| path)
 }
 
-/// `0.1.84` as numbers, so that `0.1.100` is newer than `0.1.89`.
+/// `0.1.84` as numbers, so that `0.1.100` is newer than `0.1.93`.
 fn numbers(version: &str) -> Option<Vec<u32>> {
     version.split('.').map(|part| part.parse().ok()).collect()
 }
@@ -52,21 +52,21 @@ mod tests {
         let t = TempDir::new("strata-component");
         let root = t.join("runtime");
         assert_eq!(
-            installed(&root, "q4-lite-0.1.89", engine),
-            root.join("q4-lite-0.1.89")
+            installed(&root, "q4-lite-0.1.93", engine),
+            root.join("q4-lite-0.1.93")
         );
         t.write("runtime/q4-lite-0.1.84/engine", b"x");
         t.write("runtime/q4-lite-0.1.100/engine", b"x");
         t.write("runtime/inkling-0.1.200/engine", b"x");
         std::fs::create_dir_all(root.join("q4-lite-0.1.300")).unwrap();
         assert_eq!(
-            installed(&root, "q4-lite-0.1.89", engine),
+            installed(&root, "q4-lite-0.1.93", engine),
             root.join("q4-lite-0.1.100")
         );
-        t.write("runtime/q4-lite-0.1.89/engine", b"x");
+        t.write("runtime/q4-lite-0.1.93/engine", b"x");
         assert_eq!(
-            installed(&root, "q4-lite-0.1.89", engine),
-            root.join("q4-lite-0.1.89")
+            installed(&root, "q4-lite-0.1.93", engine),
+            root.join("q4-lite-0.1.93")
         );
     }
 }

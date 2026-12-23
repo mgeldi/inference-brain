@@ -103,7 +103,7 @@ interface BuildFacts extends Pick<EngineBuildFact, 'verification' | 'variant' | 
 
 /** What the daemon would read of each runtime of the scenarios. */
 const BUILDS: Readonly<Record<string, BuildFacts>> = {
-  'llama-cpp-b13465': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 24), pinned: 'b13465', offer: true },
+  'llama-cpp-b13677': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 24), pinned: 'b13677', offer: true },
   'llama-cpp-tq-0.3.1': { verification: 'tested', variant: 'KV turbo2–4', runs_on: ['CUDA 13'], installed_ms: null, pinned: 'tq-0.3.1' },
   'llama-cpp-mtp-fix': { verification: 'untested', variant: null, runs_on: ['CUDA 13'], installed_ms: null },
   // UI8: a configured fork the catalog names itself, and a managed build whose program is gone — the
@@ -135,13 +135,13 @@ const BUILDS: Readonly<Record<string, BuildFacts>> = {
 
 /** What the daemon reads of the configured builds (`facts=configured`): the rules cannot be read without starting a program, so none is verified. */
 const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
-  'llama-cpp': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: 'b13465' },
+  'llama-cpp': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: 'b13677' },
   ninfer: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   'ninfer-gsq': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
-  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.10.0' },
+  basalt: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.11.0' },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
@@ -163,7 +163,7 @@ function configuredBuild(id: string, backend: string, version: string, program: 
  * any file, one differs from the tested one, one program is gone.
  */
 const CONFIGURED: readonly RuntimeRegistration[] = [
-  configuredBuild('llama-cpp', 'llama-cpp', 'b13465', '/opt/engines/llama/build/bin/llama-server'),
+  configuredBuild('llama-cpp', 'llama-cpp', 'b13677', '/opt/engines/llama/build/bin/llama-server'),
   configuredBuild('ninfer', 'ninfer', '0.7.0', '/opt/engines/ninfer/build/bin/ninfer-serve'),
   configuredBuild('ninfer-gsq', 'ninfer', '', '/opt/engines/ninfer-gsq/build/bin/ninfer-serve'),
   configuredBuild('strata', 'strata', '0.9.1', '/opt/engines/strata/.venv/bin/python'),
@@ -243,11 +243,11 @@ export function withConfigured(product: ProductSnapshot, facts: string, own: boo
 
 /** What the fixture's release pins for each backend: the facts' `pinned_version`, one source. */
 export const PINNED: Readonly<Record<string, string>> = {
-  'llama-cpp': 'b13465',
+  'llama-cpp': 'b13677',
   strata: '0.9.2',
-  polystrata: '0.2.20-poly.16',
+  polystrata: '0.2.20-poly.17',
   edge0: '0.3.2',
-  basalt: '0.10.0',
+  basalt: '0.11.0',
   ninfer: '0.7.0',
   vllm: '0.35.0',
   freetoken: '0.4.1',
@@ -255,7 +255,7 @@ export const PINNED: Readonly<Record<string, string>> = {
 
 /** The plan of a newer, untested llama.cpp: the one offer of the fixtures. */
 function newerLlama(): EngineBuildFact['newer'] {
-  return { version: 'b6912', plan: installPlan('llama-cpp-b13465', 'llama-cpp', 'llama.cpp', 'b6912', 'linux') };
+  return { version: 'b6912', plan: installPlan('llama-cpp-b13677', 'llama-cpp', 'llama.cpp', 'b6912', 'linux') };
 }
 
 const GUIDED_STEPS = [
@@ -266,8 +266,8 @@ const GUIDED_STEPS = [
 ] as const;
 
 const WINDOWS_PINS: Readonly<Record<string, string>> = {
-  strata: '0.1.91',
-  polystrata: '0.2.20-poly.16',
+  strata: '0.1.93',
+  polystrata: '0.2.20-poly.17',
   edge0: '0.3.1',
   ninfer: '0.9.1',
   freetoken: '0.2.5+g8a920adc1',
@@ -369,11 +369,11 @@ export function installPlan(
   platform: 'linux' | 'windows',
 ): PlanFact {
   if (backend === 'polystrata' && platform === 'linux') {
-    const release = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.16';
+    const release = 'https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.17';
     const parts = [
-      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.40/strata-control-0.1.92-linux-x86_64.tar.gz', bytes: 97_113_663 },
-      { url: 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/bb3381bda362cfac82dd15ae5ff791f95672f9ce', bytes: 65_671_775 },
-      { url: `${release}/strata-poly-linux-x64-cuda13-5b8b827ef8390f97.tar.gz`, bytes: 152_430_133 },
+      { url: 'https://github.com/Niko1221/Strata/releases/download/v0.2.41/strata-control-0.1.93-linux-x86_64.tar.gz', bytes: 97_170_233 },
+      { url: 'https://codeload.github.com/simplexai-labs/PolyStrata/zip/bac6c1c3e26990e20ba6a17304d3ef5e5d4be63e', bytes: 67_985_976 },
+      { url: `${release}/strata-poly-linux-x64-cuda13-09460b8a0ef23008.tar.gz`, bytes: 123_345_768 },
     ];
     return {
       id, backend, label, version, platform, architecture: 'x86_64',

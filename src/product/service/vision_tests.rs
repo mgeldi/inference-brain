@@ -360,7 +360,7 @@ fn a_muse_model_does_not_take_an_f16_reader_beside_it() {
     tmp.write("models/muse.gguf", "model");
     tmp.write("models/mmproj-F16.gguf", "a much bigger reader");
     let program = format!("strata-glimmer{}", std::env::consts::EXE_SUFFIX);
-    tmp.write(format!("strata/glimmer-0.1.91/{program}"), "program");
+    tmp.write(format!("strata/glimmer-0.1.93/{program}"), "program");
     let rows = strata_row("muse", "args = [\"--glimmer-tokenizer\", \"/p\"]");
     let fixture = Fixture::on(&catalog_over(
         &tmp.join("models"),
@@ -386,8 +386,8 @@ fn images_of_the_other_strata_engines_ask_for_their_own_reader_program() {
     let suffix = std::env::consts::EXE_SUFFIX;
     tmp.write(format!("strata/engine/strata-vision{suffix}"), "main");
     for (args, folder, program) in [
-        ("--qwen4-gguf", "q4-lite-0.1.89", "strata-vision"),
-        ("--glimmer-tokenizer", "glimmer-0.1.91", "strata-glimmer"),
+        ("--qwen4-gguf", "q4-lite-0.1.93", "strata-vision"),
+        ("--glimmer-tokenizer", "glimmer-0.1.93", "strata-glimmer"),
     ] {
         let rows = strata_row("swift", &format!("args = [\"{args}\", \"/p\"]"));
         let fixture = Fixture::on(&catalog_over(

@@ -122,19 +122,19 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
     let urls = parts(&plan);
     assert_eq!(
         urls[0],
-        "https://github.com/jesdga95/basalt/releases/download/v0.10.0/basalt-v0.10.0-linux-x64.tar.gz",
+        "https://github.com/jesdga95/basalt/releases/download/v0.11.0/basalt-v0.11.0-linux-x64.tar.gz",
         "the release the brief pins"
     );
-    let release = part(&plan, "basalt-v0.10.0-linux-x64.tar.gz");
-    assert_eq!(release.bytes, Some(102_612_356));
+    let release = part(&plan, "basalt-v0.11.0-linux-x64.tar.gz");
+    assert_eq!(release.bytes, Some(111_094_181));
     assert_eq!(
         release.sha256,
-        "9770620da927d1cb6e6d3e0a5235f04f3cd12d49457ae837060ded0833251392"
+        "393250d0c20e77e64867fb1edc11b9703d5d31d4ea129343b500070515854fdc"
     );
     assert_eq!(
         urls.len(),
-        6,
-        "{urls:?}: the release, the two CUDA 13 wheels, the Python, Pillow, then pypdf"
+        5,
+        "{urls:?}: the release, the two CUDA 13 wheels, the Python, then pypdf"
     );
     assert!(
         urls[1].starts_with("https://files.pythonhosted.org/packages/"),
@@ -159,7 +159,6 @@ fn the_linux_plan_unpacks_the_pinned_release_and_carries_its_own_python() {
             "cuda/libcudart.so.13",
             "cuda/libcublas.so.13",
             "cuda/libcublasLt.so.13",
-            "python/lib/python3.12/site-packages/pillow-12.3.0.dist-info/METADATA",
             "python/lib/python3.12/site-packages/pypdf/__init__.py",
             "data/profiles/qwen4exp-40x256.prof",
             "data/profiles/qwen4exp-48x512.prof",
@@ -196,9 +195,9 @@ fn both_plans_unpack_and_require_the_uv_lock_the_server_reads() {
     ] {
         let plan = plan(&platform, &blackwell_pc(driver)).expect("Blackwell card");
         let file = if platform == ProductPlatform::Linux {
-            "basalt-v0.10.0-linux-x64.tar.gz"
+            "basalt-v0.11.0-linux-x64.tar.gz"
         } else {
-            "basalt-v0.10.0-windows-x64.zip"
+            "basalt-v0.11.0-windows-x64.zip"
         };
         let release = part(&plan, file);
         assert!(
@@ -214,80 +213,23 @@ fn both_plans_unpack_and_require_the_uv_lock_the_server_reads() {
     }
 }
 
-/// Both plans replace the Control interpreter's Pillow 13.0.0 with the makers' pinned 12.3.0 wheel:
-/// the interpreter part leaves the old package out and the wheel supplies the package the server's
-/// start check demands.
+/// `basalt serve` refuses to start on a package at another version than its `uv.lock` pins, so the
+/// install compares them: a release the bundle's Python does not suit is never registered.
 #[test]
-fn both_plans_replace_the_control_pillow_with_the_pinned_wheel() {
-    for (platform, driver, site, wheel_file, wheel_include, sha, bytes) in [
-        (
-            ProductPlatform::Linux,
-            "580.95.05",
-            "python/lib/python3.12/site-packages",
-            "pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
-            vec!["PIL", "pillow.libs", "pillow-12.3.0.dist-info"],
-            "78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91",
-            6_940_830,
-        ),
-        (
-            ProductPlatform::Windows,
-            "615.78.08",
-            "python/Lib/site-packages",
-            "pillow-12.3.0-cp312-cp312-win_amd64.whl",
-            vec!["PIL", "pillow-12.3.0.dist-info"],
-            "a2b55dd6b2a4c4b7d87ffa56bdb33fdc5fdb9a462173861a7bc097f17d91cb09",
-            7_227_137,
-        ),
+fn both_plans_check_the_interpreter_against_the_lock_of_the_release() {
+    for (platform, driver) in [
+        (ProductPlatform::Linux, "580.95.05"),
+        (ProductPlatform::Windows, "615.78.08"),
     ] {
         let plan = plan(&platform, &blackwell_pc(driver)).expect("Blackwell card");
-        let InstallSource::Archives { parts: held, .. } = &plan.source else {
+        let InstallSource::Archives { parts, checks, .. } = &plan.source else {
             panic!("Basalt installs parts");
         };
-        let python = held
-            .iter()
-            .find(|part| part.include.contains(&PathBuf::from("python")))
-            .expect("the Control interpreter");
-        let excluded = python
-            .exclude
-            .iter()
-            .map(|path| path.to_string_lossy().into_owned())
-            .collect::<Vec<_>>();
-        let wanted =
-            ["PIL", "pillow.libs", "pillow-13.0.0.dist-info"].map(|name| format!("{site}/{name}"));
-        assert_eq!(
-            excluded, wanted,
-            "{platform:?}: the Control Pillow 13.0.0 is left out"
-        );
-        let wheel = part(&plan, wheel_file);
-        assert_eq!(wheel.dest.to_string_lossy(), site, "{platform:?}");
-        assert_eq!(
-            wheel.include,
-            wheel_include
-                .into_iter()
-                .map(PathBuf::from)
-                .collect::<Vec<_>>(),
-            "{platform:?}"
-        );
-        assert_eq!(
-            (wheel.sha256.as_str(), wheel.bytes),
-            (sha, Some(bytes)),
-            "{platform:?}"
-        );
+        let script = checks[0].args.last().expect("the script");
+        assert!(script.contains("uv.lock"), "{platform:?}: {script}");
         assert!(
-            required(&plan).contains(&format!("{site}/pillow-12.3.0.dist-info/METADATA")),
-            "{platform:?}: {:?}",
-            required(&plan)
-        );
-        let InstallSource::Archives { checks, .. } = &plan.source else {
-            panic!("Basalt installs parts");
-        };
-        assert!(
-            checks[0]
-                .args
-                .iter()
-                .any(|arg| arg.contains("pillow") && arg.contains("12.3.0")),
-            "{platform:?}: {:?}",
-            checks[0].args
+            parts.iter().all(|part| !part.url.contains("pillow")),
+            "{platform:?}: the bundle's own Pillow is the one the release pins"
         );
     }
 }
@@ -435,7 +377,6 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
             "serve/server.py",
             "tools/model_file.py",
             "python/python.exe",
-            "python/Lib/site-packages/pillow-12.3.0.dist-info/METADATA",
             "python/Lib/site-packages/pypdf/__init__.py",
             "data/profiles/qwen4exp-40x256.prof",
             "data/profiles/qwen4exp-48x512.prof",
@@ -454,12 +395,12 @@ fn the_windows_plan_carries_the_cuda_runtime_libraries_app_local() {
     let release = &parts[0];
     assert_eq!(
         release.url,
-        "https://github.com/jesdga95/basalt/releases/download/v0.10.0/basalt-v0.10.0-windows-x64.zip"
+        "https://github.com/jesdga95/basalt/releases/download/v0.11.0/basalt-v0.11.0-windows-x64.zip"
     );
-    assert_eq!(release.bytes, Some(98_286_673));
+    assert_eq!(release.bytes, Some(106_434_979));
     assert_eq!(
         release.sha256,
-        "4b73a23ae413702caa71bf60c27fcbc089a5cdb1756b135b4dc9d1ab848a19b6"
+        "9858b53058cb57808cb44b49049cc90360767dee3efe430eceeefa06fdb1db65"
     );
     let beside_the_program = parts
         .iter()

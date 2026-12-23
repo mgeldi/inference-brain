@@ -8,7 +8,7 @@ use crate::product::recipes::{TestPc, find_on, support_matrix_for, tested_versio
 use crate::product::{ComputeCap, HardwareInventory};
 use std::path::Path;
 
-const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.40/strata-control-0.1.92-linux-x86_64.tar.gz";
+const CONTROL_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.41/strata-control-0.1.93-linux-x86_64.tar.gz";
 
 /// The pinned Control version is the one the files of both platforms carry: a bump of one without
 /// the other would leave the offer of a newer Control comparing against a version no file has.
@@ -21,11 +21,11 @@ fn the_pinned_control_version_is_the_one_the_control_files_carry() {
         );
     }
 }
-const CONTROL_SHA: &str = "bf4d707dd44727da0789d29b1146a1c6cbb96d2cb8ae969b940d916c6e0277c5";
-const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.39/strata-engine-0.1.91-linux-x86_64-cuda-cuda13.tar.gz";
-const CUDA13_SHA: &str = "c574d0f840e241a89da5346752713d274e289d75e2a352b64669b29369a4c3f4";
-const CUDA12_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.39/strata-engine-0.1.91-linux-x86_64-cuda-cuda12.tar.gz";
-const CUDA12_SHA: &str = "4b2dd4f83899b406dc9da7e8671b2197d5d448017410f95b8ce04ea6ccb04066";
+const CONTROL_SHA: &str = "eb37a1659b203476f105cb4e023d47969affa92e31d10fe1b9c85b37beecaf59";
+const CUDA13_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.41/strata-engine-0.1.93-linux-x86_64-cuda-cuda13.tar.gz";
+const CUDA13_SHA: &str = "2f2a9242e6253c483e08f4e93eb78cb2af4a7caa1ade82642ac75a9b829bc9a8";
+const CUDA12_URL: &str = "https://github.com/Niko1221/Strata/releases/download/v0.2.41/strata-engine-0.1.93-linux-x86_64-cuda-cuda12.tar.gz";
+const CUDA12_SHA: &str = "de70c188affac0ca9fe46ef0e4d894af19fc945ed0ecbf43f3c61703d04f324e";
 
 fn card(name: &str, driver: Option<&str>, capability: Option<(u8, u8)>) -> GpuDevice {
     GpuDevice {
@@ -93,29 +93,29 @@ fn the_plan_of_a_cuda13_pc_pins_the_control_bundle_and_the_cuda13_engine_by_dige
             (
                 CONTROL_URL.to_owned(),
                 CONTROL_SHA.to_owned(),
-                Some(97_113_663),
+                Some(97_170_233),
                 PathBuf::new()
             ),
             (
                 CUDA13_URL.to_owned(),
                 CUDA13_SHA.to_owned(),
-                Some(627_623_003),
+                Some(627_624_764),
                 PathBuf::from("engine")
             ),
         ]
     );
-    assert_eq!(plan.known_download_bytes, Some(97_113_663 + 627_623_003));
+    assert_eq!(plan.known_download_bytes, Some(97_170_233 + 627_624_764));
     assert_eq!(
         (
             plan.id.as_str(),
             plan.backend.as_str(),
             plan.version.as_str()
         ),
-        ("strata", "strata", "0.1.91")
+        ("strata", "strata", "0.1.93")
     );
-    assert_eq!(plan.label, "Strata 0.1.91 (cuda13)");
+    assert_eq!(plan.label, "Strata 0.1.93 (cuda13)");
     assert_eq!(plan.variant.as_deref(), Some("cuda13"));
-    assert_eq!(plan.folder(), "0.1.91-cuda13");
+    assert_eq!(plan.folder(), "0.1.93-cuda13");
     assert_eq!(plan.platform, ProductPlatform::Linux);
     assert_eq!(plan.architecture, "x86_64");
     assert!(
@@ -134,20 +134,20 @@ fn the_plan_of_a_cuda12_pc_swaps_only_the_engine() {
             (
                 CONTROL_URL.to_owned(),
                 CONTROL_SHA.to_owned(),
-                Some(97_113_663),
+                Some(97_170_233),
                 PathBuf::new()
             ),
             (
                 CUDA12_URL.to_owned(),
                 CUDA12_SHA.to_owned(),
-                Some(892_024_431),
+                Some(932_819_433),
                 PathBuf::from("engine")
             ),
         ]
     );
-    assert_eq!(plan.known_download_bytes, Some(97_113_663 + 892_024_431));
-    assert_eq!(plan.label, "Strata 0.1.91 (cuda12)");
-    assert_eq!(plan.folder(), "0.1.91-cuda12");
+    assert_eq!(plan.known_download_bytes, Some(97_170_233 + 932_819_433));
+    assert_eq!(plan.label, "Strata 0.1.93 (cuda12)");
+    assert_eq!(plan.folder(), "0.1.93-cuda12");
     assert_eq!(
         plan.requirements[0],
         "An NVIDIA graphics card with driver 575.51 or newer."
@@ -237,7 +237,7 @@ fn the_requirements_say_in_plain_words_what_the_pc_needs_and_what_the_install_ta
     );
     assert_eq!(
         older.requirements[2],
-        "About 1.7 GiB of disk space once installed, 2.5 GiB while it installs."
+        "About 1.8 GiB of disk space once installed, 2.7 GiB while it installs."
     );
 }
 
@@ -246,10 +246,10 @@ fn the_disk_sentences_state_the_sizes_of_the_pinned_archives() {
     // The bytes the release's feed states for each archive once unpacked, and the size of the
     // downloads: the Control bundle is unpacked and its archive gone before the engine is fetched,
     // so the peak holds the unpacked Control, the engine's archive and the engine's files.
-    const CONTROL_INSTALLED: u64 = 342_556_563;
+    const CONTROL_INSTALLED: u64 = 342_783_425;
     for (sentence, engine_archive, engine_installed) in [
-        (notes::STRATA_DISK_NEWER, 627_623_003, 1_029_720_884),
-        (notes::STRATA_DISK_OLDER, 892_024_431, 1_502_653_176),
+        (notes::STRATA_DISK_NEWER, 627_624_764, 1_029_741_660),
+        (notes::STRATA_DISK_OLDER, 932_819_433, 1_583_055_562),
     ] {
         assert_eq!(
             sentence,
@@ -478,13 +478,13 @@ fn the_windows_recipe_chooses_the_driver_compatible_bundle_with_its_dlls() {
             "580.65",
             "cuda13",
             "engine/cublas64_13.dll",
-            64_121_522 + 548_304_669,
+            65_514_340 + 548_309_151,
         ),
         (
             "576.02",
             "cuda12",
             "engine/cudart64_12.dll",
-            64_121_522 + 870_938_869,
+            65_514_340 + 870_941_367,
         ),
     ] {
         let pc = pc(vec![card(

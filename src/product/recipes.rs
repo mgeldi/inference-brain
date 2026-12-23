@@ -50,7 +50,9 @@ pub use tuning::TuningError;
 pub(crate) use windows_optional::ninfer_card;
 pub(crate) use windows_optional::ninfer_release_plan;
 
-const LLAMA_RELEASE: &str = "b13465";
+const LLAMA_RELEASE: &str = "b13677";
+/// The newest release with a ROCm build for Linux: upstream stopped publishing that file after it.
+const LLAMA_LINUX_ROCM_RELEASE: &str = "b13468";
 /// The one architecture every install recipe writes its files for: `find_on` refuses any other, and
 /// a feed that offers a build judges the host by the same rule.
 const RECIPE_ARCH: &str = "x86_64";
@@ -382,63 +384,71 @@ const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
 };
 
 const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
-    name: "llama-b13465-bin-win-rocm-10.0-x64.zip",
-    sha256: "aa474e178e7151fbbbb36acf531f6e3ccf3355694a7e91892d07df46e924a2c4",
+    name: "llama-b13677-bin-win-rocm-10.0-x64.zip",
+    sha256: "9586c01e08c7e30e14e167f83cd420e1c2c4782d57e73828200183eabbfc1240",
     format: ArchiveFormat::Zip,
-    bytes: 150_927_202,
+    bytes: 456_941_449,
     required: &["ggml-hip.dll"],
 };
+
+/// The release the recipe of `variant` on `platform` is pinned to.
+pub(crate) fn llama_pin(platform: &ProductPlatform, variant: Variant) -> &'static str {
+    match (platform, variant) {
+        (ProductPlatform::Linux, Variant::Rocm) => LLAMA_LINUX_ROCM_RELEASE,
+        _ => LLAMA_RELEASE,
+    }
+}
 
 /// The release file for `variant` on `platform`, `None` for a pair that has none.
 fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsset> {
     let (name, sha256, format, bytes) = match (platform, variant) {
         (ProductPlatform::Linux, Variant::Cpu) => (
-            "llama-b13465-bin-ubuntu-x64.tar.gz",
-            "9e3aa2bfe94f6c991dda3ad4b1f5b4b73cec563123eb9b0a67d2bd0e5012d096",
+            "llama-b13677-bin-ubuntu-x64.tar.gz",
+            "8ac481491e31777385bb5d6491593d56b8eec446c9ce6c48bd0b94575fddc9da",
             ArchiveFormat::TarGz,
-            24_774_780,
+            24_821_000,
         ),
         (ProductPlatform::Linux, Variant::Vulkan) => (
-            "llama-b13465-bin-ubuntu-vulkan-x64.tar.gz",
-            "c47129c62dbf55a860acd0e4bb0414fbe557d4998f0a0b74b1f5ba70fd71bb53",
+            "llama-b13677-bin-ubuntu-vulkan-x64.tar.gz",
+            "e1342d8a00dd53dd407d21760bde7d89dbb9d855766367c9074578a89f206d0b",
             ArchiveFormat::TarGz,
-            29_342_044,
+            29_504_949,
         ),
         (ProductPlatform::Linux, Variant::Cuda12) => (
-            "llama-b13465-bin-ubuntu-cuda-12.8-x64.tar.gz",
-            "6faf21a7b717ad25646bd2ff26c079d3820d1dab73f13171bda076d0ae972bec",
+            "llama-b13677-bin-ubuntu-cuda-12.8-x64.tar.gz",
+            "2eaa6ef9f7bd38fd55f2fd7555386cb692a4c94428d1e06c9c3bf51888967092",
             ArchiveFormat::TarGz,
-            246_086_112,
+            255_020_670,
         ),
         (ProductPlatform::Linux, Variant::Cuda13) => (
-            "llama-b13465-bin-ubuntu-cuda-13.5-x64.tar.gz",
-            "e4078b7a78aea389ffdfd27a30b77c3ddbb43fa0aa923db1253c01a49a559294",
+            "llama-b13677-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "d16e7d531a9710940d2921775f73a0d02af94d87e510920b786304fac683b289",
             ArchiveFormat::TarGz,
-            230_952_691,
+            239_080_719,
         ),
         (ProductPlatform::Linux, Variant::Rocm) => (
-            "llama-b13465-bin-ubuntu-rocm-10.0-x64.tar.gz",
-            "386fdf4610d0c5f817aec1177a7bdba4dd33f03eb37f17a20a3ba6f2dbbd8a23",
+            "llama-b13468-bin-ubuntu-rocm-10.0-x64.tar.gz",
+            "edc8af6129f54553980025ff7c65c05a00298c6328b9cc5c8d794b13c5f66dda",
             ArchiveFormat::TarGz,
-            135_977_373,
+            135_976_676,
         ),
         (ProductPlatform::Windows, Variant::Cpu) => (
-            "llama-b13465-bin-win-cpu-x64.zip",
-            "0561a1aa8ec8f4ae3417f272be7ff2b9071460ba9e2baefce8b48203cdd33be5",
+            "llama-b13677-bin-win-cpu-x64.zip",
+            "48b3f5df8b5c3e69e063340dc39cb83c2221e5d4af49626605092202c5d663f0",
             ArchiveFormat::Zip,
-            27_690_439,
+            27_768_732,
         ),
         (ProductPlatform::Windows, Variant::Vulkan) => (
-            "llama-b13465-bin-win-vulkan-x64.zip",
-            "1cdabd064494ce60e818d11f43eef7898f0ac84f5bbfb867a8ef41d34624acd1",
+            "llama-b13677-bin-win-vulkan-x64.zip",
+            "ad0749765e5532ad96b1eb20e8d35be9fcfeee3ff289a937b3d949df92ffc0da",
             ArchiveFormat::Zip,
-            31_011_026,
+            31_161_336,
         ),
         (ProductPlatform::Windows, Variant::Cuda13) => (
-            "llama-b13465-bin-win-cuda-13.5-x64.zip",
-            "af606b137d93c491b9c9cc3620d70ca9a7fb5e81736a6c503b55c88a98aac041",
+            "llama-b13677-bin-win-cuda-13.5-x64.zip",
+            "d058c05af51fd06ec9470d4c29f5067f0b2170093ca62d0ad71981e7e7b2b85e",
             ArchiveFormat::Zip,
-            233_089_908,
+            241_025_686,
         ),
         (ProductPlatform::Windows, Variant::Rocm) => return Some(WINDOWS_ROCM),
         _ => return None,
@@ -505,7 +515,8 @@ pub(crate) fn llama_asset_name(
     variant: Variant,
     release: &str,
 ) -> Option<String> {
-    llama_asset(platform, variant).map(|asset| asset.name.replace(LLAMA_RELEASE, release))
+    let pin = llama_pin(platform, variant);
+    llama_asset(platform, variant).map(|asset| asset.name.replace(pin, release))
 }
 
 /// Where a release file of llama.cpp is served from: the one home of that address, asked for by the
@@ -540,7 +551,7 @@ fn llama(
     llama_plan(
         &venue,
         chosen,
-        LLAMA_RELEASE,
+        llama_pin(&venue.platform, chosen),
         &pinned.into(),
         companion.as_ref(),
     )

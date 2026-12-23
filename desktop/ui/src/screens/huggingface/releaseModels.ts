@@ -66,19 +66,19 @@ function withAgentContext(model: ReleaseModel): ReleaseModel {
 
 const PUBLISHED: readonly ReleaseGroup[] = [
   {
-    backend: 'basalt', name: 'Basalt', version: '0.10.0',
+    backend: 'basalt', name: 'Basalt', version: '0.11.0',
     models: [
       ...basaltInklingPacks.map((pack) => ({
         label: pack.label + ' · ' + pack.quant, repo: pack.repo, file: pack.file,
         compatibleSince: pack.compatibleSince, defaults: basaltDefaults(true, pack.kv),
       })),
       { label: 'Qwen4-35B-A3B · NVFP4', repo: 'jesdga/Qwen4-35B-A3B-Basalt', file: 'Qwen4-35B-A3B-NVFP4.basalt', compatibleSince: '0.7.1', defaults: basaltDefaults(true, 'int8') },
-      { label: 'Mistral 5 Nano Preview · MXFP4', repo: 'jesdga/Mistral-5-Nano-Basalt', file: 'Mistral-5-Nano-Preview-MXFP4.basalt', compatibleSince: '0.9.0', defaults: basaltDefaults(true, 'int8'), source: 'https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/mistral5.md' },
+      { label: 'Mistral 5 Nano Preview · MXFP4', repo: 'jesdga/Mistral-5-Nano-Basalt', file: 'Mistral-5-Nano-Preview-MXFP4.basalt', compatibleSince: '0.9.0', defaults: basaltDefaults(true, 'int8'), source: 'https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/mistral5.md' },
       ...['3.000bpw-16GB', '2.750bpw-12GB', '2.500bpw-8GB'].map((tier) => ({
         label: 'Qwen4-35B-A3B · STQ ' + tier, repo: 'florian862-art/Qwen4-35B-A3B-STQ-Basalt',
         file: `Qwen4-35B-A3B-STQ-${tier}.basalt`, compatibleSince: '0.7.3',
         defaults: basaltDefaults(true, 'nvfp4', tier === '2.500bpw-8GB' ? ['--drafter', 'mtp'] : []),
-        source: 'https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/qwen4-35b-a3b.md#community-stq-packs',
+        source: 'https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/qwen4-35b-a3b.md#community-stq-packs',
       })),
       ...basaltEditions.map((model) => ({ ...model, defaults: basaltDefaults(true, 'int8') })),
       { label: 'Qwen3.6-35B-A3B · NVFP4', repo: 'jesdga/Qwen3.6-35B-A3B-Basalt', file: 'Qwen3.6-35B-A3B-NVFP4.basalt', compatibleSince: '0.6.1', defaults: basaltDefaults(true, 'int8') },
@@ -89,7 +89,7 @@ const PUBLISHED: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'llama-cpp', name: 'llama.cpp', version: 'b13465',
+    backend: 'llama-cpp', name: 'llama.cpp', version: 'b13677',
     models: [
       ...qwen4GgufQuants.map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'ggml-org/Qwen4-35B-A3B-GGUF',
@@ -100,8 +100,8 @@ const PUBLISHED: readonly ReleaseGroup[] = [
       { label: 'Mistral 5 Nano Preview · MXFP4', repo: 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF', file: 'NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf', compatibleSince: 'b13465' },
       { label: 'Mistral 5 Nano Preview · Q2_K', repo: 'ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF', file: 'NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf', compatibleSince: 'b13465' },
       ...qwen4Editions('b12977'),
-      ...mistralEditions('b13465'),
-      ...museEditions('b13465'),
+      ...mistralEditions('b13677'),
+      ...museEditions('b13677'),
       { label: 'Domyn Edge 4B SFT', repo: 'prithivMLmods/Domyn-Edge-SFT-GGUF', file: 'Domyn-Edge-SFT.Q4_K_M.gguf', compatibleSince: 'b12774' },
       { label: 'Hy4 Flash', repo: 'Xylolabs/Hy4-flash-GGUF', file: 'Hy4-flash-Q4_K_M-00001-of-00002.gguf', compatibleSince: 'b12774' },
       { label: 'Inkling 2 Mini', repo: 'unsloth/Inkling-2-Mini-GGUF', file: 'Inkling-2-Mini-UD-Q4_K_XL.gguf', compatibleSince: 'b12774' },
@@ -113,14 +113,14 @@ const PUBLISHED: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'strata', name: 'Strata', version: '0.1.91',
+    backend: 'strata', name: 'Strata', version: '0.1.93',
     models: [
       ...['UD-Q4_K_XL', 'UD-IQ4_XS', 'UD-IQ2_XS'].map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'unsloth/Qwen4-35B-A3B-GGUF', file: qwen4Shard(quant), compatibleSince: '0.1.73',
       })),
       { ...heretic, compatibleSince: '0.1.73' },
       ...qwen4Editions('0.1.73'),
-      ...museEditions('0.1.91'),
+      ...museEditions('0.1.93'),
       { ...strata023, label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-15', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-15.strata' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-20 v2', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQv2-20.strata' },
@@ -140,7 +140,7 @@ const PUBLISHED: readonly ReleaseGroup[] = [
     ],
   },
   {
-    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.16',
+    backend: 'polystrata', name: 'PolyStrata', version: '0.2.20-poly.17',
     models: [
       ...qwen4PolyQuants.map((quant) => ({
         label: 'Qwen4-35B-A3B · ' + quant, repo: 'unsloth/Qwen4-35B-A3B-GGUF',

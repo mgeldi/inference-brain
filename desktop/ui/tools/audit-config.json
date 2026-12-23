@@ -65,15 +65,15 @@
       "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
     },
     {
-      "prefix": "https://github.com/jesdga95/basalt/blob/v0.10.0",
+      "prefix": "https://github.com/jesdga95/basalt/blob/v0.11.0",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.40/docs/MODELS.md",
+      "prefix": "https://github.com/Niko1221/Strata/blob/v0.2.41/docs/MODELS.md",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.16",
+      "prefix": "https://github.com/simplexai-labs/PolyStrata/blob/v0.2.20-poly.17",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
@@ -85,7 +85,7 @@
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/ggml-org/llama.cpp/releases/tag/b13465",
+      "prefix": "https://github.com/ggml-org/llama.cpp/releases/tag/b13677",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
@@ -97,7 +97,7 @@
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {
-      "prefix": "https://github.com/ggml-org/llama.cpp/blob/b13465/README.md#quick-start",
+      "prefix": "https://github.com/ggml-org/llama.cpp/blob/b13677/README.md#quick-start",
       "reason": "Pinned model catalog source, opened through the shell's external navigation handler on click"
     },
     {

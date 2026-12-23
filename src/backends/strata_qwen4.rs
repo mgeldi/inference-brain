@@ -17,7 +17,7 @@ use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-pub(crate) const DIRECTORY: &str = "q4-lite-0.1.89";
+pub(crate) const DIRECTORY: &str = "q4-lite-0.1.93";
 pub(crate) use crate::model_file::strata_qwen4::{
     MTP_FILE, build_of, local_pack, main_pack, pin, whole_pack,
 };

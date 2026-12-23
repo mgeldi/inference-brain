@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub(crate) const ARCHITECTURE: &str = "muse-glimmer";
-pub(crate) const DIRECTORY: &str = "glimmer-0.1.91";
+pub(crate) const DIRECTORY: &str = "glimmer-0.1.93";
 pub(crate) const TOKENIZER: &str = "--glimmer-tokenizer";
 /// The program's name, without the suffix of the system.
 pub(crate) const ENGINE: &str = "strata-glimmer";

@@ -11,9 +11,9 @@ use crate::product::types::{
 use std::path::PathBuf;
 
 const ENGINE: Zip = Zip {
-    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.16/strata-poly-linux-x64-cuda13-5b8b827ef8390f97.tar.gz",
-    sha256: "bbf278341a361c2d1399981ae3252365093c50b4821887df05f1066b27eb4404",
-    bytes: 152_430_133,
+    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.2.20-poly.17/strata-poly-linux-x64-cuda13-09460b8a0ef23008.tar.gz",
+    sha256: "3aaaa182fbf10d58b6f9e47f4b82ad76d02dee357c56adf4057199bda328d0cc",
+    bytes: 123_345_768,
 };
 
 const PYTHON: &str = "python/bin/python3";

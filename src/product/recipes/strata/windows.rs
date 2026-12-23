@@ -12,25 +12,25 @@ use std::path::PathBuf;
 
 /// The name of the pinned Windows Control archive, which the test of the pinned Control version
 /// reads beside the Linux one.
-pub(super) const CONTROL_NAME: &str = "strata-control-0.1.92-windows-x86_64.zip";
+pub(super) const CONTROL_NAME: &str = "strata-control-0.1.93-windows-x86_64.zip";
 
 const CONTROL: super::Release = super::Release {
     name: CONTROL_NAME,
     tag: super::RELEASE_TAG,
-    sha256: "2e32eba634c24df6b058022f2693489569bd74461e1c0f1db8ea35aa9cb2abf7",
-    bytes: 64_121_522,
+    sha256: "837af644822d3b7ce0fd92d50ce27867bf37b4dcb275dc14329c38dbe2f618e2",
+    bytes: 65_514_340,
 };
 const CUDA13: super::Release = super::Release {
-    name: "strata-engine-0.1.91-windows-x86_64-cuda-cuda13.tar.gz",
-    tag: super::ENGINE_TAG,
-    sha256: "8d4614d4360180fed3cbcc02f46831c2ab7bb02383c2b256e8d3480cd98e54ef",
-    bytes: 548_304_669,
+    name: "strata-engine-0.1.93-windows-x86_64-cuda-cuda13.tar.gz",
+    tag: super::RELEASE_TAG,
+    sha256: "70609adf8dbb81448cfdeb48ff57824f46d87023a262f27f010dd0a6c7e16318",
+    bytes: 548_309_151,
 };
 const CUDA12: super::Release = super::Release {
-    name: "strata-engine-0.1.91-windows-x86_64-cuda-cuda12.tar.gz",
-    tag: super::ENGINE_TAG,
-    sha256: "a40bee0653480d7ea36b9411c2ba082e0fd9209c198da5f6cc84e73399c4869d",
-    bytes: 870_938_869,
+    name: "strata-engine-0.1.93-windows-x86_64-cuda-cuda12.tar.gz",
+    tag: super::RELEASE_TAG,
+    sha256: "fff3eff649cf42811f7c9626e870c5057330fe5208f4a78d86238f1a802eef63",
+    bytes: 870_941_367,
 };
 const CUDA12_DRIVER: DriverVersion = DriverVersion::new(576, 2);
 const PYTHON: &str = "python/python.exe";

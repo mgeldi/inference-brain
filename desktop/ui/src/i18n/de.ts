@@ -1369,7 +1369,7 @@ export const de: Catalog = {
       strataSystem:
         'Ein halbwegs aktuelles Linux, zum Beispiel Ubuntu 22.04 oder neuer. Das wird geprüft, bevor etwas heruntergeladen wird.',
       strataDiskNewer: 'Etwa 1,3 GiB Speicherplatz nach der Installation, 1,9 GiB während der Installation.',
-      strataDiskOlder: 'Etwa 1,7 GiB Speicherplatz nach der Installation, 2,5 GiB während der Installation.',
+      strataDiskOlder: 'Etwa 1,8 GiB Speicherplatz nach der Installation, 2,7 GiB während der Installation.',
       strataSelfContained:
         'Strata bringt sein eigenes Python mit. Es braucht keinen Compiler, kein CUDA-Toolkit und keine Administratorrechte, und es wird kein Modell heruntergeladen oder gestartet.',
       polystrataInstaller:

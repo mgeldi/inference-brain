@@ -305,7 +305,6 @@ pub(super) fn strata(
         control_version: feed
             .control
             .version
-            .clone()
             .filter(|version| plain_version(version)),
     }))
 }

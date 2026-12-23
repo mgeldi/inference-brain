@@ -314,32 +314,32 @@ fn tokenizer(
     Ok(())
 }
 
-/// The four signed release assets of Strata 0.2.23 (the 0.1.71 engine revision).
+/// The four signed release assets of Strata 0.2.33 (the 0.1.83 engine revision).
 fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
     let (os, bytes, hash) = match (&platform, variant) {
         (ProductPlatform::Linux, "cuda12") => (
             "linux",
-            663_455_746,
-            "8b728c05677bd04169f5ff48a46b2938c15c7b76d8dba666ade3b18c52f9f2ba",
+            668_119_355,
+            "a8977153de50c06a6c2e13d72595435db4f7c87c335aadc27e082af5882b1467",
         ),
         (ProductPlatform::Linux, "cuda13") => (
             "linux",
-            465_697_891,
-            "c4c84c8db2b87f5c0728cf0a7e31668d2016e6eea597064557c8bc1739a2c59c",
+            467_466_071,
+            "d2122af7192c21bc59660f2582f84bfb0232dca13b22f5d19103661e88e54e3a",
         ),
         (ProductPlatform::Windows, "cuda12") => (
             "windows",
-            636_148_879,
-            "e29f37f3ce3ca2a38cbb6f19f988de63e30246961b1df46ca5211d444ab5605e",
+            640_792_461,
+            "ee33c41d3f85abe4e5104b50d962c9fc30de5a909fec520c96a0b7540e61c795",
         ),
         (ProductPlatform::Windows, "cuda13") => (
             "windows",
-            444_288_933,
-            "5acd1f226d7907b4a0775bf43ce7d17318a17d3812cdbe4d0e56369db6b8cdd5",
+            446_020_599,
+            "5329765f6c694defde52efd0084480e485a16265a2ab29dda41a75685becfa96",
         ),
         _ => return None,
     };
-    let file = format!("strata-inkling-0.1.71-{os}-x86_64-cuda-{variant}.tar.gz");
+    let file = format!("strata-inkling-0.1.83-{os}-x86_64-cuda-{variant}.tar.gz");
     let exe = if platform == ProductPlatform::Windows {
         "strata-inkling.exe"
     } else {
@@ -349,12 +349,12 @@ fn plan(platform: ProductPlatform, variant: &str) -> Option<InstallPlan> {
         id: "strata-inkling".into(),
         backend: "strata".into(),
         label: "Strata Inkling".into(),
-        version: "0.1.71".into(),
+        version: "0.1.83".into(),
         platform,
         architecture: "x86_64".into(),
         known_download_bytes: Some(bytes),
         source: InstallSource::Archive {
-            url: format!("https://github.com/Niko1221/Strata/releases/download/v0.2.23/{file}"),
+            url: format!("https://github.com/Niko1221/Strata/releases/download/v0.2.33/{file}"),
             sha256: hash.into(),
             format: ArchiveFormat::TarGz,
             executable: exe.into(),

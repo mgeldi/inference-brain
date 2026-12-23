@@ -71,7 +71,7 @@ pub use guided::{GuidedSetup, GuidedStep, StepId};
 pub(crate) use guided::{SystemWsl, WslReader};
 
 use super::ProductPaths;
-use super::recipes::{GpuStack, guided_route, tested_version};
+use super::recipes::{GpuStack, guided_route, llama_pin, tested_version};
 use super::types::{
     HardwareInventory, InstallPlan, ProductPlatform, RuntimeOwnership, RuntimeRegistration,
 };
@@ -406,7 +406,14 @@ impl Sources {
         read: &FeedOfRead<'_>,
     ) -> EngineBuildFact {
         let build = self.builds.build_for(kind, runtime);
-        let pinned = tested_version(kind, &self.platform);
+        let variant = (kind == BackendKind::LlamaCpp)
+            .then(|| feed::installed_variant(registration))
+            .flatten();
+        let pinned = match variant {
+            // One build of llama.cpp may stand at another release than the others.
+            Some(variant) => Some(llama_pin(&self.platform, variant)),
+            None => tested_version(kind, &self.platform),
+        };
         // A managed archive can be verified at installation before model launches are qualified.
         let tried = if self.platform == ProductPlatform::Windows && kind != BackendKind::LlamaCpp {
             Vec::new()

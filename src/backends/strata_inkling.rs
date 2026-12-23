@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 /// This marker belongs to a prepared model row. It selects the Inkling CLI instead of the Qwen pack CLI.
 pub(crate) const FLAG: &str = "--inkling";
 pub(crate) const TOKENIZER: &str = "--inkling-tokenizer";
-pub(crate) const DIRECTORY: &str = "inkling-0.1.71";
+pub(crate) const DIRECTORY: &str = "inkling-0.1.83";
 
 /// Load the shared server lifecycle as a module, then run the Inkling configuration with it.
 /// Qwen keeps the original standalone entrypoint so its hibernation and profiling keys stay valid.

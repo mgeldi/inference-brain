@@ -416,7 +416,7 @@ fn build_number(text: &str) -> Option<u64> {
 /// `engine_facts::compute` reads it: the name of the folder and the backend library in it. A GPU
 /// build whose folder names no variant is not offered, because which file to fetch would be a
 /// guess; the processor build needs no name of its own (`InstallPlan::folder`).
-fn installed_variant(installed: &RuntimeRegistration) -> Option<Variant> {
+pub(crate) fn installed_variant(installed: &RuntimeRegistration) -> Option<Variant> {
     let build = compute::installed(installed.runtime_dir.as_ref()?);
     build
         .variant

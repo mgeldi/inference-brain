@@ -521,10 +521,10 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("vllm", Some("0.35.0".to_owned())),
             ("ninfer", Some("06013e6".to_owned())),
             ("freetoken", Some("0.2.5".to_owned())),
-            ("strata", Some("0.1.91".to_owned())),
-            ("polystrata", Some("0.2.20-poly.16".to_owned())),
+            ("strata", Some("0.1.93".to_owned())),
+            ("polystrata", Some("0.2.20-poly.17".to_owned())),
             ("edge0", Some("0.3.2".to_owned())),
-            ("basalt", Some("0.10.0".to_owned())),
+            ("basalt", Some("0.11.0".to_owned())),
         ]
     );
     assert_eq!(
@@ -534,10 +534,10 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
             ("vllm", Some("0.34.0".to_owned())),
             ("ninfer", Some("0.9.1".to_owned())),
             ("freetoken", Some("0.2.5+g8a920adc1".to_owned())),
-            ("strata", Some("0.1.91".to_owned())),
-            ("polystrata", Some("0.2.20-poly.16".to_owned())),
+            ("strata", Some("0.1.93".to_owned())),
+            ("polystrata", Some("0.2.20-poly.17".to_owned())),
             ("edge0", Some("0.3.1".to_owned())),
-            ("basalt", Some("0.10.0".to_owned())),
+            ("basalt", Some("0.11.0".to_owned())),
         ]
     );
     assert!(

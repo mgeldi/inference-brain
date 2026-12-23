@@ -7,7 +7,7 @@ describe('reviewed community weights', () => {
   const shaA = 'a'.repeat(64);
   const shaB = 'b'.repeat(64);
   const release: ReleaseChoice = {
-    repo: 'example/custom', file: 'model-00001-of-00002.gguf', version: 'b13465',
+    repo: 'example/custom', file: 'model-00001-of-00002.gguf', version: 'b13677',
     backend: 'llama-cpp', label: 'Custom model', group: 'llama.cpp', reviewedShards: [shaA, shaB],
   };
   const first = { path: release.file, bytes: 40, sha256: shaA };

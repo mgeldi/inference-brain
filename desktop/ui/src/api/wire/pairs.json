@@ -12689,7 +12689,7 @@
             "speed": {
               "kind": "measured",
               "tokens_per_second": 91.5,
-              "build": "b13465",
+              "build": "b13677",
               "measured_on": "2026-10-12",
               "vram_mib": 24576,
               "gpu_count": 1,
@@ -12901,7 +12901,7 @@
                 "speed": {
                   "kind": "measured",
                   "tokens_per_second": 91.5,
-                  "build": "b13465",
+                  "build": "b13677",
                   "measured_on": "2026-10-12",
                   "vram_mib": 24576,
                   "gpu_count": 1,
@@ -13220,7 +13220,7 @@
             "speed": {
               "kind": "measured",
               "tokens_per_second": 91.5,
-              "build": "b13465",
+              "build": "b13677",
               "measured_on": "2026-10-12",
               "vram_mib": 24576,
               "gpu_count": 1,
@@ -13432,7 +13432,7 @@
                 "speed": {
                   "kind": "measured",
                   "tokens_per_second": 91.5,
-                  "build": "b13465",
+                  "build": "b13677",
                   "measured_on": "2026-10-12",
                   "vram_mib": 24576,
                   "gpu_count": 1,

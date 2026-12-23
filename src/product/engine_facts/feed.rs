@@ -38,7 +38,8 @@ pub(crate) use github::GitHubApi;
 #[cfg(test)]
 pub(crate) use llama::FeedAsset;
 pub(crate) use llama::{
-    CachedLlamaFeed, FeedDocument, check as check_releases, document_path, read_document,
+    CachedLlamaFeed, FeedDocument, check as check_releases, document_path, installed_variant,
+    read_document,
 };
 pub(crate) use releases::{
     CachedReleasesFeed, ReleasesDocument, check as check_release_archives,

@@ -19,16 +19,16 @@ export function strataPcOf(search: string): StrataPc {
   return STRATA_PCS.find((candidate) => candidate === asked) ?? 'cuda13';
 }
 
-/** The size of the Control bundle and of each engine package of the v0.2.40 feed, as the recipe pins them. */
-const CONTROL_BYTES = 97_113_663;
-const ENGINE_BYTES = { cuda13: 627_623_003, cuda12: 892_024_431 } as const;
+/** The size of the Control bundle and of each engine package of the v0.2.41 feed, as the recipe pins them. */
+const CONTROL_BYTES = 97_170_233;
+const ENGINE_BYTES = { cuda13: 627_624_764, cuda12: 932_819_433 } as const;
 
 const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
 
 /** The sentences of `src/product/recipes/notes.rs` that the plan of each engine carries. */
 const NEEDS = {
   cuda13: ['An NVIDIA graphics card with driver 580.65 or newer.', 'About 1.3 GiB of disk space once installed, 1.9 GiB while it installs.'],
-  cuda12: ['An NVIDIA graphics card with driver 575.51 or newer.', 'About 1.7 GiB of disk space once installed, 2.5 GiB while it installs.'],
+  cuda12: ['An NVIDIA graphics card with driver 575.51 or newer.', 'About 1.8 GiB of disk space once installed, 2.7 GiB while it installs.'],
 } as const;
 const SYSTEM = 'A reasonably recent Linux, such as Ubuntu 22.04 or newer. This is checked before anything is downloaded.';
 const SELF_CONTAINED = 'Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.';
@@ -66,7 +66,7 @@ export function strataRefusal(backend: string, pc: StrataPc | undefined): Refusa
   return REFUSALS[pc];
 }
 
-function part(name: string, bytes: number, dest: string, tag = 'v0.2.39') {
+function part(name: string, bytes: number, dest: string, tag = 'v0.2.41') {
   return { url: `${RELEASE}/${tag}/${name}`, sha256: '0'.repeat(64), bytes, format: 'tar_gz', dest, strip_components: 0, include: [] };
 }
 
@@ -74,13 +74,13 @@ function part(name: string, bytes: number, dest: string, tag = 'v0.2.39') {
 export function strataPlan(id: string, version: string, pc: StrataPc | undefined, platform: 'linux' | 'windows' = 'linux'): PlanFact {
   const build = pc === 'cuda12' ? 'cuda12' : 'cuda13';
   const windows = platform === 'windows';
-  const engine = windows ? { cuda12: 870_938_869, cuda13: 548_304_669 }[build] : ENGINE_BYTES[build];
-  const control = windows ? 64_121_522 : CONTROL_BYTES;
+  const engine = windows ? { cuda12: 870_941_367, cuda13: 548_309_151 }[build] : ENGINE_BYTES[build];
+  const control = windows ? 65_514_340 : CONTROL_BYTES;
   const python = windows ? 'python/python.exe' : 'python/bin/python3';
   const executable = windows ? 'engine/strata.exe' : 'engine/strata';
   const parts = [
-    windows ? { ...part('strata-control-0.1.92-windows-x86_64.zip', control, '', 'v0.2.40'), format: 'zip' } : part('strata-control-0.1.92-linux-x86_64.tar.gz', control, '', 'v0.2.40'),
-    part(`strata-engine-0.1.91-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine'),
+    windows ? { ...part('strata-control-0.1.93-windows-x86_64.zip', control, '', 'v0.2.41'), format: 'zip' } : part('strata-control-0.1.93-linux-x86_64.tar.gz', control, '', 'v0.2.41'),
+    part(`strata-engine-0.1.93-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine'),
   ];
   const requirements = windows
     ? [build === 'cuda12' ? 'An NVIDIA graphics card with driver 576.02 or newer.' : NEEDS[build][0], SELF_CONTAINED]
