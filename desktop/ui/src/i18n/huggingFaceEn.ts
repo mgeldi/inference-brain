@@ -179,7 +179,7 @@ export const hf = {
     noFit: 'This compares file sizes only: no version’s file is smaller than that memory. A launch that keeps part of the model in system memory can still run a larger one, slower.',
   },
   large: {
-    warning: 'This version’s file is larger than the memory it is compared with above. It runs only with part of it in system memory, slower, or not at all.',
+    warning: 'This version’s file is larger than the memory it would run in. It runs only with part of it in system memory, slower, or not at all.',
     confirm: 'Download it anyway',
   },
   block: {

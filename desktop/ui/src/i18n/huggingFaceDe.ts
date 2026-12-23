@@ -179,7 +179,7 @@ export const hfDe: Catalog['hf'] = {
     noFit: 'Verglichen wird nur die Dateigröße: Keine Version hat eine Datei, die kleiner als dieser Speicher ist. Ein Start, der einen Teil des Modells im Arbeitsspeicher hält, kann eine größere trotzdem ausführen, langsamer.',
   },
   large: {
-    warning: 'Die Datei dieser Version ist größer als der Speicher, mit dem sie oben verglichen wird. Sie läuft nur mit einem Teil im Arbeitsspeicher, langsamer, oder gar nicht.',
+    warning: 'Die Datei dieser Version ist größer als der Speicher, in dem sie laufen würde. Sie läuft nur mit einem Teil im Arbeitsspeicher, langsamer, oder gar nicht.',
     confirm: 'Trotzdem herunterladen',
   },
   block: {

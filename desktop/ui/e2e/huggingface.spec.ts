@@ -202,7 +202,7 @@ test.describe('add a model, from Hugging Face', () => {
     // Another version can be chosen; the button follows it. One larger than the card the check
     // compares with needs the person's word first.
     await panel.getByRole('radio', { name: /Q8_0/ }).click();
-    await expect(panel.getByText(/larger than the memory it is compared with above/)).toBeVisible();
+    await expect(panel.getByText(/larger than the memory it would run in/)).toBeVisible();
     await expect(panel.getByRole('button', { name: /^Download 37\.6/ })).toBeDisabled();
     await panel.getByRole('checkbox', { name: 'Download it anyway' }).click();
     await expect(panel.getByRole('button', { name: /^Download 37\.6/ })).toBeEnabled();
