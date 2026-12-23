@@ -24,6 +24,7 @@ pub(crate) mod edge0;
 pub(crate) mod freetoken;
 pub(crate) mod llama_cpp;
 pub(crate) mod llama_retired;
+mod llama_template;
 pub(crate) mod managed;
 pub(crate) mod ninfer;
 pub(crate) mod polystrata;

@@ -318,7 +318,7 @@ RUST CRATES
   phf_macros 0.14.0  [MIT]
   phf_shared 0.13.1  [MIT]
   phf_shared 0.14.0  [MIT]
-  pin-project-lite 0.2.18  [Apache-2.0 OR MIT]
+  pin-project-lite 0.2.19  [Apache-2.0 OR MIT]
   piper 0.2.5  [MIT OR Apache-2.0]
   plist 1.10.5  [MIT]
   png 0.18.1  [MIT OR Apache-2.0]
@@ -389,7 +389,7 @@ RUST CRATES
   serde_core 1.0.229  [MIT OR Apache-2.0]
   serde_derive 1.0.229  [MIT OR Apache-2.0]
   serde_derive_internals 0.29.1  [MIT OR Apache-2.0]
-  serde_json 1.0.154  [MIT OR Apache-2.0]
+  serde_json 1.0.157  [MIT OR Apache-2.0]
   serde_repr 0.1.21  [MIT OR Apache-2.0]
   serde_spanned 0.6.9  [MIT OR Apache-2.0]
   serde_spanned 1.1.3  [MIT OR Apache-2.0]
@@ -595,6 +595,12 @@ RUST CRATES
   zvariant 5.15.1  [MIT]
   zvariant_derive 5.15.1  [MIT]
   zvariant_utils 4.2.0  [MIT]
+
+==============================================================================
+CHAT TEMPLATES
+==============================================================================
+
+  mistralai-NemoChonk.jinja (llama.cpp) b13465  [MIT]
 
 ==============================================================================
 FONTS
@@ -970,7 +976,7 @@ APACHE LICENSE 2.0
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 1 of 305, used by:
+LICENCE TEXT 1 of 306, used by:
   @floating-ui/core 1.8.0 (LICENSE)
   @floating-ui/dom 1.8.0 (LICENSE)
   @floating-ui/react-dom 2.1.9 (LICENSE)
@@ -999,7 +1005,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 2 of 305, used by:
+LICENCE TEXT 2 of 306, used by:
   @radix-ui/number 1.1.3 (LICENSE)
   @radix-ui/primitive 1.2.0 (LICENSE)
   @radix-ui/react-accessible-icon 1.2.0 (LICENSE)
@@ -1086,7 +1092,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 3 of 305, used by:
+LICENCE TEXT 3 of 306, used by:
   @remix-run/route-pattern 0.22.1 (LICENSE)
 ==============================================================================
 
@@ -1113,7 +1119,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 4 of 305, used by:
+LICENCE TEXT 4 of 306, used by:
   adler2 2.0.1 (LICENSE-0BSD)
 ==============================================================================
 
@@ -1131,7 +1137,7 @@ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 5 of 305, used by:
+LICENCE TEXT 5 of 306, used by:
   adler2 2.0.1 (LICENSE-APACHE)
   cargo-platform 0.1.9 (LICENSE-APACHE)
   getrandom 0.2.17 (LICENSE-APACHE)
@@ -1170,7 +1176,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 6 of 305, used by:
+LICENCE TEXT 6 of 306, used by:
   adler2 2.0.1 (LICENSE-MIT)
   allocator-api2 0.2.22 (LICENSE-MIT)
   anyhow 1.0.105 (LICENSE-MIT)
@@ -1232,7 +1238,7 @@ LICENCE TEXT 6 of 305, used by:
   pango-sys 0.18.0 (LICENSE)
   parking 2.2.1 (LICENSE-MIT)
   pastey 0.2.3 (LICENSE-MIT)
-  pin-project-lite 0.2.18 (LICENSE-MIT)
+  pin-project-lite 0.2.19 (LICENSE-MIT)
   piper 0.2.5 (LICENSE-MIT)
   polling 3.11.0 (LICENSE-MIT)
   portable-atomic 1.15.0 (LICENSE-MIT)
@@ -1253,7 +1259,7 @@ LICENCE TEXT 6 of 305, used by:
   serde_core 1.0.229 (LICENSE-MIT)
   serde_derive 1.0.229 (LICENSE-MIT)
   serde_derive_internals 0.29.1 (LICENSE-MIT)
-  serde_json 1.0.154 (LICENSE-MIT)
+  serde_json 1.0.157 (LICENSE-MIT)
   serde_repr 0.1.21 (LICENSE-MIT)
   servo_arc 0.4.3 (LICENSE-MIT)
   servo_arc 0.5.0 (LICENSE-MIT)
@@ -1307,7 +1313,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 7 of 305, used by:
+LICENCE TEXT 7 of 306, used by:
   aho-corasick 1.1.5 (COPYING)
   byteorder 1.5.0 (COPYING)
   jiff 0.2.46 (COPYING)
@@ -1331,7 +1337,7 @@ This project is dual-licensed under the Unlicense and MIT licenses.
 You may use this code under the terms of either license.
 
 ==============================================================================
-LICENCE TEXT 8 of 305, used by:
+LICENCE TEXT 8 of 306, used by:
   aho-corasick 1.1.5 (LICENSE-MIT)
   byteorder 1.5.0 (LICENSE-MIT)
   byteorder-lite 0.1.0 (LICENSE-MIT)
@@ -1372,7 +1378,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 9 of 305, used by:
+LICENCE TEXT 9 of 306, used by:
   aho-corasick 1.1.5 (UNLICENSE)
   byteorder 1.5.0 (UNLICENSE)
   byteorder-lite 0.1.0 (UNLICENSE)
@@ -1419,7 +1425,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 
 ==============================================================================
-LICENCE TEXT 10 of 305, used by:
+LICENCE TEXT 10 of 306, used by:
   alloc-no-stdlib 3.0.0 (LICENSE)
   brotli 9.1.3 (LICENSE.BSD-3-Clause)
   brotli-decompressor 6.4.1 (LICENSE)
@@ -1439,7 +1445,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENCE TEXT 11 of 305, used by:
+LICENCE TEXT 11 of 306, used by:
   @tauri-apps/api 2.13.0 (LICENSE-APACHE-2.0)
   allocator-api2 0.2.22 (LICENSE-APACHE)
   anyhow 1.0.105 (LICENSE-APACHE)
@@ -1566,7 +1572,7 @@ LICENCE TEXT 11 of 305, used by:
   pastey 0.2.3 (LICENSE-APACHE)
   percent-encoding 2.3.2 (LICENSE-APACHE)
   petgraph 0.8.3 (LICENSE-APACHE)
-  pin-project-lite 0.2.18 (LICENSE-APACHE)
+  pin-project-lite 0.2.19 (LICENSE-APACHE)
   piper 0.2.5 (LICENSE-APACHE)
   png 0.18.1 (LICENSE-APACHE)
   polling 3.11.0 (LICENSE-APACHE)
@@ -1600,7 +1606,7 @@ LICENCE TEXT 11 of 305, used by:
   serde_core 1.0.229 (LICENSE-APACHE)
   serde_derive 1.0.229 (LICENSE-APACHE)
   serde_derive_internals 0.29.1 (LICENSE-APACHE)
-  serde_json 1.0.154 (LICENSE-APACHE)
+  serde_json 1.0.157 (LICENSE-APACHE)
   serde_repr 0.1.21 (LICENSE-APACHE)
   serde_urlencoded 0.7.1 (LICENSE-APACHE)
   serde_with 3.25.0 (LICENSE-APACHE)
@@ -1691,7 +1697,7 @@ LICENCE TEXT 11 of 305, used by:
 [The terms and conditions of the Apache License, Version 2.0: see APACHE LICENSE 2.0 above.]
 
 ==============================================================================
-LICENCE TEXT 12 of 305, used by:
+LICENCE TEXT 12 of 306, used by:
   android_system_properties 0.1.6 (LICENSE-APACHE)
 ==============================================================================
 
@@ -1710,7 +1716,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 13 of 305, used by:
+LICENCE TEXT 13 of 306, used by:
   android_system_properties 0.1.6 (LICENSE-MIT)
 ==============================================================================
 
@@ -1736,7 +1742,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 14 of 305, used by:
+LICENCE TEXT 14 of 306, used by:
   arboard 3.7.0 (LICENSE-MIT.txt)
 ==============================================================================
 
@@ -1763,7 +1769,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 15 of 305, used by:
+LICENCE TEXT 15 of 306, used by:
   arc-swap 1.9.5 (LICENSE-MIT)
 ==============================================================================
 
@@ -1794,7 +1800,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 16 of 305, used by:
+LICENCE TEXT 16 of 306, used by:
   aria-hidden 1.2.6 (LICENSE)
   react-remove-scroll 2.7.2 (LICENSE)
   react-style-singleton 2.2.3 (LICENSE)
@@ -1825,7 +1831,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 17 of 305, used by:
+LICENCE TEXT 17 of 306, used by:
   async-broadcast 0.7.2 (LICENSE-APACHE)
 ==============================================================================
 
@@ -1846,7 +1852,7 @@ LICENCE TEXT 17 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 18 of 305, used by:
+LICENCE TEXT 18 of 306, used by:
   async-broadcast 0.7.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -1873,7 +1879,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 19 of 305, used by:
+LICENCE TEXT 19 of 306, used by:
   atk 0.18.2 (COPYRIGHT)
   cairo-rs 0.18.5 (COPYRIGHT)
   gdk 0.18.2 (COPYRIGHT)
@@ -1903,7 +1909,7 @@ LGPL or other licenses. For more information check the license of each GNOME
 library.
 
 ==============================================================================
-LICENCE TEXT 20 of 305, used by:
+LICENCE TEXT 20 of 306, used by:
   atomic-waker 1.1.2 (LICENSE-THIRD-PARTY)
   futures-lite 2.6.1 (LICENSE-THIRD-PARTY)
 ==============================================================================
@@ -1955,7 +1961,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 21 of 305, used by:
+LICENCE TEXT 21 of 306, used by:
   aws-lc-rs 1.19.0 (LICENSE)
 ==============================================================================
 
@@ -1988,7 +1994,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 22 of 305, used by:
+LICENCE TEXT 22 of 306, used by:
   aws-lc-sys 0.47.0 (LICENSE)
 ==============================================================================
 
@@ -2268,7 +2274,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 23 of 305, used by:
+LICENCE TEXT 23 of 306, used by:
   base64 0.21.7 (LICENSE-MIT)
 ==============================================================================
 
@@ -2295,7 +2301,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 24 of 305, used by:
+LICENCE TEXT 24 of 306, used by:
   base64 0.23.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -2322,7 +2328,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 25 of 305, used by:
+LICENCE TEXT 25 of 306, used by:
   bit-set 0.11.1 (LICENSE-MIT)
   bit-set 0.8.0 (LICENSE-MIT)
   bit-vec 0.10.2 (LICENSE-MIT)
@@ -2356,7 +2362,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 26 of 305, used by:
+LICENCE TEXT 26 of 306, used by:
   bitflags 1.3.2 (LICENSE-MIT)
   bitflags 2.13.2 (LICENSE-MIT)
   glob 0.3.4 (LICENSE-MIT)
@@ -2394,7 +2400,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 27 of 305, used by:
+LICENCE TEXT 27 of 306, used by:
   block-buffer 0.10.4 (LICENSE-MIT)
 ==============================================================================
 
@@ -2425,7 +2431,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 28 of 305, used by:
+LICENCE TEXT 28 of 306, used by:
   block-buffer 0.12.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -2456,7 +2462,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 29 of 305, used by:
+LICENCE TEXT 29 of 306, used by:
   brotli 9.1.3 (LICENSE.MIT)
 ==============================================================================
 
@@ -2481,7 +2487,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 30 of 305, used by:
+LICENCE TEXT 30 of 306, used by:
   bs58 0.5.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -2507,7 +2513,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 31 of 305, used by:
+LICENCE TEXT 31 of 306, used by:
   bumpalo 3.20.4 (LICENSE-MIT)
 ==============================================================================
 
@@ -2538,7 +2544,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 32 of 305, used by:
+LICENCE TEXT 32 of 306, used by:
   by_address 1.2.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -2569,7 +2575,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 33 of 305, used by:
+LICENCE TEXT 33 of 306, used by:
   bytemuck 1.25.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -2584,7 +2590,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 34 of 305, used by:
+LICENCE TEXT 34 of 306, used by:
   bytemuck 1.25.2 (LICENSE-ZLIB)
   tinyvec 1.13.3 (LICENSE-ZLIB.md)
 ==============================================================================
@@ -2602,7 +2608,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-LICENCE TEXT 35 of 305, used by:
+LICENCE TEXT 35 of 306, used by:
   bytes 1.12.2 (LICENSE)
 ==============================================================================
 
@@ -2633,7 +2639,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 36 of 305, used by:
+LICENCE TEXT 36 of 306, used by:
   castaway 0.2.4 (LICENSE)
 ==============================================================================
 
@@ -2660,7 +2666,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 37 of 305, used by:
+LICENCE TEXT 37 of 306, used by:
   cesu8 1.1.0 (COPYRIGHT-RUST.txt)
 ==============================================================================
 
@@ -3088,7 +3094,7 @@ their own copyright notices and license terms:
   copyright itself, held by the contributor.
 
 ==============================================================================
-LICENCE TEXT 38 of 305, used by:
+LICENCE TEXT 38 of 306, used by:
   cfb 0.14.0 (LICENSE)
 ==============================================================================
 
@@ -3115,7 +3121,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 39 of 305, used by:
+LICENCE TEXT 39 of 306, used by:
   cfg-if 1.0.5 (LICENSE-MIT)
   filetime 0.2.30 (LICENSE-MIT)
   js-sys 0.3.107 (LICENSE-MIT)
@@ -3157,7 +3163,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 40 of 305, used by:
+LICENCE TEXT 40 of 306, used by:
   chacha20 0.10.2 (LICENSE-MIT)
   zeroize_derive 1.5.0 (LICENSE-MIT)
 ==============================================================================
@@ -3189,7 +3195,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 41 of 305, used by:
+LICENCE TEXT 41 of 306, used by:
   chrono 0.4.45 (LICENSE.txt)
 ==============================================================================
 
@@ -3259,7 +3265,7 @@ limitations under the License.
 ~~~~
 
 ==============================================================================
-LICENCE TEXT 42 of 305, used by:
+LICENCE TEXT 42 of 306, used by:
   combine 4.6.9 (LICENSE)
 ==============================================================================
 
@@ -3286,7 +3292,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 43 of 305, used by:
+LICENCE TEXT 43 of 306, used by:
   compact_str 0.9.1 (LICENSE)
 ==============================================================================
 
@@ -3313,7 +3319,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 44 of 305, used by:
+LICENCE TEXT 44 of 306, used by:
   const-oid 0.10.3 (LICENSE-MIT)
   cpufeatures 0.3.1 (LICENSE-MIT)
 ==============================================================================
@@ -3345,7 +3351,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 45 of 305, used by:
+LICENCE TEXT 45 of 306, used by:
   constant_time_eq 0.6.2 (LICENSE-CC0)
   dunce 1.0.5 (LICENSE)
 ==============================================================================
@@ -3473,7 +3479,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ==============================================================================
-LICENCE TEXT 46 of 305, used by:
+LICENCE TEXT 46 of 306, used by:
   constant_time_eq 0.6.2 (LICENSE-MIT0)
 ==============================================================================
 
@@ -3493,7 +3499,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 47 of 305, used by:
+LICENCE TEXT 47 of 306, used by:
   convert_case 0.10.0 (LICENSE)
 ==============================================================================
 
@@ -3520,7 +3526,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 48 of 305, used by:
+LICENCE TEXT 48 of 306, used by:
   cookie 0.18.3 (LICENSE-APACHE)
 ==============================================================================
 
@@ -3553,7 +3559,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 49 of 305, used by:
+LICENCE TEXT 49 of 306, used by:
   cookie 0.18.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -3585,7 +3591,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 50 of 305, used by:
+LICENCE TEXT 50 of 306, used by:
   cookie-es 3.1.1 (LICENSE)
 ==============================================================================
 
@@ -3619,7 +3625,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 51 of 305, used by:
+LICENCE TEXT 51 of 306, used by:
   core-foundation 0.10.1 (LICENSE-MIT)
   core-foundation-sys 0.8.7 (LICENSE-MIT)
   core-graphics 0.25.0 (LICENSE-MIT)
@@ -3655,7 +3661,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 52 of 305, used by:
+LICENCE TEXT 52 of 306, used by:
   core-graphics 0.25.0 (COPYRIGHT)
   unicode-segmentation 1.13.3 (COPYRIGHT)
   unicode-truncate 2.0.1 (COPYRIGHT)
@@ -3669,7 +3675,7 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 
 ==============================================================================
-LICENCE TEXT 53 of 305, used by:
+LICENCE TEXT 53 of 306, used by:
   cpufeatures 0.2.17 (LICENSE-MIT)
 ==============================================================================
 
@@ -3700,7 +3706,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 54 of 305, used by:
+LICENCE TEXT 54 of 306, used by:
   crc32fast 1.5.6 (LICENSE-APACHE)
   ctor 1.0.14 (LICENSE-APACHE)
   dpi 0.1.2 (LICENSE)
@@ -3749,7 +3755,7 @@ LICENCE TEXT 54 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 55 of 305, used by:
+LICENCE TEXT 55 of 306, used by:
   crc32fast 1.5.6 (LICENSE-MIT)
 ==============================================================================
 
@@ -3776,7 +3782,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 56 of 305, used by:
+LICENCE TEXT 56 of 306, used by:
   crossbeam-channel 0.5.17 (LICENSE-MIT)
   crossbeam-queue 0.3.14 (LICENSE-MIT)
   crossbeam-utils 0.8.23 (LICENSE-MIT)
@@ -3811,7 +3817,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 57 of 305, used by:
+LICENCE TEXT 57 of 306, used by:
   crossbeam-channel 0.5.17 (LICENSE-THIRD-PARTY)
 ==============================================================================
 
@@ -4210,7 +4216,7 @@ https://github.com/rust-lang/rust/blob/master/LICENSE-APACHE
 [The terms and conditions of the Apache License, Version 2.0: see APACHE LICENSE 2.0 above.]
 
 ==============================================================================
-LICENCE TEXT 58 of 305, used by:
+LICENCE TEXT 58 of 306, used by:
   crossterm 0.29.0 (LICENSE)
   crossterm_winapi 0.9.1 (LICENSE)
 ==============================================================================
@@ -4238,7 +4244,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 59 of 305, used by:
+LICENCE TEXT 59 of 306, used by:
   crunchy 0.2.4 (LICENSE)
 ==============================================================================
 
@@ -4265,7 +4271,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 60 of 305, used by:
+LICENCE TEXT 60 of 306, used by:
   crypto-common 0.1.7 (LICENSE-MIT)
 ==============================================================================
 
@@ -4296,7 +4302,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 61 of 305, used by:
+LICENCE TEXT 61 of 306, used by:
   crypto-common 0.2.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -4327,7 +4333,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 62 of 305, used by:
+LICENCE TEXT 62 of 306, used by:
   cssparser 0.37.0 (LICENSE)
   cssparser 0.38.0 (LICENSE)
   cssparser-macros 0.7.1 (LICENSE)
@@ -4709,7 +4715,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ==============================================================================
-LICENCE TEXT 63 of 305, used by:
+LICENCE TEXT 63 of 306, used by:
   darling 0.24.1 (LICENSE)
   darling_core 0.24.1 (LICENSE)
   darling_macro 0.24.1 (LICENSE)
@@ -4738,7 +4744,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 64 of 305, used by:
+LICENCE TEXT 64 of 306, used by:
   dbus 0.9.12 (LICENSE-APACHE)
   libdbus-sys 0.2.7 (LICENSE-APACHE)
 ==============================================================================
@@ -4771,7 +4777,7 @@ LICENCE TEXT 64 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 65 of 305, used by:
+LICENCE TEXT 65 of 306, used by:
   dbus 0.9.12 (LICENSE-MIT)
   libdbus-sys 0.2.7 (LICENSE-MIT)
 ==============================================================================
@@ -4797,7 +4803,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 66 of 305, used by:
+LICENCE TEXT 66 of 306, used by:
   deranged 0.5.9 (LICENSE-Apache)
 ==============================================================================
 
@@ -4829,7 +4835,7 @@ LICENCE TEXT 66 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 67 of 305, used by:
+LICENCE TEXT 67 of 306, used by:
   deranged 0.5.9 (LICENSE-MIT)
 ==============================================================================
 
@@ -4854,7 +4860,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 68 of 305, used by:
+LICENCE TEXT 68 of 306, used by:
   derive_more 2.1.1 (LICENSE)
   derive_more-impl 2.1.1 (LICENSE)
 ==============================================================================
@@ -4882,7 +4888,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 69 of 305, used by:
+LICENCE TEXT 69 of 306, used by:
   detect-node-es 1.1.0 (LICENSE)
 ==============================================================================
 
@@ -4909,7 +4915,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 70 of 305, used by:
+LICENCE TEXT 70 of 306, used by:
   digest 0.10.7 (LICENSE-MIT)
 ==============================================================================
 
@@ -4940,7 +4946,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 71 of 305, used by:
+LICENCE TEXT 71 of 306, used by:
   digest 0.11.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -4972,7 +4978,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 72 of 305, used by:
+LICENCE TEXT 72 of 306, used by:
   dirs 7.0.0 (LICENSE-APACHE)
   dirs-sys 0.5.0 (LICENSE-APACHE)
 ==============================================================================
@@ -5153,7 +5159,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    of your accepting any such warranty or additional liability.
 
 ==============================================================================
-LICENCE TEXT 73 of 305, used by:
+LICENCE TEXT 73 of 306, used by:
   dirs 7.0.0 (LICENSE-MIT)
   dirs-sys 0.5.0 (LICENSE-MIT)
 ==============================================================================
@@ -5179,7 +5185,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 74 of 305, used by:
+LICENCE TEXT 74 of 306, used by:
   document-features 0.2.12 (LICENSE-MIT)
 ==============================================================================
 
@@ -5204,7 +5210,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 75 of 305, used by:
+LICENCE TEXT 75 of 306, used by:
   dom_query 0.28.0 (LICENSE)
   dom_query 0.30.0 (LICENSE)
 ==============================================================================
@@ -5238,7 +5244,7 @@ derived from the "nipper" project (https://github.com/importcjj/nipper),
 developed by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed).
 
 ==============================================================================
-LICENCE TEXT 76 of 305, used by:
+LICENCE TEXT 76 of 306, used by:
   downcast-rs 1.2.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -5269,7 +5275,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 77 of 305, used by:
+LICENCE TEXT 77 of 306, used by:
   dpi 0.1.2 (LICENSE-LIBM-MIT)
 ==============================================================================
 
@@ -5326,7 +5332,7 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 
 ==============================================================================
-LICENCE TEXT 78 of 305, used by:
+LICENCE TEXT 78 of 306, used by:
   either 1.19.0 (LICENSE-MIT)
   itertools 0.14.0 (LICENSE-MIT)
   petgraph 0.8.3 (LICENSE-MIT)
@@ -5361,7 +5367,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 79 of 305, used by:
+LICENCE TEXT 79 of 306, used by:
   embed_plist 1.2.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -5388,7 +5394,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 80 of 305, used by:
+LICENCE TEXT 80 of 306, used by:
   enumflags2 0.7.12 (LICENSE-APACHE)
 ==============================================================================
 
@@ -5462,7 +5468,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 81 of 305, used by:
+LICENCE TEXT 81 of 306, used by:
   enumflags2 0.7.12 (LICENSE-MIT)
 ==============================================================================
 
@@ -5493,7 +5499,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 82 of 305, used by:
+LICENCE TEXT 82 of 306, used by:
   enumflags2_derive 0.7.12 (LICENSE-APACHE)
 ==============================================================================
 
@@ -5567,7 +5573,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 83 of 305, used by:
+LICENCE TEXT 83 of 306, used by:
   enumflags2_derive 0.7.12 (LICENSE-MIT)
 ==============================================================================
 
@@ -5598,7 +5604,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 84 of 305, used by:
+LICENCE TEXT 84 of 306, used by:
   equivalent 1.0.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -5629,7 +5635,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 85 of 305, used by:
+LICENCE TEXT 85 of 306, used by:
   errno 0.3.15 (LICENSE-MIT)
 ==============================================================================
 
@@ -5660,7 +5666,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 86 of 305, used by:
+LICENCE TEXT 86 of 306, used by:
   error-code 3.4.0 (LICENSE)
   ryu 1.0.23 (LICENSE-BOOST)
 ==============================================================================
@@ -5690,7 +5696,7 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 87 of 305, used by:
+LICENCE TEXT 87 of 306, used by:
   fax 0.2.7 (LICENSE)
 ==============================================================================
 
@@ -5703,7 +5709,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 88 of 305, used by:
+LICENCE TEXT 88 of 306, used by:
   fdeflate 0.3.7 (LICENSE-MIT)
   half 2.7.1 (LICENSE-MIT)
   ident_case 1.0.1 (LICENSE)
@@ -5738,7 +5744,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 89 of 305, used by:
+LICENCE TEXT 89 of 306, used by:
   field-offset 0.3.6 (LICENSE-MIT)
 ==============================================================================
 
@@ -5765,7 +5771,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 90 of 305, used by:
+LICENCE TEXT 90 of 306, used by:
   fixedbitset 0.5.9 (LICENSE-MIT)
 ==============================================================================
 
@@ -5796,7 +5802,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 91 of 305, used by:
+LICENCE TEXT 91 of 306, used by:
   flate2 1.1.11 (LICENSE-MIT)
 ==============================================================================
 
@@ -5827,7 +5833,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 92 of 305, used by:
+LICENCE TEXT 92 of 306, used by:
   fnv 1.0.7 (LICENSE-MIT)
 ==============================================================================
 
@@ -5858,7 +5864,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 93 of 305, used by:
+LICENCE TEXT 93 of 306, used by:
   foldhash 0.1.5 (LICENSE)
   foldhash 0.2.0 (LICENSE)
 ==============================================================================
@@ -5884,7 +5890,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-LICENCE TEXT 94 of 305, used by:
+LICENCE TEXT 94 of 306, used by:
   foreign-types 0.5.0 (LICENSE-MIT)
   foreign-types-macros 0.2.4 (LICENSE-MIT)
   foreign-types-shared 0.3.1 (LICENSE-MIT)
@@ -5911,7 +5917,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 95 of 305, used by:
+LICENCE TEXT 95 of 306, used by:
   form_urlencoded 1.2.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -5942,7 +5948,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 96 of 305, used by:
+LICENCE TEXT 96 of 306, used by:
   futures-channel 0.3.34 (LICENSE-APACHE)
   futures-core 0.3.34 (LICENSE-APACHE)
   futures-executor 0.3.34 (LICENSE-APACHE)
@@ -5982,7 +5988,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 97 of 305, used by:
+LICENCE TEXT 97 of 306, used by:
   futures-channel 0.3.34 (LICENSE-MIT)
   futures-core 0.3.34 (LICENSE-MIT)
   futures-executor 0.3.34 (LICENSE-MIT)
@@ -6021,7 +6027,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 98 of 305, used by:
+LICENCE TEXT 98 of 306, used by:
   Geist Mono (GeistMono-Variable.woff2) (OFL-Geist.txt)
 ==============================================================================
 
@@ -6120,7 +6126,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 99 of 305, used by:
+LICENCE TEXT 99 of 306, used by:
   generic-array 0.14.7 (LICENSE)
 ==============================================================================
 
@@ -6147,7 +6153,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 100 of 305, used by:
+LICENCE TEXT 100 of 306, used by:
   get-nonce 1.0.1 (LICENSE)
 ==============================================================================
 
@@ -6174,7 +6180,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 101 of 305, used by:
+LICENCE TEXT 101 of 306, used by:
   getrandom 0.2.17 (LICENSE-MIT)
 ==============================================================================
 
@@ -6206,7 +6212,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 102 of 305, used by:
+LICENCE TEXT 102 of 306, used by:
   getrandom 0.3.4 (LICENSE-MIT)
 ==============================================================================
 
@@ -6238,7 +6244,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 103 of 305, used by:
+LICENCE TEXT 103 of 306, used by:
   getrandom 0.4.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -6270,7 +6276,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 104 of 305, used by:
+LICENCE TEXT 104 of 306, used by:
   hashbrown 0.12.3 (LICENSE-MIT)
   hashbrown 0.15.5 (LICENSE-MIT)
   hashbrown 0.17.2 (LICENSE-MIT)
@@ -6303,7 +6309,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 105 of 305, used by:
+LICENCE TEXT 105 of 306, used by:
   heck 0.4.1 (LICENSE-MIT)
   heck 0.5.0 (LICENSE-MIT)
   unicode-segmentation 1.13.3 (LICENSE-MIT)
@@ -6337,7 +6343,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 106 of 305, used by:
+LICENCE TEXT 106 of 306, used by:
   hex 0.4.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -6363,7 +6369,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 107 of 305, used by:
+LICENCE TEXT 107 of 306, used by:
   html5ever 0.39.0 (LICENSE-MIT)
   html5ever 0.40.1 (LICENSE-MIT)
   markup5ever 0.39.0 (LICENSE-MIT)
@@ -6399,7 +6405,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 108 of 305, used by:
+LICENCE TEXT 108 of 306, used by:
   http 1.5.0 (LICENSE-APACHE)
 ==============================================================================
 
@@ -6431,7 +6437,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 109 of 305, used by:
+LICENCE TEXT 109 of 306, used by:
   http 1.5.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -6462,7 +6468,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 110 of 305, used by:
+LICENCE TEXT 110 of 306, used by:
   http-body 1.1.0 (LICENSE)
   http-body-util 0.1.5 (LICENSE)
 ==============================================================================
@@ -6494,7 +6500,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 111 of 305, used by:
+LICENCE TEXT 111 of 306, used by:
   httparse 1.10.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -6519,7 +6525,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 112 of 305, used by:
+LICENCE TEXT 112 of 306, used by:
   httpdate 1.0.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -6544,7 +6550,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 113 of 305, used by:
+LICENCE TEXT 113 of 306, used by:
   hybrid-array 0.4.15 (LICENSE-MIT)
 ==============================================================================
 
@@ -6575,7 +6581,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 114 of 305, used by:
+LICENCE TEXT 114 of 306, used by:
   hyper 1.13.0 (LICENSE)
 ==============================================================================
 
@@ -6600,7 +6606,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 115 of 305, used by:
+LICENCE TEXT 115 of 306, used by:
   hyper-rustls 0.27.10 (LICENSE-ISC)
   rustls 0.23.46 (LICENSE-ISC)
   rustls-native-certs 0.8.5 (LICENSE-ISC)
@@ -6623,7 +6629,7 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 116 of 305, used by:
+LICENCE TEXT 116 of 306, used by:
   hyper-rustls 0.27.10 (LICENSE-MIT)
   rustls 0.23.46 (LICENSE-MIT)
   rustls-native-certs 0.8.5 (LICENSE-MIT)
@@ -6656,7 +6662,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 117 of 305, used by:
+LICENCE TEXT 117 of 306, used by:
   hyper-util 0.1.21 (LICENSE)
 ==============================================================================
 
@@ -6681,7 +6687,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 118 of 305, used by:
+LICENCE TEXT 118 of 306, used by:
   iana-time-zone 0.1.65 (LICENSE-APACHE)
   iana-time-zone-haiku 0.1.2 (LICENSE-APACHE)
 ==============================================================================
@@ -6714,7 +6720,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 119 of 305, used by:
+LICENCE TEXT 119 of 306, used by:
   iana-time-zone 0.1.65 (LICENSE-MIT)
   iana-time-zone-haiku 0.1.2 (LICENSE-MIT)
 ==============================================================================
@@ -6746,7 +6752,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 120 of 305, used by:
+LICENCE TEXT 120 of 306, used by:
   ico 0.6.0 (LICENSE)
 ==============================================================================
 
@@ -6773,7 +6779,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 121 of 305, used by:
+LICENCE TEXT 121 of 306, used by:
   icu_collections 2.4.0 (LICENSE)
   icu_locale_core 2.4.0 (LICENSE)
   icu_normalizer 2.4.0 (LICENSE)
@@ -6842,7 +6848,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ==============================================================================
-LICENCE TEXT 122 of 305, used by:
+LICENCE TEXT 122 of 306, used by:
   idna 1.1.0 (LICENSE-MIT)
   percent-encoding 2.3.2 (LICENSE-MIT)
   url 2.5.9 (LICENSE-MIT)
@@ -6875,7 +6881,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 123 of 305, used by:
+LICENCE TEXT 123 of 306, used by:
   idna_adapter 1.2.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -6906,7 +6912,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 124 of 305, used by:
+LICENCE TEXT 124 of 306, used by:
   indexmap 1.9.3 (LICENSE-MIT)
   indexmap 2.14.2 (LICENSE-MIT)
 ==============================================================================
@@ -6938,7 +6944,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 125 of 305, used by:
+LICENCE TEXT 125 of 306, used by:
   infer 0.22.0 (LICENSE)
 ==============================================================================
 
@@ -6965,7 +6971,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 126 of 305, used by:
+LICENCE TEXT 126 of 306, used by:
   instability 0.3.14 (LICENSE.md)
 ==============================================================================
 
@@ -6993,7 +6999,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 127 of 305, used by:
+LICENCE TEXT 127 of 306, used by:
   Inter (InterVariable.woff2) (OFL-Inter.txt)
 ==============================================================================
 
@@ -7091,7 +7097,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 128 of 305, used by:
+LICENCE TEXT 128 of 306, used by:
   ipnet 2.12.3 (LICENSE-APACHE)
 ==============================================================================
 
@@ -7123,7 +7129,7 @@ LICENCE TEXT 128 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 129 of 305, used by:
+LICENCE TEXT 129 of 306, used by:
   ipnet 2.12.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -7136,7 +7142,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 130 of 305, used by:
+LICENCE TEXT 130 of 306, used by:
   javascriptcore-rs 1.1.2 (LICENSE)
 ==============================================================================
 
@@ -7164,7 +7170,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 131 of 305, used by:
+LICENCE TEXT 131 of 306, used by:
   javascriptcore-rs-sys 1.1.1 (LICENSE)
   soup3 0.5.0 (LICENSE)
   soup3-sys 0.5.0 (LICENSE)
@@ -7193,7 +7199,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 132 of 305, used by:
+LICENCE TEXT 132 of 306, used by:
   jni 0.21.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -7220,7 +7226,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 133 of 305, used by:
+LICENCE TEXT 133 of 306, used by:
   jni-sys 0.3.1 (LICENSE-MIT)
   jni-sys 0.4.1 (LICENSE-MIT)
 ==============================================================================
@@ -7246,7 +7252,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 134 of 305, used by:
+LICENCE TEXT 134 of 306, used by:
   json-patch 4.2.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -7273,7 +7279,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 135 of 305, used by:
+LICENCE TEXT 135 of 306, used by:
   jsonptr 0.7.1 (LICENSE-APACHE)
 ==============================================================================
 
@@ -7305,7 +7311,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 136 of 305, used by:
+LICENCE TEXT 136 of 306, used by:
   jsonptr 0.7.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -7332,7 +7338,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 137 of 305, used by:
+LICENCE TEXT 137 of 306, used by:
   kasuari 0.4.13 (LICENSE-APACHE)
 ==============================================================================
 
@@ -7364,7 +7370,7 @@ LICENCE TEXT 137 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 138 of 305, used by:
+LICENCE TEXT 138 of 306, used by:
   kasuari 0.4.13 (LICENSE-MIT)
 ==============================================================================
 
@@ -7392,7 +7398,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 139 of 305, used by:
+LICENCE TEXT 139 of 306, used by:
   keyboard-types 0.8.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -7417,7 +7423,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 140 of 305, used by:
+LICENCE TEXT 140 of 306, used by:
   libappindicator 0.9.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -7445,7 +7451,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 141 of 305, used by:
+LICENCE TEXT 141 of 306, used by:
   libc 0.2.191 (LICENSE-MIT)
 ==============================================================================
 
@@ -7476,7 +7482,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 142 of 305, used by:
+LICENCE TEXT 142 of 306, used by:
   libloading 0.7.4 (LICENSE)
 ==============================================================================
 
@@ -7494,7 +7500,7 @@ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE US
 THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 143 of 305, used by:
+LICENCE TEXT 143 of 306, used by:
   libm 0.2.16 (LICENSE.txt)
 ==============================================================================
 
@@ -7583,7 +7589,7 @@ have been licensed under extremely permissive terms.
 Copyright notices are retained in src/* files where relevant.
 
 ==============================================================================
-LICENCE TEXT 144 of 305, used by:
+LICENCE TEXT 144 of 306, used by:
   libredox 0.1.25 (LICENSE)
 ==============================================================================
 
@@ -7610,7 +7616,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 145 of 305, used by:
+LICENCE TEXT 145 of 306, used by:
   line-clipping 0.3.8 (LICENSE-APACHE)
 ==============================================================================
 
@@ -7642,7 +7648,7 @@ LICENCE TEXT 145 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 146 of 305, used by:
+LICENCE TEXT 146 of 306, used by:
   line-clipping 0.3.8 (LICENSE-MIT)
 ==============================================================================
 
@@ -7669,7 +7675,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 147 of 305, used by:
+LICENCE TEXT 147 of 306, used by:
   linux-raw-sys 0.12.1 (COPYRIGHT)
 ==============================================================================
 
@@ -7704,7 +7710,7 @@ is licensed under:
 at your option.
 
 ==============================================================================
-LICENCE TEXT 148 of 305, used by:
+LICENCE TEXT 148 of 306, used by:
   linux-raw-sys 0.12.1 (LICENSE-Apache-2.0_WITH_LLVM-exception)
   rustix 1.1.6 (LICENSE-Apache-2.0_WITH_LLVM-exception)
   wasi 0.11.1+wasi-snapshot-preview1 (LICENSE-Apache-2.0_WITH_LLVM-exception)
@@ -7757,7 +7763,7 @@ the License, but only in their entirety and only with respect to the Combined
 Software.
 
 ==============================================================================
-LICENCE TEXT 149 of 305, used by:
+LICENCE TEXT 149 of 306, used by:
   litrs 1.1.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -7788,7 +7794,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 150 of 305, used by:
+LICENCE TEXT 150 of 306, used by:
   lock_api 0.4.14 (LICENSE-MIT)
   parking_lot 0.12.5 (LICENSE-MIT)
   parking_lot_core 0.9.12 (LICENSE-MIT)
@@ -7821,7 +7827,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 151 of 305, used by:
+LICENCE TEXT 151 of 306, used by:
   lru 0.18.5 (LICENSE)
 ==============================================================================
 
@@ -7848,7 +7854,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 152 of 305, used by:
+LICENCE TEXT 152 of 306, used by:
   lru-slab 0.1.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -7861,7 +7867,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 153 of 305, used by:
+LICENCE TEXT 153 of 306, used by:
   lru-slab 0.1.3 (LICENSE-ZLIB)
 ==============================================================================
 
@@ -7886,7 +7892,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-LICENCE TEXT 154 of 305, used by:
+LICENCE TEXT 154 of 306, used by:
   lucide-react 1.84.0 (LICENSE)
 ==============================================================================
 
@@ -7935,7 +7941,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 155 of 305, used by:
+LICENCE TEXT 155 of 306, used by:
   memoffset 0.9.1 (LICENSE)
 ==============================================================================
 
@@ -7960,7 +7966,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 156 of 305, used by:
+LICENCE TEXT 156 of 306, used by:
   mime 0.3.18 (LICENSE-MIT)
 ==============================================================================
 
@@ -7985,7 +7991,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 157 of 305, used by:
+LICENCE TEXT 157 of 306, used by:
   miniz_oxide 0.8.9 (LICENSE)
   miniz_oxide 0.8.9 (LICENSE-MIT.md)
   miniz_oxide 0.9.1 (LICENSE)
@@ -8019,7 +8025,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 158 of 305, used by:
+LICENCE TEXT 158 of 306, used by:
   miniz_oxide 0.8.9 (LICENSE-ZLIB.md)
   miniz_oxide 0.9.1 (LICENSE-ZLIB.md)
 ==============================================================================
@@ -8040,7 +8046,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-LICENCE TEXT 159 of 305, used by:
+LICENCE TEXT 159 of 306, used by:
   mio 1.2.5 (LICENSE)
 ==============================================================================
 
@@ -8065,7 +8071,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 160 of 305, used by:
+LICENCE TEXT 160 of 306, used by:
+  mistralai-NemoChonk.jinja (llama.cpp) b13465 (LICENSE)
+==============================================================================
+
+MIT License
+
+Copyright (c) 2023-2026 The ggml authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+LICENCE TEXT 161 of 306, used by:
   moxcms 0.8.1 (LICENSE-APACHE.md)
   pxfm 0.1.30 (LICENSE-APACHE.md)
 ==============================================================================
@@ -8098,7 +8131,7 @@ LICENCE TEXT 160 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 161 of 305, used by:
+LICENCE TEXT 162 of 306, used by:
   moxcms 0.8.1 (LICENSE.md)
   pxfm 0.1.30 (LICENSE.md)
 ==============================================================================
@@ -8131,7 +8164,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENCE TEXT 162 of 305, used by:
+LICENCE TEXT 163 of 306, used by:
   muda 0.20.0 (LICENSE-MIT)
   tray-icon 0.25.1 (LICENSE-MIT)
 ==============================================================================
@@ -8159,7 +8192,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 163 of 305, used by:
+LICENCE TEXT 164 of 306, used by:
   muda 0.20.0 (LICENSE.spdx)
 ==============================================================================
 
@@ -8184,7 +8217,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/muda.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 164 of 305, used by:
+LICENCE TEXT 165 of 306, used by:
   new_debug_unreachable 1.0.6 (LICENSE-MIT)
 ==============================================================================
 
@@ -8215,7 +8248,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 165 of 305, used by:
+LICENCE TEXT 166 of 306, used by:
   nix 0.32.0 (LICENSE)
 ==============================================================================
 
@@ -8242,7 +8275,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 166 of 305, used by:
+LICENCE TEXT 167 of 306, used by:
   nom 8.0.0 (LICENSE)
 ==============================================================================
 
@@ -8268,7 +8301,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 167 of 305, used by:
+LICENCE TEXT 168 of 306, used by:
   notify-rust 4.19.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -8295,7 +8328,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 168 of 305, used by:
+LICENCE TEXT 169 of 306, used by:
   num-conv 0.2.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -8320,7 +8353,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 169 of 305, used by:
+LICENCE TEXT 170 of 306, used by:
   num_enum 0.7.6 (LICENSE-BSD)
   num_enum_derive 0.7.6 (LICENSE-BSD)
 ==============================================================================
@@ -8354,7 +8387,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENCE TEXT 170 of 305, used by:
+LICENCE TEXT 171 of 306, used by:
   num_threads 0.1.8 (LICENSE-Apache)
 ==============================================================================
 
@@ -8386,7 +8419,7 @@ LICENCE TEXT 170 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 171 of 305, used by:
+LICENCE TEXT 172 of 306, used by:
   num_threads 0.1.8 (LICENSE-MIT)
 ==============================================================================
 
@@ -8411,7 +8444,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 172 of 305, used by:
+LICENCE TEXT 173 of 306, used by:
   option-ext 0.2.0 (LICENSE.txt)
 ==============================================================================
 
@@ -8790,7 +8823,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ==============================================================================
-LICENCE TEXT 173 of 305, used by:
+LICENCE TEXT 174 of 306, used by:
   os_pipe 1.2.3 (LICENSE)
 ==============================================================================
 
@@ -8815,7 +8848,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 174 of 305, used by:
+LICENCE TEXT 175 of 306, used by:
   palette 0.7.7 (LICENSE-MIT)
   palette_derive 0.7.7 (LICENSE-MIT)
   palette_math 0.7.7 (LICENSE_MIT)
@@ -8844,7 +8877,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 175 of 305, used by:
+LICENCE TEXT 176 of 306, used by:
   parking 2.2.1 (LICENSE-THIRD-PARTY)
 ==============================================================================
 
@@ -8859,7 +8892,7 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 
 ==============================================================================
-LICENCE TEXT 176 of 305, used by:
+LICENCE TEXT 177 of 306, used by:
   phf 0.13.1 (LICENSE)
   phf 0.14.0 (LICENSE)
   phf_generator 0.13.1 (LICENSE)
@@ -8892,7 +8925,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 177 of 305, used by:
+LICENCE TEXT 178 of 306, used by:
   plist 1.10.5 (LICENCE)
 ==============================================================================
 
@@ -8917,7 +8950,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 178 of 305, used by:
+LICENCE TEXT 179 of 306, used by:
   png 0.18.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -8948,7 +8981,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 179 of 305, used by:
+LICENCE TEXT 180 of 306, used by:
   powerfmt 0.2.1 (LICENSE-Apache)
 ==============================================================================
 
@@ -8980,7 +9013,7 @@ LICENCE TEXT 179 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 180 of 305, used by:
+LICENCE TEXT 181 of 306, used by:
   powerfmt 0.2.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -9005,7 +9038,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 181 of 305, used by:
+LICENCE TEXT 182 of 306, used by:
   precomputed-hash 0.1.1 (LICENSE)
 ==============================================================================
 
@@ -9032,7 +9065,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 182 of 305, used by:
+LICENCE TEXT 183 of 306, used by:
   proc-macro-error 1.0.4 (LICENSE-APACHE)
   proc-macro-error-attr 1.0.4 (LICENSE-APACHE)
 ==============================================================================
@@ -9065,7 +9098,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 183 of 305, used by:
+LICENCE TEXT 184 of 306, used by:
   proc-macro-error 1.0.4 (LICENSE-MIT)
   proc-macro-error-attr 1.0.4 (LICENSE-MIT)
 ==============================================================================
@@ -9093,7 +9126,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 184 of 305, used by:
+LICENCE TEXT 185 of 306, used by:
   quick-error 2.0.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -9118,7 +9151,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 185 of 305, used by:
+LICENCE TEXT 186 of 306, used by:
   quick-xml 0.41.0 (LICENSE-MIT.md)
   quick-xml 0.42.0 (LICENSE-MIT.md)
 ==============================================================================
@@ -9148,7 +9181,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 186 of 305, used by:
+LICENCE TEXT 187 of 306, used by:
   quinn 0.11.12 (LICENSE-MIT)
   quinn-proto 0.11.19 (LICENSE-MIT)
   quinn-udp 0.5.16 (LICENSE-MIT)
@@ -9163,7 +9196,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 187 of 305, used by:
+LICENCE TEXT 188 of 306, used by:
   rand 0.10.4 (COPYRIGHT)
   rand_pcg 0.10.3 (COPYRIGHT)
 ==============================================================================
@@ -9182,7 +9215,7 @@ The Rand project includes code from the Rust project
 published under these same licenses.
 
 ==============================================================================
-LICENCE TEXT 188 of 305, used by:
+LICENCE TEXT 189 of 306, used by:
   rand 0.10.4 (LICENSE-MIT)
 ==============================================================================
 
@@ -9214,7 +9247,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 189 of 305, used by:
+LICENCE TEXT 190 of 306, used by:
   rand_core 0.10.1 (COPYRIGHT)
 ==============================================================================
 
@@ -9229,7 +9262,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
 ==============================================================================
-LICENCE TEXT 190 of 305, used by:
+LICENCE TEXT 191 of 306, used by:
   rand_core 0.10.1 (LICENSE-APACHE)
   rand_pcg 0.10.3 (LICENSE-APACHE)
 ==============================================================================
@@ -9248,7 +9281,7 @@ APPENDIX: How to apply the Apache License to your work.
    identification within third-party archives.
 
 ==============================================================================
-LICENCE TEXT 191 of 305, used by:
+LICENCE TEXT 192 of 306, used by:
   rand_core 0.10.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -9279,7 +9312,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 192 of 305, used by:
+LICENCE TEXT 193 of 306, used by:
   rand_pcg 0.10.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -9311,7 +9344,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 193 of 305, used by:
+LICENCE TEXT 194 of 306, used by:
   ratatui 0.30.2 (LICENSE)
   ratatui-core 0.1.2 (LICENSE)
   ratatui-crossterm 0.1.2 (LICENSE)
@@ -9342,7 +9375,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 194 of 305, used by:
+LICENCE TEXT 195 of 306, used by:
   raw-window-handle 0.6.2 (LICENSE-MIT.md)
 ==============================================================================
 
@@ -9369,7 +9402,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 195 of 305, used by:
+LICENCE TEXT 196 of 306, used by:
   raw-window-handle 0.6.2 (LICENSE-ZLIB.md)
 ==============================================================================
 
@@ -9386,7 +9419,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-LICENCE TEXT 196 of 305, used by:
+LICENCE TEXT 197 of 306, used by:
   react 19.3.1 (LICENSE)
   react-dom 19.3.1 (LICENSE)
   scheduler 0.28.0 (LICENSE)
@@ -9415,7 +9448,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 197 of 305, used by:
+LICENCE TEXT 198 of 306, used by:
   react-router 8.5.3 (LICENSE.md)
 ==============================================================================
 
@@ -9444,7 +9477,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 198 of 305, used by:
+LICENCE TEXT 199 of 306, used by:
   redox_syscall 0.5.18 (LICENSE)
 ==============================================================================
 
@@ -9472,7 +9505,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 199 of 305, used by:
+LICENCE TEXT 200 of 306, used by:
   redox_users 0.5.3 (LICENSE)
 ==============================================================================
 
@@ -9499,7 +9532,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 200 of 305, used by:
+LICENCE TEXT 201 of 306, used by:
   reqwest 0.13.5 (LICENSE-APACHE)
 ==============================================================================
 
@@ -9531,7 +9564,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 201 of 305, used by:
+LICENCE TEXT 202 of 306, used by:
   reqwest 0.13.5 (LICENSE-MIT)
 ==============================================================================
 
@@ -9556,7 +9589,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 202 of 305, used by:
+LICENCE TEXT 203 of 306, used by:
   rfd 0.17.2 (LICENSE)
 ==============================================================================
 
@@ -9583,7 +9616,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 203 of 305, used by:
+LICENCE TEXT 204 of 306, used by:
   ring 0.17.14 (LICENSE)
 ==============================================================================
 
@@ -9598,7 +9631,7 @@ See src/polyfill/once_cell/LICENSE-APACHE and src/polyfill/once_cell/LICENSE-MIT
 for the license to code that was sourced from the once_cell project.
 
 ==============================================================================
-LICENCE TEXT 204 of 305, used by:
+LICENCE TEXT 205 of 306, used by:
   ring 0.17.14 (LICENSE-BoringSSL)
 ==============================================================================
 
@@ -9700,7 +9733,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENCE TEXT 205 of 305, used by:
+LICENCE TEXT 206 of 306, used by:
   ring 0.17.14 (LICENSE-other-bits)
 ==============================================================================
 
@@ -9719,7 +9752,7 @@ OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 206 of 305, used by:
+LICENCE TEXT 207 of 306, used by:
   rustix 1.1.6 (COPYRIGHT)
 ==============================================================================
 
@@ -9754,7 +9787,7 @@ is licensed under:
 at your option.
 
 ==============================================================================
-LICENCE TEXT 207 of 305, used by:
+LICENCE TEXT 208 of 306, used by:
   rustls-native-certs 0.8.5 (LICENSE)
 ==============================================================================
 
@@ -9769,7 +9802,7 @@ respectively.  You may use this software under the terms of any
 of these licenses, at your option.
 
 ==============================================================================
-LICENCE TEXT 208 of 305, used by:
+LICENCE TEXT 209 of 306, used by:
   rustls-pki-types 1.16.0 (LICENSE-APACHE)
 ==============================================================================
 
@@ -9801,7 +9834,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 209 of 305, used by:
+LICENCE TEXT 210 of 306, used by:
   rustls-pki-types 1.16.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -9832,7 +9865,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 210 of 305, used by:
+LICENCE TEXT 211 of 306, used by:
   rustls-platform-verifier 0.7.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -9859,7 +9892,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 211 of 305, used by:
+LICENCE TEXT 212 of 306, used by:
   rustls-webpki 0.103.17 (LICENSE)
 ==============================================================================
 
@@ -9884,7 +9917,7 @@ The files under third-party/chromium are licensed as described in
 third-party/chromium/LICENSE.
 
 ==============================================================================
-LICENCE TEXT 212 of 305, used by:
+LICENCE TEXT 213 of 306, used by:
   same-file 1.0.6 (LICENSE-MIT)
   winapi-util 0.1.11 (LICENSE-MIT)
 ==============================================================================
@@ -9912,7 +9945,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 213 of 305, used by:
+LICENCE TEXT 214 of 306, used by:
   schannel 0.1.30 (LICENSE.md)
 ==============================================================================
 
@@ -9925,7 +9958,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 214 of 305, used by:
+LICENCE TEXT 215 of 306, used by:
   schemars 0.8.22 (LICENSE)
   schemars 0.9.0 (LICENSE)
   schemars 1.2.3 (LICENSE)
@@ -9955,7 +9988,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 215 of 305, used by:
+LICENCE TEXT 216 of 306, used by:
   scopeguard 1.2.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -9986,7 +10019,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 216 of 305, used by:
+LICENCE TEXT 217 of 306, used by:
   security-framework 3.7.0 (LICENSE-MIT)
   security-framework-sys 2.17.0 (LICENSE-MIT)
 ==============================================================================
@@ -10013,7 +10046,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 217 of 305, used by:
+LICENCE TEXT 218 of 306, used by:
   serde_spanned 0.6.9 (LICENSE-MIT)
   serde_spanned 1.1.3 (LICENSE-MIT)
   toml 1.2.3+spec-1.1.0 (LICENSE-MIT)
@@ -10046,7 +10079,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 218 of 305, used by:
+LICENCE TEXT 219 of 306, used by:
   serde_spanned 1.1.3 (LICENSE-APACHE)
   toml 1.2.3+spec-1.1.0 (LICENSE-APACHE)
   toml_datetime 1.1.3+spec-1.1.0 (LICENSE-APACHE)
@@ -10083,7 +10116,7 @@ LICENCE TEXT 218 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 219 of 305, used by:
+LICENCE TEXT 220 of 306, used by:
   serde_urlencoded 0.7.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -10114,7 +10147,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 220 of 305, used by:
+LICENCE TEXT 221 of 306, used by:
   serialize-to-javascript 0.1.2 (LICENSE-MIT)
   serialize-to-javascript-impl 0.1.2 (LICENSE-MIT)
 ==============================================================================
@@ -10142,7 +10175,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 221 of 305, used by:
+LICENCE TEXT 222 of 306, used by:
   sha2 0.10.9 (LICENSE-MIT)
 ==============================================================================
 
@@ -10175,7 +10208,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 222 of 305, used by:
+LICENCE TEXT 223 of 306, used by:
   sha2 0.11.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -10209,7 +10242,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 223 of 305, used by:
+LICENCE TEXT 224 of 306, used by:
   signal-hook 0.3.18 (LICENSE-MIT)
   signal-hook-mio 0.2.5 (LICENSE-MIT)
   signal-hook-registry 1.4.8 (LICENSE-MIT)
@@ -10242,7 +10275,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 224 of 305, used by:
+LICENCE TEXT 225 of 306, used by:
   simd-adler32 0.3.10 (LICENSE.md)
 ==============================================================================
 
@@ -10269,7 +10302,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 225 of 305, used by:
+LICENCE TEXT 226 of 306, used by:
   siphasher 1.0.4 (COPYING)
 ==============================================================================
 
@@ -10282,7 +10315,7 @@ http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 option.
 
 ==============================================================================
-LICENCE TEXT 226 of 305, used by:
+LICENCE TEXT 227 of 306, used by:
   slab 0.4.12 (LICENSE)
 ==============================================================================
 
@@ -10313,7 +10346,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 227 of 305, used by:
+LICENCE TEXT 228 of 306, used by:
   smallvec 1.16.6 (LICENSE-MIT)
 ==============================================================================
 
@@ -10344,7 +10377,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 228 of 305, used by:
+LICENCE TEXT 229 of 306, used by:
   softbuffer 0.4.8 (LICENSE-APACHE)
 ==============================================================================
 
@@ -10376,7 +10409,7 @@ LICENCE TEXT 228 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 229 of 305, used by:
+LICENCE TEXT 230 of 306, used by:
   softbuffer 0.4.8 (LICENSE-MIT)
 ==============================================================================
 
@@ -10401,7 +10434,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 230 of 305, used by:
+LICENCE TEXT 231 of 306, used by:
   stable_deref_trait 1.2.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -10432,7 +10465,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 231 of 305, used by:
+LICENCE TEXT 232 of 306, used by:
   static_assertions 1.1.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -10459,7 +10492,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 232 of 305, used by:
+LICENCE TEXT 233 of 306, used by:
   strsim 0.11.1 (LICENSE)
 ==============================================================================
 
@@ -10488,7 +10521,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 233 of 305, used by:
+LICENCE TEXT 234 of 306, used by:
   strum 0.28.0 (LICENSE)
   strum_macros 0.28.0 (LICENSE)
 ==============================================================================
@@ -10516,7 +10549,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 234 of 305, used by:
+LICENCE TEXT 235 of 306, used by:
   subtle 2.6.1 (LICENSE)
 ==============================================================================
 
@@ -10551,7 +10584,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENCE TEXT 235 of 305, used by:
+LICENCE TEXT 236 of 306, used by:
   swift-rs 1.0.9 (LICENSE-APACHE)
 ==============================================================================
 
@@ -10583,7 +10616,7 @@ LICENCE TEXT 235 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 236 of 305, used by:
+LICENCE TEXT 237 of 306, used by:
   swift-rs 1.0.9 (LICENSE-MIT)
 ==============================================================================
 
@@ -10608,7 +10641,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 237 of 305, used by:
+LICENCE TEXT 238 of 306, used by:
   synstructure 0.14.0 (LICENSE)
 ==============================================================================
 
@@ -10621,7 +10654,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 238 of 305, used by:
+LICENCE TEXT 239 of 306, used by:
   tao 0.37.3 (LICENSE.spdx)
 ==============================================================================
 
@@ -10645,7 +10678,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tao.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 239 of 305, used by:
+LICENCE TEXT 240 of 306, used by:
   tao-macros 0.1.4 (LICENSE-MIT)
 ==============================================================================
 
@@ -10672,7 +10705,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 240 of 305, used by:
+LICENCE TEXT 241 of 306, used by:
   tao-macros 0.1.4 (LICENSE.spdx)
 ==============================================================================
 
@@ -10697,7 +10730,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tao.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 241 of 305, used by:
+LICENCE TEXT 242 of 306, used by:
   tar 0.4.46 (LICENSE-MIT)
 ==============================================================================
 
@@ -10728,7 +10761,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 242 of 305, used by:
+LICENCE TEXT 243 of 306, used by:
   task-local 0.1.1 (LICENSE)
 ==============================================================================
 
@@ -10740,7 +10773,7 @@ This project is licensed under either of
 at your option.
 
 ==============================================================================
-LICENCE TEXT 243 of 305, used by:
+LICENCE TEXT 244 of 306, used by:
   task-local 0.1.1 (LICENSE-APACHE)
 ==============================================================================
 
@@ -10763,7 +10796,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 244 of 305, used by:
+LICENCE TEXT 245 of 306, used by:
   task-local 0.1.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -10790,7 +10823,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 245 of 305, used by:
+LICENCE TEXT 246 of 306, used by:
   @tauri-apps/api 2.13.0 (LICENSE-MIT)
   tauri 2.12.7 (LICENSE-MIT)
   tauri-codegen 2.7.6 (LICENSE-MIT)
@@ -10828,7 +10861,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 246 of 305, used by:
+LICENCE TEXT 247 of 306, used by:
   tauri-plugin-clipboard-manager 2.5.0 (LICENSE.spdx)
   tauri-plugin-dialog 2.8.4 (LICENSE.spdx)
   tauri-plugin-fs 2.7.1 (LICENSE.spdx)
@@ -10858,7 +10891,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 247 of 305, used by:
+LICENCE TEXT 248 of 306, used by:
   tauri-plugin-single-instance 2.5.5 (LICENSE_MIT)
 ==============================================================================
 
@@ -10885,7 +10918,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 248 of 305, used by:
+LICENCE TEXT 249 of 306, used by:
   tauri-winrt-notification 0.8.1 (LICENSE.spdx)
 ==============================================================================
 
@@ -10910,7 +10943,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/winrt-notification.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 249 of 305, used by:
+LICENCE TEXT 250 of 306, used by:
   tempfile 3.27.0 (LICENSE-MIT)
   xattr 1.7.0 (LICENSE-MIT)
 ==============================================================================
@@ -10942,7 +10975,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 250 of 305, used by:
+LICENCE TEXT 251 of 306, used by:
   tendril 0.5.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -10973,7 +11006,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 251 of 305, used by:
+LICENCE TEXT 252 of 306, used by:
   tiff 0.11.3 (LICENSE)
 ==============================================================================
 
@@ -11000,7 +11033,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 252 of 305, used by:
+LICENCE TEXT 253 of 306, used by:
   time 0.3.55 (LICENSE-MIT)
   time-core 0.1.9 (LICENSE-MIT)
   time-macros 0.2.32 (LICENSE-MIT)
@@ -11027,7 +11060,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 253 of 305, used by:
+LICENCE TEXT 254 of 306, used by:
   tokio 1.54.1 (LICENSE)
   tokio-util 0.7.20 (LICENSE)
 ==============================================================================
@@ -11055,7 +11088,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 254 of 305, used by:
+LICENCE TEXT 255 of 306, used by:
   tokio-rustls 0.26.6 (LICENSE-APACHE)
 ==============================================================================
 
@@ -11087,7 +11120,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 255 of 305, used by:
+LICENCE TEXT 256 of 306, used by:
   tokio-rustls 0.26.6 (LICENSE-MIT)
 ==============================================================================
 
@@ -11118,7 +11151,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 256 of 305, used by:
+LICENCE TEXT 257 of 306, used by:
   tower 0.5.3 (LICENSE)
   tower-layer 0.3.3 (LICENSE)
   tower-service 0.3.3 (LICENSE)
@@ -11151,7 +11184,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 257 of 305, used by:
+LICENCE TEXT 258 of 306, used by:
   tower-http 0.6.11 (LICENSE)
 ==============================================================================
 
@@ -11182,7 +11215,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 258 of 305, used by:
+LICENCE TEXT 259 of 306, used by:
   tracing 0.1.44 (LICENSE)
   tracing-attributes 0.1.31 (LICENSE)
   tracing-core 0.1.36 (LICENSE)
@@ -11215,7 +11248,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 259 of 305, used by:
+LICENCE TEXT 260 of 306, used by:
   tray-icon 0.25.1 (LICENSE.spdx)
 ==============================================================================
 
@@ -11240,7 +11273,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tray-icon.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 260 of 305, used by:
+LICENCE TEXT 261 of 306, used by:
   tree_magic_mini 3.2.2 (LICENSE)
 ==============================================================================
 
@@ -11267,7 +11300,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 261 of 305, used by:
+LICENCE TEXT 262 of 306, used by:
   try-lock 0.2.5 (LICENSE)
 ==============================================================================
 
@@ -11293,7 +11326,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 262 of 305, used by:
+LICENCE TEXT 263 of 306, used by:
   tslib 2.9.1 (LICENSE.txt)
 ==============================================================================
 
@@ -11311,14 +11344,14 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 263 of 305, used by:
+LICENCE TEXT 264 of 306, used by:
   typenum 1.20.1 (LICENSE)
 ==============================================================================
 
 MIT OR Apache-2.0
 
 ==============================================================================
-LICENCE TEXT 264 of 305, used by:
+LICENCE TEXT 265 of 306, used by:
   typenum 1.20.1 (LICENSE-APACHE)
 ==============================================================================
 
@@ -11350,7 +11383,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 265 of 305, used by:
+LICENCE TEXT 266 of 306, used by:
   typenum 1.20.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -11377,7 +11410,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 266 of 305, used by:
+LICENCE TEXT 267 of 306, used by:
   uds_windows 1.2.1 (LICENSE)
 ==============================================================================
 
@@ -11404,7 +11437,7 @@ LICENCE TEXT 266 of 305, used by:
     SOFTWARE
 
 ==============================================================================
-LICENCE TEXT 267 of 305, used by:
+LICENCE TEXT 268 of 306, used by:
   unicode-ident 1.0.27 (LICENSE-UNICODE)
 ==============================================================================
 
@@ -11449,7 +11482,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
 ==============================================================================
-LICENCE TEXT 268 of 305, used by:
+LICENCE TEXT 269 of 306, used by:
   unicode-truncate 2.0.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -11480,7 +11513,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 269 of 305, used by:
+LICENCE TEXT 270 of 306, used by:
   untrusted 0.9.0 (LICENSE.txt)
 ==============================================================================
 
@@ -11499,7 +11532,7 @@ LICENCE TEXT 269 of 305, used by:
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 270 of 305, used by:
+LICENCE TEXT 271 of 306, used by:
   uplot 1.6.32 (LICENSE)
 ==============================================================================
 
@@ -11526,7 +11559,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 271 of 305, used by:
+LICENCE TEXT 272 of 306, used by:
   urlpattern 0.6.0 (LICENSE)
 ==============================================================================
 
@@ -11553,7 +11586,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 272 of 305, used by:
+LICENCE TEXT 273 of 306, used by:
   utf8_iter 1.1.0 (COPYRIGHT)
 ==============================================================================
 
@@ -11601,7 +11634,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
 ==============================================================================
-LICENCE TEXT 273 of 305, used by:
+LICENCE TEXT 274 of 306, used by:
   utf8_iter 1.1.0 (LICENSE-MIT)
   utf_types 1.0.0 (LICENSE-MIT)
 ==============================================================================
@@ -11633,7 +11666,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 274 of 305, used by:
+LICENCE TEXT 275 of 306, used by:
   utf_types 1.0.0 (COPYRIGHT)
 ==============================================================================
 
@@ -11659,7 +11692,7 @@ Test code is dedicated to the Public Domain when so designated (see
 the individual files for PD/CC0-dedicated sections).
 
 ==============================================================================
-LICENCE TEXT 275 of 305, used by:
+LICENCE TEXT 276 of 306, used by:
   uuid 1.29.3 (LICENSE-MIT)
 ==============================================================================
 
@@ -11691,7 +11724,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 276 of 305, used by:
+LICENCE TEXT 277 of 306, used by:
   want 0.3.2 (LICENSE)
 ==============================================================================
 
@@ -11716,7 +11749,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 277 of 305, used by:
+LICENCE TEXT 278 of 306, used by:
   wayland-backend 0.3.17 (LICENSE.txt)
   wayland-client 0.31.15 (LICENSE.txt)
   wayland-protocols 0.32.13 (LICENSE.txt)
@@ -11746,7 +11779,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 278 of 305, used by:
+LICENCE TEXT 279 of 306, used by:
   web-time 1.1.0 (LICENSE-APACHE)
 ==============================================================================
 
@@ -11778,7 +11811,7 @@ LICENCE TEXT 278 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 279 of 305, used by:
+LICENCE TEXT 280 of 306, used by:
   web-time 1.1.0 (LICENSE-MIT)
 ==============================================================================
 
@@ -11805,7 +11838,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 280 of 305, used by:
+LICENCE TEXT 281 of 306, used by:
   webkit2gtk 2.0.2 (LICENSE)
 ==============================================================================
 
@@ -11831,7 +11864,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 281 of 305, used by:
+LICENCE TEXT 282 of 306, used by:
   webkit2gtk-sys 2.0.2 (LICENSE)
 ==============================================================================
 
@@ -11855,7 +11888,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 282 of 305, used by:
+LICENCE TEXT 283 of 306, used by:
   webpki-root-certs 1.0.12 (LICENSE)
 ==============================================================================
 
@@ -11922,7 +11955,7 @@ of Data, including for example machine learning models and models'
 insights.
 
 ==============================================================================
-LICENCE TEXT 283 of 305, used by:
+LICENCE TEXT 284 of 306, used by:
   weezl 0.1.12 (LICENSE-MIT)
 ==============================================================================
 
@@ -11949,7 +11982,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 284 of 305, used by:
+LICENCE TEXT 285 of 306, used by:
   winapi 0.3.9 (LICENSE-MIT)
 ==============================================================================
 
@@ -11974,7 +12007,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 285 of 305, used by:
+LICENCE TEXT 286 of 306, used by:
   window-vibrancy 0.8.1 (LICENSE-MIT)
 ==============================================================================
 
@@ -12001,7 +12034,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 286 of 305, used by:
+LICENCE TEXT 287 of 306, used by:
   window-vibrancy 0.8.1 (LICENSE.spdx)
 ==============================================================================
 
@@ -12026,7 +12059,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/window-vibrancy.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 287 of 305, used by:
+LICENCE TEXT 288 of 306, used by:
   windows 0.62.2 (license-apache-2.0)
   windows-collections 0.3.2 (license-apache-2.0)
   windows-core 0.62.2 (license-apache-2.0)
@@ -12089,7 +12122,7 @@ LICENCE TEXT 287 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 288 of 305, used by:
+LICENCE TEXT 289 of 306, used by:
   windows 0.62.2 (license-mit)
   windows-collections 0.3.2 (license-mit)
   windows-core 0.62.2 (license-mit)
@@ -12147,7 +12180,7 @@ LICENCE TEXT 288 of 305, used by:
     SOFTWARE
 
 ==============================================================================
-LICENCE TEXT 289 of 305, used by:
+LICENCE TEXT 290 of 306, used by:
   wl-clipboard-rs 0.9.5 (LICENSE-MIT)
 ==============================================================================
 
@@ -12178,7 +12211,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 290 of 305, used by:
+LICENCE TEXT 291 of 306, used by:
   wry 0.57.4 (LICENSE-MIT)
 ==============================================================================
 
@@ -12205,7 +12238,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 291 of 305, used by:
+LICENCE TEXT 292 of 306, used by:
   wry 0.57.4 (LICENSE.spdx)
 ==============================================================================
 
@@ -12231,7 +12264,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/wry.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-LICENCE TEXT 292 of 305, used by:
+LICENCE TEXT 293 of 306, used by:
   x11rb 0.13.2 (LICENSE-MIT)
   x11rb-protocol 0.13.2 (LICENSE-MIT)
 ==============================================================================
@@ -12263,7 +12296,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 293 of 305, used by:
+LICENCE TEXT 294 of 306, used by:
   zbus 5.19.0 (LICENSE)
   zbus 6.5.0 (LICENSE)
   zbus_macros 5.19.0 (LICENSE)
@@ -12301,7 +12334,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 294 of 305, used by:
+LICENCE TEXT 295 of 306, used by:
   zcheapstr 1.4.0 (LICENSE)
 ==============================================================================
 
@@ -12332,7 +12365,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 295 of 305, used by:
+LICENCE TEXT 296 of 306, used by:
   zerocopy 0.8.66 (LICENSE-APACHE)
   zerocopy-derive 0.8.66 (LICENSE-APACHE)
 ==============================================================================
@@ -12365,7 +12398,7 @@ LICENCE TEXT 295 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 296 of 305, used by:
+LICENCE TEXT 297 of 306, used by:
   zerocopy 0.8.66 (LICENSE-BSD)
   zerocopy-derive 0.8.66 (LICENSE-BSD)
 ==============================================================================
@@ -12396,7 +12429,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-LICENCE TEXT 297 of 305, used by:
+LICENCE TEXT 298 of 306, used by:
   zerocopy 0.8.66 (LICENSE-MIT)
   zerocopy-derive 0.8.66 (LICENSE-MIT)
 ==============================================================================
@@ -12428,7 +12461,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 298 of 305, used by:
+LICENCE TEXT 299 of 306, used by:
   zeroize 1.9.2 (LICENSE-MIT)
 ==============================================================================
 
@@ -12459,7 +12492,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 299 of 305, used by:
+LICENCE TEXT 300 of 306, used by:
   zip 9.9.0 (LICENSE)
 ==============================================================================
 
@@ -12486,7 +12519,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 300 of 305, used by:
+LICENCE TEXT 301 of 306, used by:
   zlib-rs 0.6.9 (LICENSE)
 ==============================================================================
 
@@ -12511,7 +12544,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-LICENCE TEXT 301 of 305, used by:
+LICENCE TEXT 302 of 306, used by:
   zod 4.6.7 (LICENSE)
 ==============================================================================
 
@@ -12538,7 +12571,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 302 of 305, used by:
+LICENCE TEXT 303 of 306, used by:
   zopfli 0.8.4 (COPYING)
 ==============================================================================
 
@@ -12570,7 +12603,7 @@ LICENCE TEXT 302 of 305, used by:
    limitations under the License.
 
 ==============================================================================
-LICENCE TEXT 303 of 305, used by:
+LICENCE TEXT 304 of 306, used by:
   zruntime 0.2.4 (LICENSE)
 ==============================================================================
 
@@ -12607,7 +12640,7 @@ benchmark (`benches/broadcast.rs`) come from the async-broadcast crate
 Copyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan
 
 ==============================================================================
-LICENCE TEXT 304 of 305, used by:
+LICENCE TEXT 305 of 306, used by:
   zune-core 0.5.4 (LICENSE-MIT)
   zune-jpeg 0.5.15 (LICENSE-MIT)
 ==============================================================================
@@ -12635,7 +12668,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-LICENCE TEXT 305 of 305, used by:
+LICENCE TEXT 306 of 306, used by:
   zune-core 0.5.4 (LICENSE-ZLIB)
   zune-jpeg 0.5.15 (LICENSE-ZLIB)
 ==============================================================================

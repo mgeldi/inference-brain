@@ -2054,7 +2054,9 @@ Detail of the longer cells, one per row:
 
 Tool calling depends on the engine.
 
-- llama.cpp answers a request that carries `tools` from the model's own chat template.
+- llama.cpp answers a request that carries `tools` from the model's own chat template. A Mistral 5
+  Nano file whose template lacks the `[THINK]` marks (some community editions) is started with
+  `--chat-template` and the template llama.cpp ships for the model, unless the row names one.
 - vLLM answers every such request with a 400 unless it was started with
   `--enable-auto-tool-choice` and a `--tool-call-parser`. The vLLM adapter adds both for a model
   family vLLM has a parser for — `qwen3-coder` → `qwen3_coder`, `llama3` / `llama-3` →

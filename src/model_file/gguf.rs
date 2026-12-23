@@ -501,6 +501,13 @@ impl GgufFacts {
         )
     }
 
+    /// Whether this is a Mistral 5 Nano file whose chat template lacks the marks the model thinks
+    /// in (`backends::llama_template`): a stand-in the converter wrote, not the publisher's.
+    pub(crate) fn lacks_mistral5_template(&self) -> bool {
+        self.architecture.as_deref() == Some("nemochonk")
+            && (self.chat_template.as_deref()).is_some_and(|template| !template.contains("[THINK]"))
+    }
+
     /// Whether the model's own chat template names an image part or token: `Some(true)` when it
     /// does. Never `Some(false)`: a template that names none is no proof the model reads none
     /// (MiniCPM-V, InternVL and Phi-3.5-vision write their image tokens in the prompt the client

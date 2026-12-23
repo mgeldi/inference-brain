@@ -1124,6 +1124,8 @@ The layers, lowest first:
     options typed raw arguments name, from the files its option feature rules read (the program,
     the libraries they name, the parser marker; no process), and the preview refuses one it does
     not have (`PreviewError::UnknownOption`); files that do not hold the parser say nothing.
+  - `backends::llama_template` gives a Mistral 5 Nano file with a stand-in chat template the one
+    llama.cpp ships for the model.
   - `backends::llama_retired` holds the `llama-server` options upstream removed: the llama.cpp
     adapter refuses `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` in the row, the preset and
     the request at render (`LaunchError::RemovedOption`, which names the `--load-mode` value that

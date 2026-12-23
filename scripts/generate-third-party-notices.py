@@ -22,6 +22,7 @@ What it reads, all of it local:
   are not followed (they are platform builds of development tools); a peer dependency is followed
   when it is installed.
 - The OFL texts of the bundled fonts in desktop/ui/src/assets/fonts/.
+- The licence of llama.cpp for the chat template in src/backends/templates/.
 
 Packages with the same licence text (compared with whitespace collapsed) share one copy of it, so
 the file stays a size people can read. Line endings are written as LF and the order is sorted, so
@@ -38,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "THIRD-PARTY-NOTICES.txt"
 UI = ROOT / "desktop/ui"
 FONTS = UI / "src/assets/fonts"
+TEMPLATES = ROOT / "src/backends/templates"
 FONT_FILES = (
     ("Inter", "InterVariable.woff2", "OFL-Inter.txt"),
     ("Geist Mono", "GeistMono-Variable.woff2", "OFL-Geist.txt"),
@@ -221,6 +223,17 @@ def font_records():
     return records
 
 
+def template_records():
+    """The chat template taken from llama.cpp with its licence."""
+    return [{
+        "ecosystem": "chat template",
+        "name": "mistralai-NemoChonk.jinja (llama.cpp)",
+        "version": "b13465",
+        "licence": "MIT",
+        "texts": [("LICENSE", normalized((TEMPLATES / "LICENSE").read_text(encoding="utf-8")))],
+    }]
+
+
 def label(record):
     """`name version` as the listing shows a package."""
     return f"{record['name']} {record['version']}".rstrip()
@@ -283,7 +296,7 @@ def main():
     args = parser.parse_args()
     try:
         apache_text = normalized((ROOT / "LICENSE-APACHE").read_text(encoding="utf-8"))
-        text = render(cargo_packages() + npm_packages() + font_records(), apache_text)
+        text = render(cargo_packages() + npm_packages() + font_records() + template_records(), apache_text)
     except NoticeError as error:
         print(f"error: {error}", file=sys.stderr)
         sys.exit(1)

@@ -18,8 +18,8 @@ use crate::backends::adapter::{EngineAdapter, PassedOn, RenderInput, ResolveInpu
 use crate::backends::common::{
     CommandParts, assemble_command, push_default_option, requested_port, resolve_preset,
 };
-use crate::backends::llama_retired;
 use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, VersionFile, VersionRead};
+use crate::backends::{llama_retired, llama_template};
 use crate::config::schema_v2::VisionProjector;
 use crate::launch::argv::{
     CONTEXT_OPTIONS, add_default_thread_args, option_value, split_conflicting_args, split_options,
@@ -369,6 +369,12 @@ fn build_command(input: &RenderInput<'_>, typed: &TypedRow) -> Result<LaunchComm
         push_default_option(&mut defaults, sources, "--slot-save-path", dir);
     }
     args.extend(defaults);
+    let file = config.settings.model_dir.join(&model.file);
+    args.extend(
+        llama_template::stand_in(&file, [&args, &sourced.request])
+            .into_iter()
+            .flatten(),
+    );
     args.extend(sourced.request);
     assemble_command(
         config,
