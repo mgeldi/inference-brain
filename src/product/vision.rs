@@ -768,13 +768,16 @@ pub(crate) struct ResidentRow<'a> {
     pub(crate) ram_mib: Option<u64>,
 }
 
-/// Whether a reader of `reader_bytes` changes nothing for a model that stands on the card: the
-/// resident fit says `gpu` without it and with it, on the card emptied less its reserve. A header
-/// the cache cannot be sized from is not easy.
+/// Whether a reader of `reader_bytes` leaves the model where it is, on the card emptied less its
+/// reserve: wholly on the card without it and with it, or, for a mixture-of-experts model, partly
+/// in system memory without it and with it (the engine's fit makes room for the reader there). A
+/// header the cache cannot be sized from is not easy.
 pub(crate) fn easy_resident(row: &ResidentRow<'_>, reader_bytes: u64) -> bool {
-    [ProjectorBytes::Absent, ProjectorBytes::Known(reader_bytes)]
-        .into_iter()
-        .all(|projector| resident_verdict(row, projector) == Some(FitVerdict::Gpu))
+    let alone = resident_verdict(row, ProjectorBytes::Absent);
+    let experts = row.header.expert_count.is_some_and(|count| count > 1);
+    let stays =
+        alone == Some(FitVerdict::Gpu) || (experts && alone == Some(FitVerdict::SystemMemory));
+    stays && resident_verdict(row, ProjectorBytes::Known(reader_bytes)) == alone
 }
 
 fn resident_verdict(row: &ResidentRow<'_>, projector: ProjectorBytes) -> Option<FitVerdict> {
@@ -797,7 +800,7 @@ fn resident_verdict(row: &ResidentRow<'_>, projector: ProjectorBytes) -> Option<
         holding: Holding::Absent,
     });
     let memory = screen_reserve::emptied(&card);
-    Some(resident::verdict(
+    Some(resident::auto_fit_verdict(
         &resident::resident_split(&parts),
         &memory,
     ))

@@ -1596,7 +1596,9 @@ reaches its folder only, a download the repository's listing too), and **nothing
 images come on**. The default, per engine:
 
 - llama.cpp: the resident fit of the row (its own memory, the file's header, the
-  largest card emptied less its reserve) says `gpu` both without and with the reader's bytes.
+  largest card emptied less its reserve) says `gpu` both without and with the reader's bytes. A
+  mixture-of-experts model that is larger than the card also gets it: it runs partly in system
+  memory either way, and the engine's fit makes room for the reader.
 - Edge0: always, because its reader is a program of its own on the processor and takes nothing of
   the card (about 1 GB of system memory); only a missing reader program (the install is refused
   with `vision_encoder_missing`, kept as the add's `vision_error`) or no reader to find stops it.

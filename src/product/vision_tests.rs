@@ -917,6 +917,25 @@ fn a_reader_that_pushes_the_model_off_the_card_is_not_easy_though_the_model_alon
 }
 
 #[test]
+fn a_model_partly_in_system_memory_gets_the_reader_only_when_its_experts_are_there() {
+    let dense = header();
+    let mut experts = header();
+    experts.expert_count = Some(128);
+    let large = |header| ResidentRow {
+        weights_bytes: 44 * GIB,
+        ..resident(header, 32, 8192)
+    };
+    assert!(easy_resident(&large(&experts), READER));
+    assert!(!easy_resident(&large(&dense), READER));
+    // The reader alone would push this one off the card: its place changes.
+    assert!(!easy_resident(&resident(&experts, 8, 8192), READER));
+    // No room beside the weights in the card and the memory together.
+    let mut small = large(&experts);
+    small.ram_mib = Some(8 * 1024);
+    assert!(!easy_resident(&small, READER));
+}
+
+#[test]
 fn a_header_the_cache_cannot_be_sized_from_is_not_easy() {
     let blank = read_from(
         &mut BufReader::new(Gguf::new().bytes().as_slice()),
