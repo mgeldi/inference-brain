@@ -700,7 +700,7 @@ summary_de = "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separat
 backend = "llama-cpp"
 quality = "strong"
 purposes = ["general", "coding"]
-context = 32768
+context = 65536
 min_context = 8192
 
 [candidate.model]
@@ -753,7 +753,7 @@ backend = "llama-cpp"
 quality = "very_strong"
 leads = "where_backed"
 purposes = ["general", "coding"]
-context = 32768
+context = 65536
 min_context = 8192
 
 # The checked Q8 trunk plus the runtime and a 32K cache fit this class with a desktop reserve.
@@ -1780,7 +1780,7 @@ backend = "basalt"
 quality = "very_strong"
 leads = "where_backed"
 purposes = ["general", "coding"]
-context = 32768
+context = 65536
 min_context = 8192
 
 [candidate.model]
@@ -2030,7 +2030,7 @@ backend = "basalt"
 quality = "very_strong"
 leads = "where_backed"
 purposes = ["general", "coding"]
-context = 32768
+context = 65536
 min_context = 8192
 
 [candidate.model]
@@ -2074,7 +2074,7 @@ backend = "llama-cpp"
 quality = "very_strong"
 leads = "where_backed"
 purposes = ["general", "coding"]
-context = 32768
+context = 65536
 min_context = 8192
 
 [candidate.model]

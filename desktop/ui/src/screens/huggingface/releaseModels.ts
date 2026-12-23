@@ -52,7 +52,19 @@ export function qwen4Shard(quant: string): string {
     : `Qwen4-35B-A3B-${quant}-00001-of-00003.gguf`;
 }
 
-export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
+/** Agent programs refuse a model that offers less (Hermes Agent asks for 64,000 tokens). */
+const AGENT_CONTEXT = 65536;
+/** Families whose makers state 128K or more and whose memory grows little with the context. The STQ
+ *  packs are cut to a small card and keep the engine's own start value. */
+const LONG_CONTEXT = /^(Qwen4-35B-A3B(?!.*STQ)|Mistral 5 Nano|Muse 1\.5 Glimmer)/;
+
+function withAgentContext(model: ReleaseModel): ReleaseModel {
+  if (!LONG_CONTEXT.test(model.label)) return model;
+  const defaults = model.defaults ?? { context: AGENT_CONTEXT, fields: {} };
+  return { ...model, defaults: { ...defaults, context: Math.max(AGENT_CONTEXT, defaults.context) } };
+}
+
+const PUBLISHED: readonly ReleaseGroup[] = [
   {
     backend: 'basalt', name: 'Basalt', version: '0.10.0',
     models: [
@@ -154,6 +166,8 @@ export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
     ],
   },
 ];
+
+export const RELEASE_GROUPS: readonly ReleaseGroup[] = PUBLISHED.map((group) => ({ ...group, models: group.models.map(withAgentContext) }));
 
 export interface ReleaseChoice extends ReleaseModel {
   readonly backend: string;

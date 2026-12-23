@@ -62,7 +62,7 @@ describe('the model catalog of each installed engine', () => {
     expect(choices('basalt').slice(1).map((entry) => entry.target.release.compatibleSince))
       .toEqual(['0.7.3', '0.7.3', '0.7.3']);
     expect(releaseDefaults('basalt', 'jesdga/qwen4-35b-a3b-basalt', 'Qwen4-35B-A3B-NVFP4.basalt')).toMatchObject({
-      context: 8192, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
+      context: 65536, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
     });
     expect(releaseDefaults('basalt', 'florian862-art/Qwen4-35B-A3B-STQ-Basalt', 'Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt')).toMatchObject({
       context: 8192, fields: { kv: 'nvfp4', args: ['--kv', 'nvfp4', '--vision', 'dynamic', '--drafter', 'mtp'] },
@@ -101,7 +101,7 @@ describe('the model catalog of each installed engine', () => {
     expect(basalt[0]?.target.release.version).toBe('0.10.0');
     expect(basalt[0]?.target.release.compatibleSince).toBe('0.9.0');
     expect(releaseDefaults('basalt', 'jesdga/mistral-5-nano-basalt', 'Mistral-5-Nano-Preview-MXFP4.basalt')).toMatchObject({
-      context: 8192, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
+      context: 65536, fields: { kv: 'int8', args: ['--kv', 'int8', '--vision', 'dynamic'], capabilities: ['reasoning', 'vision'] },
     });
     const llama = backendCatalog('llama-cpp', 'linux').filter((entry) => entry.label === 'Mistral 5 Nano Preview');
     expect(llama.map(({ quant, provenance, pairId }) => [quant, provenance, pairId])).toEqual([

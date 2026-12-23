@@ -6,6 +6,7 @@ import { loadScenario } from '../../../api/fixtureData';
 import { addDownloaded, type WizardHost } from '../../../api/fixtureWizard';
 import { createI18n } from '../../../i18n';
 import { addDraft, BLOCK_KEY, blockOf, registerDraft, strataUnknown } from '../model';
+import { RELEASE_GROUPS } from '../releaseModels';
 
 // A download asks the library to add its row (`add` of `download_model`) and reads how that
 // went (`added`, `add_error` of the job's result). What the panel sends, what it reads, and what the
@@ -38,6 +39,14 @@ describe('the row a download asks the library to add', () => {
     expect(addDraft(input)).toMatchObject(settings);
     expect(registerDraft({ ...input, path: '/models/' + file })).toMatchObject(settings);
     expect(addDraft({ ...input, repo: 'other/Gemma-4-Basalt' })?.fields).toEqual({});
+  });
+
+  it('gives the long-context families enough memory for an agent program', () => {
+    for (const { models } of RELEASE_GROUPS) {
+      for (const model of models.filter(({ label }) => /^(Qwen4-35B-A3B|Mistral 5 Nano|Muse 1\.5)/.test(label) && !label.includes('STQ'))) {
+        expect(model.defaults?.context, model.file).toBeGreaterThanOrEqual(65536);
+      }
+    }
   });
 
   it('does not exist without an engine to write the row with', async () => {

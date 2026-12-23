@@ -84,7 +84,7 @@ fn it_holds_the_candidates_in_order_with_one_per_model_and_engine() {
 }
 
 #[test]
-fn every_candidate_is_ungated_with_a_32k_context_and_its_hub_licence() {
+fn every_candidate_is_ungated_with_its_context_and_hub_licence() {
     for offer in candidates() {
         // The Strata candidates' Hub licence field says "other"; a Swift summary names both licences.
         let strata = offer.backend == BackendKind::Strata;
@@ -133,9 +133,16 @@ fn every_candidate_is_ungated_with_a_32k_context_and_its_hub_licence() {
         assert!(offer.id != "qwen38-27b-basalt" || says("Apache-2.0"));
         assert!(offer.id != "qwen38-flash-next-basalt" || says("NVIDIA"));
         assert!(offer.id != "qwen4-35b-a3b-basalt" || says("Apache-2.0"));
-        // Edge0 offers 128K, measured on a 32 GB card at no cost in speed; every other candidate 32K.
+        // Edge0 offers 128K, measured on a 32 GB card at no cost in speed. The long-context families
+        // offer what agent programs ask for; every other candidate 32K.
+        let long = ["qwen4-35b-a3b-", "mistral-5-nano-"]
+            .iter()
+            .any(|family| offer.id.starts_with(family))
+            && offer.id != "mistral-5-nano-q2-k";
         let context = if edge0 || offer.is_strata_pack() {
             131_072
+        } else if long {
+            65_536
         } else {
             32_768
         };

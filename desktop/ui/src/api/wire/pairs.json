@@ -95,8 +95,8 @@
             ],
             "placement": {
               "kind": "experts_in_memory",
-              "context": 32768,
-              "card_mib": 6431,
+              "context": 65536,
+              "card_mib": 7071,
               "ram_mib": 43637
             },
             "speed": {
@@ -116,6 +116,56 @@
             "basis": "estimated",
             "vision": {
               "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
+            "id": "mistral-5-nano-mxfp4",
+            "label": "Mistral 5 Nano Preview MXFP4",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "role": "longer_memory",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+            "quant": "MXFP4",
+            "licence": "other",
+            "size_bytes": 53382640032,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 65536,
+              "card_mib": 9497,
+              "ram_mib": 45714
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 55209830784,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 4417,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 1827190752,
               "on": true,
               "here": false
             }
@@ -169,51 +219,6 @@
               "on": true,
               "here": false
             }
-          },
-          {
-            "id": "gpt-oss-20b",
-            "label": "gpt-oss 20B",
-            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/gpt-oss-20b-GGUF",
-            "file": "gpt-oss-20b-MXFP4.gguf",
-            "quant": "MXFP4",
-            "licence": "apache-2.0",
-            "size_bytes": 12109566624,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 15132,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 12109566624,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 969,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 15004,
-            "needs_ram_mib": 17274,
-            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -296,8 +301,8 @@
                 ],
                 "placement": {
                   "kind": "experts_in_memory",
-                  "context": 32768,
-                  "card_mib": 6431,
+                  "context": 65536,
+                  "card_mib": 7071,
                   "ram_mib": 43637
                 },
                 "speed": {
@@ -317,6 +322,56 @@
                 "basis": "estimated",
                 "vision": {
                   "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "mistral-5-nano-mxfp4",
+                "label": "Mistral 5 Nano Preview MXFP4",
+                "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+                "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+                "role": "longer_memory",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+                "quant": "MXFP4",
+                "licence": "other",
+                "size_bytes": 53382640032,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 65536,
+                  "card_mib": 9497,
+                  "ram_mib": 45714
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 55209830784,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 4417,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 56555,
+                "needs_ram_mib": 69329,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 1827190752,
                   "on": true,
                   "here": false
                 }
@@ -372,51 +427,6 @@
                 }
               },
               {
-                "id": "gpt-oss-20b",
-                "label": "gpt-oss 20B",
-                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/gpt-oss-20b-GGUF",
-                "file": "gpt-oss-20b-MXFP4.gguf",
-                "quant": "MXFP4",
-                "licence": "apache-2.0",
-                "size_bytes": 12109566624,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 32768,
-                  "card_mib": 15132,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 12109566624,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 969,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 15004,
-                "needs_ram_mib": 17274,
-                "basis": "estimated"
-              },
-              {
                 "id": "qwen4-35b-a3b-q4-k-m",
                 "label": "Qwen4 35B-A3B Q4_K_M",
                 "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
@@ -442,7 +452,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 16384,
-                  "lowered_from": 32768,
+                  "lowered_from": 65536,
                   "card_mib": 22817,
                   "ram_mib": 10987
                 },
@@ -604,8 +614,8 @@
             ],
             "placement": {
               "kind": "experts_in_memory",
-              "context": 32768,
-              "card_mib": 6431,
+              "context": 65536,
+              "card_mib": 7071,
               "ram_mib": 43637
             },
             "speed": {
@@ -625,6 +635,56 @@
             "basis": "estimated",
             "vision": {
               "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
+            "id": "mistral-5-nano-mxfp4",
+            "label": "Mistral 5 Nano Preview MXFP4",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "role": "longer_memory",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+            "quant": "MXFP4",
+            "licence": "other",
+            "size_bytes": 53382640032,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 65536,
+              "card_mib": 9497,
+              "ram_mib": 45714
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 55209830784,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 4417,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 1827190752,
               "on": true,
               "here": false
             }
@@ -678,51 +738,6 @@
               "on": true,
               "here": false
             }
-          },
-          {
-            "id": "gpt-oss-20b",
-            "label": "gpt-oss 20B",
-            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/gpt-oss-20b-GGUF",
-            "file": "gpt-oss-20b-MXFP4.gguf",
-            "quant": "MXFP4",
-            "licence": "apache-2.0",
-            "size_bytes": 12109566624,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 15132,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 12109566624,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 969,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 15004,
-            "needs_ram_mib": 17274,
-            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -805,8 +820,8 @@
                 ],
                 "placement": {
                   "kind": "experts_in_memory",
-                  "context": 32768,
-                  "card_mib": 6431,
+                  "context": 65536,
+                  "card_mib": 7071,
                   "ram_mib": 43637
                 },
                 "speed": {
@@ -826,6 +841,56 @@
                 "basis": "estimated",
                 "vision": {
                   "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "mistral-5-nano-mxfp4",
+                "label": "Mistral 5 Nano Preview MXFP4",
+                "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+                "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+                "role": "longer_memory",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+                "quant": "MXFP4",
+                "licence": "other",
+                "size_bytes": 53382640032,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 65536,
+                  "card_mib": 9497,
+                  "ram_mib": 45714
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 55209830784,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 4417,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 56555,
+                "needs_ram_mib": 69329,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 1827190752,
                   "on": true,
                   "here": false
                 }
@@ -881,51 +946,6 @@
                 }
               },
               {
-                "id": "gpt-oss-20b",
-                "label": "gpt-oss 20B",
-                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/gpt-oss-20b-GGUF",
-                "file": "gpt-oss-20b-MXFP4.gguf",
-                "quant": "MXFP4",
-                "licence": "apache-2.0",
-                "size_bytes": 12109566624,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 32768,
-                  "card_mib": 15132,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 12109566624,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 969,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 15004,
-                "needs_ram_mib": 17274,
-                "basis": "estimated"
-              },
-              {
                 "id": "qwen4-35b-a3b-q4-k-m",
                 "label": "Qwen4 35B-A3B Q4_K_M",
                 "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
@@ -951,7 +971,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 16384,
-                  "lowered_from": 32768,
+                  "lowered_from": 65536,
                   "card_mib": 22817,
                   "ram_mib": 10987
                 },
@@ -4136,6 +4156,57 @@
             }
           },
           {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "longer_memory",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 65536,
+              "card_mib": null,
+              "ram_mib": 34324,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 33512032704,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2681,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "gpt-oss-20b",
             "label": "gpt-oss 20B",
             "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -4180,57 +4251,6 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
-          },
-          {
-            "id": "qwen4-35b-a3b-q4-k-m",
-            "label": "Qwen4 35B-A3B Q4_K_M",
-            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
-            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
-            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 32897838496,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 32768,
-              "card_mib": null,
-              "ram_mib": 33684,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "smooth"
-            },
-            "download_bytes": 33512032704,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 2681,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24167,
-            "needs_ram_mib": 43491,
-            "basis": "estimated",
-            "vision": {
-              "bytes": 614194208,
-              "on": true,
-              "here": false
-            }
           }
         ],
         "by_engine": [
@@ -4336,6 +4356,57 @@
                 }
               },
               {
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "longer_memory",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 32897838496,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 65536,
+                  "card_mib": null,
+                  "ram_mib": 34324,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 33512032704,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 2681,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
                 "id": "gpt-oss-20b",
                 "label": "gpt-oss 20B",
                 "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -4382,57 +4453,6 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen4-35b-a3b-q4-k-m",
-                "label": "Qwen4 35B-A3B Q4_K_M",
-                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
-                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
-                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 32897838496,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 32768,
-                  "card_mib": null,
-                  "ram_mib": 33684,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "smooth"
-                },
-                "download_bytes": 33512032704,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 2681,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24167,
-                "needs_ram_mib": 43491,
-                "basis": "estimated",
-                "vision": {
-                  "bytes": 614194208,
-                  "on": true,
-                  "here": false
-                }
-              },
-              {
                 "id": "qwen4-35b-a3b-q8-0",
                 "label": "Qwen4 35B-A3B Q8_0",
                 "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
@@ -4457,9 +4477,9 @@
                 ],
                 "placement": {
                   "kind": "processor",
-                  "context": 32768,
+                  "context": 65536,
                   "card_mib": null,
-                  "ram_mib": 49044,
+                  "ram_mib": 49684,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -4597,6 +4617,57 @@
             }
           },
           {
+            "id": "qwen4-35b-a3b-q4-k-m",
+            "label": "Qwen4 35B-A3B Q4_K_M",
+            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+            "role": "longer_memory",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 32897838496,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 65536,
+              "card_mib": null,
+              "ram_mib": 34324,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 33512032704,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 2681,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 24167,
+            "needs_ram_mib": 43491,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
             "id": "gpt-oss-20b",
             "label": "gpt-oss 20B",
             "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -4641,57 +4712,6 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
-          },
-          {
-            "id": "qwen4-35b-a3b-q4-k-m",
-            "label": "Qwen4 35B-A3B Q4_K_M",
-            "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
-            "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
-            "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 32897838496,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 32768,
-              "card_mib": null,
-              "ram_mib": 33684,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "smooth"
-            },
-            "download_bytes": 33512032704,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 2681,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24167,
-            "needs_ram_mib": 43491,
-            "basis": "estimated",
-            "vision": {
-              "bytes": 614194208,
-              "on": true,
-              "here": false
-            }
           }
         ],
         "by_engine": [
@@ -4797,6 +4817,57 @@
                 }
               },
               {
+                "id": "qwen4-35b-a3b-q4-k-m",
+                "label": "Qwen4 35B-A3B Q4_K_M",
+                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
+                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
+                "role": "longer_memory",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 32897838496,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 65536,
+                  "card_mib": null,
+                  "ram_mib": 34324,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 33512032704,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 2681,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 24167,
+                "needs_ram_mib": 43491,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
                 "id": "gpt-oss-20b",
                 "label": "gpt-oss 20B",
                 "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -4843,57 +4914,6 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen4-35b-a3b-q4-k-m",
-                "label": "Qwen4 35B-A3B Q4_K_M",
-                "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
-                "summary_de": "Ein 4-Bit-Modell für Schlussfolgern, Code und Bilder. Die separate Nachschlagetabelle belegt rund 11 GiB Arbeitsspeicher.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
-                "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 32897838496,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 32768,
-                  "card_mib": null,
-                  "ram_mib": 33684,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "smooth"
-                },
-                "download_bytes": 33512032704,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 2681,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24167,
-                "needs_ram_mib": 43491,
-                "basis": "estimated",
-                "vision": {
-                  "bytes": 614194208,
-                  "on": true,
-                  "here": false
-                }
-              },
-              {
                 "id": "qwen4-35b-a3b-q8-0",
                 "label": "Qwen4 35B-A3B Q8_0",
                 "summary": "An 8-bit version for higher precision on larger machines. The lookup table uses about 11 GiB of system memory.",
@@ -4918,9 +4938,9 @@
                 ],
                 "placement": {
                   "kind": "processor",
-                  "context": 32768,
+                  "context": 65536,
                   "card_mib": null,
-                  "ram_mib": 49044,
+                  "ram_mib": 49684,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -11445,8 +11465,8 @@
             ],
             "placement": {
               "kind": "experts_in_memory",
-              "context": 32768,
-              "card_mib": 6431,
+              "context": 65536,
+              "card_mib": 7071,
               "ram_mib": 43637
             },
             "speed": {
@@ -11466,6 +11486,56 @@
             "basis": "estimated",
             "vision": {
               "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
+            "id": "mistral-5-nano-mxfp4",
+            "label": "Mistral 5 Nano Preview MXFP4",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "role": "longer_memory",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+            "quant": "MXFP4",
+            "licence": "other",
+            "size_bytes": 53382640032,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 65536,
+              "card_mib": 9497,
+              "ram_mib": 45714
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 55209830784,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 4417,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 1827190752,
               "on": true,
               "here": false
             }
@@ -11519,51 +11589,6 @@
               "on": true,
               "here": false
             }
-          },
-          {
-            "id": "gpt-oss-20b",
-            "label": "gpt-oss 20B",
-            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/gpt-oss-20b-GGUF",
-            "file": "gpt-oss-20b-MXFP4.gguf",
-            "quant": "MXFP4",
-            "licence": "apache-2.0",
-            "size_bytes": 12109566624,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 15132,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 12109566624,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 969,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 15004,
-            "needs_ram_mib": 17274,
-            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -11646,8 +11671,8 @@
                 ],
                 "placement": {
                   "kind": "experts_in_memory",
-                  "context": 32768,
-                  "card_mib": 6431,
+                  "context": 65536,
+                  "card_mib": 7071,
                   "ram_mib": 43637
                 },
                 "speed": {
@@ -11667,6 +11692,56 @@
                 "basis": "estimated",
                 "vision": {
                   "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "mistral-5-nano-mxfp4",
+                "label": "Mistral 5 Nano Preview MXFP4",
+                "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+                "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+                "role": "longer_memory",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+                "quant": "MXFP4",
+                "licence": "other",
+                "size_bytes": 53382640032,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 65536,
+                  "card_mib": 9497,
+                  "ram_mib": 45714
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 55209830784,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 4417,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 56555,
+                "needs_ram_mib": 69329,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 1827190752,
                   "on": true,
                   "here": false
                 }
@@ -11722,51 +11797,6 @@
                 }
               },
               {
-                "id": "gpt-oss-20b",
-                "label": "gpt-oss 20B",
-                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/gpt-oss-20b-GGUF",
-                "file": "gpt-oss-20b-MXFP4.gguf",
-                "quant": "MXFP4",
-                "licence": "apache-2.0",
-                "size_bytes": 12109566624,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 32768,
-                  "card_mib": 15132,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 12109566624,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 969,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 15004,
-                "needs_ram_mib": 17274,
-                "basis": "estimated"
-              },
-              {
                 "id": "qwen4-35b-a3b-q4-k-m",
                 "label": "Qwen4 35B-A3B Q4_K_M",
                 "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
@@ -11792,7 +11822,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 16384,
-                  "lowered_from": 32768,
+                  "lowered_from": 65536,
                   "card_mib": 22817,
                   "ram_mib": 10987
                 },
@@ -11992,8 +12022,8 @@
             ],
             "placement": {
               "kind": "experts_in_memory",
-              "context": 32768,
-              "card_mib": 6431,
+              "context": 65536,
+              "card_mib": 7071,
               "ram_mib": 43637
             },
             "speed": {
@@ -12013,6 +12043,56 @@
             "basis": "estimated",
             "vision": {
               "bytes": 614194208,
+              "on": true,
+              "here": false
+            }
+          },
+          {
+            "id": "mistral-5-nano-mxfp4",
+            "label": "Mistral 5 Nano Preview MXFP4",
+            "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+            "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+            "role": "longer_memory",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+            "quant": "MXFP4",
+            "licence": "other",
+            "size_bytes": 53382640032,
+            "already_here": null,
+            "upgrade": null,
+            "quality": "very_strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "experts_in_memory",
+              "context": 65536,
+              "card_mib": 9497,
+              "ram_mib": 45714
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 55209830784,
+            "prepare_bytes": 0,
+            "found_bytes": 0,
+            "download_seconds": 4417,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 56555,
+            "needs_ram_mib": 69329,
+            "basis": "estimated",
+            "vision": {
+              "bytes": 1827190752,
               "on": true,
               "here": false
             }
@@ -12066,51 +12146,6 @@
               "on": true,
               "here": false
             }
-          },
-          {
-            "id": "gpt-oss-20b",
-            "label": "gpt-oss 20B",
-            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/gpt-oss-20b-GGUF",
-            "file": "gpt-oss-20b-MXFP4.gguf",
-            "quant": "MXFP4",
-            "licence": "apache-2.0",
-            "size_bytes": 12109566624,
-            "already_here": null,
-            "upgrade": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 32768,
-              "card_mib": 15132,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 12109566624,
-            "prepare_bytes": 0,
-            "found_bytes": 0,
-            "download_seconds": 969,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 15004,
-            "needs_ram_mib": 17274,
-            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -12193,8 +12228,8 @@
                 ],
                 "placement": {
                   "kind": "experts_in_memory",
-                  "context": 32768,
-                  "card_mib": 6431,
+                  "context": 65536,
+                  "card_mib": 7071,
                   "ram_mib": 43637
                 },
                 "speed": {
@@ -12214,6 +12249,56 @@
                 "basis": "estimated",
                 "vision": {
                   "bytes": 614194208,
+                  "on": true,
+                  "here": false
+                }
+              },
+              {
+                "id": "mistral-5-nano-mxfp4",
+                "label": "Mistral 5 Nano Preview MXFP4",
+                "summary": "Mistral 5 Nano Preview 95B as the official llama.cpp MXFP4 GGUF with its Q8_0 picture reader, under the Mistral 5 Ecosystem Open-Weight License.",
+                "summary_de": "Mistral 5 Nano Preview 95B als offizielles llama.cpp-MXFP4-GGUF mit Q8_0-Bilderleser, unter der Mistral 5 Ecosystem Open-Weight License.",
+                "role": "longer_memory",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "file": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+                "quant": "MXFP4",
+                "licence": "other",
+                "size_bytes": 53382640032,
+                "already_here": null,
+                "upgrade": null,
+                "quality": "very_strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "experts_in_memory",
+                  "context": 65536,
+                  "card_mib": 9497,
+                  "ram_mib": 45714
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 55209830784,
+                "prepare_bytes": 0,
+                "found_bytes": 0,
+                "download_seconds": 4417,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 56555,
+                "needs_ram_mib": 69329,
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 1827190752,
                   "on": true,
                   "here": false
                 }
@@ -12269,51 +12354,6 @@
                 }
               },
               {
-                "id": "gpt-oss-20b",
-                "label": "gpt-oss 20B",
-                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/gpt-oss-20b-GGUF",
-                "file": "gpt-oss-20b-MXFP4.gguf",
-                "quant": "MXFP4",
-                "licence": "apache-2.0",
-                "size_bytes": 12109566624,
-                "already_here": null,
-                "upgrade": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 32768,
-                  "card_mib": 15132,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 12109566624,
-                "prepare_bytes": 0,
-                "found_bytes": 0,
-                "download_seconds": 969,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 15004,
-                "needs_ram_mib": 17274,
-                "basis": "estimated"
-              },
-              {
                 "id": "qwen4-35b-a3b-q4-k-m",
                 "label": "Qwen4 35B-A3B Q4_K_M",
                 "summary": "A 4-bit model for reasoning, coding and images. The separate lookup table uses about 11 GiB of system memory.",
@@ -12339,7 +12379,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 16384,
-                  "lowered_from": 32768,
+                  "lowered_from": 65536,
                   "card_mib": 22817,
                   "ram_mib": 10987
                 },
@@ -12539,8 +12579,8 @@
           ],
           "placement": {
             "kind": "experts_in_memory",
-            "context": 32768,
-            "card_mib": 6431,
+            "context": 65536,
+            "card_mib": 7071,
             "ram_mib": 43637
           },
           "speed": {
@@ -12751,8 +12791,8 @@
               ],
               "placement": {
                 "kind": "experts_in_memory",
-                "context": 32768,
-                "card_mib": 6431,
+                "context": 65536,
+                "card_mib": 7071,
                 "ram_mib": 43637
               },
               "speed": {
@@ -12960,7 +13000,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 16384,
-                  "lowered_from": 32768,
+                  "lowered_from": 65536,
                   "card_mib": 22817,
                   "ram_mib": 10987
                 },
@@ -13070,8 +13110,8 @@
           ],
           "placement": {
             "kind": "experts_in_memory",
-            "context": 32768,
-            "card_mib": 6431,
+            "context": 65536,
+            "card_mib": 7071,
             "ram_mib": 43637
           },
           "speed": {
@@ -13282,8 +13322,8 @@
               ],
               "placement": {
                 "kind": "experts_in_memory",
-                "context": 32768,
-                "card_mib": 6431,
+                "context": 65536,
+                "card_mib": 7071,
                 "ram_mib": 43637
               },
               "speed": {
@@ -13491,7 +13531,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 16384,
-                  "lowered_from": 32768,
+                  "lowered_from": 65536,
                   "card_mib": 22817,
                   "ram_mib": 10987
                 },

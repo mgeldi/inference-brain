@@ -396,7 +396,7 @@ fn the_document_states_the_shapes_the_window_reads() {
         json!({ "bytes": 668_227_264_u64, "on": false, "here": false, "cost": { "kind": "disk_short" } })
     );
     // A pair that reads no images states none.
-    let text_only = wire["card24"]["lists"][0]["alternatives"]
+    let text_only = wire["measured"]["lists"][0]["alternatives"]
         .as_array()
         .expect("alternatives")
         .iter()
