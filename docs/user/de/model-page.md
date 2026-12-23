@@ -186,6 +186,8 @@ Strata-Modell, das zwei oder mehr Anfragen gleichzeitig verarbeitet (`--batch` o
 Ein Qwen4- oder Muse-Modell, das für Strata hinzugefügt wird, hat Bilder von Anfang an
 eingeschaltet, wenn die Grafikkarte Platz hat: ab 16 GB bei Qwen4; bei Muse muss sie das Modell,
 seinen Bildleser und 5 GB mehr fassen. Muse behält seinen Bildleser auf der Karte, solange es läuft.
+Eine Datei, die schon auf diesem PC liegt, bekommt Bilder nur dann von selbst, wenn ihr Bildleser
+daneben liegt; sonst den Schalter einmal einschalten.
 
 Basalt trägt seinen Bildleser in der Modelldatei und liest ihn dort: Der Schalter nennt keine
 Bildleser-Datei, lädt nichts herunter und startet kein Hilfsprogramm. Mit Bildern schreibt er

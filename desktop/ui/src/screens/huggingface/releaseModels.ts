@@ -52,7 +52,7 @@ export function qwen4Shard(quant: string): string {
     : `Qwen4-35B-A3B-${quant}-00001-of-00003.gguf`;
 }
 
-/** Agent programs refuse a model that offers less (Hermes Agent asks for 64,000 tokens). */
+/** Agent programs refuse a model that offers less (64,000 tokens is a common floor). */
 const AGENT_CONTEXT = 65536;
 /** Families whose makers state 128K or more and whose memory grows little with the context. The STQ
  *  packs are cut to a small card and keep the engine's own start value. */

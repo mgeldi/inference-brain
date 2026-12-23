@@ -168,7 +168,8 @@ on the card, and then the lines name the memory again.
 
 A Qwen4 or Muse model you add for Strata has images on from the start when the graphics card has
 room: 16 GB or more for Qwen4; for Muse, enough for the model, its picture reader and 5 GB more.
-Muse keeps its picture reader on the card while it runs.
+Muse keeps its picture reader on the card while it runs. A file that is already on this PC gets images
+by itself only when its picture reader lies beside it; otherwise turn the switch on once.
 
 Basalt carries its picture reader inside the model file and reads it from there: the switch names
 no reader file, downloads nothing and starts no helper program. With images on it writes the
