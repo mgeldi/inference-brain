@@ -137,6 +137,7 @@ describe('the model catalog of each installed engine', () => {
     expect(backendCatalog('polystrata', 'linux').some((entry) => entry.label === 'GLM 5.3 Flash')).toBe(true);
     for (const entry of backendCatalog('edge0', 'linux')) expect(entry.route).toBe('folder');
     for (const entry of backendCatalog('vllm', 'linux')) expect(entry.route).toBe('vllm');
+    expect(backendCatalog('vllm', 'windows').every((entry) => entry.target.release.version === '0.34.0')).toBe(true);
     expect(backendCatalog('freetoken', 'linux').find((entry) => entry.route === 'pair')?.pairId).toBe('qwen3-4b-freetoken');
   });
 });

@@ -266,7 +266,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
 const versions: Readonly<Record<string, readonly [string, string, string?]>> = {
   basalt: ['Basalt', '0.10.0'], strata: ['Strata', '0.1.91'],
   polystrata: ['PolyStrata', '0.2.20-poly.16'], ninfer: ['NInfer', '06013e6', '0.9.1'], edge0: ['Edge0', '0.3.2', '0.3.1'],
-  vllm: ['vLLM', '0.35.0'], freetoken: ['FreeToken', '0.2.5', '0.2.5+g8a920adc1'], 'llama-cpp': ['llama.cpp', 'b13465'],
+  vllm: ['vLLM', '0.35.0', '0.34.0'], freetoken: ['FreeToken', '0.2.5', '0.2.5+g8a920adc1'], 'llama-cpp': ['llama.cpp', 'b13465'],
 };
 
 /** PolyStrata's default is UD-Q4_K_XL. Its Qwen4 guide names smaller choices below 32 GB RAM. */
