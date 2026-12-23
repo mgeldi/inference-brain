@@ -34,12 +34,22 @@ pub(crate) struct EngineFact {
     /// The variant the registered runtime states (`cuda13`, `cuda-13.4`), empty when it states
     /// none: the flavour a measurement of that runtime is filed under, as a recipe files its own.
     pub(crate) flavour: String,
+    /// The system the engine's build is for.
+    pub(crate) platform: ProductPlatform,
 }
 
 impl EngineFact {
     /// Whether the product can have this engine on the PC: it is installed, or its route can be used.
     pub(crate) fn usable(&self) -> bool {
         self.installed.is_some() || self.rank.route.is_available()
+    }
+
+    /// Whether the build runs the format of `offer`. FreeToken's Windows packages ship the kernels
+    /// of GGUF models alone: a folder of safetensors would need a compiler on the PC.
+    pub(crate) fn reads(&self, offer: &Offer) -> bool {
+        !(self.kind == BackendKind::FreeToken
+            && self.platform == ProductPlatform::Windows
+            && offer.is_folder())
     }
 }
 
@@ -209,6 +219,7 @@ pub(crate) fn engine_facts(
                     .flatten(),
                 reference: reference_build(rank.backend, registered, &rank.route, &platform),
                 flavour: String::new(),
+                platform,
             }
         })
         .collect()

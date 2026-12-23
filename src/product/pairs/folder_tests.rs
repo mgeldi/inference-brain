@@ -12,9 +12,9 @@ use super::setup::{Resolved, validate};
 use super::synthetic::{Fixture, shipped_offer, shipped_offers};
 use super::types::{PlacementKind, Purpose, SetupRoute};
 use crate::backend_kind::BackendKind;
-use crate::product::ProductSnapshot;
 use crate::product::jobs::JobStore;
 use crate::product::types::{ProductAction, RuntimeOwnership};
+use crate::product::{ProductPlatform, ProductSnapshot};
 use crate::testkit::TempDir;
 use serde_json::json;
 use std::path::PathBuf;
@@ -105,6 +105,19 @@ fn vllm_and_freetoken_each_offer_their_folder_by_one_button_on_a_32_gb_card() {
         assert_eq!(pair.setup, SetupRoute::OneButton, "{id}");
         assert!(pair.placement.is_some(), "{id} is judged on the card");
     }
+}
+
+#[test]
+fn freetoken_on_windows_offers_no_model_folder() {
+    let mut fixture = Fixture::new(Some(32), 94);
+    fixture.registered = vec![(BackendKind::FreeToken, "0.2.5+g8a920adc1".to_owned())];
+    let mut world = fixture.world();
+    for engine in &mut world.engines {
+        engine.platform = ProductPlatform::Windows;
+    }
+    let lists = recommend(&world, &shipped_offers()).lists;
+    let mut groups = lists.iter().flat_map(|list| &list.by_engine);
+    assert!(groups.all(|group| group.backend != BackendKind::FreeToken));
 }
 
 /// The shipped vLLM folder, resolved for a setup on a PC with vLLM installed.

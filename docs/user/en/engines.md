@@ -177,7 +177,8 @@ The app installs the PolyStrata 0.2.20-poly.16 release binary on Linux and Windo
 
 The app installs vLLM 0.35.0 on Linux and 0.34.0 on Windows. The native Windows port includes PyTorch 2.14
 and was tested by its maintainers on an RTX 3090. The WSL2 instructions install the Linux build.
-FreeToken uses version 0.2.5 on Linux and the matching Windows beta build. On Linux, FreeToken
+FreeToken uses version 0.2.5 on Linux and the matching Windows beta build. The Windows build runs GGUF
+models; a Hugging Face model folder needs the CUDA Toolkit and the MSVC build tools there. On Linux, FreeToken
 needs Python 3.10 to 3.13 and vLLM needs Python 3.11 to 3.14. An existing installation keeps
 its version until you press "Update". Use "Roll back" to return to the previous build.
 

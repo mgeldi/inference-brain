@@ -139,5 +139,6 @@ describe('the model catalog of each installed engine', () => {
     for (const entry of backendCatalog('vllm', 'linux')) expect(entry.route).toBe('vllm');
     expect(backendCatalog('vllm', 'windows').every((entry) => entry.target.release.version === '0.34.0')).toBe(true);
     expect(backendCatalog('freetoken', 'linux').find((entry) => entry.route === 'pair')?.pairId).toBe('qwen3-4b-freetoken');
+    expect(backendCatalog('freetoken', 'windows').some((entry) => entry.route === 'pair')).toBe(false);
   });
 });

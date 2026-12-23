@@ -222,7 +222,8 @@ fn usable_offers<'a>(
         }
         // The engine is usable when it is installed or installs by itself, and a card of this PC is
         // one it runs on (`Machine::runs`): Basalt stops its start on any card but Blackwell.
-        let usable_engine = world.engine(offer.backend).is_some_and(EngineFact::usable);
+        let usable_engine = (world.engine(offer.backend))
+            .is_some_and(|engine| engine.usable() && engine.reads(offer));
         if usable_engine && world.machine.runs(offer.backend) {
             usable.push((index, offer));
         } else {

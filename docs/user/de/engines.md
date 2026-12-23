@@ -186,7 +186,8 @@ Die App installiert unter Linux und Windows die fertige Version 0.2.20-poly.16 v
 Die App installiert vLLM 0.35.0 unter Linux und 0.34.0 unter Windows. Die Windows-Portierung enthält
 PyTorch 2.14. Ihre Entwickler haben sie auf einer RTX 3090 getestet. Die Anleitung für WSL2
 installiert die Linux-Version. Bei FreeToken installiert die App unter Linux die Version 0.2.5
-und unter Windows die zugehörige Beta-Version. Unter Linux benötigt FreeToken Python 3.10 bis
+und unter Windows die zugehörige Beta-Version. Die Windows-Version führt GGUF-Modelle aus; ein
+Hugging-Face-Modellordner braucht dort das CUDA Toolkit und die MSVC-Build-Tools. Unter Linux benötigt FreeToken Python 3.10 bis
 3.13 und vLLM Python 3.11 bis 3.14. Eine vorhandene Installation behält ihre Version, bis du
 „Aktualisieren“ drückst. Mit „Zurück auf …“ wechselst du zur vorherigen Version.
 

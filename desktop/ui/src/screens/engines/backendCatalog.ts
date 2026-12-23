@@ -251,7 +251,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
         file('UD-IQ1_M', 'UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00001-of-00005.gguf'),
         file('UD-IQ2_XXS', 'UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf'),
       ] },
-    { label: 'Qwen3 4B', repo: 'Qwen/Qwen3-4B', compatibleSince: '0.2.3', source: freeToken, route: 'pair',
+    { label: 'Qwen3 4B', repo: 'Qwen/Qwen3-4B', compatibleSince: '0.2.3', source: freeToken, route: 'pair', linuxOnly: true,
       files: [file('BF16', 'model-00001-of-00003.safetensors', 'project', 'qwen3-4b-freetoken')] },
   ],
   vllm: [
