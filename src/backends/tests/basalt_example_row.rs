@@ -17,6 +17,10 @@ fn the_example_renders_the_tested_single_slot_flash_default_and_dense_fallback()
     let mut config = parse_config(EXAMPLE).expect("the example catalog parses");
     config.settings.model_dir = root.join("models");
     isolate_cache_dirs(&mut config, &root);
+    // The example's program is relative: a Basalt unpacked in the checkout would answer for it.
+    for runtime in config.backends.values_mut() {
+        runtime.program = root.join(&runtime.program);
+    }
     assert_eq!(config.default_model().unwrap().key, FLASH);
     assert_eq!(config.fallback_model().unwrap().key, DENSE);
 
