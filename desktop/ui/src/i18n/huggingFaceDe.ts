@@ -56,8 +56,8 @@ export const hfDe: Catalog['hf'] = {
   results: {
     label: 'Suchergebnisse',
     count: {
-      one: '{count} Repository für „{query}“, die meistgeladenen zuerst',
-      other: '{count} Repositories für „{query}“, die meistgeladenen zuerst',
+      one: '{count} Repository für „{query}“, die gefragtesten zuerst',
+      other: '{count} Repositories für „{query}“, die gefragtesten zuerst',
     },
   },
   legend: { scale: 'Alle Balken im selben Maßstab, 0 bis {max} GB' },

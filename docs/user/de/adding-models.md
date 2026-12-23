@@ -24,7 +24,8 @@ Weißt du bereits, welche Engine du verwenden möchtest, öffne **Engines** und 
 2. Unter **„Modelle nach Engine-Version“** findest du Chatmodelle, die in neueren Engine-Versionen
    hinzugekommen sind. Wähle ein Modell, um sein Repository mit der passenden Datei zu öffnen.
    Im Einrichtungsassistenten richtet sich die Liste nach der zuvor gewählten Engine. Du kannst auch
-   nach einem Modellnamen suchen oder direkt `Besitzer/Repository` eingeben und **„Suchen“** drücken.
+   nach einem Modellnamen suchen oder direkt `Besitzer/Repository` eingeben und **„Suchen“** drücken. Die Suche findet Dateien für GGUF, Strata,
+   Basalt und NInfer, die gefragtesten zuerst. Mit dem Namen einer Engine dazu zeigt sie nur deren Dateien.
 3. Prüfe die gewählte Datei und ihre Downloadgröße. Bei einer allgemeinen GGUF-Suche schlägt die App
    einen Quant anhand der Dateigröße vor. Bei einem Modell aus der Versionsliste ist der zugehörige
    Pack oder Quant vorausgewählt. Brauchst du dafür eine neuere Engine, zeigt die App die Version an.

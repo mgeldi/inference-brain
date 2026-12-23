@@ -44,6 +44,10 @@ fn search_parses_a_synthetic_hub_listing() {
     assert_eq!(
         calls,
         vec![
+            // One question for the format of each engine.
+            ("GET".to_owned(), "/api/models".to_owned()),
+            ("GET".to_owned(), "/api/models".to_owned()),
+            ("GET".to_owned(), "/api/models".to_owned()),
             ("GET".to_owned(), "/api/models".to_owned()),
             ("GET".to_owned(), format!("/api/models/{REPO}")),
             (
@@ -57,9 +61,9 @@ fn search_parses_a_synthetic_hub_listing() {
     for pair in [
         "search=widget",
         "filter=gguf",
-        "sort=downloads",
+        "sort=trendingScore",
         "direction=-1",
-        "limit=8",
+        "limit=12",
     ] {
         assert!(
             request.query.contains(pair),

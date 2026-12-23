@@ -56,8 +56,8 @@ export const hf = {
   results: {
     label: 'Search results',
     count: {
-      one: '{count} repository for “{query}”, most downloaded first',
-      other: '{count} repositories for “{query}”, most downloaded first',
+      one: '{count} repository for “{query}”, trending first',
+      other: '{count} repositories for “{query}”, trending first',
     },
   },
   legend: { scale: 'All bars on one scale, 0 to {max} GB' },

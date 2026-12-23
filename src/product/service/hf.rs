@@ -97,7 +97,7 @@ const HUB_BASE: &str = "https://huggingface.co";
 
 /// How many repositories one search lists, each with its files: the window shows a page, and every
 /// repository listed is one more request for its files.
-const MAX_SEARCH_REPOS: usize = 8;
+const MAX_SEARCH_REPOS: usize = 12;
 
 /// The budget of one API answer: a repository's listing, in bytes. It guards against an answer that
 /// is not an answer, and it is not a limit on what the hub publishes.

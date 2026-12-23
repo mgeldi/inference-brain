@@ -2,8 +2,8 @@
 //! the files the hub publishes and the quant this machine fits.
 //!
 //! A full repository ID opens that repository directly, including native engine model files.
-//! The hub's keyword search answers with repositories, not with weights: `GET /api/models` with `gguf` as
-//! the filter, ordered by what people download. Each hit is then asked for its files — the one call
+//! The hub's keyword search answers with repositories, not with weights: `GET /api/models` once
+//! for the format of each engine (`gguf`, `strata`, `basalt`, `ninfer`), ordered by what is trending. Each hit is then asked for its files — the one call
 //! `files` describes — because the licence, the size of a quant and the SHA-256 the hub publishes
 //! for a file are only in the repository's own answer. A hit that will not answer (a gated
 //! repository, one that went away between the two calls) is **kept in the listing** with what the
@@ -58,8 +58,8 @@ pub(super) struct RepoHit {
     /// What the hub said when the repository would not answer, in its words, on one line.
     pub(super) note: Option<String>,
     /// The task the hub files it under when that is not generating text (`text-to-speech`,
-    /// `feature-extraction`): a model no engine here chats with. `None` for a text model and for one
-    /// the hub files under no task, which is most GGUF repositories.
+    /// `feature-extraction`): a model no engine here chats with. `None` for every other task, a new
+    /// one included: the engine decides about a model, not the hub's word for it.
     pub(super) task: Option<String>,
     /// The model architecture the hub read from the repository's GGUF header (`qwen4exp`), when it
     /// states one: a window judges an engine that runs only some architectures by it before a download.
@@ -114,10 +114,8 @@ pub(in crate::product::service) fn search_models(
         };
         vec![present(hit, files, None, &hub, &here)]
     } else {
-        hub.json::<Vec<HubHit>>(Endpoint::search_path(), &search_query(&query))?
+        hits_of(&hub, &query)?
             .into_iter()
-            .filter(|hit| is_repository(&hit.id))
-            .take(MAX_SEARCH_REPOS)
             .map(|hit| one(hit, &hub, &here))
             .collect::<Result<Vec<_>, _>>()?
     };
@@ -193,7 +191,7 @@ fn present(
         .map(|budget| files.fit(budget));
     let task = hit
         .pipeline_tag
-        .filter(|tag| !TEXT_TASKS.contains(&tag.as_str()));
+        .filter(|tag| NO_TEXT_TASKS.contains(&tag.as_str()));
     let mut listed = if folder.is_some() {
         Vec::new()
     } else {
@@ -215,12 +213,31 @@ fn present(
     }
 }
 
-/// The hub's tasks of a model that answers in text, the only kind the engines here serve.
-const TEXT_TASKS: [&str; 4] = [
-    "text-generation",
-    "text2text-generation",
-    "image-text-to-text",
-    "conversational",
+/// The hub's tasks of a model that does not answer in text, which no engine here chats with. The
+/// list names what is ruled out, so a task the hub adds later rules nothing out.
+const NO_TEXT_TASKS: [&str; 22] = [
+    "audio-classification",
+    "audio-to-audio",
+    "automatic-speech-recognition",
+    "depth-estimation",
+    "feature-extraction",
+    "fill-mask",
+    "image-classification",
+    "image-feature-extraction",
+    "image-segmentation",
+    "image-to-3d",
+    "image-to-image",
+    "image-to-video",
+    "object-detection",
+    "sentence-similarity",
+    "text-classification",
+    "text-ranking",
+    "text-to-3d",
+    "text-to-audio",
+    "text-to-image",
+    "text-to-speech",
+    "text-to-video",
+    "token-classification",
 ];
 
 /// The hub's search answer for one repository, in the fields this client reads.
@@ -239,19 +256,67 @@ struct HubHit {
     /// The hub's task of the model; the hub writes this one key in snake case.
     #[serde(default, rename = "pipeline_tag")]
     pipeline_tag: Option<String>,
+    /// How much the hub sees a repository asked for right now: what its own search is ordered by.
+    #[serde(default)]
+    trending_score: f64,
 }
 
-/// Keyword searches use the GGUF tag by default and the Basalt tag when named.
-fn search_query(query: &str) -> Vec<(&'static str, String)> {
-    let tag = if query.to_ascii_lowercase().contains("basalt") {
-        "basalt"
+/// The tags the hub files the formats of the engines here under. A repository may carry one only:
+/// a `.strata` or a `.basalt` pack is no GGUF.
+const FORMAT_TAGS: [&str; 4] = ["gguf", "strata", "basalt", "ninfer"];
+
+/// The formats a query is searched in: the ones it names, or every one.
+fn formats_of(query: &str) -> Vec<&'static str> {
+    let query = query.to_ascii_lowercase();
+    let named: Vec<_> = (FORMAT_TAGS.into_iter())
+        .filter(|tag| query.contains(tag))
+        .collect();
+    if named.is_empty() {
+        FORMAT_TAGS.to_vec()
     } else {
-        "gguf"
-    };
+        named
+    }
+}
+
+/// The repositories of a keyword search: the leading ones of each format in turn, so that the many
+/// GGUF files of a model do not push out the one pack made for an engine, and then in the hub's
+/// own order over all of them.
+fn hits_of(hub: &Hub, query: &str) -> Result<Vec<HubHit>, ProductError> {
+    let formats = formats_of(query)
+        .into_iter()
+        .map(|tag| hub.json(Endpoint::search_path(), &search_query(query, tag)))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(merged(formats))
+}
+
+/// The order of [`hits_of`]; a name that is no repository, and a second mention, is dropped.
+fn merged(formats: Vec<Vec<HubHit>>) -> Vec<HubHit> {
+    let mut formats: Vec<_> = (formats.into_iter())
+        .map(|hits| hits.into_iter().filter(|hit| is_repository(&hit.id)))
+        .collect();
+    let mut found: Vec<HubHit> = Vec::new();
+    while found.len() < MAX_SEARCH_REPOS {
+        let before = found.len();
+        for format in &mut formats {
+            let new = format.find(|hit| !found.iter().any(|known| known.id == hit.id));
+            found.extend(new);
+        }
+        if found.len() == before {
+            break;
+        }
+    }
+    found.truncate(MAX_SEARCH_REPOS);
+    found.sort_by(|left, right| right.trending_score.total_cmp(&left.trending_score));
+    found
+}
+
+/// One search of the hub in one format, by what is asked for now: a model of this week has no
+/// downloads to be sorted by yet.
+fn search_query(query: &str, tag: &'static str) -> Vec<(&'static str, String)> {
     vec![
         ("search", query.to_owned()),
         ("filter", tag.to_owned()),
-        ("sort", "downloads".to_owned()),
+        ("sort", "trendingScore".to_owned()),
         ("direction", "-1".to_owned()),
         ("full", "true".to_owned()),
         ("limit", MAX_SEARCH_REPOS.to_string()),
@@ -279,4 +344,41 @@ fn accepted_query(query: &str) -> Result<String, ProductError> {
 /// The words of a refusal, as a listing carries them: one short line, and never a URL.
 fn words_of(error: &HfError) -> String {
     plain_text(&error.to_string(), 200)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{HubHit, MAX_SEARCH_REPOS, formats_of, merged};
+
+    fn hit(id: &str, trending_score: f64) -> HubHit {
+        HubHit {
+            id: id.to_owned(),
+            trending_score,
+            ..HubHit::default()
+        }
+    }
+
+    #[test]
+    fn the_one_pack_of_an_engine_is_listed_beside_many_gguf_repositories() {
+        let gguf = (0..20).map(|at| hit(&format!("acme/widget-{at}-gguf"), f64::from(90 - at)));
+        let strata = vec![
+            hit("engine/widget-strata", 40.0),
+            hit("not a repository", 99.0),
+        ];
+        let basalt = vec![
+            hit("acme/widget-0-gguf", 90.0),
+            hit("maker/widget-basalt", 200.0),
+        ];
+        let found = merged(vec![gguf.collect(), strata, basalt, Vec::new()]);
+        let names: Vec<_> = found.iter().map(|hit| hit.id.as_str()).collect();
+        assert_eq!(names.len(), MAX_SEARCH_REPOS);
+        assert_eq!(names[..2], ["maker/widget-basalt", "acme/widget-0-gguf"]);
+        assert_eq!(names.last(), Some(&"engine/widget-strata"));
+    }
+
+    #[test]
+    fn a_query_that_names_a_format_asks_for_that_one() {
+        assert_eq!(formats_of("Gemma 4 Basalt"), ["basalt"]);
+        assert_eq!(formats_of("gemma 4").len(), 4);
+    }
 }

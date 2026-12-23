@@ -23,7 +23,8 @@ When you already know which engine you want, start at **Engines → Models** in 
    same search is behind "Search Hugging Face".)
 2. Choose **“Models by engine release”** to see the chat models added by recent engines. Choose a model to
    open its repository with the release file selected. In the setup wizard the menu follows your engine choice.
-   You can also type a model name or an exact `owner/repository` and press **“Search”**.
+   You can also type a model name or an exact `owner/repository` and press **“Search”**. The search finds GGUF, Strata, Basalt and NInfer
+   files, what is trending first; add the name of an engine to see its files only.
 3. Check the selected file and download size. For a general GGUF search the app suggests a quant by
    file size. A release choice opens its named pack or quant. If the engine needs an update, the panel
    names the required version. Open **Engines** to update it before downloading the model.

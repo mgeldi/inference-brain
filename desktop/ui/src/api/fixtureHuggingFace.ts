@@ -397,7 +397,7 @@ function listing(product: ProductSnapshot, mode: FolderMode = 'ok'): RepoHit[] {
   });
 }
 
-/** The repositories whose name has every word of `query`, in the hub's order (most downloaded first). */
+/** The repositories whose name has every word of `query`, in the hub's order (trending first). */
 export function searchHits(product: ProductSnapshot, query: string, mode: FolderMode = 'ok'): SearchHits {
   const words = query.toLowerCase().split(/\s+/).filter((word) => word !== '');
   const repos = listing(product, mode)

@@ -2634,7 +2634,7 @@ documented in [hibernation](hibernation.md).
 
 ## Model downloads from Hugging Face
 
-The desktop product searches Hugging Face for GGUF repositories. A full repository ID opens its file listing directly, including native model formats. A keyword search containing Basalt uses the Basalt tag. Both are **user-initiated**, and both contact the hub from Rust: the
+The desktop product searches Hugging Face in the formats of its engines (GGUF, Strata, Basalt and NInfer), what is trending first; a query that names a format searches that one alone. A full repository ID opens its file listing directly. Both are **user-initiated**, and both contact the hub from Rust: the
 window is never given the address of a request, the bytes, or the token. The two requests are
 `ProductAction::SearchModels { query }` and `ProductAction::DownloadModel { repo, file,
 expected_sha256, add }`, each a job a window watches in the product's job list; neither starts a
