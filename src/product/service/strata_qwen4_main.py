@@ -27,7 +27,7 @@ try:
     tokenizer = setup.qwen4_tokenizer_raw(pack, component / family.TOKENIZER_DIR, own=True)
     if tokenizer is None:
         raise SystemExit("Put the four released Qwen4 tokenizer files in tokenizer/ beside the pack.")
-    draft = pack.with_file_name(family.MTP_FILE)
+    draft = pack.with_name(family.MTP_FILE)
     folder.mkdir(exist_ok=True)
     paths = family.main_paths(folder, build)
     with setup.qwen4_move_no_network():
