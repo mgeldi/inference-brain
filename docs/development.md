@@ -1714,7 +1714,7 @@ application data", which removes only the window's web data (`%APPDATA%` and `%L
     under it says that models, engines and logs stay in `%LOCALAPPDATA%\InferenceBrain`, settings
     in `%LOCALAPPDATA%\inference-brain` and `%APPDATA%\inference-brain` (the user catalog) and the
     gateway key in the Credential Manager.
-  - Ticked, the hook's `NSIS_HOOK_PREUNINSTALL` closes the app and runs
+  - Ticked, the hook's `NSIS_HOOK_PREUNINSTALL` runs
     `ib.exe uninstall-data --yes` while the program files are still there: the product deletes
     those three folders and the control socket's folder `%ProgramData%\IB-<hex>` itself, resolved
     as it writes them, with paths beyond 260 characters (an engine's Python packages), which
@@ -1725,6 +1725,13 @@ application data", which removes only the window's web data (`%APPDATA%` and `%L
   - The Credential Manager entries are never removed, and a model file registered from another
     folder is not inside any of them.
   - `tests/test_desktop_config.py` pins the command, the three paths and the guard.
+
+**Replacing a running program.** The template closes only `inference-brain.exe`, and a silent run
+skips a file it cannot write without an error, so a setup over a running daemon left the old
+`ib.exe` and still ended with 0. `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL` therefore both
+run `ibStopProgram`: it closes the window, runs `ib.exe shutdown`, closes an `ib.exe` that is still
+there with the Restart Manager, and ends the setup with exit code 2 and a message when the file
+cannot be opened for writing after ten seconds.
 
 **What the install says.** The installer finds the data again, so `NSIS_HOOK_PREINSTALL` shows one
 information box (`ibEarlierSetup`, English and German) when `%LOCALAPPDATA%\inference-brain` holds

@@ -805,7 +805,7 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
         pre_guard = re.search(r"\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1(.*?)\$\{EndIf\}", pre.group(1), re.S)
         self.assertIsNotNone(pre_guard)
         body = pre_guard.group(1)
-        self.assertLess(body.index("CheckIfAppIsRunning"), body.index("uninstall-data --yes"))
+        self.assertLess(pre.group(1).index("ibStopProgram"), pre.group(1).index("uninstall-data --yes"))
         self.assertIn(r'"$INSTDIR\ib.exe" uninstall-data --yes', body)
         # The page says what stays and where, and the box says what it deletes.
         stays = re.findall(r"^LangString ibDataStays \d+ \"(.*)\"$", hook, re.MULTILINE)
@@ -814,6 +814,22 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
             self.assertIn(r"%LOCALAPPDATA%\InferenceBrain", text)
             self.assertIn(r"%LOCALAPPDATA%\inference-brain", text)
             self.assertIn(r"%APPDATA%\inference-brain", text)
+
+    def test_the_setup_stops_the_daemon_and_fails_when_ib_exe_stays_locked(self):
+        hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")
+        for name in ("PREINSTALL", "PREUNINSTALL"):
+            body = re.search(rf"!macro NSIS_HOOK_{name}(.*?)!macroend", hook, re.S).group(1)
+            self.assertRegex(body, r"(?m)^  !insertmacro ibStopProgram$", name)  # outside every condition
+        stop = re.search(r"!macro ibStopProgram(.*?)!macroend", hook, re.S).group(1)
+        steps = [
+            r'CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe"',
+            r'"$INSTDIR\ib.exe" shutdown',
+            r'CheckIfAppIsRunning "$INSTDIR\ib.exe"',
+            "SetErrorLevel 2",
+            "Abort",
+        ]
+        places = [stop.index(step) for step in steps]
+        self.assertEqual(places, sorted(places))
 
     def test_the_install_says_an_earlier_setup_will_be_used_and_never_blocks_or_deletes(self):
         hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")

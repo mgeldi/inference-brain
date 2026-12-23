@@ -18,6 +18,11 @@
 ; (below) says that they will be used and how to start fresh. It never shows on an update, a silent or
 ; passive run, or an install over the program still there, and it deletes nothing.
 ;
+; The template closes only the window before it copies files, and a silent run skips a file it cannot
+; write without an error: ib.exe, the daemon that keeps running behind the window, then stayed at the
+; old version while the setup reported success. So the install and the uninstall both stop it first
+; (ibStopProgram, below) and give up with an error when it cannot be replaced.
+;
 ; Strings are per language: 1033 English, 1031 German (bundle.windows.nsis.languages). This file is
 ; included before the language files, so the numeric ids stand where LANG_* are not defined yet.
 ; The install-mode page's misspelled `choowHowToInstall` needs no string here: the template sets it
@@ -29,6 +34,35 @@ LangString ibDataStays 1033 "Your models, engines and logs stay in %LOCALAPPDATA
 LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPPDATA%\InferenceBrain, Ihre Einstellungen in %LOCALAPPDATA%\inference-brain und %APPDATA%\inference-brain und der Gateway-Schlüssel in der Windows-Anmeldeinformationsverwaltung. Mit dem Häkchen werden diese Ordner mitgelöscht; Modelldateien, die Sie aus anderen Ordnern hinzugefügt haben, bleiben, wo sie sind."
 LangString ibEarlierSetup 1033 "An earlier setup of Inference Brain was found. Its settings, models and engines (in %LOCALAPPDATA%\inference-brain and %LOCALAPPDATA%\InferenceBrain) will be used again.$\r$\n$\r$\nTo start fresh, uninstall Inference Brain with $\"Also delete models, engines and settings$\" ticked, or run $\"ib.exe uninstall-data$\" in the install folder. The command lists the folders and deletes them only with --yes."
 LangString ibEarlierSetup 1031 "Eine frühere Einrichtung von Inference Brain wurde gefunden. Die Einstellungen, Modelle und Engines (in %LOCALAPPDATA%\inference-brain und %LOCALAPPDATA%\InferenceBrain) werden weiterverwendet.$\r$\n$\r$\nFür einen Neuanfang Inference Brain deinstallieren, mit Häkchen bei „Auch Modelle, Engines und Einstellungen löschen“, oder „ib.exe uninstall-data“ im Installationsordner ausführen. Der Befehl listet die Ordner auf und löscht sie nur mit --yes."
+
+LangString ibInUse 1033 "ib.exe is still in use and could not be replaced. Close every program that uses Inference Brain, then run the setup again."
+LangString ibInUse 1031 "ib.exe wird noch verwendet und konnte nicht ersetzt werden. Schließen Sie alle Programme, die Inference Brain verwenden, und starten Sie das Setup erneut."
+
+; Closes the window, then the daemon: `ib shutdown` first, so that it stops its engines itself, then
+; the template's own Restart Manager step for an ib.exe that is still there. The window goes first
+; because it would start the daemon again. The last check opens the file for writing, unchanged: it
+; fails as long as a process runs it.
+!macro ibStopProgram
+  !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+  ${If} ${FileExists} "$INSTDIR\ib.exe"
+    nsExec::Exec /TIMEOUT=130000 '"$INSTDIR\ib.exe" shutdown'
+    Pop $0 ; no daemon is an error here too: the steps below decide
+    !insertmacro CheckIfAppIsRunning "$INSTDIR\ib.exe" "${PRODUCTNAME}"
+    ${For} $1 1 20
+      ClearErrors
+      FileOpen $0 "$INSTDIR\ib.exe" a
+      ${IfNot} ${Errors}
+        FileClose $0
+        ${ExitFor}
+      ${EndIf}
+      Sleep 500
+    ${Next}
+    ${If} ${Errors}
+      SetErrorLevel 2
+      Abort "$(ibInUse)"
+    ${EndIf}
+  ${EndIf}
+!macroend
 
 ; The template defines its own show function for the uninstall confirm page (un.ConfirmShow, which
 ; adds the box) right before it inserts MUI_UNPAGE_CONFIRM. This replacement of that page macro
@@ -68,12 +102,12 @@ LangString ibEarlierSetup 1031 "Eine frühere Einrichtung von Inference Brain wu
 ; Ticked, the product deletes its own folders first, while ib.exe is still there: `ib uninstall-data
 ; --yes` reaches paths beyond 260 characters, where RMDir /r leaves files (an engine's Python
 ; packages), and the control socket's folder %ProgramData%\IB-<hex>, named from the user's
-; SID. The app is closed first, as the template does right after this hook. The RMDir /r
+; SID. The app and its daemon are closed first, ticked or not. The RMDir /r
 ; of POSTUNINSTALL stay as the fallback when ib.exe fails or is missing.
 !macro NSIS_HOOK_PREUNINSTALL
+  !insertmacro ibStopProgram
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
-    !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
     nsExec::Exec '"$INSTDIR\ib.exe" uninstall-data --yes'
     Pop $0 ; the exit code: a failure leaves the fallback below to do what it can
   ${EndIf}
@@ -105,4 +139,5 @@ LangString ibEarlierSetup 1031 "Eine frühere Einrichtung von Inference Brain wu
       MessageBox MB_OK|MB_ICONINFORMATION "$(ibEarlierSetup)"
     ${EndIf}
   ${EndIf}
+  !insertmacro ibStopProgram
 !macroend
