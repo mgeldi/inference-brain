@@ -17,7 +17,7 @@ checked when you ask.
 - **Who it is for:** people who run several local engines or models and want one address for their
   apps, SDKs and agent tools. An agent harness can give its orchestrator and its sub-agents
   different models through the same endpoint.
-- **Engines:** three are Core (set up with a model by one button, started and measured), five are
+- **Engines:** four are Core (set up with a model by one button, started and measured), four are
   Preview (they run, are less tested and mostly need a model of your own). The table
   [below](#the-eight-engines) says what each is good for.
 - **What you get:** a desktop window, a tray app, the `ib` command line and a background daemon.
@@ -202,16 +202,16 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 | [FreeToken](https://github.com/FlashML-org/FreeToken) | Preview | Small, frugal models from a local folder | Installed, started, answered | Pinned packages in its own Python environment |
 | [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Preview | Single-file GGUF models behind Strata's server | Installed, started, answered | Release archive with the CUDA 13 runtime libraries on the PC |
 | [NInfer](https://github.com/Neroued/ninfer) | Preview | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered | Built on the PC from pinned source (RTX 5090 only) |
-| [Basalt](https://github.com/jesdga95/basalt) | Preview | One `.basalt` pack per model on an NVIDIA Blackwell card, experts in system memory | Pinned recipe and adapter; never installed or run on Windows | Release archives and NVIDIA's CUDA 13 libraries (Blackwell card needed) |
+| [Basalt](https://github.com/jesdga95/basalt) | Core | One `.basalt` pack per model on an NVIDIA Blackwell card, experts in system memory | Installed, updated, started, answered with text and images | Release archives and NVIDIA's CUDA 13 libraries (Blackwell card needed) |
 
 Core engines are set up with a model by one button, started and measured. Preview engines ("Vorschau"
 in the German window) run, are less tested and mostly need a model of your own; the app tags them
 and hides none.
 
-Seven of the eight were set up through the app and answered through the endpoint on one Windows 11
+All eight were set up through the app and answered through the endpoint on one Windows 11
 PC with an NVIDIA RTX 5090. Basalt's current recipe installs 0.11.0; its 0.9.0 release added the Mistral 5 Nano Preview pack. Its 0.4.1 Linux test on an
 RTX 5090 on 2026-11-18 covered chat, streaming, the Anthropic route, images, model switching and
-unloading. Native Windows inference remains unverified for Basalt. Strata's current release is
+unloading. Strata's current release is
 0.2.41 with Control 0.1.93 and the Qwen engine at 0.1.93 on Linux and Windows. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 

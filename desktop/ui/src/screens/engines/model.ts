@@ -252,7 +252,9 @@ function updateOf(runtime: RuntimeRegistration, fact: EngineBuildFact | undefine
   const pinned = fact?.pinned_version ?? null;
   if (runtime.ownership !== 'managed' || pinned === null) return null;
   // A newer, untested version the person installed stays: the tested one is a way back, not an update.
-  if (pinned !== runtime.version && !isNewerVersion(runtime.version, pinned)) return { kind: 'pinned', version: pinned };
+  // Two commits of one version have no order: the engine's own feed knows which one is newer.
+  const sameVersion = pinned.includes('+') && pinned.split('+')[0] === runtime.version.split('+')[0];
+  if (pinned !== runtime.version && !sameVersion && !isNewerVersion(runtime.version, pinned)) return { kind: 'pinned', version: pinned };
   const newer = fact?.newer ?? null;
   if (offersEnabled && newer !== null && newer.version !== runtime.version) {
     return { kind: 'offer', version: newer.version, newer };

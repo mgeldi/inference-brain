@@ -92,6 +92,7 @@ fn engine_release(version: &str, name: &str, tag: &str) -> EngineRelease {
                     sha256: hex64('a'),
                     bytes: Some(80_145_993),
                 },
+                extras: Vec::new(),
             },
         )]),
         control: None,
@@ -220,12 +221,20 @@ fn the_feed_covers_the_engines_whose_releases_it_reads() {
         vec![
             BackendKind::Basalt,
             BackendKind::NInfer,
-            BackendKind::Strata
+            BackendKind::Strata,
+            BackendKind::PolyStrata,
+            BackendKind::Edge0,
+            BackendKind::Vllm,
+            BackendKind::FreeToken
         ]
     );
     assert_eq!(
         sources_for(&ProductPlatform::Linux),
-        vec![BackendKind::Basalt, BackendKind::Strata]
+        vec![
+            BackendKind::Basalt,
+            BackendKind::Strata,
+            BackendKind::PolyStrata
+        ]
     );
     assert!(sources_for(&ProductPlatform::Other).is_empty());
 }
@@ -305,6 +314,7 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
                     sha256: hex64('c'),
                     bytes: Some(513_439_435),
                 },
+                extras: Vec::new(),
             },
         );
     }
@@ -359,6 +369,7 @@ fn strata_release(control_version: &str, engine_version: &str) -> EngineRelease 
                     sha256: hex64('c'),
                     bytes: Some(513_439_435),
                 },
+                extras: Vec::new(),
             },
         );
     }
@@ -473,7 +484,7 @@ fn a_control_that_is_not_newer_or_that_the_install_does_not_state_is_no_offer() 
 
 #[test]
 fn a_check_that_finds_the_same_newest_releases_reads_the_lists_and_nothing_else() {
-    // Three answers are all this check may have: the engines whose newest release is the one the
+    // No answer but the lists: the engines whose newest release is the one the
     // document was read from are not read again, which is what lets a click ask for a check.
     let api_server = serve_once(vec![
         http_ok(&format!(
@@ -498,7 +509,13 @@ fn a_check_that_finds_the_same_newest_releases_reads_the_lists_and_nothing_else(
         ]),
         refused: None,
     };
-    let found = check(&client, &ProductPlatform::Windows, Some(&previous)).expect("the document");
+    let found = check(
+        &client,
+        &ProductPlatform::Windows,
+        |_| true,
+        Some(&previous),
+    )
+    .expect("the document");
     assert_eq!(
         found.engines, previous.engines,
         "what the last check read is what this one answers"
@@ -593,7 +610,7 @@ fn the_check_reads_the_releases_of_every_engine_and_the_feed_of_strata() {
         http_ok(&strata_engine_release_json()),
     ]);
     let client = GitHubApi::loopback(api_server.port);
-    let found = check(&client, &ProductPlatform::Windows, None).expect("the document");
+    let found = check(&client, &ProductPlatform::Windows, |_| true, None).expect("the document");
     let basalt = found.engines.get("basalt").expect("the release of Basalt");
     assert_eq!(
         basalt.engines.get("").expect("the one build").version,
@@ -654,9 +671,15 @@ fn a_package_named_by_its_file_alone_is_in_the_release_of_the_feed() {
         http_ok(&basalt_releases_json()),
         http_ok("[]"),
         http_ok(&strata_own_releases_json(feed_server.port, &hex64('c'))),
+        // PolyStrata, Edge0, vLLM, and FreeToken with its rolling release.
+        http_ok("[]"),
+        http_ok("[]"),
+        http_ok("[]"),
+        http_ok("[]"),
+        http_ok(r#"{"tag_name": "beta", "assets": []}"#),
     ]);
     let client = GitHubApi::loopback(api_server.port);
-    let found = check(&client, &ProductPlatform::Windows, None).expect("the document");
+    let found = check(&client, &ProductPlatform::Windows, |_| true, None).expect("the document");
     assert_eq!(found.refused, None);
     let engine = &found.engines["strata"].engines["cuda13"];
     assert_eq!(engine.file.tag, "v0.3.1");
@@ -677,11 +700,38 @@ fn an_engine_whose_release_cannot_be_read_hides_no_other_and_keeps_its_last_answ
     ]);
     let client = GitHubApi::loopback(api_server.port);
     let previous = strata_document("0.1.78", "0.1.73");
-    let found = check(&client, &ProductPlatform::Windows, Some(&previous)).expect("the document");
+    let found = check(
+        &client,
+        &ProductPlatform::Windows,
+        |_| true,
+        Some(&previous),
+    )
+    .expect("the document");
     assert!(found.engines.contains_key("basalt"), "Basalt is answered");
     assert_eq!(found.engines["strata"], previous.engines["strata"]);
     let words = found.refused.expect("the words of the refusal");
     assert!(words.starts_with("strata: "), "{words}");
+}
+
+#[test]
+fn a_check_that_reaches_nobody_is_refused_and_writes_no_document() {
+    let previous = strata_document("0.1.78", "0.1.73");
+    let nobody = GitHubApi::loopback(1);
+    check(
+        &nobody,
+        &ProductPlatform::Windows,
+        |_| true,
+        Some(&previous),
+    )
+    .expect_err("nothing was looked up");
+    // Where no engine is installed nobody is asked, and what is known stays.
+    let kept = check(
+        &nobody,
+        &ProductPlatform::Windows,
+        |_| false,
+        Some(&previous),
+    );
+    assert_eq!(kept.expect("the document").engines, previous.engines);
 }
 
 #[test]
@@ -737,7 +787,7 @@ fn a_document_that_names_no_version_or_carries_a_path_is_left_out() {
 #[ignore = "asks GitHub"]
 fn the_check_reads_the_real_releases() {
     let client = GitHubApi::github().expect("the client");
-    let found = check(&client, &ProductPlatform::Windows, None).expect("the document");
+    let found = check(&client, &ProductPlatform::Windows, |_| true, None).expect("the document");
     for (kind, release) in &found.engines {
         println!("{kind}: {} ({})", release.tag, release.engines.len());
         for (build, engine) in &release.engines {

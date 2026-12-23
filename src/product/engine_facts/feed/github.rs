@@ -3,7 +3,7 @@
 //! capped.
 //!
 //! One home for the rules that are the same wherever a feed asks GitHub: the hosts it may reach
-//! (`api.github.com` for the API, `github.com` for a file, and the two hosts a file is served
+//! (`api.github.com` for the API, `github.com` for a file, `codeload.github.com` for the source of a tag, and the two hosts a file is served
 //! from), the caps (4 MiB for a JSON answer, 20 s per request), the three hops at most, and the
 //! refusals that name a host, a status or a shape and keep no body. llama.cpp's feed
 //! (`super::llama`) and the feeds of the engines that publish release archives
@@ -22,6 +22,8 @@ use std::time::Duration;
 const API_HOST: &str = "api.github.com";
 /// The host a release file is served from.
 const RELEASE_HOST: &str = "github.com";
+/// The host the source of a tag is served from.
+const SOURCE_HOST: &str = "codeload.github.com";
 /// The two hosts a release file redirects to, and the only hosts a hop may reach.
 const ASSET_HOPS: [&str; 2] = [
     "release-assets.githubusercontent.com",
@@ -51,6 +53,8 @@ pub(crate) enum Target {
     Release,
     /// A hop of a release file: one of [`ASSET_HOPS`].
     ReleaseHop,
+    /// The source archive of a tag: [`SOURCE_HOST`].
+    Source,
 }
 
 /// One release of a repository, in the shape GitHub's API writes it.
@@ -322,6 +326,7 @@ impl GitHubApi {
         match target {
             Target::Api => host == API_HOST,
             Target::Release => host == RELEASE_HOST,
+            Target::Source => host == SOURCE_HOST,
             Target::ReleaseHop => ASSET_HOPS.contains(&host.as_str()),
         }
     }

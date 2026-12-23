@@ -28,7 +28,10 @@
 use super::notes::{EDGE0_REQUIREMENT, EDGE0_RUNTIME_ONLY};
 use super::windows_optional::{Zip, require_card, total_bytes};
 use super::{PcFacts, RecipeError};
-use crate::product::types::{InstallPlan, InstallSource, ProductPlatform, ValidationCheck};
+use crate::product::types::{
+    ArchiveFormat, ArchivePart, InstallPlan, InstallSource, ProductPlatform, ReleaseFile,
+    ValidationCheck,
+};
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
 
@@ -64,6 +67,8 @@ pub(super) const READER_LINUX: Zip = Zip {
     bytes: 216_816_170,
 };
 
+/// What of the release is unpacked: not its chat app.
+const RELEASE_FILES: [&str; 4] = ["edge0-infer.exe", "edge0-strata", "LICENSE", "NOTICE"];
 const PROGRAM: &str = "edge0-infer.exe";
 const ENGINE_DIR: &str = "edge0-strata/build";
 const PYTHON: &str = "edge0-strata/.venv/Scripts/python.exe";
@@ -85,12 +90,34 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
                 .driver_version()
                 .is_some_and(|driver| driver >= DriverVersion::new(580, 88))
     })?;
+    Ok(plan_of(VERSION, RELEASE.part("", 1, &RELEASE_FILES)))
+}
+
+/// The install plan of an Edge0 release the release feed found, with the recipe's own cuBLAS and
+/// picture reader. An offer exists only for an engine that is installed on this PC, so the card is
+/// not asked about again.
+pub(crate) fn release_plan(version: &str, file: &ReleaseFile) -> InstallPlan {
+    plan_of(
+        version,
+        ArchivePart {
+            url: format!(
+                "https://github.com/Edge0-AI/Edge0/releases/download/{}/{}",
+                file.tag, file.name
+            ),
+            sha256: file.sha256.clone(),
+            bytes: file.bytes,
+            format: ArchiveFormat::Zip,
+            dest: "".into(),
+            strip_components: 1,
+            include: RELEASE_FILES.map(PathBuf::from).to_vec(),
+            exclude: Vec::new(),
+        },
+    )
+}
+
+fn plan_of(version: &str, release: ArchivePart) -> InstallPlan {
     let parts = vec![
-        RELEASE.part(
-            "",
-            1,
-            &["edge0-infer.exe", "edge0-strata", "LICENSE", "NOTICE"],
-        ),
+        release,
         CUBLAS.part(ENGINE_DIR, 4, &["cublas64_13.dll", "cublasLt64_13.dll"]),
         READER_WINDOWS.tar_gz_part(ENGINE_DIR, 0, &["strata-vision.exe"]),
     ];
@@ -105,11 +132,11 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
         "edge0-strata/serve/server.py",
         PYTHON,
     ];
-    Ok(InstallPlan {
+    InstallPlan {
         id: "edge0".into(),
         backend: "edge0".into(),
-        label: format!("Edge0 {VERSION} (CUDA 13)"),
-        version: VERSION.into(),
+        label: format!("Edge0 {version} (CUDA 13)"),
+        version: version.into(),
         platform: ProductPlatform::Windows,
         architecture: "x86_64".into(),
         known_download_bytes: total_bytes(&parts),
@@ -138,7 +165,7 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
         requirements: vec![EDGE0_REQUIREMENT.into(), EDGE0_RUNTIME_ONLY.into()],
         build: None,
         variant: None,
-    })
+    }
 }
 
 #[cfg(test)]

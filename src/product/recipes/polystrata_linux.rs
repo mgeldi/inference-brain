@@ -1,7 +1,7 @@
 //! Linux x64 PolyStrata: the release engine, its matching Python server, and Strata's interpreter.
 
 use super::windows_optional::{
-    POLY_VERSION, Zip, poly_server_part, require_card, supported_cap, total_bytes,
+    POLY_VERSION, PolyBuild, Zip, poly_server_part, require_card, supported_cap, total_bytes,
 };
 use super::{PcFacts, RecipeError, notes, strata};
 use crate::product::DriverVersion;
@@ -46,16 +46,21 @@ pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
                 .driver_version()
                 .is_some_and(|driver| driver >= DriverVersion::new(580, 65))
     })?;
-    let parts = vec![
-        strata::linux_python_part(""),
-        poly_server_part(),
-        ENGINE.tar_gz_part("engine-poly", 0, &[]),
-    ];
-    Ok(InstallPlan {
+    Ok(plan_of(PolyBuild {
+        version: POLY_VERSION.into(),
+        engine: ENGINE.tar_gz_part("engine-poly", 0, &[]),
+        server: poly_server_part(),
+    }))
+}
+
+/// The plan of one PolyStrata build on Linux.
+pub(super) fn plan_of(build: PolyBuild) -> InstallPlan {
+    let parts = vec![strata::linux_python_part(""), build.server, build.engine];
+    InstallPlan {
         id: "polystrata".into(),
         backend: "polystrata".into(),
-        label: format!("PolyStrata {POLY_VERSION} (CUDA 13)"),
-        version: POLY_VERSION.into(),
+        label: format!("PolyStrata {} (CUDA 13)", build.version),
+        version: build.version,
         platform: ProductPlatform::Linux,
         architecture: "x86_64".into(),
         known_download_bytes: total_bytes(&parts),
@@ -83,5 +88,5 @@ pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
         requirements: vec![notes::POLY_LINUX.into()],
         build: None,
         variant: None,
-    })
+    }
 }

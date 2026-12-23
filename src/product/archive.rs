@@ -30,6 +30,7 @@
 use super::Cancelled;
 use super::fetch::{self, Terms};
 use super::jobs::JobHandle;
+use super::recipes::windows_python;
 use super::types::{ArchiveFormat, InstallPlan, InstallSource};
 use crate::platform::process::{OwnedProcess, spawn_owned};
 use ending::Ending;
@@ -322,6 +323,11 @@ pub(super) fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
         }
         validate_relative(executable)?;
     }
+    validate_python(plan)
+}
+
+/// The part of [`validate_plan`] about a Python environment; another source has nothing to say here.
+fn validate_python(plan: &InstallPlan) -> Result<(), ArchiveError> {
     if let InstallSource::PythonEnvironment {
         python,
         packages,
@@ -334,10 +340,10 @@ pub(super) fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
                 id: lock.id.clone(),
             }
         })?;
-        if lock.platform == crate::product::recipes::windows_python::PLATFORM {
+        if lock.platform == windows_python::PLATFORM {
             if plan.platform != crate::product::ProductPlatform::Windows
                 || plan.backend != lock.engine
-                || python != Path::new(crate::product::recipes::windows_python::PYTHON)
+                || python != Path::new(windows_python::PYTHON)
                 || executable != python
             {
                 return Err(ArchiveError::PlanIncomplete);
@@ -348,9 +354,11 @@ pub(super) fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
             });
         }
         if packages.is_empty()
-            || packages
-                .iter()
-                .any(|package| package.contains(['\0', '\n', '\r']) || !package.contains("=="))
+            || packages.iter().any(|package| {
+                package.contains(['\0', '\n', '\r'])
+                    || !(package.contains("==")
+                        || windows_python::is_release_wheel(lock.engine, package))
+            })
         {
             return Err(ArchiveError::PackageSpecs);
         }

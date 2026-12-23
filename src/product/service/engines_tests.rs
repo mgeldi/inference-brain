@@ -20,7 +20,7 @@ fn service_with(temp: &TempDir, runtimes: &[RuntimeRegistration]) -> ProductServ
         &PersistedState {
             runtimes: runtimes.to_vec(),
             autostart_enabled: true,
-            offer_untested_engines: false,
+            offer_newer_engines: None,
         },
     )
     .expect("the state file");
@@ -46,26 +46,26 @@ fn llama(temp: &TempDir) -> RuntimeRegistration {
 }
 
 #[test]
-fn the_offers_are_off_until_the_person_turns_them_on_and_stay_on_after_a_reopen() {
+fn the_offers_are_on_until_the_person_turns_them_off_and_stay_off_after_a_reopen() {
     let temp = TempDir::new("service-engines-offers");
     let service = service_with(&temp, &[]);
     assert!(
-        !service.engine_facts().expect("facts").offers_enabled,
-        "off by default"
+        service.engine_facts().expect("facts").offers_enabled,
+        "on by default"
     );
 
-    service.set_engine_offers(true).expect("turn them on");
-    assert!(service.engine_facts().expect("facts").offers_enabled);
+    service.set_engine_offers(false).expect("turn them off");
+    assert!(!service.engine_facts().expect("facts").offers_enabled);
 
     let reopened = ProductService::open(service.snapshot().paths, "unused-control-binary".into())
         .expect("the same data root");
     assert!(
-        reopened.engine_facts().expect("facts").offers_enabled,
+        !reopened.engine_facts().expect("facts").offers_enabled,
         "the setting is in the state file, not in the process"
     );
 
-    reopened.set_engine_offers(false).expect("turn them off");
-    assert!(!service.engine_facts().expect("facts").offers_enabled);
+    reopened.set_engine_offers(true).expect("turn them on");
+    assert!(service.engine_facts().expect("facts").offers_enabled);
 }
 
 #[test]
@@ -83,7 +83,7 @@ fn turning_the_offers_on_leaves_the_registered_runtimes_and_the_autostart_flag_a
         state.autostart_enabled,
         "the other setting of the file is kept"
     );
-    assert!(state.offer_untested_engines);
+    assert!(state.offer_newer_engines == Some(true));
 }
 
 #[test]
@@ -234,13 +234,13 @@ fn the_other_writers_of_the_state_file_keep_the_offers_setting() {
         .upsert_registration(registered.clone())
         .expect("register");
     assert!(
-        state_of(&service).offer_untested_engines,
+        state_of(&service).offer_newer_engines == Some(true),
         "after a registration"
     );
 
     adopt(&service, registered);
     assert!(
-        state_of(&service).offer_untested_engines,
+        state_of(&service).offer_newer_engines == Some(true),
         "after an adoption"
     );
 
@@ -256,7 +256,7 @@ fn the_other_writers_of_the_state_file_keep_the_offers_setting() {
         .expect("remove the runtime");
     let state = state_of(&service);
     assert!(state.runtimes.is_empty());
-    assert!(state.offer_untested_engines, "after a removal");
+    assert!(state.offer_newer_engines == Some(true), "after a removal");
 }
 
 // --- the background check of the release feed ---------------------------------------------------------
@@ -364,7 +364,7 @@ fn feed_service(
         &PersistedState {
             runtimes: runtimes.to_vec(),
             autostart_enabled: false,
-            offer_untested_engines: enabled,
+            offer_newer_engines: Some(enabled),
         },
     )
     .expect("the state file");

@@ -3,11 +3,11 @@
 // mostly need a model of their own. Nothing is hidden: a preview engine carries one compact tag.
 
 /** The engines of the preview tier, by backend id (the Engines screen's family ids are the same words). */
-const PREVIEW: ReadonlySet<string> = new Set(['vllm', 'freetoken', 'polystrata', 'ninfer', 'basalt']);
+const PREVIEW: ReadonlySet<string> = new Set(['vllm', 'freetoken', 'polystrata', 'ninfer']);
 
 export type EngineTier = 'core' | 'preview';
 
-/** The tier of an engine by its backend or family id; every engine not named preview is core (llama.cpp, Strata, Edge0). */
+/** The tier of an engine by its backend or family id; every engine not named preview is core (llama.cpp, Strata, Basalt, Edge0). */
 export function engineTier(id: string): EngineTier {
   return PREVIEW.has(id) ? 'preview' : 'core';
 }

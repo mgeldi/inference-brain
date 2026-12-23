@@ -2,7 +2,7 @@
 //! release upstream offers, pinned by the digest the release published, installable on the
 //! person's click.
 //!
-//! Three engines publish what this feed reads, and each publishes it in its own way:
+//! Seven engines publish what this feed reads, and each publishes it in its own way:
 //!
 //! - **Basalt** (`jesdga95/basalt`) names the archive of a build after its version
 //!   (`basalt-v0.7.2-windows-x64.zip`) and publishes its SHA-256;
@@ -11,7 +11,9 @@
 //! - **Strata** (`Niko1221/Strata`) publishes a feed of its own beside its archives
 //!   (`strata-feed.json`): it names the Control bundle and the engine package of every platform
 //!   and build, with their digests and sizes, and the engine package of a release may live in an
-//!   older release than the Control beside it.
+//!   older release than the Control beside it;
+//! - **PolyStrata**, **Edge0**, and the Windows builds of **vLLM** and **FreeToken**: see
+//!   [`more_sources`].
 //!
 //! What a check answers goes to `<data root>/feeds/releases.json`: the service writes it
 //! atomically, private to the user ([`document_path`] says where, [`read_document`] reads it
@@ -26,12 +28,14 @@
 //! be is not asked again here: an offer exists only for an engine that is installed on this PC,
 //! and the install that is being replaced met the rule.
 //!
-//! A refusal is the refusal of the whole check: one engine whose releases cannot be read leaves
-//! the document that is there, with the time of the check that wrote it, so that the window never
-//! says of an engine that nothing newer was found when nothing was looked up.
+//! An engine whose releases cannot be read keeps what the last check read of it, the others are
+//! answered, and the refusal is said. When none can be read, the document that is there stays, with
+//! the time of the check that wrote it.
 //!
 //! Start at [`CachedReleasesFeed::reads`] for what one facts read knows, [`check`] for the round
 //! trip and [`read_document`] for the file.
+
+mod more_sources;
 
 use super::github::{AssetJson, GitHubApi, ReleaseJson, Target, sha256_hex};
 use super::{FeedError, FeedReads, NewerVersion, ReleaseFeed};
@@ -71,6 +75,10 @@ pub(crate) struct ReleaseBuild {
     pub(crate) version: String,
     /// The file of the release.
     pub(crate) file: ReleaseFile,
+    /// The further files this build is installed from (PolyStrata's source, the wheels beside a
+    /// Python engine's own).
+    #[serde(default)]
+    pub(crate) extras: Vec<ReleaseFile>,
 }
 
 /// What one engine's newest release offers: the release it came from and the files of every build
@@ -121,7 +129,7 @@ struct Source {
 }
 
 /// The engines the feed reads, in the order it reads them.
-const SOURCES: [Source; 3] = [
+const SOURCES: [Source; 7] = [
     Source {
         kind: BackendKind::Basalt,
         repository: "jesdga95/basalt",
@@ -140,62 +148,108 @@ const SOURCES: [Source; 3] = [
         platforms: &[ProductPlatform::Windows, ProductPlatform::Linux],
         reader: strata,
     },
+    Source {
+        kind: BackendKind::PolyStrata,
+        repository: "simplexai-labs/PolyStrata",
+        platforms: &[ProductPlatform::Windows, ProductPlatform::Linux],
+        reader: more_sources::polystrata,
+    },
+    Source {
+        kind: BackendKind::Edge0,
+        repository: "Edge0-AI/Edge0",
+        platforms: &[ProductPlatform::Windows],
+        reader: more_sources::edge0,
+    },
+    Source {
+        kind: BackendKind::Vllm,
+        repository: "aivrar/vllm-windows-build",
+        platforms: &[ProductPlatform::Windows],
+        reader: more_sources::vllm,
+    },
+    Source {
+        kind: BackendKind::FreeToken,
+        repository: more_sources::FREETOKEN_REPOSITORY,
+        platforms: &[ProductPlatform::Windows],
+        reader: more_sources::freetoken,
+    },
 ];
 
 /// The engines this feed can name a newer version of on `platform`: the ones whose releases
 /// carry what the product installs.
 pub(crate) fn sources_for(platform: &ProductPlatform) -> Vec<BackendKind> {
-    if *platform == ProductPlatform::Other {
-        return Vec::new();
-    }
-    let mut sources = vec![BackendKind::Basalt];
-    if *platform == ProductPlatform::Windows {
-        sources.push(BackendKind::NInfer);
-    }
-    sources.push(BackendKind::Strata);
-    sources
+    (SOURCES.iter())
+        .filter(|source| source.platforms.contains(platform))
+        .map(|source| source.kind)
+        .collect()
 }
 
-/// The newest release of every engine the feed covers, with the files its plan needs. `previous` is
+/// The newest release of every engine of `wanted` the feed covers, with the files its plan needs;
+/// one that is not wanted keeps what is known of it. `previous` is
 /// what the last check wrote: an engine whose newest release is still the one the document was read
 /// from is not read again, so a check that finds nothing new asks GitHub for the release lists and
 /// for nothing else.
 ///
 /// # Errors
 ///
-/// Any [`FeedError`] of a release list. A newest release that cannot be read is no error of the
+/// The first [`FeedError`] when no engine could be read. One that cannot be read is no error of the
 /// check: it is [`ReleasesDocument::refused`], and the other engines are answered.
 pub(crate) fn check(
     client: &GitHubApi,
     platform: &ProductPlatform,
+    wanted: impl Fn(BackendKind) -> bool,
     previous: Option<&ReleasesDocument>,
 ) -> Result<ReleasesDocument, FeedError> {
     let mut engines = BTreeMap::new();
-    let mut refused = None;
+    let mut refused: Vec<(BackendKind, FeedError)> = Vec::new();
+    let mut asked = 0;
     for source in &SOURCES {
         if !source.platforms.contains(platform) {
             continue;
         }
-        let releases = client.releases_of(source.repository, RELEASES_PER_PAGE)?;
-        let newest = newest(&releases).map(|(_, release)| release.tag_name.as_str());
         let last = previous.and_then(|found| found.engines.get(source.kind.as_str()));
-        let found = match last.filter(|entry| newest == Some(entry.tag.as_str())) {
-            Some(entry) => Some(entry.clone()),
-            None => (source.reader)(client, platform, &releases).unwrap_or_else(|error| {
-                refused = Some(format!("{}: {error}", source.kind.as_str()));
+        let found = if wanted(source.kind) {
+            asked += 1;
+            read_source(client, platform, source, last).unwrap_or_else(|error| {
+                refused.push((source.kind, error));
                 last.cloned()
-            }),
+            })
+        } else {
+            last.cloned()
         };
-        let Some(found) = found else {
-            continue;
-        };
-        engines.insert(source.kind.as_str().to_owned(), found);
+        if let Some(found) = found {
+            engines.insert(source.kind.as_str().to_owned(), found);
+        }
     }
-    Ok(ReleasesDocument {
-        checked_ms: clock::unix_ms(),
-        engines,
-        refused,
-    })
+    let nobody_answered = refused.len() == asked;
+    let first = refused.into_iter().next();
+    match first {
+        // Nothing was looked up: the document that is there keeps its time.
+        Some((_, error)) if nobody_answered => Err(error),
+        first => Ok(ReleasesDocument {
+            checked_ms: clock::unix_ms(),
+            engines,
+            refused: first.map(|(kind, error)| format!("{}: {error}", kind.as_str())),
+        }),
+    }
+}
+
+/// The newest release of one engine: `last` again when its newest release is still that one.
+fn read_source(
+    client: &GitHubApi,
+    platform: &ProductPlatform,
+    source: &Source,
+    last: Option<&EngineRelease>,
+) -> Result<Option<EngineRelease>, FeedError> {
+    let releases = client.releases_of(source.repository, RELEASES_PER_PAGE)?;
+    let newest = newest(&releases).map(|(_, release)| release.tag_name.as_str());
+    // A release whose files are replaced in place says nothing by its tag.
+    let same = |entry: &&EngineRelease| {
+        newest == Some(entry.tag.as_str()) && entry.tag != more_sources::FREETOKEN_TAG
+    };
+    match last.filter(same) {
+        Some(entry) => Ok(Some(entry.clone())),
+        None => (source.reader)(client, platform, &releases),
+    }
 }
 
 // --- the readers, one per engine --------------------------------------------------------------------
@@ -223,7 +277,14 @@ pub(super) fn basalt(
     };
     Ok(Some(EngineRelease {
         tag: release.tag_name.clone(),
-        engines: BTreeMap::from([(String::new(), ReleaseBuild { version, file })]),
+        engines: BTreeMap::from([(
+            String::new(),
+            ReleaseBuild {
+                version,
+                file,
+                extras: Vec::new(),
+            },
+        )]),
         control: None,
         control_version: None,
     }))
@@ -252,7 +313,14 @@ pub(super) fn ninfer(
     };
     Ok(Some(EngineRelease {
         tag: release.tag_name.clone(),
-        engines: BTreeMap::from([(String::new(), ReleaseBuild { version, file })]),
+        engines: BTreeMap::from([(
+            String::new(),
+            ReleaseBuild {
+                version,
+                file,
+                extras: Vec::new(),
+            },
+        )]),
         control: None,
         control_version: None,
     }))
@@ -398,6 +466,7 @@ fn engines_of(
             ReleaseBuild {
                 version: package.version.clone(),
                 file,
+                extras: Vec::new(),
             },
         );
     }
@@ -489,6 +558,16 @@ pub(super) fn newer(left: &str, right: &str) -> bool {
     }
 }
 
+/// Whether the offered version is worth an update from `other`: a newer one, or another commit of
+/// the same version. What follows a `+` names a commit and has no order, and the release that
+/// carries such a build (FreeToken's) carries the newest one only.
+fn ahead(offered: &str, other: &str) -> bool {
+    match (offered.split_once('+'), other.split_once('+')) {
+        (Some((left, commit)), Some((right, had))) if left == right => commit != had,
+        _ => newer(offered, other),
+    }
+}
+
 /// One part of a version: the number it starts with, and the text after it.
 fn part(text: &str) -> (u64, &str) {
     let digits = text.len()
@@ -524,6 +603,9 @@ pub(crate) fn read_document(path: &Path) -> Option<ReleasesDocument> {
                 && plain_version(&build.version)
                 && plain_name(&build.file.name)
                 && plain_name(&build.file.tag)
+                && (build.extras.iter()).all(|file| {
+                    pinned_digest(&file.sha256) && plain_name(&file.name) && plain_name(&file.tag)
+                })
         }) && release.control.as_ref().is_none_or(|control| {
             pinned_digest(&control.sha256) && plain_name(&control.name) && plain_name(&control.tag)
         }) && release
@@ -622,7 +704,7 @@ fn offer(
     let build = installed_build(installed)?;
     let offered = release.engines.get(&build)?;
     let pin = recipes::tested_version(kind, platform)?;
-    if newer(&offered.version, &installed.version) && newer(&offered.version, pin) {
+    if ahead(&offered.version, &installed.version) && ahead(&offered.version, pin) {
         let plan = plan_of(platform, kind, release, &build, offered)?;
         return Some(NewerVersion {
             version: offered.version.clone(),
@@ -682,6 +764,10 @@ fn installed_control_version(dir: &Path) -> Option<String> {
 fn installed_build(installed: &RuntimeRegistration) -> Option<String> {
     let dir = installed.runtime_dir.as_ref()?;
     let name = dir.file_name()?.to_str()?;
+    // A version may hold a dash of its own (PolyStrata's `0.2.20-poly.17`).
+    if name == installed.version {
+        return Some(String::new());
+    }
     match name.split_once('-') {
         Some((_, build)) => Some(build.to_owned()),
         None => Some(String::new()),
@@ -714,7 +800,19 @@ fn plan_of(
             )
             .ok()
         }
-        _ => None,
+        BackendKind::PolyStrata => recipes::polystrata_release_plan(
+            platform,
+            &offered.version,
+            &offered.file,
+            offered.extras.first()?,
+        ),
+        BackendKind::Edge0 => Some(recipes::edge0_release_plan(&offered.version, &offered.file)),
+        BackendKind::Vllm | BackendKind::FreeToken => recipes::windows_python::release_plan(
+            kind,
+            &offered.version,
+            std::iter::once(&offered.file).chain(&offered.extras),
+        ),
+        BackendKind::LlamaCpp => None,
     }
 }
 

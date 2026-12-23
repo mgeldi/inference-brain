@@ -122,6 +122,7 @@ fn install_portable(
         tools.log,
     )?;
     install_packages(&interpreter, payload, lock, job, tools)?;
+    install_newer(&interpreter, plan, job, tools)?;
     check_import(&interpreter, plan, job, tools)?;
     std::fs::remove_dir_all(temp)?;
     Ok(())
@@ -233,6 +234,50 @@ fn install_packages(
     .map(str::to_owned)
     .into();
     args.push(file.as_os_str().to_string_lossy().into_owned());
+    step(
+        run_checked(interpreter, &args, INSTALL_PACKAGES, job, tools),
+        PythonStep::Packages,
+        tools.log,
+    )
+}
+
+/// Installs the wheels of a release newer than the lock over the locked packages (a plan of
+/// `windows_python::release_plan`), and what they ask for that the lock does not hold.
+fn install_newer(
+    interpreter: &Path,
+    plan: &InstallPlan,
+    job: &JobHandle,
+    tools: Scratch<'_>,
+) -> Result<(), ArchiveError> {
+    let InstallSource::PythonEnvironment { packages, .. } = &plan.source else {
+        return Err(ArchiveError::NotAPythonPlan);
+    };
+    let wheels = packages
+        .iter()
+        .filter(|package| windows_python::is_release_wheel(&plan.backend, package));
+    let wheels: Vec<String> = wheels.cloned().collect();
+    if wheels.is_empty() {
+        return Ok(());
+    }
+    note(tools.log, &format!("installing {}", wheels.join(", ")));
+    let mut args: Vec<String> = [
+        "-I",
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "--no-input",
+        "--no-cache-dir",
+        "--progress-bar",
+        "off",
+        "--only-binary=:all:",
+    ]
+    .map(str::to_owned)
+    .into();
+    if let Some(index) = windows_python::torch_index(&wheels) {
+        args.extend(["--extra-index-url".to_owned(), index]);
+    }
+    args.extend(wheels);
     step(
         run_checked(interpreter, &args, INSTALL_PACKAGES, job, tools),
         PythonStep::Packages,

@@ -13,7 +13,7 @@ use crate::product::types::{
 use crate::product::{ComputeCap, DriverVersion};
 use std::path::PathBuf;
 
-pub(super) const POLY_VERSION: &str = "0.2.20-poly.17";
+pub(crate) const POLY_VERSION: &str = "0.2.20-poly.17";
 pub(super) const NINFER_VERSION: &str = "0.9.1";
 
 const POLY_ENGINE: Zip = Zip {
@@ -27,6 +27,60 @@ pub(super) const POLY_SOURCE: Zip = Zip {
     sha256: "49fbfd7ef7412c7cc874484ab5b463f2285f1548657abc810e985df42372ca31",
     bytes: 67_985_976,
 };
+/// Where the source of a PolyStrata release is served from, by its tag.
+pub(crate) fn polystrata_source_url(tag: &str) -> String {
+    format!("https://codeload.github.com/simplexai-labs/PolyStrata/zip/refs/tags/{tag}")
+}
+
+/// The parts of a PolyStrata build that change with its version.
+pub(super) struct PolyBuild {
+    pub(super) version: String,
+    pub(super) engine: ArchivePart,
+    pub(super) server: ArchivePart,
+}
+
+/// The install plan of a PolyStrata release the release feed found: its engine and the source of
+/// its tag, with the recipe's own Python and cuBLAS. An offer exists only for an engine that is
+/// installed on this PC, so the card is not asked about again.
+pub(crate) fn polystrata_release_plan(
+    platform: &ProductPlatform,
+    version: &str,
+    engine: &ReleaseFile,
+    source: &ReleaseFile,
+) -> Option<InstallPlan> {
+    let url = format!(
+        "https://github.com/simplexai-labs/PolyStrata/releases/download/{}/{}",
+        engine.tag, engine.name
+    );
+    let part = |format, dest: &str, url, file: &ReleaseFile| ArchivePart {
+        url,
+        sha256: file.sha256.clone(),
+        bytes: file.bytes,
+        format,
+        dest: dest.into(),
+        strip_components: 0,
+        include: Vec::new(),
+        exclude: Vec::new(),
+    };
+    let build = |format| PolyBuild {
+        version: version.into(),
+        engine: part(format, "engine-poly", url, engine),
+        server: ArchivePart {
+            url: polystrata_source_url(&source.tag),
+            sha256: source.sha256.clone(),
+            bytes: source.bytes,
+            ..poly_server_part()
+        },
+    };
+    match platform {
+        ProductPlatform::Windows => Some(poly_windows_plan(build(ArchiveFormat::Zip))),
+        ProductPlatform::Linux => Some(super::polystrata_linux::plan_of(build(
+            ArchiveFormat::TarGz,
+        ))),
+        ProductPlatform::Other => None,
+    }
+}
+
 /// The CUDA 13 cuBLAS wheel pinned by this PolyStrata release's terminal/setup.py (CUDA_WHEELS).
 const CUBLAS: Zip = Zip {
     url: "https://files.pythonhosted.org/packages/f3/91/bda39230b7a4c102bb724c21b50823efc63544490a885fea0b604911c0ab/nvidia_cublas-13.0.2.14-py3-none-win_amd64.whl",
@@ -127,10 +181,18 @@ pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
                 .driver_version()
                 .is_some_and(|driver| driver >= DriverVersion::new(580, 88))
     })?;
+    Ok(poly_windows_plan(PolyBuild {
+        version: POLY_VERSION.into(),
+        engine: POLY_ENGINE.part("engine-poly", 0, &[]),
+        server: poly_server_part(),
+    }))
+}
+
+fn poly_windows_plan(build: PolyBuild) -> InstallPlan {
     let parts = vec![
         strata::windows_python_part(),
-        poly_server_part(),
-        POLY_ENGINE.part("engine-poly", 0, &[]),
+        build.server,
+        build.engine,
         CUBLAS.part("engine-poly", 4, &["cublas64_13.dll", "cublasLt64_13.dll"]),
     ];
     let required = [
@@ -142,11 +204,11 @@ pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
         "engine-poly/cublas64_13.dll",
         "engine-poly/cublasLt64_13.dll",
     ];
-    Ok(InstallPlan {
+    InstallPlan {
         id: "polystrata".into(),
         backend: "polystrata".into(),
-        label: format!("PolyStrata {POLY_VERSION} (CUDA 13)"),
-        version: POLY_VERSION.into(),
+        label: format!("PolyStrata {} (CUDA 13)", build.version),
+        version: build.version,
         platform: ProductPlatform::Windows,
         architecture: "x86_64".into(),
         known_download_bytes: total_bytes(&parts),
@@ -165,7 +227,7 @@ pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
         requirements: vec![POLY_REQUIREMENT.into()],
         build: None,
         variant: None,
-    })
+    }
 }
 
 pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {

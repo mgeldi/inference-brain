@@ -39,6 +39,7 @@ pub(crate) mod windows_python;
 
 pub(crate) use basalt::release_plan as basalt_release_plan;
 pub use basalt_hardware::BasaltHardwareError;
+pub(crate) use edge0::release_plan as edge0_release_plan;
 pub use error::RecipeError;
 pub(crate) use gpu_stack::{CudaRuntime, GpuStack};
 #[cfg(test)]
@@ -48,7 +49,10 @@ pub(crate) use strata::release_plan as strata_release_plan;
 pub use strata_variant::{StrataVariant, VariantRefusal, strata_variant};
 pub use tuning::TuningError;
 pub(crate) use windows_optional::ninfer_card;
-pub(crate) use windows_optional::ninfer_release_plan;
+pub(crate) use windows_optional::{
+    POLY_VERSION, ninfer_release_plan, polystrata_release_plan, polystrata_source_url,
+};
+pub(crate) use windows_python::{FREETOKEN_WHEEL, VLLM_WHEEL};
 
 const LLAMA_RELEASE: &str = "b13677";
 /// The newest release with a ROCm build for Linux: upstream stopped publishing that file after it.

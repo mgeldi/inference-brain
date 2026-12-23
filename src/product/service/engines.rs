@@ -13,7 +13,7 @@
 //! is remembered and the check that ends starts it, so nine clicks are at most two checks.
 //!
 //! GitHub answers sixty unauthenticated API requests an hour to one address, and a check that finds
-//! nothing new asks for three or four, because the feeds keep what the last document already holds
+//! nothing new asks for one per installed engine and one more for llama.cpp, because the feeds keep what the last document already holds
 //! when the newest release is the same one. The service therefore starts at most [`CHECKS_PER_HOUR`]
 //! checks in an hour; the facts then say when the next one may start, so the card can say why
 //! nothing was looked up instead of showing an old time as if it were new.
@@ -51,7 +51,7 @@
 //! request; the budget's lock is taken under it and nowhere else, the refusal's lock alone, and no
 //! lock is held while the log line is written (rule 2).
 
-use super::{ProductService, ReleaseBudget, ReleaseSlot};
+use super::{PersistedState, ProductService, ReleaseBudget, ReleaseSlot};
 use crate::clock;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::platform::paths::is_test_process;
@@ -64,6 +64,7 @@ use crate::product::types::ProductPlatform;
 use crate::product::{ProductError, ProductPaths, storage};
 use crate::sync::{CondvarExt, LockExt};
 use serde::Serialize;
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::MutexGuard;
 use std::sync::atomic::Ordering;
@@ -73,8 +74,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 /// How many checks one hour may start: GitHub answers sixty unauthenticated API requests an hour to
-/// one address, and a check that finds nothing new asks for three or four of them.
-pub(super) const CHECKS_PER_HOUR: usize = 12;
+/// one address, and a check that finds nothing new asks for one per installed engine and one more for
+/// llama.cpp: nine at most.
+pub(super) const CHECKS_PER_HOUR: usize = 6;
 /// The hour the checks are counted in, in the milliseconds the clock and the documents speak.
 const HOUR_MS: u64 = 3_600_000;
 /// The file a refused check leaves in the product's log folder.
@@ -100,7 +102,7 @@ impl ProductService {
     ///
     /// [`ProductError`] when the state file cannot be read.
     pub fn engine_facts(&self) -> Result<EngineFacts, ProductError> {
-        let offers = self.persisted_state()?.offer_untested_engines;
+        let offers = self.persisted_state()?.offers_newer_engines();
         let (runtimes, hardware, models, status) = {
             let snapshot = self.inner.snapshot.lock_recover();
             (
@@ -128,7 +130,7 @@ impl ProductService {
         Ok(facts)
     }
 
-    /// Turns the offers of newer, untested versions on or off. Off is the default. Turning them on
+    /// Turns the offers of newer, untested versions on or off. On is the default. Turning them on
     /// asks for a check of the feeds at once ([`request_release_check`](Self::request_release_check)):
     /// on a background thread, never of more than one at a time, and never while this hour's share
     /// of checks is used up.
@@ -140,7 +142,7 @@ impl ProductService {
         {
             let _guard = self.lock_state();
             let mut state = self.persisted_state()?;
-            state.offer_untested_engines = enabled;
+            state.offer_newer_engines = Some(enabled);
             storage::write_json_atomic(&self.inner.paths.state, &state)?;
         }
         if enabled {
@@ -234,13 +236,13 @@ impl ProductService {
     /// and not nine. Nothing is asked of the network while this hour's share of checks is used up
     /// ([`CHECKS_PER_HOUR`]); the facts then say when the next one may start.
     ///
-    /// Nothing is asked of the network while the offers are off: the opt-in is the person's, and a
+    /// Nothing is asked of the network while the person has turned the offers off: a
     /// request that arrives while it is off starts nothing. In a test process no thread starts at
     /// all unless the test handed in its own runner (`with_release_check`).
     pub fn request_release_check(&self) {
         let offers = self
             .persisted_state()
-            .map(|state| state.offer_untested_engines)
+            .map(|state| state.offers_newer_engines())
             .unwrap_or(false);
         if offers {
             self.start_release_check();
@@ -426,9 +428,18 @@ impl ProductService {
             }
             // What the last check wrote: a newest release it already read is not read again.
             let previous = read_archives_document(&archives_document_path(&paths));
+            // Only an installed engine has a version to update, and GitHub counts every question.
+            let state: PersistedState =
+                storage::read_json_or(&paths.state).map_err(|error| FeedError::Release {
+                    detail: error.to_string(),
+                })?;
+            let installed: BTreeSet<String> = (state.runtimes.into_iter())
+                .map(|runtime| runtime.backend)
+                .collect();
             check_release_archives(
                 &GitHubApi::github()?,
                 &ProductPlatform::current(),
+                |kind| installed.contains(kind.as_str()),
                 previous.as_ref(),
             )
         }

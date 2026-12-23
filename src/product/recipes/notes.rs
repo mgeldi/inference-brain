@@ -103,6 +103,9 @@ pub(super) const POLYSTRATA_INSTALLER: &str = "PolyStrata’s own installer also
 /// What a Python engine’s plan says about the package index: where the bytes come from.
 pub(super) const PYPI_DOWNLOAD: &str = "The install downloads the engine and the NVIDIA libraries it needs from the Python package index (PyPI). That is several gigabytes.";
 
+/// What the plan of a Python engine newer than the tested set of packages says about them.
+pub(super) const NEWER_PACKAGES: &str = "Packages this version needs beyond the tested set are downloaded from the Python package index (PyPI) and PyTorch’s own index, as its makers ask for them.";
+
 /// What a Python engine’s plan says about where the engine lives.
 pub(super) const OWN_ENVIRONMENT: &str = "The engine gets its own Python environment in Inference Brain’s data folder; your own Python stays as it is.";
 

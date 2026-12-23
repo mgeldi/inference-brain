@@ -194,6 +194,7 @@ const NOTES = [
   'engines.note.vllmWindowsCuda',
   'engines.note.vllmNotRunOnRtx50',
   'engines.note.freetokenWindowsCuda',
+  'engines.note.newerPackages',
   'engines.note.windowsPythonBundled',
   'engines.note.polyWindowsCuda',
   'engines.note.ninferWindowsCuda',
