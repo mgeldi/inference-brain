@@ -34,7 +34,8 @@ use crate::launcher::reader_template;
 use crate::product::engine_recommendation::Machine;
 use crate::product::jobs::JobHandle;
 use crate::product::vision::{
-    self as plan, Change, ReaderDownload, ReaderFile, RowView, beside, choose, file_len, pinned,
+    self as plan, Change, ReaderDownload, ReaderFile, RowView, beside, choose, file_len,
+    names_word, pinned,
 };
 use crate::product::vision_edit::{Edit, edit_text};
 use crate::product::{Cause, ProductAction, ProductError, catalog, storage};
@@ -216,7 +217,9 @@ impl ProductService {
         if let Some(pin) = pinned(view) {
             return Ok(Some(Reader::download(pin)));
         }
-        if let Some((path, bytes)) = beside(&view.file, search.prefer) {
+        if let Some((path, bytes)) =
+            beside(&view.file, search.prefer).filter(|(path, _)| engine_reads(view, path))
+        {
             return Ok(Some(Reader {
                 source: Source::Local(path),
                 bytes,
@@ -378,6 +381,13 @@ fn missing_strata_encoder(
         native_engine(&root, ENCODER)
     };
     Ok((!program.is_file()).then_some(program))
+}
+
+/// Whether the row's engine can use the reader `path`. The Muse engine wants the patch weights as
+/// F32, which an F16 file does not have: it starts and then refuses every image. The search goes on
+/// to the repository, whose BF16 file it reads.
+fn engine_reads(view: &RowView, path: &Path) -> bool {
+    !(glimmer::row(&view.args) && names_word(&path.to_string_lossy().replace('\\', "/"), "F16"))
 }
 
 /// The file the person chose as the reader: it must be there and, named like a GGUF, a whole one.

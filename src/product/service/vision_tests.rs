@@ -353,6 +353,30 @@ fn strata_on_is_refused_before_anything_is_fetched_when_the_install_has_no_reade
     assert_eq!(fixture.bytes(), before);
 }
 
+/// The Muse engine refuses every image with an F16 reader, so one beside the model is passed over.
+#[test]
+fn a_muse_model_does_not_take_an_f16_reader_beside_it() {
+    let tmp = TempDir::new("set-vision-muse-f16");
+    tmp.write("models/muse.gguf", "model");
+    tmp.write("models/mmproj-F16.gguf", "a much bigger reader");
+    let program = format!("strata-glimmer{}", std::env::consts::EXE_SUFFIX);
+    tmp.write(format!("strata/glimmer-0.1.91/{program}"), "program");
+    let rows = strata_row("muse", "args = [\"--glimmer-tokenizer\", \"/p\"]");
+    let fixture = Fixture::on(&catalog_over(
+        &tmp.join("models"),
+        &tmp.join("strata"),
+        &rows,
+    ));
+
+    run(&fixture, set_vision("muse", true, None)).expect_err("F16 alone is no reader");
+
+    tmp.write("models/mmproj-BF16.gguf", "reader");
+    run(&fixture, set_vision("muse", true, None)).expect("on");
+    let row = row_of(&fixture.text(), "muse");
+    let reader = row["mmproj"].as_str().expect("the reader");
+    assert!(reader.ends_with("mmproj-BF16.gguf"), "{reader}");
+}
+
 /// The reader a Qwen4 or a Muse model needs is the one of its own engine, not the main one's.
 #[test]
 fn images_of_the_other_strata_engines_ask_for_their_own_reader_program() {

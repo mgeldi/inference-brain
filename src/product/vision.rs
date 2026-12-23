@@ -135,7 +135,7 @@ fn leaf(path: &str) -> &str {
 
 /// Whether the file name of `path` has `word` as one of its words (cut at every mark that is no
 /// letter or digit), in any case: `mmproj-F16.gguf` names `F16`, `Qwen3.8-BF16.gguf` names `BF16`.
-fn names_word(path: &str, word: &str) -> bool {
+pub(crate) fn names_word(path: &str, word: &str) -> bool {
     leaf(path)
         .split(|ch: char| !ch.is_ascii_alphanumeric())
         .any(|part| part.eq_ignore_ascii_case(word))
