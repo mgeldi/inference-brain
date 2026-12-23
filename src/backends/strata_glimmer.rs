@@ -96,12 +96,11 @@ pub(super) fn command(
         });
     }
     let file = config.settings.model_dir.join(&model.file);
-    let tokenizer = last_option_value(&model.args, &[TOKENIZER]).ok_or_else(|| {
-        LaunchError::MissingPolicyValue {
+    let tokenizer =
+        last_option_value(&model.args, &[TOKENIZER]).ok_or(LaunchError::MissingPolicyValue {
             family: FAMILY,
             name: TOKENIZER,
-        }
-    })?;
+        })?;
     let draft = draft_beside(&file);
     let mut args = vec!["-c".into(), ENTRYPOINT.into()];
     push_path_options(
