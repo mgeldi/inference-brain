@@ -10,7 +10,8 @@
 //!
 //! A name the person typed stands: only the file's own name (or none) is replaced. A file of another
 //! size, another repository, or a folder that is not the repository's, is no library file; its row is
-//! named readably all the same: the name the GGUF header states (`general.name`), else the
+//! named readably all the same: the name the GGUF header states (`general.name`, with the edition
+//! the file names and the header leaves out, `Abliterated`), else the
 //! name of the repository the row names, else the file's or folder's name without the quantisation
 //! and shard words at its end (`Qwen3.5-2B-Q4_K_M` is `Qwen3.5-2B`).
 //!
@@ -22,6 +23,9 @@ use super::pairs::{Offer, shipped_candidates};
 use super::types::ModelDraft;
 use crate::model_file::gguf::{self, Want};
 use std::path::{Path, PathBuf};
+
+/// The words that tell an edited edition of a model from the original.
+const EDITIONS: [&str; 3] = ["Abliterated", "Uncensored", "Heretic"];
 
 /// `draft`, with the label and the repository of the library candidate its artifact is.
 pub(crate) fn with_library_name(mut draft: ModelDraft) -> ModelDraft {
@@ -82,7 +86,8 @@ fn readable_name(artifact: &Path, model_ref: Option<&str>) -> String {
         .flatten()
         .and_then(|facts| facts.name)
         .map(|name| name.trim().to_owned())
-        .filter(|name| !name.is_empty());
+        .filter(|name| !name.is_empty())
+        .map(|name| with_edition(name, artifact, model_ref));
     let repository = || {
         let name = model_ref?.rsplit('/').next()?;
         Some(cleaned(name.strip_suffix("-GGUF").unwrap_or(name)))
@@ -91,6 +96,27 @@ fn readable_name(artifact: &Path, model_ref: Option<&str>) -> String {
         .or_else(repository)
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| cleaned(&stem_of(artifact)))
+}
+
+/// `name` with the edition the file's or the repository's name states and `name` does not: many
+/// converters leave the original model's title in an edited edition's header.
+fn with_edition(name: String, artifact: &Path, model_ref: Option<&str>) -> String {
+    let title = name.to_ascii_lowercase();
+    if EDITIONS
+        .iter()
+        .any(|word| title.contains(&word.to_ascii_lowercase()))
+    {
+        return name;
+    }
+    let source = format!("{} {}", stem_of(artifact), model_ref.unwrap_or_default());
+    let source = source.to_ascii_lowercase();
+    match EDITIONS
+        .iter()
+        .find(|word| source.contains(&word.to_ascii_lowercase()))
+    {
+        Some(word) => format!("{name} {word}"),
+        None => name,
+    }
 }
 
 /// The artifact's name without the extension of a file (`.gguf`, `.ninfer`), a folder's whole.

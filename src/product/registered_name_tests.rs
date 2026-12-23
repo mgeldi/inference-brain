@@ -158,6 +158,29 @@ fn the_name_a_gguf_header_states_comes_first() {
 }
 
 #[test]
+fn an_edited_edition_is_named_as_one_when_its_header_keeps_the_original_title() {
+    let temp = TempDir::new("registered-name-edition");
+    let named = |file: &str, title: &str| {
+        let path = temp.join(file);
+        let bytes = crate::testkit::Gguf::new()
+            .string("general.architecture", "llama")
+            .string("general.name", title)
+            .bytes();
+        std::fs::write(&path, bytes).unwrap();
+        proposed_name(&path)
+    };
+    assert_eq!(
+        named("Seer-7B-abliterated-Q4_K_M.gguf", "Seer 7B"),
+        "Seer 7B Abliterated"
+    );
+    assert_eq!(
+        named("Seer-7B-Uncensored-IQ4_XS.gguf", "Seer 7B uncensored"),
+        "Seer 7B uncensored",
+        "a title that says it stays as it is"
+    );
+}
+
+#[test]
 fn the_dialog_proposes_the_name_the_card_gets() {
     // The add dialog proposed "Qwen3-0.6B-Q8_0" and the card became "Qwen3 0.6B Instruct".
     let temp = TempDir::new("registered-name-proposed");
