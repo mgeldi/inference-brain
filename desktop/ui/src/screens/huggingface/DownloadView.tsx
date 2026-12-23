@@ -73,7 +73,7 @@ function Running({ run, job, onCancel }: { readonly run: Run; readonly job: JobS
         <span className="min-w-0 truncate">
           {percent === null || checking ? null : <b className="font-medium text-fg">{format.percent(percent / 100)}</b>}
           {percent === null || checking ? null : SPACE + MIDDLE_DOT + SPACE}
-          {amount}
+          {checking && job.downloaded_bytes === 0 ? null : amount}
         </span>
       </div>
       <p className="m-0 text-xs leading-[18px] text-fg-3">{t(`hf.run.hint.${stage}`)}</p>
