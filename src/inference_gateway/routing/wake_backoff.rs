@@ -9,7 +9,7 @@
 //!
 //! [`WakeWatch`] stands beside the wait for a turn:
 //!
-//! * **before a wake is claimed** ([`WakeWatch::before_wake`]), a sleeping target inside its backoff
+//! * **before a wake is claimed** ([`WakeWatch::before_wait`]), a sleeping target inside its backoff
 //!   window is refused with the routed switch's 503 `switch_backoff` and the seconds left, so a
 //!   wake does not start the engine the window holds back;
 //! * **after the wait**, a request that waited on a wake (its own or another's) whose launch ended
@@ -25,7 +25,7 @@
 use super::super::ConnectionContext;
 use super::super::error::GatewayError;
 use super::super::switching::{self, Backoffs};
-use crate::hibernation::{AdmissionError, Hibernation, Phase, RememberedTarget};
+use crate::hibernation::{AdmissionError, Hibernation, Phase, RememberedTarget, RequestPermit};
 use crate::protocol::routing::SwitchTarget;
 use std::time::Duration;
 
@@ -64,9 +64,23 @@ impl<'a> WakeWatch<'a> {
         }
     }
 
+    /// [`Self::before_wake`] for a request the gate still waits with. When the launch it waited on
+    /// failed, the port already sleeps on the fallback: that model is not the one that failed, so the
+    /// request neither names it nor arms its window.
+    pub(in crate::inference_gateway) fn before_wait(
+        &mut self,
+        permit: &RequestPermit,
+    ) -> Result<(), GatewayError> {
+        if permit.is_current() {
+            self.before_wake()
+        } else {
+            Ok(())
+        }
+    }
+
     /// Before the wait claims a wake: the target the gate sleeps on, or is waking, is the one this
     /// request waits on; a sleeping one inside its backoff window is refused.
-    pub(in crate::inference_gateway) fn before_wake(&mut self) -> Result<(), GatewayError> {
+    fn before_wake(&mut self) -> Result<(), GatewayError> {
         let Some(leaves) = &self.leaves else {
             return Ok(());
         };
@@ -213,6 +227,27 @@ mod tests {
             matches!(&refused, GatewayError::SwitchBackoff { model, secs } if model == "broken" && *secs > 0),
             "{refused:?}"
         );
+    }
+
+    /// A request waits on a launch that fails, and the port falls asleep on the healthy fallback:
+    /// the fallback is not blamed, and the next request may wake it.
+    #[test]
+    fn a_failed_launch_does_not_blame_the_fallback_the_port_falls_asleep_on() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        let backoffs: Backoffs = Mutex::new(HashMap::new());
+        gate.loading(remembered("broken"));
+        let waiting = gate
+            .admit(Port::from(8081))
+            .expect("admitted while loading");
+        let mut first = watch(&gate, &backoffs);
+        first.before_wait(&waiting).expect("the launch is up");
+        assert!(gate.park_after_failed_load(remembered("fallback")));
+
+        first.before_wait(&waiting).expect("nothing to refuse");
+        let ended = waiting.claim_wake().expect_err("the launch ended");
+        let answer = first.after(GatewayError::Admission(ended));
+        assert!(!answer.to_string().contains("fallback"), "{answer}");
+        assert!(backoffs.lock_recover().is_empty(), "no window is armed");
     }
 
     /// A wake that lands, and a wait a switch to another model moved past, keep their own answer

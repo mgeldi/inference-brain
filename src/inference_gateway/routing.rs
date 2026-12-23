@@ -930,7 +930,7 @@ pub(super) async fn wait_for_turn(
         if waiting.elapsed() > timeout {
             return Err(GatewayError::QueueTimedOut);
         }
-        watch.before_wake()?;
+        watch.before_wait(permit)?;
         if let Some(target) = permit.claim_wake()? {
             let owner = host.upgrade().ok_or(GatewayError::HostStopped)?;
             let epoch = permit.epoch();
