@@ -166,6 +166,10 @@ so it holds no GPU memory otherwise (with a full card it reads on the processor)
 model set up to decode two or more requests at once (`--batch` or `--slots` of 2 or more) keeps it
 on the card, and then the lines name the memory again.
 
+A Qwen4 or Muse model you add for Strata has images on from the start when the graphics card has
+room: 16 GB or more for Qwen4; for Muse, enough for the model, its picture reader and 5 GB more.
+Muse keeps its picture reader on the card while it runs.
+
 Basalt carries its picture reader inside the model file and reads it from there: the switch names
 no reader file, downloads nothing and starts no helper program. With images on it writes the
 engine's `--vision dynamic`, which runs the reader inside the engine on the model's card and holds
@@ -190,6 +194,9 @@ Other refusals:
   install from before the picture reader program was part of it needs **"Reinstall the tested
   version"** in its menu on [Engines](engines.md), the same version with the program added; nothing
   is downloaded before that)
+- "This llama.cpp build cannot read images for this model yet. Use a newer build, or add the model
+  on another engine." (Muse 1.5 Glimmer on the tested llama.cpp: its text works there, its images on
+  Strata and Basalt)
 - When the download itself failed: "Downloading the picture reader failed. Details are in the
   logs."
 - Any other failure says "An error occurred. Details are in the logs." with **"Open logs"**; a

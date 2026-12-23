@@ -9,7 +9,8 @@
 //! further than its folder, a download reaches the repository's listing), and **nothing is fetched
 //! unless images come on**: the reader's size decides first, by the rule of the design "Vision by
 //! default", section 3.2 (`product::vision::easy_resident`, `easy_on_demand`; Edge0's reader runs
-//! on the processor and takes nothing of the card, so it is always easy). "On" is then the same
+//! on the processor and takes nothing of the card, so it is always easy; a Qwen4 or a Muse model of
+//! Strata goes by the room of the card, `easy_shape`). "On" is then the same
 //! write as the action's and can fail like it: that is kept as the word `failed` beside the error's
 //! own words (an Edge0 install without the reader program among them: the words say to reinstall
 //! it), and the add itself stays as it was. Start at `ProductService::auto_vision`.
@@ -17,6 +18,7 @@
 use super::{Reach, Reader, Search, Subject};
 use crate::backend_kind::artifacts::artifact_files;
 use crate::backend_kind::vision::VisionSwitch;
+use crate::backends::{strata_glimmer as glimmer, strata_qwen4 as qwen4};
 use crate::model_file::gguf::{self, Want};
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
@@ -24,6 +26,14 @@ use crate::product::jobs::JobHandle;
 use crate::product::service::{CatalogBinding, ProductService};
 use crate::product::vision::{self as plan, ResidentRow, RowView};
 use crate::sync::LockExt;
+
+/// The smallest card on which a Qwen4 model of Strata gets images by itself. Its experts move between
+/// the card and the memory, and the reader takes about 1 GiB of the card when a picture comes.
+const QWEN4_CARD_MIB: u64 = 15 * 1024;
+/// What a Muse model needs of the card beside its weights and its reader: its memory and its work
+/// space at 64K (18.5 GiB measured in all for 14.6 GiB of weights and a reader of 1.9 GiB), and the
+/// reserve for the screen.
+const MUSE_BESIDE_MIB: u64 = 5 * 1024;
 
 /// What the setup decided for a row that was just added.
 #[derive(Debug, PartialEq, Eq)]
@@ -110,7 +120,9 @@ impl ProductService {
     /// Whether a reader of `reader_bytes` changes nothing of how the model is placed.
     fn easy(&self, subject: &Subject, reader_bytes: u64) -> bool {
         match subject.switch {
-            VisionSwitch::ProjectorAndFlag { .. } => plan::easy_on_demand(&subject.view),
+            VisionSwitch::ProjectorAndFlag { .. } => {
+                plan::easy_on_demand(&subject.view) || self.easy_shape(&subject.view, reader_bytes)
+            }
             VisionSwitch::ProjectorKey { .. } => self.easy_resident(&subject.view, reader_bytes),
             // A program of its own on the processor: nothing of it stands on the card, whatever
             // the card is, so only the disk could say no.
@@ -120,6 +132,20 @@ impl ProductService {
             // of the card, so a row's placement does not move.
             VisionSwitch::FlagWithValue { .. } => true,
             VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => false,
+        }
+    }
+
+    /// Whether a Qwen4 or a Muse model of Strata has room for its reader on this PC's card.
+    fn easy_shape(&self, view: &RowView, reader_bytes: u64) -> bool {
+        let hardware = self.inner.snapshot.lock_recover().hardware.clone();
+        let Some(card_mib) = Machine::of(&hardware).largest_card_mib() else {
+            return false;
+        };
+        if glimmer::row(&view.args) {
+            muse_has_room(weights_bytes(view), reader_bytes, card_mib)
+        } else {
+            (qwen4::gguf_row(&view.args) || qwen4::local_pack(&view.file))
+                && card_mib >= QWEN4_CARD_MIB
         }
     }
 
@@ -133,16 +159,44 @@ impl ProductService {
         let Ok(header) = gguf::read(&view.file, Want::Metadata) else {
             return false;
         };
-        let weights_bytes = (artifact_files(&view.file).iter())
-            .filter_map(|shard| plan::file_len(shard))
-            .sum();
         let row = ResidentRow {
             header: &header,
-            weights_bytes,
+            weights_bytes: weights_bytes(view),
             context,
             card_mib,
             ram_mib: machine.ram_mib,
         };
         plan::easy_resident(&row, reader_bytes)
+    }
+}
+
+/// The bytes of the model's files.
+fn weights_bytes(view: &RowView) -> u64 {
+    (artifact_files(&view.file).iter())
+        .filter_map(|shard| plan::file_len(shard))
+        .sum()
+}
+
+/// Whether a Muse model, which stands on the card as a whole, fits there with its reader.
+fn muse_has_room(weights_bytes: u64, reader_bytes: u64, card_mib: u64) -> bool {
+    let files_mib = weights_bytes.saturating_add(reader_bytes) / (1024 * 1024);
+    files_mib.saturating_add(MUSE_BESIDE_MIB) <= card_mib
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn muse_gets_images_by_itself_only_where_the_card_holds_both() {
+        const GB: u64 = 1_000_000_000;
+        // 24 GB hold the 15.7 GB Q4 file with the 2 GB reader; 16 GB do not hold it.
+        assert!(muse_has_room(15_700 * GB / 1000, 2 * GB, 24 * 1024));
+        assert!(!muse_has_room(15_700 * GB / 1000, 2 * GB, 16 * 1024));
+        assert!(!muse_has_room(
+            15_700 * GB / 1000,
+            3_900 * GB / 1000,
+            20 * 1024
+        ));
     }
 }

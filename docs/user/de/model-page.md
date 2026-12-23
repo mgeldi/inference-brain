@@ -183,6 +183,10 @@ belegt sonst keinen GPU-Speicher (bei voller Karte liest er auf dem Prozessor). 
 Strata-Modell, das zwei oder mehr Anfragen gleichzeitig verarbeitet (`--batch` oder `--slots` ab
 2), hält ihn auf der Karte, und dann nennen die Zeilen den Speicher wieder.
 
+Ein Qwen4- oder Muse-Modell, das für Strata hinzugefügt wird, hat Bilder von Anfang an
+eingeschaltet, wenn die Grafikkarte Platz hat: ab 16 GB bei Qwen4; bei Muse muss sie das Modell,
+seinen Bildleser und 5 GB mehr fassen. Muse behält seinen Bildleser auf der Karte, solange es läuft.
+
 Basalt trägt seinen Bildleser in der Modelldatei und liest ihn dort: Der Schalter nennt keine
 Bildleser-Datei, lädt nichts herunter und startet kein Hilfsprogramm. Mit Bildern schreibt er
 `--vision dynamic` der Engine. Der Bildleser läuft dann in der Engine auf der Karte des Modells
@@ -208,6 +212,9 @@ Weitere Meldungen:
   Strata; eine Edge0-Installation aus der Zeit, bevor das Bildleser-Programm dazugehörte, braucht
   **„Getestete Version neu installieren“** in ihrem Menü unter [Engines](engines.md), dieselbe
   Version mit dem Programm; vorher wird nichts heruntergeladen)
+- „Dieser llama.cpp-Build kann die Bilder dieses Modells noch nicht lesen. Einen neueren Build nehmen
+  oder das Modell auf einer anderen Engine hinzufügen.“ (Muse 1.5 Glimmer auf dem getesteten
+  llama.cpp: Text geht dort, Bilder gehen auf Strata und Basalt)
 - Wenn der Download selbst scheiterte: „Der Bildleser ließ sich nicht laden. Details stehen in den
   Logs.“
 - Jeder andere Fehler sagt „Ein Fehler ist aufgetreten. Details stehen in den Logs.“ mit **„Logs
