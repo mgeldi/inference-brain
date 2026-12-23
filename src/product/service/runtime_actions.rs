@@ -665,7 +665,11 @@ pub(super) fn managed_registration(
         backend: plan.backend.clone(),
         label: plan.label.clone(),
         version: plan.version.clone(),
-        program: version_root.join(install_executable(plan)),
+        // Recipes write `/`; collecting the components records the platform's own separator.
+        program: version_root
+            .join(install_executable(plan))
+            .components()
+            .collect(),
         runtime_dir: Some(version_root.to_path_buf()),
         ownership: RuntimeOwnership::Managed,
         source,
