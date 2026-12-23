@@ -292,7 +292,7 @@ export type ProductAction =
    * nothing else. `file` is a reader the person chose after a `no_projector_found` refusal. The caller
    * restarts the model once; this action stops and starts nothing. The job's `result` is
    * `{ model, vision: 'on' | 'off', changed }`; a refusal carries `error_code` (`no_projector_found`,
-   * `vision_encoder_missing`, `vision_no_switch`).
+   * `vision_encoder_missing`, `vision_engine_too_old`, `vision_no_switch`).
    */
   | { readonly action: 'set_vision'; readonly key: string; readonly on: boolean; readonly file?: string }
   | { readonly action: 'set_default_model'; readonly key: string }

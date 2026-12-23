@@ -432,6 +432,12 @@ pub enum ProductError {
         path.display()
     )]
     VisionEncoderMissing { engine: String, path: PathBuf },
+    /// "On" for a model whose picture reader the installed llama.cpp build does not know: the server
+    /// would end at the start.
+    #[error(
+        "llama.cpp b{installed} cannot read this model's images; that needs b{needed} or newer; nothing was changed"
+    )]
+    VisionBuildTooOld { installed: u64, needed: u64 },
 
     // ---- a job holds to one catalog
     /// The catalog this change was made for is not the catalog the service edits now: its owner
@@ -725,7 +731,8 @@ impl ProductError {
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
             Self::VisionNoSwitch { .. }
             | Self::NoProjectorFound { .. }
-            | Self::VisionEncoderMissing { .. } => self.vision_result(),
+            | Self::VisionEncoderMissing { .. }
+            | Self::VisionBuildTooOld { .. } => self.vision_result(),
             Self::ModelNeedsPreparing { .. }
             | Self::StrataCannotRun { .. }
             | Self::StrataCannotPack { .. } => self.preparing_result(),
@@ -770,6 +777,7 @@ impl ProductError {
                 return Some(serde_json::json!({"error_code": "no_projector_found", "model": key}));
             }
             Self::VisionEncoderMissing { .. } => "vision_encoder_missing",
+            Self::VisionBuildTooOld { .. } => "vision_engine_too_old",
             _ => return None,
         };
         Some(serde_json::json!({ "error_code": code }))
@@ -1233,6 +1241,13 @@ mod tests {
                     path: path().join("edge0-strata/build/strata-vision"),
                 },
                 "this Edge0 install has no picture reader program (/data/thing/edge0-strata/build/strata-vision); reinstall Edge0 under Engines, then switch images on; nothing was changed".to_owned(),
+            ),
+            (
+                ProductError::VisionBuildTooOld {
+                    installed: 13_465,
+                    needed: 13_489,
+                },
+                "llama.cpp b13465 cannot read this model's images; that needs b13489 or newer; nothing was changed".to_owned(),
             ),
             (
                 ProductError::ProfileEdit(Cause::new(ProfileEditError::ModelNotRegistered {

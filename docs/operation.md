@@ -1566,7 +1566,7 @@ the first hit:
    file and no change of the row; a file of that name and size already in the models folder is not
    fetched again).
 
-Two refusals, each with a code the window words itself and the file untouched:
+Three refusals, each with a code the window words itself and the file untouched:
 
 - `no_projector_found`: nothing was found; the window offers "Choose file…", which sends the
   same action with `file`.
@@ -1575,6 +1575,9 @@ Two refusals, each with a code the window words itself and the file untouched:
   byte is fetched and before the reader is looked for. The sentence says "reinstall {engine} under
   Engines": an Edge0 installed before the reader program was part of it is made whole by the reinstall of
   the same version.
+- `vision_engine_too_old`: a llama.cpp the product installed whose build does not know the model's
+  picture reader and would end at the start. Muse 1.5 Glimmer needs `b13489` or newer; its text runs on
+  the pinned build. A model that was just added keeps images off for the same reason.
 
 Edge0's check is the launcher's own (`launcher::reader_template::missing_program`:
 the same program next to the registered one, the same test), so the switch refuses what a start would

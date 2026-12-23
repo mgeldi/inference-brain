@@ -12,7 +12,8 @@
 //! Edge0 whose install has no executable `edge0-strata/build/strata-vision` (an install that
 //! predates the reader: the person reinstalls Edge0), is refused before anything is fetched
 //! (`vision_encoder_missing`); Edge0's judgement is the launcher's own, so a row that states
-//! `--strata-dir` and an install the product did not make are not refused. Edge0's reader file lies
+//! `--strata-dir` and an install the product did not make are not refused. A llama.cpp too old for the
+//! model's reader is refused as early (`vision_engine_too_old`, [`build`]). Edge0's reader file lies
 //! inside the model's folder, where its pin puts it (`product::vision::pinned`); "on" writes the
 //! row's `mmproj` and the wrapped flag, and the launcher writes the engine's launch template from
 //! them. The caller restarts the model once; this action stops and starts nothing.
@@ -45,6 +46,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 pub(super) mod auto;
+mod build;
 
 /// The reader program of a Strata install, in its `engine` folder.
 const ENCODER: &str = "strata-vision";
@@ -182,6 +184,7 @@ impl ProductService {
             return Ok(Change::On { reader: None });
         };
         self.require_encoder(pin, subject)?;
+        require_build(pin, subject)?;
         let search = Search {
             prefer,
             file,
@@ -359,6 +362,21 @@ impl ProductService {
 fn config_of(pin: &CatalogBinding, subject: &Subject) -> Result<Config, ProductError> {
     pin.load_as_daemon(&subject.text)
         .map_err(|error| ProductError::Validator(Cause::new(error)))
+}
+
+/// Refuses a llama.cpp the product installed that ends at the start with the model's picture
+/// reader, before anything is fetched.
+fn require_build(pin: &CatalogBinding, subject: &Subject) -> Result<(), ProductError> {
+    if subject.view.kind != Some(BackendKind::LlamaCpp) {
+        return Ok(());
+    }
+    let config = config_of(pin, subject)?;
+    let runtime = (config.models.iter().find(|model| model.key == subject.key))
+        .and_then(|model| config.backend_runtime(model).ok());
+    match runtime.and_then(|runtime| build::too_old(&runtime.program, &subject.view.file)) {
+        Some((installed, needed)) => Err(ProductError::VisionBuildTooOld { installed, needed }),
+        None => Ok(()),
+    }
 }
 
 /// Strata's reader program when it is not in the runtime folder of the row's install.

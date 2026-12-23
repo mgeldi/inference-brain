@@ -30,7 +30,8 @@ use crate::sync::LockExt;
 pub(in crate::product::service) enum Decision {
     /// Images are on: the reader was found, fits easily and is written into the row.
     On,
-    /// The reader does not fit easily: nothing was fetched, and the model page switches it on.
+    /// The reader does not fit easily, or the engine is too old for it: nothing was fetched, and the
+    /// model page switches it on or says why not.
     Off,
     /// A reader was to be switched on and the fetch or the write failed; these are its words.
     Failed(String),
@@ -71,6 +72,9 @@ impl ProductService {
         let view = &subject.view;
         if view.reads(subject.switch) {
             return None;
+        }
+        if super::require_build(pin, &subject).is_err() {
+            return Some(Decision::Off);
         }
         let search = Search {
             prefer,

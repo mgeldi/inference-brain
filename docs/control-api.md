@@ -365,7 +365,8 @@ row's catalog key>, "on": <bool>, "file": <path, optional>}`; `file` is the pict
 chose when "on" found none. Its result is `{"model": <key>, "vision": "on" | "off", "changed": <bool>}`.
 
 A refusal fails the job with a code in `result` and writes nothing: `no_projector_found` (with the
-`model`), `vision_encoder_missing` (a Strata with no `strata-vision` program), `vision_no_switch` (an
+`model`), `vision_encoder_missing` (a Strata with no `strata-vision` program), `vision_engine_too_old` (a
+llama.cpp build that does not know the model's picture reader), `vision_no_switch` (an
 engine that decides by the model). The refusals every catalog write has fail with words alone: a
 validator that refuses, a moved binding. A file chosen with `file` is taken as given. "Off" always
 works for llama.cpp: on a catalog without `schema = 2` the row gives up its `mmproj` key, and a

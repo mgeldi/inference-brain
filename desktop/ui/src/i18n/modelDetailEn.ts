@@ -135,6 +135,7 @@ export const modelDetail = {
     refusal: {
       no_projector_found: 'No picture reader was found for this model. Choose its projector file (mmproj-….gguf).',
       vision_encoder_missing: 'This {engine} install has no picture reader program (strata-vision). Reinstall {engine} under Engines, then switch images on.',
+      vision_engine_too_old: 'This {engine} build cannot read images for this model yet. Use a newer build, or add the model on another engine.',
       failed: 'Downloading the picture reader failed. Details are in the logs.',
     },
   },

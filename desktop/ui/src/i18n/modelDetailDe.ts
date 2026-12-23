@@ -136,6 +136,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     refusal: {
       no_projector_found: 'Für dieses Modell wurde kein Bildleser gefunden. Die Projektor-Datei (mmproj-….gguf) wählen.',
       vision_encoder_missing: 'Dieser {engine}-Installation fehlt das Bildleser-Programm (strata-vision). {engine} unter Engines neu installieren, dann Bilder einschalten.',
+      vision_engine_too_old: 'Dieser {engine}-Build kann die Bilder dieses Modells noch nicht lesen. Einen neueren Build nehmen oder das Modell auf einer anderen Engine hinzufügen.',
       failed: 'Der Bildleser ließ sich nicht laden. Details stehen in den Logs.',
     },
   },

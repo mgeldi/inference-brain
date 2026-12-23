@@ -10,7 +10,7 @@ import type { Outcome } from '../models/jobs';
 import type { Held } from './useApply';
 
 /** The refusals of the images switch the page words itself (`error_code` of the job's result). */
-export const VISION_REFUSALS = ['no_projector_found', 'vision_encoder_missing'] as const;
+export const VISION_REFUSALS = ['no_projector_found', 'vision_encoder_missing', 'vision_engine_too_old'] as const;
 export type VisionRefusal = (typeof VISION_REFUSALS)[number];
 
 /**
