@@ -104,59 +104,39 @@ export function quantOf(file: HubFile): string {
   return file.quant ?? file.path.replace(/\.(?:gguf|basalt|ninfer|strata)$/i, '');
 }
 
-/** What stops a download of `file` before it starts; `null` when nothing does. */
 const INKLING_FILES = new Map(strataInklingPins.trim().split(/\r?\n/).map((line) => {
   const [name, bytes, digest] = line.split(' ');
   return [name, { bytes: Number(bytes), digest }] as const;
 }));
 
+/** Whether `file` is a released Inkling 2 Mini file, whose engine the first add downloads too. */
 export function strataInklingFile(file: HubFile | null): boolean {
   if (file === null) return false;
   const pin = INKLING_FILES.get(file.path.split('/').at(-1));
   return pin?.bytes === file.bytes && pin.digest === file.sha256;
 }
 
-const FREETOKEN_GGUF = new Set(freeTokenArchitectures.trim().split(/\r?\n/));
-export type Block = 'changedBuild' | 'freetokenArchitecture' | 'noEngine' | 'noLicence' | 'noChecksum' | 'strataOther' | 'strataOwnPath' | 'strataInklingFile' | 'strataQwen4Pack' | 'strataQwen4Gguf';
+export type Block = 'noEngine' | 'noLicence' | 'noChecksum';
 
 export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
-  freetokenArchitecture: 'models.fit.freetokenArchitecture',
   noEngine: 'hf.block.noEngine',
   noLicence: 'hf.block.noLicence',
   noChecksum: 'hf.block.noChecksum',
-  changedBuild: 'hf.block.changedBuild',
-  strataInklingFile: 'hf.block.strataInklingFile',
-  strataQwen4Pack: 'hf.block.strataQwen4Pack',
-  strataQwen4Gguf: 'models.addSheet.strata.qwen4_gguf',
-  strataOther: 'hf.block.strataOther',
-  strataOwnPath: 'hf.block.strataOwnPath',
 };
 
-/** The architecture of the models Strata packs (`backends::strata_own::PACK_ARCHITECTURE`). */
-const STRATA_ARCHITECTURE = 'qwen4exp';
-/** The other models its separate engines read as they are. */
-const STRATA_NATIVE: ReadonlySet<string> = new Set(['inkling2_loop', 'muse-glimmer']);
-/** Qwen3.6-35B-A3B, which Strata runs only on its own path (`OWN_PATH_ARCHITECTURE`). */
-const STRATA_OWN_PATH = 'qwen35moe';
+const FREETOKEN_GGUF = new Set(freeTokenArchitectures.trim().split(/\r?\n/));
+/** The architectures this app has tuned launches for on Strata (`backends::strata_own`). */
+const STRATA_TUNED: ReadonlySet<string> = new Set(['qwen4exp', 'inkling2_loop', 'muse-glimmer']);
 
 /**
- * Whether Strata cannot run the repository's model, judged **before** the download by the
- * architecture the hub read from its GGUF header (the rule `strata_own` applies to the file after it):
- * `null` for another engine, for a model Strata packs, and where the hub states no architecture
- * (`strataUnknown` says so then).
+ * Whether this app cannot say beforehand that the engine runs the model: a new architecture, or files
+ * the publisher replaced since they were tried here. It is a note and never a block: the installed
+ * engine decides, so an update of the engine alone brings its new models.
  */
-export function strataBlockOf(repo: RepoHit, engine: string | null): Block | null {
-  if (engine !== 'strata') return null;
-  if (/qwen4-35b-a3b/i.test(repo.repo)) return repo.repo.toLowerCase().endsWith('-strata') ? 'strataQwen4Pack' : 'strataQwen4Gguf';
-  if (repo.architecture === null) return null;
-  if (STRATA_NATIVE.has(repo.architecture)) return null;
-  if (repo.architecture === STRATA_ARCHITECTURE) return null;
-  return repo.architecture === STRATA_OWN_PATH ? 'strataOwnPath' : 'strataOther';
-}
-
-/** For Strata, the hub states no architecture: whether Strata runs the file is known only once it is here. */
-export function strataUnknown(repo: RepoHit, engine: string | null): boolean {
-  return engine === 'strata' && repo.architecture === null;
+export function engineDecides(repo: RepoHit, engine: string | null, review: 'matched' | 'changed' | null = null): boolean {
+  if (review !== null) return review === 'changed';
+  if (engine === 'strata') return repo.architecture === null || !STRATA_TUNED.has(repo.architecture);
+  return engine === 'freetoken' && repo.architecture !== null && !FREETOKEN_GGUF.has(repo.architecture);
 }
 
 /**
@@ -165,24 +145,10 @@ export function strataUnknown(repo: RepoHit, engine: string | null): boolean {
  * installed to register the file with afterwards. A gated repository is not a block: whether a
  * token that was given access is stored is the keyring's to say, and the refusal arrives in words.
  */
-export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean, engine: string | null = null, review?: 'matched' | 'changed' | null): Block | null {
+export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean): Block | null {
   if (repo.licence === null || repo.licence.trim() === '') return 'noLicence';
   if (file !== null && (file.sha256 === null || file.sha256 === '')) return 'noChecksum';
-  if (file !== null && /^Qwen4-35B-A3B-(Compact|Balanced|Ultra)(-.+)?\.strata$/i.test(leaf(file.path))) return 'strataQwen4Pack';
-  if (!hasEngine) return 'noEngine';
-  if (review === 'changed') return 'changedBuild';
-  // The Hub can report metadata from another file (e.g. a LoRA in the same repository).
-  // Reviewed hashes identify the selected model itself on this engine.
-  if (review === 'matched') return null;
-  if (engine === 'strata' && file !== null && /qwen4-35b-a3b/i.test(`${repo.repo}/${file.path}`)) {
-    if (file.parts.length === 2 && /-00001-of-00002\.gguf$/i.test(file.path) && repo.architecture === STRATA_ARCHITECTURE) return null;
-    if (file.path.endsWith('.gguf')) return 'strataQwen4Gguf';
-  }
-  if (engine === 'freetoken' && repo.architecture && !FREETOKEN_GGUF.has(repo.architecture)) return 'freetokenArchitecture';
-  if (engine === 'strata' && file !== null && (repo.architecture?.startsWith('inkling2') || /inkling|\.strata$/i.test(file.path))) {
-    return strataInklingFile(file) ? null : 'strataInklingFile';
-  }
-  return strataBlockOf(repo, engine);
+  return hasEngine ? null : 'noEngine';
 }
 
 /** The files that cannot be chosen, each with its own reason: a file with no published checksum. */

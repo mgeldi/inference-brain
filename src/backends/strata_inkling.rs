@@ -42,6 +42,11 @@ pub(crate) fn pin(path: &Path) -> Option<(u64, &'static str)> {
         })
 }
 
+/// Whether the file is one of the released ones by its name and its size.
+pub(crate) fn released(path: &Path) -> bool {
+    pin(path).is_some_and(|(bytes, _)| path.metadata().is_ok_and(|file| file.len() == bytes))
+}
+
 pub(crate) fn main_pack(path: &Path) -> bool {
     path.extension()
         .is_some_and(|ext| ext.eq_ignore_ascii_case("strata"))

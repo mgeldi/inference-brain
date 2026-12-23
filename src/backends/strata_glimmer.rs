@@ -18,6 +18,8 @@ use std::path::{Path, PathBuf};
 
 pub(crate) const ARCHITECTURE: &str = "muse-glimmer";
 pub(crate) const DIRECTORY: &str = "glimmer-0.1.93";
+/// The name Strata's own updater keeps this engine under.
+pub(crate) const SHAPE: &str = "glimmer";
 pub(crate) const TOKENIZER: &str = "--glimmer-tokenizer";
 /// The program's name, without the suffix of the system.
 pub(crate) const ENGINE: &str = "strata-glimmer";
@@ -50,7 +52,7 @@ pub(crate) fn program(component: &Path) -> PathBuf {
 
 /// The component a start from the runtime folder `root` runs.
 pub(crate) fn component(root: &Path) -> PathBuf {
-    super::strata_component::installed(root, DIRECTORY, program)
+    super::strata_component::installed(root, (DIRECTORY, SHAPE), program)
 }
 
 /// Whether the arguments of a row are of this engine.

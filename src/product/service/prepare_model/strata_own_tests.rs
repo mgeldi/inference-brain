@@ -76,6 +76,31 @@ fn a_file_strata_cannot_run_is_refused_with_the_reason() {
     }
 }
 
+/// A Strata with a setup of its own is asked about a model this build has no launch for, and its
+/// answer is the answer: no list of this build stands in between.
+#[test]
+fn an_unknown_model_goes_to_the_installed_stratas_own_setup() {
+    let temp = TempDir::new("strata-own-setup");
+    temp.write("runtime/setup.py", b"# setup\n");
+    temp.write("runtime/strata_control/model_scan.py", b"# scan\n");
+    // The test binary refuses the interpreter's flags: the setup was started, and failed.
+    let service = service_with(&temp, registration(&temp, "strata", this_binary()));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    for name in ["new.gguf", "NewModel-Compact.strata"] {
+        let draft = own_file(&temp, "strata", name, "released-tomorrow", &json!([]));
+        let refused = service
+            .with_strata_pack(&draft, &job)
+            .expect_err("the setup failed");
+        assert!(
+            !matches!(
+                refused,
+                ProductError::StrataCannotRun { .. } | ProductError::EngineCannotReadModel { .. }
+            ),
+            "{refused}"
+        );
+    }
+}
+
 /// The tool is the runtime's own: one that fails stops the add with the step's words.
 #[test]
 fn a_flash_next_file_runs_the_runtimes_pack_tool() {
@@ -334,6 +359,8 @@ fn other_inkling_models_and_unverified_release_files_are_refused_before_setup() 
     for (name, arch) in [
         ("Inkling-2-Small-Q4.gguf", "inkling2"),
         ("custom.gguf", "inkling2_loop"),
+        // A released name on other bytes is another file.
+        ("Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf", "inkling2_loop"),
     ] {
         let draft = own_file(&temp, "strata", name, arch, &json!([]));
         assert!(matches!(
@@ -341,15 +368,6 @@ fn other_inkling_models_and_unverified_release_files_are_refused_before_setup() 
             Err(ProductError::StrataCannotRun { .. })
         ));
     }
-    let draft = own_file(
-        &temp,
-        "strata",
-        "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
-        "inkling2_loop",
-        &json!([]),
-    );
-    let error = service.with_strata_pack(&draft, &job).unwrap_err();
-    assert!(error.to_string().contains("five released"));
 }
 
 #[test]

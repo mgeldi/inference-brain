@@ -33,7 +33,7 @@ fn failed(e: CustomError) -> ProductError {
     ProductError::Prepare(Cause::new(e))
 }
 
-fn released_layout(first: &Path) -> Result<PathBuf, ProductError> {
+pub(super) fn released_layout(first: &Path) -> Result<PathBuf, ProductError> {
     let files = crate::backend_kind::artifacts::artifact_files(first);
     let [one, two] = files.as_slice() else {
         return Err(failed(CustomError::Layout));

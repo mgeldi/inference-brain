@@ -8,8 +8,8 @@ model; [the overview](overview.md#the-engines) says what each one is for.
 
 Engines are installed one at a time and only when you ask. The setup installs the one it needs.
 
-The engines come in two tiers. **llama.cpp, Strata and Edge0** are the core: they are set up with a
-model by one button, started and measured. **vLLM, FreeToken, PolyStrata, NInfer and Basalt** carry
+The engines come in two tiers. **llama.cpp, Strata, Basalt and Edge0** are the core: they are set up with a
+model by one button, started and measured. **vLLM, FreeToken, PolyStrata and NInfer** carry
 the tag **"Preview"**: they run, but are less tested and mostly need a model of your own. None is
 hidden.
 
@@ -65,7 +65,7 @@ These are community builds by other publishers. All of them read images once the
 
 Strata can also prepare the two-shard Qwen4 GGUFs: the original, the abliterated and the uncensored ones. Select the first shard and keep the PLE shard beside it. Preparation needs about 27 GB of additional disk space for a Q4 file. Chat uses the tokenizer stored in the file. For the single-file OpenUncensored Q4_K_M release, choose llama.cpp.
 
-For Strata’s Qwen3.8 Flash Next, the catalog identifies the supported IQ3_S split by its first shard. Strata’s Qwen3.6 and Ornith models use upstream’s own setup. Prebuilt multi-file Qwen NVFP4 and Orca packs also need manual setup. Strata’s Hy4 SQ-64, SQ-96 and SQ-128 packs require a separate engine and Engram data. Basalt’s Hy4 NVFP4 pack contains those weights in its own format.
+For Strata’s Qwen3.8 Flash Next, the catalog identifies the supported IQ3_S split by its first shard. Models the app has no recipe for, such as Strata’s Qwen3.6 and Ornith, are prepared by the installed Strata’s own setup. Strata’s Hy4 SQ-64, SQ-96 and SQ-128 packs require a separate engine and Engram data. Basalt’s Hy4 NVFP4 pack contains those weights in its own format.
 
 A model can have separate cards for two engines. An Inkling 2 Mini GGUF added to llama.cpp can still be added to Strata. Choose **“Add existing file”** to use the same local file. Each card keeps its own engine and setup. The model file stays on disk while another card uses it. For other compatible files and model folders, see [adding your own models](adding-models.md).
 
@@ -201,7 +201,11 @@ SQ-96 and SQ-128 names refer to Strata’s Hy4 packs.
 ## Newer, untested versions
 
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions
-of the engines it installed. Tested versions stay pinned; an offer is never installed by itself.
+of the engines it installed. It is on unless you turn it off. An offer is never installed by itself.
+
+**A new model usually needs only an engine update.** When a maker adds support for a model, update the
+engine here, find the model under "Hugging Face", download it for that engine and start it. The app
+needs no update for that. What it does not have for such a model is a recommended setup of its own.
 
 With the switch on, the app checks the makers' releases in the background: when the Engines screen
 opens, whenever you click an engine, when an install or an update has finished, and when you press
@@ -210,12 +214,13 @@ wait behind it, so a burst of clicks is two checks. The card under the switch sa
 check came to — the offer with its engine and version, that there is nothing newer with the time it
 looked, that the last check got no answer, or that this hour's checks are used up with the time the
 next one may start. GitHub answers sixty requests an hour to one address, so the app starts at most
-twelve checks in an hour and reuses what the last check already read while the newest release has
+six checks in an hour and reuses what the last check already read while the newest release has
 not moved.
 
-The app looks up newer versions of **llama.cpp**, **Basalt** and **Strata** today, and of
-**NInfer** on Windows: their makers publish the release archives on GitHub, and the app reads the
-newest one, checks its digest and offers it. For every other engine it says so, instead
+The app looks up newer versions of **llama.cpp**, **Basalt**, **Strata** and **PolyStrata**, and on
+Windows also of **NInfer**, **Edge0**, **vLLM** and **FreeToken**: their makers publish the builds on
+GitHub, and the app reads the newest one, checks its digest and offers it. A newer vLLM or FreeToken may
+also fetch packages from the Python package index. For every other engine it says so, instead
 of claiming that a check found nothing newer. A newer **tested** version of an engine is offered in
 its row, where "Update" installs it.
 

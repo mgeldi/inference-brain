@@ -183,7 +183,8 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 
 Detail of the rows marked "Detail below", one per row:
 
-- Strata: Qwen3.8 Flash Next GGUFs are prepared into packs. Muse 1.5 Glimmer GGUFs run as they are,
+- Strata: A model that is not named here is given to the installed Strata’s own setup, which prepares
+  every model that version supports. Qwen3.8 Flash Next GGUFs are prepared into packs. Muse 1.5 Glimmer GGUFs run as they are,
   also edited ones. For Qwen4-35B-A3B choose a two-shard GGUF or a Compact, Balanced or Ultra
   .strata pack; v3 and abliterated packs work too when the lookup table and the `tokenizer` folder of
   the original repository lie beside them. For Inkling 2 Mini choose a released

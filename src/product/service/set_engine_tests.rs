@@ -495,34 +495,6 @@ fn the_format_words_are_the_serde_names_the_window_reads() {
 }
 
 #[test]
-fn switching_to_freetoken_checks_the_local_gguf_architecture_before_writing() {
-    let tmp = TempDir::new("switch-freetoken-architecture");
-    let program = tmp.join("freetoken/bin/python");
-    write_fake_server(&program, "#!/bin/sh\nexit 1\n");
-    let file = tmp.write(
-        "unsupported.gguf",
-        crate::testkit::gguf::Gguf::new()
-            .string("general.architecture", "unsupported")
-            .bytes(),
-    );
-    let text = catalog_with_block("ft", "freetoken", &program)
-        .replace("alpha.gguf", file.to_str().unwrap());
-    let service = opened(&tmp, &text);
-    let job = service.inner.jobs.create("test", tmp.join("job.log"));
-    let error = service
-        .run_action(set_engine("alpha", "ft"), &job)
-        .unwrap_err();
-    assert!(matches!(
-        error,
-        ProductError::FreeTokenGgufArchitecture { .. }
-    ));
-    assert_eq!(
-        std::fs::read_to_string(&service.snapshot().paths.catalog).unwrap(),
-        text
-    );
-}
-
-#[test]
 fn a_vllm_model_reference_registers_without_weights_and_launches_by_repo_id() {
     let tmp = TempDir::new("vllm-model-ref");
     let program = tmp.join("vllm/bin/vllm");

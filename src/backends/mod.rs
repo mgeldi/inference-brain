@@ -38,6 +38,7 @@ pub(crate) mod strata_mtp;
 pub(crate) mod strata_own;
 pub(crate) mod strata_ple;
 pub(crate) mod strata_qwen4;
+pub(crate) mod strata_setup;
 mod strata_vision;
 pub(crate) mod vllm;
 pub(crate) mod vllm_tools;

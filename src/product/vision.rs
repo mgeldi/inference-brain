@@ -320,6 +320,9 @@ impl RowView {
         if kind == BackendKind::Strata && crate::backends::strata_inkling::row(&self.args) {
             return Some(VisionSwitch::None);
         }
+        if kind == BackendKind::Strata && crate::backends::strata_setup::row(&self.args) {
+            return Some(VisionSwitch::Flag { flag: "--vision" });
+        }
         Some(kind.capabilities().vision)
     }
 

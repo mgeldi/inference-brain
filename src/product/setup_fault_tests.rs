@@ -81,35 +81,23 @@ fn a_folder_that_is_no_released_edge0_folder_is_refused_where_it_is_chosen() {
     assert!(fault(&draft("llama-cpp", json!({}))).is_ok());
 }
 
-/// F1 (the colleague's upgrade): a Strata row an older build added for a gpt-oss GGUF said
-/// "Strata needs the model prepared", and only the press of "Finish setup" told the real reason.
-/// The card is judged by the add's own rule: Strata cannot run it, with the architecture it found.
+/// A Strata row an older build added without its pack is finished by the add's own preparation,
+/// whatever model it is.
 #[test]
-fn an_old_strata_row_of_a_file_strata_cannot_run_says_so_and_not_needs_preparing() {
+fn a_strata_row_without_its_preparation_needs_preparing_whatever_the_model() {
     let temp = crate::testkit::TempDir::new("strata-old-row");
-    let gguf = |architecture: &str| {
-        crate::testkit::gguf::Gguf::new()
-            .string("general.architecture", architecture)
-            .bytes()
-    };
-    temp.write("gpt-oss-20b-MXFP4.gguf", gguf("gpt-oss"));
-    temp.write("Qwen3.8-Flash-Next-GSQ-RCO-Q2_0.gguf", gguf("qwen4exp"));
     let mut row = draft("strata", json!({}));
-    row.artifact = temp.join("gpt-oss-20b-MXFP4.gguf");
-    let refused = fault(&row).expect_err("Strata does not run gpt-oss");
-    let body = refused.job_result().expect("a code");
-    assert_eq!(body["error_code"], "strata_cannot_run");
-    assert_eq!(body["reason"], "architecture");
-    assert_eq!(body["architecture"], "gpt-oss");
-    // A Qwen3.8 Flash Next file is the pack path: it still only needs preparing.
-    row.artifact = temp.join("Qwen3.8-Flash-Next-GSQ-RCO-Q2_0.gguf");
-    let refused = fault(&row).expect_err("no pack");
-    assert_eq!(
-        refused.job_result().expect("a code")["error_code"],
-        "model_needs_preparing"
-    );
-    // A row that names its pack is not read at all.
-    row.artifact = temp.join("gpt-oss-20b-MXFP4.gguf");
+    for architecture in ["gpt-oss", "qwen4exp"] {
+        let header = crate::testkit::gguf::Gguf::new()
+            .string("general.architecture", architecture)
+            .bytes();
+        row.artifact = temp.write(format!("{architecture}.gguf"), header);
+        let refused = fault(&row).expect_err("no pack");
+        assert_eq!(
+            refused.job_result().expect("a code")["error_code"],
+            "model_needs_preparing"
+        );
+    }
     row.fields = json!({ "args": ["--pack", "/m/own.prepared/pack"] });
     assert!(fault(&row).is_ok());
 }
@@ -138,20 +126,18 @@ fn a_folder_fault_names_the_missing_member() {
     assert_eq!(body["member"], "config.json");
 }
 
+/// Which architectures an engine reads is the installed engine's to say: an update must be enough
+/// to run a model this build has never heard of.
 #[test]
-fn freetokens_gguf_registry_accepts_new_families_and_refuses_an_unregistered_header() {
-    let temp = crate::testkit::TempDir::new("freetoken-gguf");
-    for architecture in ["gemma4", "deepseek41", "flint", "ricursive", "unregistered"] {
-        let header = crate::testkit::gguf::Gguf::new()
-            .string("general.architecture", architecture)
-            .bytes();
-        let mut row = draft("freetoken", json!({}));
-        row.artifact = temp.write(format!("{architecture}.gguf"), header);
-        if architecture == "unregistered" {
-            let error = fault(&row).expect_err("the pinned reader has no loader");
-            assert_eq!(error.job_result().unwrap()["architecture"], architecture);
-        } else {
-            assert!(fault(&row).is_ok(), "{architecture}");
-        }
-    }
+fn an_architecture_this_build_does_not_know_is_no_fault() {
+    let temp = crate::testkit::TempDir::new("unknown-architecture");
+    let header = crate::testkit::gguf::Gguf::new()
+        .string("general.architecture", "released-tomorrow")
+        .bytes();
+    let mut row = draft("freetoken", json!({}));
+    row.artifact = temp.write("new.gguf", header);
+    assert!(fault(&row).is_ok());
+    row.backend = "strata".into();
+    row.fields = json!({ "args": ["--strata-setup", "/m/new.prepared/strata/start.json"] });
+    assert!(fault(&row).is_ok());
 }

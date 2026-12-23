@@ -1203,11 +1203,11 @@ The facts are the library's:
     (`platform::fs::open_regular_within`): a FIFO, a device or a huge file at a registered path
     reads as unknown and the read does not wait.
 
-  - Offers of newer versions are listed only while the setting is on, only for a build the product
+  - Offers of newer versions are listed unless the setting is off, only for a build the product
     installed, and only from a `ReleaseFeed`: the product's are `product::engine_facts::feed::llama`,
     which offers the digest-pinned build of the newest stable llama.cpp release, and
     `product::engine_facts::feed::releases`, which offers the digest-pinned release archive of the
-    engines that publish one (Basalt, NInfer, Strata). Both read the document one background check
+    engines that publish one (Basalt, NInfer, Strata, PolyStrata, Edge0, vLLM and FreeToken). Both read the document one background check
     wrote under the data root, and both ask GitHub through `feed::github`, the one home of the
     hosts, the caps and the hops.
   - `offers_available` is the **product's** rule — this build installs llama.cpp on this platform
@@ -1215,12 +1215,12 @@ The facts are the library's:
     until a document existed could never get one, because only the switch lets a check run.
   - The offer is `None` while the document is not there.
   - Every engine carries whether the feeds cover it (`newer_source` of `EngineBackendFact`):
-    they cover llama.cpp and the engines whose releases carry what the product installs (Basalt and
-    Strata on both systems, NInfer on Windows), so for every other engine nothing is looked up, and
+    they cover llama.cpp and the engines whose releases carry what the product installs (Basalt,
+    Strata and PolyStrata on both systems; NInfer, Edge0, vLLM and FreeToken on Windows), so for every other engine nothing is looked up, and
     the window says that rather than claiming that a check found nothing newer.
   - A facts read never touches the network: it opens the feed once (`FeedReads`) and answers every
     build from that one read.
-  - The setting is a flag of `product-state.json` (`offer_untested_engines`, default off).
+  - The setting is a flag of `product-state.json` (`offer_newer_engines`, on when absent).
   - The wire is written by the Rust types into `wire/engines.json`
     (`product::engine_facts::wire_tests`, regenerated with
     `cargo test --locked regenerate_engines_wire -- --ignored`) and parsed by `enginesWire.test.ts`.

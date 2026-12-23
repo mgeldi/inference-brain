@@ -8,6 +8,7 @@ import { createI18n } from '../../../i18n';
 import {
   addDraft,
   blockOf,
+  strataInklingFile,
   cardOfFile,
   endingOf,
   fileBlock,
@@ -98,16 +99,16 @@ describe('a Basalt pack opened directly from the Hub', () => {
 });
 
 describe('Strata native model selection', () => {
-  it('accepts the released Strata Mini files by checksum and keeps Inkling Small available on llama.cpp alone', async () => {
+  it('knows the released Strata Mini files by checksum and offers every other Inkling file too', async () => {
     const base = await repo('acme-labs/Aster-35B-A3B-GGUF');
     const model = must(base.files[0]);
     const mini = { ...model, path: 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf', bytes: 11425259648,
       sha256: '8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb' };
     const small = { ...mini, path: 'Inkling-2-Small-Q4_K_M.gguf' };
-    expect(blockOf({ ...base, architecture: 'inkling2_loop' }, mini, true, 'strata')).toBeNull();
-    expect(blockOf({ ...base, architecture: 'inkling2_loop' }, { ...mini, sha256: 'b'.repeat(64) }, true, 'strata')).toBe('strataInklingFile');
-    expect(blockOf({ ...base, architecture: 'inkling2' }, small, true, 'strata')).toBe('strataInklingFile');
-    expect(blockOf({ ...base, architecture: 'inkling2' }, small, true, 'llama-cpp')).toBeNull();
+    expect(strataInklingFile(mini)).toBe(true);
+    expect(strataInklingFile({ ...mini, sha256: 'b'.repeat(64) })).toBe(false);
+    expect(strataInklingFile(small)).toBe(false);
+    expect(blockOf({ ...base, architecture: 'inkling2' }, small, true)).toBeNull();
   });
   it('routes native Inkling packs only to the installed Strata runtime', () => {
     const native = 'Inkling-2-Mini-SQv2-20.strata';

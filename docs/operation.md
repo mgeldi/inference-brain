@@ -720,8 +720,9 @@ The row gets the pack, `--expert-cache auto --prefill auto --spec 4 --kv int8`, 
 the expert placement of upstream's low-RAM rule (`--resident-experts` or `--mmap-experts` when RAM
 does not hold every expert with 10 GB beside) and, for the Coder's 256 experts, its profile; the
 context stays the one asked, at most the file's own. Qwen3.6-35B-A3B (`qwen35moe`, upstream's own
-path with `--native` and `--mtp 2`, which this adapter does not build) and every other architecture
-are refused with `strata_cannot_run` and the reason.
+path with `--native` and `--mtp 2`) and every other architecture go to the installed Strata's own
+setup (`service::strata_setup`), which prepares what that version of Strata supports. A Strata without
+such a setup, or one that does not know the model, refuses it with `strata_cannot_run` and its reason.
 
 A card of an older Strata row without its pack is judged by the same rule (`product::setup_fault`,
 the catalog summary's `file_fault` and `fault_detail`):
@@ -783,7 +784,7 @@ After a hand edit, "Check again" (or the daemon's next reload) reads the files a
 ### Newer engine versions from the release feed
 
 The Engines screen can offer a build of llama.cpp newer than the one this release pins, and only
-while the "Offer newer, untested versions" switch is on (off until the person turns it on).
+while the "Offer newer, untested versions" switch is on (it is until the person turns it off).
 The offer is the build of the newest **stable** llama.cpp release: a `vX.Y.Z` release carries one
 file, `nightly-tag.txt`, naming the build it stands for, and that build's files carry the SHA-256
 the release publishes. The nightly builds between stable releases are never offered. A recipe pin
@@ -815,8 +816,8 @@ an update or a removal has ended), and "Check now" beside the switch asks for on
 the Engines facts never asks for anything: it answers from the documents on disk and says when they
 were written. One check runs at a time and one more may wait behind it, so a burst of clicks is two
 checks and not nine. GitHub answers sixty requests an hour to one address, and a check that finds
-nothing new asks for three or four of them (it reuses what the last document already holds while the
-newest release has not moved), so at most twelve checks start in an hour; the Versions card then says
+nothing new asks for one per installed engine and one more for llama.cpp (it reuses what the last document already holds while the
+newest release has not moved), so at most six checks start in an hour; the Versions card then says
 when the next one may start instead of showing an old time as a new one. Nothing at all is asked while
 the switch is off. What a check answers is kept in `feeds/llama-cpp.json` and `feeds/releases.json`
 under the app's data folder ([Runtime data](#runtime-data)), and the next reading of the screen shows
@@ -2504,8 +2505,8 @@ The `Desktop GUI data` row in detail:
   install of the same file continues it, a verified file moves out of it, and an
   entry no install has touched for 7 days is removed at the start of the next one.
 - `product-state.json`: the registered runtimes, the autostart flag and
-  `offer_untested_engines`, the switch of the Engines screen for offers of newer,
-  untested engine versions, off until turned on.
+  `offer_newer_engines`, the choice made with the switch of the Engines screen for offers
+  of newer, untested engine versions, which are on without one.
 - `feeds/llama-cpp.json`: the build of the newest stable llama.cpp release that a
   background check read, with the SHA-256 of each of its files. The Engines
   screen's offer is read from this file and never from the network, and a check

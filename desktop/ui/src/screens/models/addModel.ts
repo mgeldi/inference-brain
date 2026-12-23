@@ -191,13 +191,6 @@ export function holderOf(result: unknown): string | null {
   return code === 'model_file_taken' && typeof model === 'string' ? model : null;
 }
 
-/** The GGUF architecture named by a FreeToken registration refusal. */
-export function freeTokenRefusalOf(result: unknown): string | null {
-  if (typeof result !== 'object' || result === null || Reflect.get(result, 'error_code') !== 'freetoken_gguf_architecture') return null;
-  const architecture: unknown = Reflect.get(result, 'architecture');
-  return typeof architecture === 'string' ? architecture : null;
-}
-
 /** The faults of a file named like a GGUF that is none, or not a whole one (`model_file::soundness`). */
 export const FILE_FAULTS = ['empty', 'not_gguf', 'unreadable', 'truncated', 'adapter_only'] as const;
 export type FileFault = (typeof FILE_FAULTS)[number];

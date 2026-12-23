@@ -10,9 +10,9 @@ ist.
 Engines werden einzeln installiert und nur auf Wunsch. Die Einrichtung installiert die, die sie
 braucht.
 
-Die Engines stehen in zwei Stufen. **llama.cpp, Strata und Edge0** sind der Kern: Sie werden mit
-einem Modell per Knopf eingerichtet, gestartet und gemessen. **vLLM, FreeToken, PolyStrata, NInfer
-und Basalt** tragen das Etikett **„Vorschau“**: Sie laufen, sind aber weniger geprüft und brauchen
+Die Engines stehen in zwei Stufen. **llama.cpp, Strata, Basalt und Edge0** sind der Kern: Sie werden mit
+einem Modell per Knopf eingerichtet, gestartet und gemessen. **vLLM, FreeToken, PolyStrata
+und NInfer** tragen das Etikett **„Vorschau“**: Sie laufen, sind aber weniger geprüft und brauchen
 meist ein eigenes Modell. Ausgeblendet wird keine.
 
 ## Die Übersicht
@@ -54,7 +54,7 @@ Ab Basalt 0.7.3 findest du unter **Nach Engine durchsuchen** auch drei STQ-Commu
 
 **Mistral 5 Nano Preview** ist auf Basalt und llama.cpp unter der Mistral 5 Ecosystem Open-Weight License verfügbar. Auf Basalt enthält das Paket `Mistral-5-Nano-Preview-MXFP4.basalt` aus `jesdga/Mistral-5-Nano-Basalt` die 95B-A7B-Gewichte in MXFP4, Tokenizer, Chatprotokoll, MTP-Drafter und Bilderleser in einer 55,15 GiB großen Datei; es braucht Basalt 0.9.0 oder neuer, und seine Zeile startet mit `--kv int8 --vision dynamic`. Der Anbieter richtet den Speicherbedarf für eine 32-GB-Blackwell-Karte mit Arbeitsspeicher etwa in Dateigröße ein; der native Kontext beträgt 1.048.576 Tokens. Auf llama.cpp brauchen die offiziellen GGUFs `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` und `NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf` aus `ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF` Build b13677 oder neuer, den die App installiert; der Q8_0-Bildleser wird geladen, wenn Bilder passen. [Basalt-Anleitung](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/mistral5.md) · [Mistral-5-Modellkarte](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)
 
-Bei Qwen3.8 Flash Next für Strata erkennst du die unterstützte IQ3_S-Variante an der ersten Datei des geteilten Modells. Für Stratas Qwen3.6 und Ornith benötigst du die Einrichtung des Herstellers. Vorgefertigte mehrteilige Qwen-NVFP4- und Orca-Packs werden ebenfalls von Hand eingerichtet. Stratas Hy4-Packs SQ-64, SQ-96 und SQ-128 benötigen eine separate Engine und Engram-Daten. Basalts Hy4 in NVFP4 enthält diese Gewichte in seinem eigenen Format.
+Bei Qwen3.8 Flash Next für Strata erkennst du die unterstützte IQ3_S-Variante an der ersten Datei des geteilten Modells. Modelle ohne eigenes Rezept der App, etwa Stratas Qwen3.6 und Ornith, bereitet die Einrichtung der installierten Strata-Version vor. Stratas Hy4-Packs SQ-64, SQ-96 und SQ-128 benötigen eine separate Engine und Engram-Daten. Basalts Hy4 in NVFP4 enthält diese Gewichte in seinem eigenen Format.
 
 Dasselbe Modell kann für zwei Engines eigene Karten haben. Hast du das Inkling-2-Mini-GGUF bereits für llama.cpp hinzugefügt, kannst du es auch für Strata einrichten. Wähle **„Vorhandene Datei hinzufügen“**, um die Datei weiterzuverwenden. Jede Karte behält ihre eigene Engine und Konfiguration. Solange eine weitere Karte die Modelldatei verwendet, bleibt sie auf dem PC. Weitere kompatible Dateien und Modellordner lassen sich [von Hand hinzufügen](adding-models.md).
 
@@ -210,8 +210,13 @@ Die Bezeichnungen SQ-64, SQ-96 und SQ-128 gehören zu Stratas Hy4-Packs.
 ## Neuere, ungetestete Versionen
 
 Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen anbieten“**, dass die App
-neuere Versionen der Engines anbietet, die sie selbst installiert hat. Getestete Versionen bleiben
-angepinnt; ein Angebot wird nie von selbst installiert.
+neuere Versionen der Engines anbietet, die sie selbst installiert hat. Er ist an, solange du ihn nicht
+ausschaltest. Ein Angebot wird nie von selbst installiert.
+
+**Für ein neues Modell reicht meist ein Update der Engine.** Sobald der Hersteller ein Modell
+unterstützt, aktualisiere hier die Engine, suche das Modell unter „Hugging Face“, lade es für diese
+Engine herunter und starte es. Ein Update der App ist dafür nicht nötig. Es fehlt dann nur eine eigene
+Empfehlung der App für dieses Modell.
 
 Mit eingeschaltetem Schalter prüft die App im Hintergrund die Releases der Hersteller: wenn sich der
 Bildschirm „Engines“ öffnet, bei jedem Klick auf eine Engine, wenn eine Installation oder ein Update
@@ -221,12 +226,13 @@ Prüfungen sind. Die Karte unter dem Schalter sagt, was die letzte Prüfung erge
 mit Engine und Version, dass es nichts Neueres gibt, mit der Uhrzeit der Prüfung, dass die letzte
 Prüfung keine Antwort bekommen hat, oder dass die Prüfungen dieser Stunde verbraucht sind, mit der
 Uhrzeit, zu der die nächste starten kann. GitHub beantwortet sechzig Anfragen pro Stunde von einer
-Adresse, deshalb startet die App höchstens zwölf Prüfungen in der Stunde und verwendet wieder, was
+Adresse, deshalb startet die App höchstens sechs Prüfungen in der Stunde und verwendet wieder, was
 die letzte Prüfung schon gelesen hat, solange sich das neueste Release nicht geändert hat.
 
-Neue Versionen sucht die App heute für **llama.cpp**, **Basalt** und **Strata** sowie auf Windows
-für **NInfer**: Ihre Hersteller veröffentlichen die Release-Archive auf GitHub, und die App liest das
-neueste, prüft dessen Prüfsumme und bietet es an. Für jede andere Engine sagt sie das, statt
+Neue Versionen sucht die App für **llama.cpp**, **Basalt**, **Strata** und **PolyStrata**, auf Windows
+auch für **NInfer**, **Edge0**, **vLLM** und **FreeToken**: Ihre Hersteller veröffentlichen die Builds
+auf GitHub, und die App liest das neueste, prüft dessen Prüfsumme und bietet es an. Ein neueres vLLM
+oder FreeToken lädt eventuell weitere Pakete aus dem Python-Paketindex. Für jede andere Engine sagt sie das, statt
 zu behaupten, eine Prüfung habe nichts Neueres gefunden. Eine neuere **getestete** Version bietet die
 Zeile der Engine an; „Aktualisieren“ installiert sie.
 

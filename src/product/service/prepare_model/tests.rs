@@ -342,7 +342,7 @@ fn service_with_tail(temp: &TempDir, runtime: RuntimeRegistration, tail: &str) -
         &PersistedState {
             runtimes: vec![runtime],
             autostart_enabled: true,
-            offer_untested_engines: false,
+            offer_newer_engines: None,
         },
     )
     .expect("the state file");

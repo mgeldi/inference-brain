@@ -437,6 +437,8 @@ For a supported custom two-shard Qwen4 GGUF, registration writes `--qwen4-gguf <
 
 A Muse 1.5 Glimmer row on Strata carries `--glimmer-tokenizer <folder>`, which registration writes. It selects the separate Muse engine; the row may state `--temperature`, `--top-p`, `--top-k`, `--default-max-tokens`, `--reasoning-effort`, `--slots`, `--vision`, `--image-max-tokens` and `--vram-reserve-mib`, and any other engine option is refused.
 
+A model that the installed Strata set up itself carries `--strata-setup <file>`, which registration writes: the start configuration Strata's own `setup.py` made for it. The row's context, sampling and name apply over that configuration; every engine option comes from Strata's setup.
+
 Only the options below are accepted in `args`, in a preset, or in a launch
 request, and each value is judged by the rule shown. Any other option is
 refused, and so is a flag written as `--flag=value`. The options the adapter

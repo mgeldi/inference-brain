@@ -91,6 +91,26 @@ impl EngineAdapter for StrataAdapter {
     }
 }
 
+/// How a row that another engine of the runtime serves is launched: one Strata set up by itself, or
+/// one of the shapes with an engine of its own. `None` is a row of the main engine.
+fn shape_command(config: &Config, model: &ModelConfig) -> Option<ShapeCommand> {
+    if super::strata_setup::row(&model.args) {
+        return Some(super::strata_setup::command);
+    }
+    if super::strata_qwen4::local_pack(&config.settings.model_dir.join(&model.file))
+        || super::strata_qwen4::gguf_row(&model.args)
+    {
+        return Some(super::strata_qwen4::command);
+    }
+    if super::strata_glimmer::row(&model.args) {
+        return Some(super::strata_glimmer::command);
+    }
+    super::strata_inkling::row(&model.args).then_some(super::strata_inkling::command)
+}
+
+type ShapeCommand =
+    fn(&Config, &LaunchRequest, &ModelConfig, &TypedRow) -> Result<LaunchCommand, LaunchError>;
+
 /// The launch of the row `model` (as it is rendered: its profile, arguments and context): the
 /// typed knobs first, then the raw arguments, the preset's and the request's, all through the
 /// option parser of the Strata rows.
@@ -100,16 +120,8 @@ fn build_command(
     model: &ModelConfig,
     typed: &TypedRow,
 ) -> Result<LaunchCommand, LaunchError> {
-    if super::strata_qwen4::local_pack(&config.settings.model_dir.join(&model.file))
-        || super::strata_qwen4::gguf_row(&model.args)
-    {
-        return super::strata_qwen4::command(config, request, model, typed);
-    }
-    if super::strata_glimmer::row(&model.args) {
-        return super::strata_glimmer::command(config, request, model, typed);
-    }
-    if super::strata_inkling::row(&model.args) {
-        return super::strata_inkling::command(config, request, model, typed);
+    if let Some(engine) = shape_command(config, model) {
+        return engine(config, request, model, typed);
     }
     let context = model.context;
     let preset_args = resolve_preset(config, request)?;

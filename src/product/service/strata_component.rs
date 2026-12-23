@@ -2,6 +2,8 @@
 //! each unpacked into its own folder of the managed runtime. One is fetched when the first model
 //! that needs it is added, and again after an install of Strata, whose new folder holds none of
 //! them while the models already in the catalog go on needing them ([`restore_components`]).
+//! A Strata newer than the one this build was tested with fetches them with its own updater, so
+//! that they are the ones of its release (`strata_setup`).
 //! Inkling has its own installer (`strata_inkling`), because its tokenizer comes with it.
 //!
 //! [`restore_components`]: ProductService::restore_components
@@ -55,6 +57,8 @@ pub(super) struct Shape {
     component: fn(&Path) -> PathBuf,
     /// The file of the runtime's Control that knows the model.
     control: &'static str,
+    /// The name Strata's own updater keeps the engine under.
+    shape: &'static str,
 }
 
 pub(super) const QWEN4: Shape = Shape {
@@ -93,6 +97,7 @@ pub(super) const QWEN4: Shape = Shape {
     program: qwen::program,
     component: qwen::component,
     control: "strata_control/qwen4_family.py",
+    shape: qwen::SHAPE,
 };
 
 pub(super) const MUSE: Shape = Shape {
@@ -131,6 +136,7 @@ pub(super) const MUSE: Shape = Shape {
     program: glimmer::program,
     component: glimmer::component,
     control: "strata_control/glimmer_family.py",
+    shape: glimmer::SHAPE,
 };
 
 impl Shape {
@@ -186,6 +192,9 @@ impl ProductService {
         rt: &RuntimeRegistration,
         shape: &Shape,
     ) -> Result<Option<InstallPlan>, ProductError> {
+        if self.brings_engines(rt) {
+            return Ok(None);
+        }
         let root = rt
             .runtime_dir
             .as_deref()
@@ -226,6 +235,9 @@ impl ProductService {
         let plan = self.component_plan(&rt, shape)?;
         let root = rt.runtime_dir.clone().ok_or_else(|| shape.refused())?;
         let Some(plan) = plan else {
+            if !(shape.program)(&(shape.component)(&root)).is_file() {
+                self.update_shape(&rt, &root, shape.shape, job)?;
+            }
             return Ok((rt, (shape.component)(&root)));
         };
         let dest = root.join(shape.directory);
@@ -298,11 +310,15 @@ impl ProductService {
         if models.iter().any(|model| inkling::row(&model.args)) {
             warnings.extend(self.inkling_component(id, job).err().map(|e| e.to_string()));
         }
+        match self.restore_setups(pin, id, job) {
+            Ok(failed) => warnings.extend(failed),
+            Err(error) => warnings.push(error.to_string()),
+        }
         warnings
     }
 
     /// The models of the pinned catalog that run on the Strata runtime `id`.
-    fn strata_models(
+    pub(super) fn strata_models(
         &self,
         pin: &CatalogBinding,
         id: &str,

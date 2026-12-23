@@ -96,7 +96,9 @@ pub(super) fn precheck(
             format,
         });
     }
-    if runtime.backend == "strata" && file.to_ascii_lowercase().contains("inkling") {
+    let own_setup = (runtime.runtime_dir.as_deref())
+        .is_some_and(crate::product::service::strata_setup::can_set_up);
+    if runtime.backend == "strata" && !own_setup && file.to_ascii_lowercase().contains("inkling") {
         crate::product::service::strata_inkling::supports_download(Path::new(file), expected)?;
         service.inkling_runtime(&runtime)?;
     }
@@ -242,12 +244,6 @@ pub(in crate::product::service) fn write_numbered(
     pin: &CatalogBinding,
     wanted: &ModelDraft,
 ) -> Result<String, ProductError> {
-    if let Ok(kind) = wanted.backend.parse()
-        && let Some(error) =
-            crate::product::setup_fault::freetoken_gguf_fault(kind, &wanted.artifact)
-    {
-        return Err(error);
-    }
     let mut operation = service.begin(pin)?;
     service.require_runtime(&wanted.runtime_id)?;
     let text = operation.text()?;

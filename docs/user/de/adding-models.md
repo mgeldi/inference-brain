@@ -199,7 +199,8 @@ nennt.
 
 Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
 
-- Strata: Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. GGUF-Dateien von Muse
+- Strata: Ein Modell, das hier nicht steht, übergibt die App der Einrichtung der installierten
+  Strata-Version; sie bereitet jedes Modell vor, das diese Version unterstützt. Die App bereitet GGUF-Dateien für Qwen3.8 Flash Next als Pakete vor. GGUF-Dateien von Muse
   1.5 Glimmer laufen unverändert, auch bearbeitete. Für Qwen4-35B-A3B eignen sich zweiteilige
   GGUF-Dateien und .strata-Pakete in Compact, Balanced oder Ultra; auch v3- und abliterierte Pakete
   laufen, wenn die Nachschlagetabelle und der Ordner `tokenizer` des Originals daneben liegen. Für

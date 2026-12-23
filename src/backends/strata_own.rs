@@ -86,7 +86,7 @@ impl OwnRefusal {
 /// The form of the model whose first file is `file`, from its header `facts`.
 pub(crate) fn own_form(file: &Path, facts: &GgufFacts) -> OwnForm {
     match facts.architecture.as_deref() {
-        Some("inkling2_loop") if super::strata_inkling::pin(file).is_some() => OwnForm::Inkling,
+        Some("inkling2_loop") if super::strata_inkling::released(file) => OwnForm::Inkling,
         Some(super::strata_glimmer::ARCHITECTURE) => OwnForm::Muse,
         Some(PACK_ARCHITECTURE) if qwen4_gguf(file, facts) => OwnForm::Refused(OwnRefusal::Qwen4),
         Some(PACK_ARCHITECTURE) => OwnForm::Pack(PackForm {

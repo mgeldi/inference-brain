@@ -4,8 +4,7 @@ import type { ModelRow, ProductSnapshot } from '../../../api';
 import { DownloadResultSchema, SearchHitsSchema, type RepoHit } from '../../../api/huggingface';
 import { loadScenario } from '../../../api/fixtureData';
 import { addDownloaded, type WizardHost } from '../../../api/fixtureWizard';
-import { createI18n } from '../../../i18n';
-import { addDraft, BLOCK_KEY, blockOf, registerDraft, strataUnknown } from '../model';
+import { addDraft, blockOf, engineDecides, registerDraft } from '../model';
 import { RELEASE_GROUPS } from '../releaseModels';
 
 // A download asks the library to add its row (`add` of `download_model`) and reads how that
@@ -73,35 +72,15 @@ describe('a download for the engine the person chose', () => {
     expect(registerDraft({ path: FILE, repo: 'a/b', runtimes, support, taken: new Set(), engine: 'strata' })?.backend).toBe('strata');
   });
 
-  it('is refused before it starts when Strata cannot run the architecture the hub states', () => {
+  it('is offered for every model, with a note where only the installed engine can tell', () => {
     const file = { path: FILE, quant: null, role: 'model', bytes: 1, sha256: 'a'.repeat(64), parts: [] } as unknown as RepoHit['files'][number];
-    expect(blockOf(repo('qwen3'), file, true, 'strata')).toBe('strataOther');
-    expect(blockOf(repo('qwen35moe'), file, true, 'strata')).toBe('strataOwnPath');
-    expect(blockOf(repo('qwen4exp'), file, true, 'strata')).toBeNull();
-    expect(blockOf(repo('muse-glimmer'), file, true, 'strata')).toBeNull();
-    expect(blockOf(repo(null), { ...file, path: 'Qwen4-35B-A3B-Balanced-v3-abliterated.strata' }, true, 'strata')).toBe('strataQwen4Pack');
-    const qwen4 = { ...repo('qwen4exp'), repo: 'unsloth/Qwen4-35B-A3B-GGUF' };
-    expect(blockOf(qwen4, file, true, 'strata')).toBe('strataQwen4Gguf');
-    const split = { ...file, path: 'Qwen4-35B-A3B-Heretic-UD-Q4_K_XL-00001-of-00002.gguf', parts: [file, { ...file, path: 'shard2.gguf' }] };
-    expect(blockOf(qwen4, split, true, 'strata')).toBeNull();
-    expect(blockOf(qwen4, file, true, 'llama-cpp')).toBeNull();
-    expect(blockOf(repo(null), { ...file, path: 'Qwen4-35B-A3B-Compact.strata' }, true, 'strata')).toBe('strataQwen4Pack');
-    expect(blockOf(repo('qwen3'), file, true, 'llama-cpp')).toBeNull();
-    expect(blockOf(repo(null), file, true, 'strata')).toBeNull();
-    expect(strataUnknown(repo(null), 'strata')).toBe(true);
-    expect(strataUnknown(repo('qwen3'), 'strata')).toBe(false);
-    for (const language of ['de', 'en'] as const) {
-      const i18n = createI18n(language);
-      for (const block of ['strataOther', 'strataOwnPath'] as const) expect(i18n.dynamic(BLOCK_KEY[block], { architecture: 'qwen3' })).toContain('qwen3');
-      expect(i18n.t('hf.download.strataUnknown')).not.toBe('hf.download.strataUnknown');
+    for (const [architecture, engine, note] of [
+      ['released-tomorrow', 'strata', true], [null, 'strata', true], ['qwen35moe', 'strata', true], ['qwen4exp', 'strata', false], ['muse-glimmer', 'strata', false],
+      ['released-tomorrow', 'freetoken', true], ['gemma4', 'freetoken', false], [null, 'freetoken', false], ['released-tomorrow', 'llama-cpp', false],
+    ] as const) {
+      expect(blockOf(repo(architecture), file, true)).toBeNull();
+      expect(engineDecides(repo(architecture), engine), `${engine} ${String(architecture)}`).toBe(note);
     }
-  });
-
-  it('offers new FreeToken GGUF families and blocks known unsupported architectures', () => {
-    for (const arch of ['gemma4', 'deepseek41', 'flint', 'ricursive', null]) {
-      expect(blockOf(repo(arch), null, true, 'freetoken')).toBeNull();
-    }
-    expect(blockOf(repo('unknown'), null, true, 'freetoken')).toBe('freetokenArchitecture');
   });
 
   it('reads the architecture of the listing, and none from an older shell', () => {

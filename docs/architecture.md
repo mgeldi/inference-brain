@@ -1056,6 +1056,15 @@ The layers, lowest first:
   - `product::service::strata_component` holds the pins of the Qwen4 and Muse components, installs
     one when a model needs it and restores the ones the catalog needs after an install of Strata;
     `product::service::strata_glimmer` has the Muse engine write its tokenizer.
+  - A model this release has no recipe for goes to the installed Strata's own setup:
+    `product::service::strata_setup` runs `strata_setup.py` with the runtime's Python, which
+    recognises the file by Strata's own tables, lets `setup.py` prepare it and records the start
+    configuration in `<models>/<key>.prepared/strata/start.json`. The row carries
+    `--strata-setup <that file>`, and `backends::strata_setup` starts it through
+    `strata_setup_adapter.py` with the product's address, context and sampling. So a model a newer
+    Strata brings needs no release of this product. After an update the setups of the catalog are
+    made again, and the engines for Qwen4 and Muse come from that Strata itself
+    (`strata_shape.py`).
   - `product::service::strata_qwen4` prepares the
     native tokenizer on demand; `product::service::strata_qwen4_main` converts the tier once for
     that engine, with the installed Control's own converter, and
@@ -2032,20 +2041,21 @@ The layers, lowest first:
     build the product installed (where it runs, why not on the card, the build to switch to).
     When that build is the newest revision the registration kept, the offer is the roll back,
     `kept`, since installing a registered folder is refused.
-  - Offers of newer, untested versions are listed only while the setting is on
-    (`offer_untested_engines` in `product-state.json`, `ProductService::set_engine_offers`),
+  - Offers of newer, untested versions are listed unless the person turned them off
+    (`offer_newer_engines` in `product-state.json`, `ProductService::set_engine_offers`),
     only for a build the product installed, and only from a `ReleaseFeed`. The product has
     two feeds, opened together (`engine_facts::feed::CachedFeeds`): `feed::llama`, which
     offers the build of the newest **stable** llama.cpp release — a `vX.Y.Z` release whose
     only file, `nightly-tag.txt`, names the `bNNNNN` build it stands for; the nightly
     prereleases in between are never offered — and pins every file by the SHA-256 the
     release publishes; and `feed::releases`, which reads the engines that publish release
-    archives of their own (Basalt, NInfer, Strata) and names the newest release upstream
+    files of their own (Basalt, NInfer, Strata, and with `releases::more_sources` PolyStrata,
+    Edge0 and the Windows builds of vLLM and FreeToken) and names the newest release upstream
     has, pinned by the digest the release publishes.
   - A feed names the engines it covers (`FeedReads::covers`), and the facts carry that per
     engine (`newer_source` of `EngineBackendFact`). The product's feeds cover llama.cpp and
-    the engines whose releases carry what the product installs: Basalt and Strata on both
-    systems, NInfer on Windows. For every other engine nothing is looked up, and the window
+    the engines whose releases carry what the product installs: Basalt, Strata and PolyStrata
+    on both systems, and NInfer, Edge0, vLLM and FreeToken on Windows. For every other engine nothing is looked up, and the window
     says that instead of claiming that a check found nothing newer.
   - `ProductService::check_engine_releases` asks three constants and nothing else:
     `GET https://api.github.com/repos/ggml-org/llama.cpp/releases/latest` (whose answer must
@@ -2066,6 +2076,12 @@ The layers, lowest first:
     archives) plus the release that carries the engine package it names — which may be an
     older release than the Control beside it. The digest of every file is the one the
     **release** publishes; a feed that states another digest than the release is refused.
+    PolyStrata's server is the source of its tag, for which no digest is published: the check
+    downloads it once per newer version from `codeload.github.com` and pins what it read. An
+    engine that cannot be read keeps its last answer and hides no other.
+  - A newer vLLM or FreeToken is its release's wheels over the packages of the tested lock
+    (`recipes::windows_python::release_plan`): each wheel is pinned, and pip fetches what the new
+    version asks for beyond the lock from PyPI and PyTorch's index.
   - What a check answers is written atomically (`storage::write_json_atomic`, private) to
     `<data root>/feeds/llama-cpp.json` and `<data root>/feeds/releases.json`
     (`ProductPaths::feeds`), and `CachedLlamaFeed` and `CachedReleasesFeed` read
@@ -2105,8 +2121,9 @@ The layers, lowest first:
     at a time and one more may wait behind it (`service::engines` owns the thread and its handle,
     which ends with the requests), so a burst of requests is two checks. GitHub answers sixty
     unauthenticated requests an hour to one address and a 304 costs one of them, so a check that
-    finds nothing new reuses what the last document holds while the newest release has not moved,
-    and at most `CHECKS_PER_HOUR` (12) checks start in an hour. The facts carry what the checks came
+    finds nothing new reuses what the last document holds while the newest release has not moved, only
+    the engines that are installed are looked up,
+    and at most `CHECKS_PER_HOUR` (6) checks start in an hour. The facts carry what the checks came
     to (`EngineFacts::feed`: `checking`, `checked_ms` of the older of the two documents,
     `retry_at_ms` while this hour's share is used up, and the words of the last refusal), so the
     card can say why nothing was looked up.

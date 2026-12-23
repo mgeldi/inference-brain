@@ -20,7 +20,7 @@ import { OfferButton, OfferSummary } from '../huggingface/Offer';
 import { releaseRuntimes } from '../huggingface/releaseModels';
 import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
 import { modelsFolderOf } from '../settings/defaultModels';
-import { DEFAULT_CONTEXT, draftOf, freeTokenRefusalOf, errorsOf, faultOf, folderGgufOf, holderOf, nameFrom, nameOfPath, runtimeChoice, runtimeFor, type AddForm } from './addModel';
+import { DEFAULT_CONTEXT, draftOf, errorsOf, faultOf, folderGgufOf, holderOf, nameFrom, nameOfPath, runtimeChoice, runtimeFor, type AddForm } from './addModel';
 import { strataRefusalOf } from './finishSetup';
 import { useRunAction } from './jobs';
 import { VLLM_RELEASES, isModelId, supportsVllmReleases } from './vllmReleases';
@@ -194,7 +194,6 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null,
       const name = rows?.find((row) => row.key === holder)?.display_name ?? holder;
       setHolderCard(holder);
       const fault = faultOf(outcome.result);
-      const freetoken = freeTokenRefusalOf(outcome.result);
       const strata = strataRefusalOf(outcome.result);
       const inside = folderGgufOf(outcome.result);
       const reader = inside === null ? null : runtimeFor(inside, installed, support ?? []);
@@ -204,7 +203,6 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null,
         setForm((current) => ({ ...current, path: inside, runtimeId: reader }));
         setRefusal(t('models.addSheet.folderGguf', { file: nameOfPath(inside) }));
       } else if (fault !== null) setRefusal(t(`models.addSheet.unsound.${fault}`));
-      else if (freetoken !== null) setRefusal(t('models.fit.freetokenArchitecture', { architecture: freetoken }));
       else if (strata !== null) setRefusal(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
       else if (name !== null) setRefusal(t('models.addSheet.taken', { model: name }));
       else setRefusal(outcome.words === '' ? t('models.addSheet.failedNone') : t('models.addSheet.failed', { reason: outcome.words }));

@@ -268,7 +268,7 @@ enum ReleaseSlot {
 
 /// The checks of one hour: when the first of them started and how many ran. GitHub answers sixty
 /// unauthenticated API requests an hour to one address and a check that finds nothing new asks for
-/// three or four, so the service starts a bounded number of them and says when the next may start.
+/// one per installed engine and one more, so the service starts a bounded number of them and says when the next may start.
 #[derive(Default)]
 struct ReleaseBudget {
     /// When the first check of the hour started, in Unix milliseconds; zero before the first one.
@@ -474,12 +474,21 @@ struct PersistedState {
     runtimes: Vec<RuntimeRegistration>,
     #[serde(default)]
     autostart_enabled: bool,
-    /// The opt-in: the Engines screen lists newer, untested versions as offers. Off until
-    /// the person turns it on (`ProductService::set_engine_offers`).
-    #[serde(default)]
-    offer_untested_engines: bool,
+    /// The person's choice about offers of newer, untested engine versions
+    /// (`ProductService::set_engine_offers`); without one they are listed. An
+    /// `offer_untested_engines` key of an older release is no choice: it was written with every
+    /// change of the file, off by default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    offer_newer_engines: Option<bool>,
     // A `shutdown_on_exit` key left in an older state file is ignored on read and dropped on the
     // next write: the supervisor this app started always stops when the app quits.
+}
+
+impl PersistedState {
+    /// Whether newer, untested engine versions are offered: unless the person turned that off.
+    fn offers_newer_engines(&self) -> bool {
+        self.offer_newer_engines.unwrap_or(true)
+    }
 }
 
 impl ProductService {
@@ -1926,6 +1935,7 @@ mod strata_own;
 mod strata_qwen4;
 mod strata_qwen4_gguf;
 mod strata_qwen4_main;
+pub(crate) mod strata_setup;
 mod tariff;
 pub(super) mod vision;
 #[cfg(test)]

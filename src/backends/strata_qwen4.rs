@@ -18,6 +18,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub(crate) const DIRECTORY: &str = "q4-lite-0.1.93";
+/// The name Strata's own updater keeps this engine under.
+pub(crate) const SHAPE: &str = "q4_lite";
 pub(crate) use crate::model_file::strata_qwen4::{
     MTP_FILE, build_of, local_pack, main_pack, pin, whole_pack,
 };
@@ -47,7 +49,7 @@ pub(crate) fn program(component: &Path) -> PathBuf {
 
 /// The component a start from the runtime folder `root` runs.
 pub(crate) fn component(root: &Path) -> PathBuf {
-    super::strata_component::installed(root, DIRECTORY, program)
+    super::strata_component::installed(root, (DIRECTORY, SHAPE), program)
 }
 
 /// The picture reader of the component directory `component`.

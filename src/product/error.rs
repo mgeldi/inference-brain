@@ -277,13 +277,12 @@ pub enum ProductError {
         "{engine} starts only models prepared for it (`{flag}`), and this model is not: set {engine} up with a model of the recommendation, or add this file to an engine that reads GGUF files as they are (llama.cpp)"
     )]
     ModelNeedsPreparing { engine: String, flag: &'static str },
-    /// Strata cannot run the file a person chose for it (`backends::strata_own`): Qwen3.6-35B-A3B
-    /// runs on upstream's own path, which this adapter does not build, and an architecture the engine
-    /// does not run is no Strata model. `reason` is the window's word for it.
+    /// The app has no launch of its own for the file a person chose for Strata
+    /// (`backends::strata_own`), and the installed Strata is too old to set it up by itself
+    /// (`service::strata_setup`). `reason` is the window's word for it.
     #[error(
-        "Strata cannot run this model ({}): {}; add the file to llama.cpp, which reads GGUF files as they are",
-        if architecture.is_empty() { "its architecture is not stated" } else { architecture.as_str() },
-        if *reason == "own_path" { "Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet" } else if *reason == "qwen4_gguf" { "choose a native Qwen4 Compact, Balanced or Ultra .strata pack in the model library" } else { "this Strata integration supports Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini and Qwen3.8 Flash Next models" }
+        "this Strata cannot set the model up by itself ({}): update Strata, or add the file to llama.cpp, which reads GGUF files as they are",
+        if architecture.is_empty() { "its architecture is not stated" } else { architecture.as_str() }
     )]
     StrataCannotRun {
         reason: &'static str,
@@ -296,9 +295,6 @@ pub enum ProductError {
         "Strata's pack tool (`tools/iq_pack.py`) cannot prepare this file: {words}; this quantisation does not run on Strata, add the file to llama.cpp or choose another quantisation"
     )]
     StrataCannotPack { words: String },
-    /// The pinned FreeToken GGUF reader has no loader for this architecture.
-    #[error("FreeToken cannot read GGUF architecture `{architecture}`")]
-    FreeTokenGgufArchitecture { architecture: String },
     /// The file is named like a GGUF model and is none, or not a whole one: refused when
     /// it is added, and before a start would stop the model that runs.
     #[error("{} is not a usable model file: {reason}", path.display())]
@@ -701,10 +697,6 @@ impl ProductError {
     /// alone.
     pub(crate) fn job_result(&self) -> Option<serde_json::Value> {
         match self {
-            Self::FreeTokenGgufArchitecture { architecture } => Some(serde_json::json!({
-                "error_code": "freetoken_gguf_architecture",
-                "architecture": architecture,
-            })),
             Self::MemoryPreflightBlocked(refusal) => Some(refusal.result()),
             // The sample prompt's refusals carry their code, so the window words them itself.
             Self::GatewayRefused { code, .. } => Some(serde_json::json!({"error_code": code})),

@@ -31,7 +31,10 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
                     .iter()
                     .any(|flag| has_option(&plan.built().args, flag)),
         ),
-        VisionSwitch::ProjectorAndFlag { .. } => Some(projector::of(plan) != Projector::None),
+        VisionSwitch::ProjectorAndFlag { .. } => Some(
+            projector::of(plan) != Projector::None
+                || crate::backends::strata_setup::reads_images(&plan.built().args),
+        ),
         VisionSwitch::Flag { flag } => Some(has_option(&plan.built().args, flag)),
         // The flag states images with a word of the engine's own that is not its `off`.
         VisionSwitch::FlagWithValue { flag, off, .. } => Some(

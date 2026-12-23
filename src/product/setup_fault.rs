@@ -4,9 +4,6 @@
 //! its reason and a way out instead of an unjudged "Load"). Each fault is the add's own rule, so a
 //! row an older build let through is judged as an add would judge it today:
 //!
-//! - **`strata_cannot_run`**: a Strata row of a GGUF that names no pack, whose header Strata does
-//!   not run (`backends::strata_own::own_form`, the rule the add packs or refuses by). Asked first:
-//!   preparing such a file can only fail;
 //! - **`model_needs_preparing`**: the engine starts only from files prepared from the model
 //!   (`BackendKind::prepared_row_flag`, Strata's `--pack`) and the row's arguments name none;
 //! - **`member_missing`**: the model is a folder of an engine that names the files the folder must
@@ -14,28 +11,13 @@
 //!   of an engine that reads only Hugging Face model folders lacks `config.json` or its weights
 //!   (`folder_model::missing_weights_member`). The body names the file.
 //!
-//! The header a Strata row is judged by is read once per version of the file (its length and its
-//! modification time): the summary is built on every catalog read.
+//! Which models an engine can run is no question of this module: the installed engine answers it.
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::artifacts::ArtifactError;
-use crate::backends::strata_own::{OwnForm, own_form};
-use crate::model_file::gguf::{self, GgufFacts, Want};
 use crate::product::ProductError;
-use crate::sync::LockExt;
 use serde_json::Value;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
-use std::time::SystemTime;
-
-/// The headers the memo keeps at most; past it, it starts again empty.
-const MEMO_FILES: usize = 256;
-
-/// One version of a file, and the architecture its header states.
-type Memo = HashMap<PathBuf, ((u64, Option<SystemTime>), Option<String>)>;
-
-static ARCHITECTURES: LazyLock<Mutex<Memo>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// The refusal a start of the row would meet, `None` when no rule speaks against it. `fields`
 /// are the row's fields as JSON (its `args` among them), `artifact` its model file or folder.
@@ -46,7 +28,11 @@ pub(crate) fn setup_fault(
     key: &str,
 ) -> Option<ProductError> {
     let kind = backend.parse::<BackendKind>().ok()?;
-    if kind == BackendKind::Strata && crate::backends::strata_qwen4::local_pack(artifact) {
+    let unprepared = unprepared(kind, fields);
+    if kind == BackendKind::Strata
+        && unprepared.is_some()
+        && crate::backends::strata_qwen4::local_pack(artifact)
+    {
         let table = qwen4_table(artifact, fields);
         return (!table.is_file()).then(|| ProductError::ModelMemberMissing {
             message: format!(
@@ -58,12 +44,7 @@ pub(crate) fn setup_fault(
                 .map(|name| name.to_string_lossy().into_owned()),
         });
     }
-    let unprepared = unprepared(kind, fields);
     unprepared
-        .as_ref()
-        .and_then(|_| strata_cannot_run(kind, artifact))
-        .or(unprepared)
-        .or_else(|| freetoken_gguf_fault(kind, artifact))
         .or_else(|| incomplete_folder(kind, artifact, key))
         .or_else(|| not_weights(kind, artifact))
 }
@@ -93,6 +74,7 @@ fn unprepared(kind: BackendKind, fields: &Value) -> Option<ProductError> {
                         crate::backends::strata_inkling::FLAG
                             | crate::backends::strata_qwen4::GGUF_FLAG
                             | crate::backends::strata_glimmer::TOKENIZER
+                            | crate::backends::strata_setup::RESULT
                     )
                 )
             })
@@ -111,57 +93,6 @@ fn unprepared(kind: BackendKind, fields: &Value) -> Option<ProductError> {
         },
         flag,
     })
-}
-
-/// A Strata GGUF whose header names a model Strata does not run: the add's refusal
-/// (`service::strata_own`), with the architecture it found. A header that cannot be read is the
-/// file check's question (`file_fault`), not this one's.
-fn strata_cannot_run(kind: BackendKind, artifact: &Path) -> Option<ProductError> {
-    (kind == BackendKind::Strata && gguf::named_gguf(artifact) && artifact.is_file())
-        .then_some(())?;
-    let facts = GgufFacts {
-        architecture: architecture_of(artifact)?,
-        ..GgufFacts::default()
-    };
-    match own_form(artifact, &facts) {
-        OwnForm::Pack(_) | OwnForm::Inkling | OwnForm::Muse => None,
-        OwnForm::Refused(why) => Some(ProductError::StrataCannotRun {
-            reason: why.code(),
-            architecture: facts.architecture.unwrap_or_default(),
-        }),
-    }
-}
-
-/// FreeToken 0.2.4's GGUF registry, shared with the hub chooser. HF and FTW folders use their
-/// own loaders. A repository may omit the architecture, so the downloaded header decides.
-pub(crate) fn freetoken_gguf_fault(kind: BackendKind, artifact: &Path) -> Option<ProductError> {
-    if kind != BackendKind::FreeToken || !gguf::named_gguf(artifact) || !artifact.is_file() {
-        return None;
-    }
-    const REGISTERED: &str = include_str!("../../assets/freetoken-gguf-architectures.txt");
-    let architecture = architecture_of(artifact)??;
-    (!REGISTERED.lines().any(|key| key == architecture))
-        .then_some(ProductError::FreeTokenGgufArchitecture { architecture })
-}
-
-/// The architecture the header of `file` states (`Some(None)` when it states none), from the memo
-/// when this version of the file was read before; `None` when the header cannot be read.
-fn architecture_of(file: &Path) -> Option<Option<String>> {
-    let found = std::fs::metadata(file).ok()?;
-    let version = (found.len(), found.modified().ok());
-    let known = (ARCHITECTURES.lock_recover().get(file))
-        .filter(|(seen, _)| *seen == version)
-        .map(|(_, architecture)| architecture.clone());
-    if let Some(architecture) = known {
-        return Some(architecture);
-    }
-    let architecture = gguf::read(file, Want::Metadata).ok()?.architecture;
-    let mut memo = ARCHITECTURES.lock_recover();
-    if memo.len() >= MEMO_FILES {
-        memo.clear();
-    }
-    memo.insert(file.to_path_buf(), (version, architecture.clone()));
-    Some(architecture)
 }
 
 fn incomplete_folder(kind: BackendKind, artifact: &Path, key: &str) -> Option<ProductError> {

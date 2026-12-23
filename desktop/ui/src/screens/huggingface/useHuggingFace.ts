@@ -387,8 +387,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     if (tooLarge(open, file) && !largeConfirmed) return;
     const { repo } = open;
     // The row the download adds when the file is in place: this panel said it would, and says so again.
-    // A file the chosen engine cannot run is not downloaded (Strata, by the hub's architecture).
-    if (blockOf(open, file, hasEngine, engine, review) !== null) return;
+    if (blockOf(open, file, hasEngine) !== null) return;
     const add = addDraft({ repo, file: file.path, runtimes, support: product?.support ?? [], taken, engine });
     if (add === null) return;
     // One file, or every part of a split model with the first one (and the row) last.
@@ -407,7 +406,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder, catalogTarget, review]);
+  }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder, catalogTarget]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
   // it. A part that failed or was cancelled ends the run as any download ends.

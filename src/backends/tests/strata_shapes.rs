@@ -3,6 +3,7 @@
 //! with images states.
 
 use super::{model_mut, request, strata_config, strings};
+use crate::backends::strata_setup::{RESULT, reads_images};
 use crate::backends::{strata_glimmer as glimmer, strata_qwen4 as qwen};
 use crate::config::Config;
 use crate::launch::LaunchCommand;
@@ -68,6 +69,34 @@ fn a_muse_row_reads_images_through_its_projector_and_no_reader_program() {
     assert!(!has_option(&command.args, "--vision-exe"));
     model_mut(&mut config, KEY).mmproj = None;
     build_command(&config, &request(KEY, "balanced", Some(18082), &[])).unwrap_err();
+}
+
+/// A model Strata's own setup prepared starts from the setup's result, whatever the file is, and
+/// takes the row's sampling; the placement is the setup's.
+#[test]
+fn a_model_of_stratas_own_setup_starts_from_its_result() {
+    let root = TempDir::new("strata-own-setup");
+    let mut config = strata_config(&root);
+    let row = model_mut(&mut config, KEY);
+    row.file = "new/Released-Tomorrow-Compact.strata".into();
+    row.args = strings(&[RESULT, "/m/start.json", "--vision", "--temperature", "0.7"]);
+    let command = built(&config, &[]);
+    assert_eq!(
+        path_of(&command, "--setup-result"),
+        Some("/m/start.json".into())
+    );
+    assert_eq!(
+        path_of(&command, "--components"),
+        Some(root.join("runtime/components"))
+    );
+    assert_eq!(
+        last_stated_value(&command.args, "--temperature"),
+        Some("0.7")
+    );
+    assert!(reads_images(&command.args));
+    assert!(!has_option(&command.args, "--pack") && !has_option(&command.args, RESULT));
+    let refused = request(KEY, "balanced", Some(18082), &["--expert-cache", "auto"]);
+    build_command(&config, &refused).unwrap_err();
 }
 
 /// An option of the main engine is refused and never dropped.

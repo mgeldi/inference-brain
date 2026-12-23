@@ -4,8 +4,8 @@
 //! setup. A person who chose a file of their own for Strata (the wizard's manual path, the Models
 //! "Add model" sheet, a Hugging Face download added to Strata, a found file) used to get a card that
 //! every start refused. `RegisterModel` and the download's add now make the row whole: the
-//! adapter's rule (`backends::strata_own`) reads the form from the file's header — pack it, or
-//! refuse it with the reason — and for a pack the tool runs as the one step of the preparation
+//! adapter's rule (`backends::strata_own`) reads the form from the file's header. A model this app
+//! has no form for goes to the installed Strata's own setup (`strata_setup`); for a pack the tool runs as the one step of the preparation
 //! runner (`prepare_model::prepare`: the runtime's Python, isolated, an owned child with a deadline,
 //! the job's log and cancellation, the marker after success, so a second add or a repair reuses the
 //! pack). llama.cpp's gguf-py is fetched first where the pack converts (`--compat-bf16`).
@@ -63,7 +63,9 @@ impl ProductService {
         job: &JobHandle,
         verified: Option<&str>,
     ) -> Result<ModelDraft, ProductError> {
-        if crate::backends::strata_qwen4::local_pack(&draft.artifact) {
+        // Without its lookup table the pack goes to Strata's own setup, which fetches it.
+        let table = crate::product::setup_fault::qwen4_table(&draft.artifact, &draft.fields);
+        if crate::backends::strata_qwen4::local_pack(&draft.artifact) && table.is_file() {
             if draft.backend != "strata" {
                 return Err(ProductError::EngineCannotReadModel {
                     runtime: draft.runtime_id.clone(),
@@ -72,7 +74,6 @@ impl ProductService {
                 });
             }
             super::strata_qwen4::verify_local(draft, verified, job)?;
-            let table = crate::product::setup_fault::qwen4_table(&draft.artifact, &draft.fields);
             self.qwen4_prepare(&draft.runtime_id, &draft.artifact, &table, job)?;
             return Ok(draft.clone());
         }
@@ -81,16 +82,30 @@ impl ProductService {
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("strata"))
         {
-            return self.inkling_draft(draft, job, verified);
+            if crate::backends::strata_inkling::released(&draft.artifact) {
+                return self.inkling_draft(draft, job, verified);
+            }
+            return self.setup_or(draft, job, |draft| ProductError::EngineCannotReadModel {
+                runtime: draft.runtime_id.clone(),
+                backend: draft.backend.clone(),
+                format: "strata_pack",
+            });
         }
         if draft.backend != BackendKind::Strata.as_str()
             || !gguf::named_gguf(&draft.artifact)
             || names_pack(&draft.fields)
+            || crate::backends::strata_setup::row(&args_of(&draft.fields))
         {
             return Ok(draft.clone());
         }
         let read = read_model(&draft.artifact)?;
-        if read.facts.is_qwen4_35b_a3b() && read.facts.nextn_predict_layers == Some(1) {
+        if read.facts.is_qwen4_35b_a3b()
+            && read.facts.nextn_predict_layers == Some(1)
+            && !matches!(
+                super::strata_qwen4_gguf::released_layout(&draft.artifact),
+                Err(ProductError::Prepare(_))
+            )
+        {
             return self.qwen4_gguf_draft(draft, verified, job);
         }
         let form = match strata_own::own_form(&draft.artifact, &read.facts) {
@@ -98,9 +113,9 @@ impl ProductService {
             OwnForm::Muse => return self.glimmer_draft(draft, job),
             OwnForm::Pack(form) => form,
             OwnForm::Refused(why) => {
-                return Err(ProductError::StrataCannotRun {
+                return self.setup_or(draft, job, |_| ProductError::StrataCannotRun {
                     reason: why.code(),
-                    architecture: read.facts.architecture.unwrap_or_default(),
+                    architecture: read.facts.architecture.clone().unwrap_or_default(),
                 });
             }
         };
@@ -108,6 +123,20 @@ impl ProductService {
             .write_pack(draft, form, job)
             .map_err(|error| refused_pack(error, job))?;
         Ok(self.packed_draft(draft, form, &pack, &read))
+    }
+
+    /// `draft` prepared by the installed Strata's own setup, which knows the models of its release;
+    /// `refusal` for a draft of another engine and a Strata without that setup.
+    fn setup_or(
+        &self,
+        draft: &ModelDraft,
+        job: &JobHandle,
+        refusal: impl Fn(&ModelDraft) -> ProductError,
+    ) -> Result<ModelDraft, ProductError> {
+        if draft.backend != BackendKind::Strata.as_str() {
+            return Err(refusal(draft));
+        }
+        self.setup_draft(draft, job)?.ok_or_else(|| refusal(draft))
     }
 
     /// Runs the pack tool of the runtime the draft names, and returns the pack folder.
@@ -234,6 +263,16 @@ fn read_model(artifact: &Path) -> Result<Read, ProductError> {
         facts,
         expert_bytes,
     })
+}
+
+fn args_of(fields: &Value) -> Vec<String> {
+    (fields
+        .get("args")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten())
+    .filter_map(|arg| arg.as_str().map(str::to_owned))
+    .collect()
 }
 
 /// Whether the row's arguments already name a pack.

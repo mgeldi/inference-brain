@@ -227,15 +227,21 @@ fn is_gguf_name(file: &str) -> bool {
 
 /// A self-contained native model that can be selected and downloaded as one verified file.
 pub(super) fn native_model(path: &str) -> bool {
-    if crate::backends::strata_inkling::main_pack(Path::new(path))
-        || crate::backends::strata_qwen4::main_pack(Path::new(path))
-    {
-        return true;
-    }
     let leaf = path.rsplit('/').next().unwrap_or_default();
-    [crate::backend_kind::basalt::BASALT_PACK_SUFFIX, ".ninfer"]
-        .iter()
-        .any(|suffix| leaf.len() > suffix.len() && leaf.ends_with(suffix))
+    let strata = (leaf.strip_suffix(".strata"))
+        .is_some_and(|stem| !stem.is_empty() && !strata_companion(stem));
+    strata
+        || [crate::backend_kind::basalt::BASALT_PACK_SUFFIX, ".ninfer"]
+            .iter()
+            .any(|suffix| leaf.len() > suffix.len() && leaf.ends_with(suffix))
+}
+
+/// Whether the name says a `.strata` file is a companion of a model (its picture reader, draft
+/// layer or lookup table), which Strata fetches beside the model by itself.
+fn strata_companion(stem: &str) -> bool {
+    stem.to_ascii_lowercase()
+        .split(['-', '_', '.'])
+        .any(|word| matches!(word, "vision" | "ple" | "dflash" | "draft") || word.contains("mtp"))
 }
 
 /// The endings of the files of a model folder: what an engine reading the Hugging Face layout loads

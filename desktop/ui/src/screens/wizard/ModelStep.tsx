@@ -25,7 +25,7 @@ import { modelsFolderOf } from '../settings/defaultModels';
 import { SPACE } from '../../lib/symbols';
 import type { Recipe } from '../../api/recipes';
 import { useHuggingFace } from '../huggingface/useHuggingFace';
-import { DEFAULT_CONTEXT, draftOf, freeTokenRefusalOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
+import { DEFAULT_CONTEXT, draftOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
 import { buildItems, machineOf, type ModelItem } from '../models/items';
 import { wordsOfRejection } from '../engines/jobs';
 import { strataRefusalOf } from '../models/finishSetup';
@@ -211,10 +211,8 @@ function ChooseFile({ product, found, engine, onAdded }: { readonly product: Pro
     setBusy(false);
     if (outcome.ok) onAdded(draft.key);
     else {
-      const freetoken = freeTokenRefusalOf(outcome.result);
       const strata = strataRefusalOf(outcome.result);
-      if (freetoken !== null) setFailure(t('models.fit.freetokenArchitecture', { architecture: freetoken }));
-      else if (strata !== null) setFailure(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
+      if (strata !== null) setFailure(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
       else setFailure(outcome.words === '' ? t('wizard.model.choose.failedNone') : t('wizard.model.choose.failed', { words: outcome.words }));
     }
   };
