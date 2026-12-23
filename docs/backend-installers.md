@@ -37,8 +37,9 @@ run one); only a service that is not running runs nothing. An app that ends
 between the two moves leaves the registered directory missing and the old build
 beside it as `.<version>.replaced-<job>`: the next install of that version puts
 it back first, and removes such leftovers of swaps that finished. The directory
-of a previous revision is never installed over, because a rollback returns to
-it.
+of a previous revision is taken back without a download when an update asks for
+the files it was made from, and replaced the same way when the update names
+other files for that version.
 
 | System | Variant | Artifact | SHA-256 | Download |
 | --- | --- | --- | --- | ---: |

@@ -7,8 +7,9 @@
 //! does, and then swaps: the registered folder is moved aside, the staged one takes its place, and
 //! the folder that was moved aside is removed (a removal that fails is a warning, not a failed
 //! install). A publish that fails puts the old folder back. The folder of a **previous** revision is
-//! still refused, because a rollback returns to it, and so is a reinstall while a model runs on the
-//! runtime ([`ProductError::ReinstallWhileRunning`]): its program is in use. A daemon that does not
+//! swapped the same way: the person asks for that version again, and its plan names other files than
+//! the kept build was made from (the same files are taken back without a download). A reinstall while
+//! a model runs on the runtime is refused ([`ProductError::ReinstallWhileRunning`]): its program is in use. A daemon that does not
 //! answer in time may run one, so it refuses the reinstall too
 //! ([`ProductError::ReinstallStateUnknown`]); only a daemon that is not there runs nothing.
 //!
@@ -18,6 +19,7 @@
 //! it back before anything else, and removes the leftovers of swaps that did finish
 //! ([`recover_replaced`]). Start at [`ProductService::reinstall_of`] and [`replace_version_root`].
 
+use super::runtime_actions::revisions_after_install;
 use super::{CatalogBinding, ProductService, job_slug};
 use crate::http_lite::HttpError;
 use crate::product::ProductError;
@@ -39,9 +41,9 @@ fn same_directory(left: &Path, right: &Path) -> bool {
 }
 
 impl ProductService {
-    /// Whether the install of `plan` is a reinstall: its version folder is a real directory and is
-    /// the folder the registration of `plan.id` names now. A model that runs on that runtime
-    /// refuses it before anything is touched.
+    /// Whether the install of `plan` replaces a folder of `plan.id`: its version folder is a real
+    /// directory and the one the registration names now, or keeps for a roll back. A model that runs
+    /// on the current folder refuses it before anything is touched; nothing runs on a kept one.
     pub(super) fn reinstall_of(
         &self,
         pin: &CatalogBinding,
@@ -53,15 +55,14 @@ impl ProductService {
         if !std::fs::symlink_metadata(&version_root).is_ok_and(|metadata| metadata.is_dir()) {
             return Ok(false);
         }
-        let current = self.persisted_state()?.runtimes.into_iter().any(|runtime| {
-            runtime.id == plan.id
-                && runtime
-                    .runtime_dir
-                    .as_deref()
-                    .is_some_and(|dir| same_directory(dir, &version_root))
-        });
-        if !current {
+        let Some(runtime) = self.registration_of(&plan.id)? else {
             return Ok(false);
+        };
+        let is_root =
+            |dir: Option<&Path>| dir.is_some_and(|dir| same_directory(dir, &version_root));
+        if !is_root(runtime.runtime_dir.as_deref()) {
+            let kept = |revision: &RuntimeRevision| is_root(revision.runtime_dir.as_deref());
+            return Ok(runtime.previous.iter().any(kept));
         }
         if let Some(model) = self.model_running_on(pin, text, &plan.id)? {
             return Err(ProductError::ReinstallWhileRunning {
@@ -137,15 +138,13 @@ pub(super) fn recover_replaced(version_root: &Path) {
     }
 }
 
-/// The revisions a reinstall keeps: the ones the runtime has, without one that names the folder the
+/// The revisions a reinstall keeps: the ones any install keeps, without one that names the folder the
 /// reinstall replaces (a rollback to the same folder would return to nothing else).
 pub(super) fn revisions_after_reinstall(
     existing: Option<&RuntimeRegistration>,
     version_root: &Path,
 ) -> Vec<RuntimeRevision> {
-    existing
-        .map(|runtime| runtime.previous.clone())
-        .unwrap_or_default()
+    revisions_after_install(existing)
         .into_iter()
         .filter(|revision| {
             revision

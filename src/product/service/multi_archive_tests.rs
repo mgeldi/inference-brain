@@ -325,6 +325,49 @@ fn a_rollback_restores_the_previous_revision() {
     );
 }
 
+/// After a roll back from a build that could not start, a corrected recipe names other files for the
+/// same version: they take the folder of the kept build.
+#[test]
+fn other_files_of_a_kept_version_replace_its_folder() {
+    let fixture = Fixture::new();
+    let (first, broken, corrected) = (
+        Release::new("one"),
+        Release::new("two"),
+        Release::new("three"),
+    );
+    fixture.install(&first.plan("0.2.9")).unwrap();
+    fixture.install(&broken.plan("0.2.10")).unwrap();
+    let rollback = ProductAction::RollbackRuntime {
+        id: "strata".into(),
+    };
+    fixture
+        .service
+        .run_action(rollback, &fixture.job())
+        .unwrap();
+
+    fixture.install(&corrected.plan("0.2.10")).unwrap();
+
+    let current = fixture.state().runtimes.remove(0);
+    assert_eq!(current.version, "0.2.10");
+    assert_eq!(
+        current.integrity.as_deref(),
+        Some(
+            format!(
+                "sha256:{}, sha256:{}",
+                corrected.digests[0], corrected.digests[1]
+            )
+            .as_str()
+        )
+    );
+    assert_eq!(current.previous.len(), 1);
+    assert_eq!(current.previous[0].version, "0.2.9");
+    assert_eq!(
+        names(&fixture.paths.runtimes.join("strata")),
+        ["0.2.10", "0.2.9"],
+        "the replaced build left nothing beside it"
+    );
+}
+
 #[test]
 fn a_failed_upgrade_leaves_the_installed_revision_as_it_was() {
     let fixture = Fixture::new();
