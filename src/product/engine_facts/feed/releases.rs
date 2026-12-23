@@ -96,6 +96,11 @@ pub(crate) struct ReleasesDocument {
     pub(crate) checked_ms: u64,
     /// One entry per engine, by `BackendKind::as_str`.
     pub(crate) engines: BTreeMap<String, EngineRelease>,
+    /// The words of the refusal when the release of an engine could not be read: the other engines
+    /// are answered all the same, and that engine keeps what the last check read. Said by the
+    /// service, never stored.
+    #[serde(skip)]
+    pub(crate) refused: Option<String>,
 }
 
 /// How a release of one engine is read into the files a plan needs: the client it may ask, the
@@ -158,27 +163,28 @@ pub(crate) fn sources_for(platform: &ProductPlatform) -> Vec<BackendKind> {
 ///
 /// # Errors
 ///
-/// Any [`FeedError]: a host the feed does not speak to, a status that is not an answer, an
-/// answer past a cap, and a shape that is not the feed's.
+/// Any [`FeedError`] of a release list. A newest release that cannot be read is no error of the
+/// check: it is [`ReleasesDocument::refused`], and the other engines are answered.
 pub(crate) fn check(
     client: &GitHubApi,
     platform: &ProductPlatform,
     previous: Option<&ReleasesDocument>,
 ) -> Result<ReleasesDocument, FeedError> {
     let mut engines = BTreeMap::new();
+    let mut refused = None;
     for source in &SOURCES {
         if !source.platforms.contains(platform) {
             continue;
         }
         let releases = client.releases_of(source.repository, RELEASES_PER_PAGE)?;
         let newest = newest(&releases).map(|(_, release)| release.tag_name.as_str());
-        let kept = previous
-            .and_then(|found| found.engines.get(source.kind.as_str()))
-            .filter(|entry| newest == Some(entry.tag.as_str()))
-            .cloned();
-        let found = match kept {
-            Some(entry) => Some(entry),
-            None => (source.reader)(client, platform, &releases)?,
+        let last = previous.and_then(|found| found.engines.get(source.kind.as_str()));
+        let found = match last.filter(|entry| newest == Some(entry.tag.as_str())) {
+            Some(entry) => Some(entry.clone()),
+            None => (source.reader)(client, platform, &releases).unwrap_or_else(|error| {
+                refused = Some(format!("{}: {error}", source.kind.as_str()));
+                last.cloned()
+            }),
         };
         let Some(found) = found else {
             continue;
@@ -188,6 +194,7 @@ pub(crate) fn check(
     Ok(ReleasesDocument {
         checked_ms: clock::unix_ms(),
         engines,
+        refused,
     })
 }
 
@@ -289,8 +296,7 @@ pub(super) fn strata(
             ),
         })?;
     let control = control_of(&feed, release, platform)?;
-    let mut cache = BTreeMap::new();
-    let engines = engines_of(client, &feed, platform, &mut cache)?;
+    let engines = engines_of(client, &feed, platform, release)?;
     Ok(Some(EngineRelease {
         tag: release.tag_name.clone(),
         engines,
@@ -344,8 +350,9 @@ fn control_of(
 }
 
 /// The engine packages of `platform`, by the build they are for: the CUDA builds only, the
-/// ones this product installs. The file of a package may live in an older release, which is read
-/// for the digest the release publishes.
+/// ones this product installs. A package named by its file alone is in `release`, the one the feed came
+/// with; one named by its whole address may live in an older release, which is read for the digest
+/// that release publishes.
 ///
 /// # Errors
 ///
@@ -355,17 +362,18 @@ fn engines_of(
     client: &GitHubApi,
     feed: &StrataFeed,
     platform: &ProductPlatform,
-    cache: &mut BTreeMap<String, ReleaseJson>,
+    release: &ReleaseJson,
 ) -> Result<BTreeMap<String, ReleaseBuild>, FeedError> {
     let Some(wanted) = platform_name(platform) else {
         return Ok(BTreeMap::new());
     };
+    let mut cache = BTreeMap::from([(release.tag_name.clone(), release.clone())]);
     let mut builds = BTreeMap::new();
     for package in &feed.engine.packages {
         if package.platform != wanted || package.backend != STRATA_BACKEND {
             continue;
         }
-        let (tag, name) = file_of_release(&package.url)?;
+        let (tag, name) = file_of_release(&package.url, &release.tag_name)?;
         let release = match cache.get(&tag) {
             Some(release) => release.clone(),
             None => {
@@ -409,16 +417,11 @@ fn platform_name(platform: &ProductPlatform) -> Option<&'static str> {
     }
 }
 
-/// The release and the file a package of Strata's feed names: the last two parts of its address.
-fn file_of_release(url: &str) -> Result<(String, String), FeedError> {
-    let parts: Vec<&str> = url.split('/').collect();
-    if parts.len() < 2 {
-        return Err(FeedError::Malformed {
-            detail: format!("{url} names no file of a release"),
-        });
-    }
-    let name = parts[parts.len() - 1];
-    let tag = parts[parts.len() - 2];
+/// The release and the file a package of Strata's feed names: the last two parts of its address, or
+/// the file alone for a package of the release `own` that carries the feed.
+fn file_of_release(url: &str, own: &str) -> Result<(String, String), FeedError> {
+    let (address, name) = url.rsplit_once('/').unwrap_or((own, url));
+    let tag = address.rsplit('/').next().unwrap_or_default();
     if name.is_empty() || tag.is_empty() {
         return Err(FeedError::Malformed {
             detail: format!("{url} names no file of a release"),

@@ -829,7 +829,9 @@ publishes a feed of its own beside its archives (`strata-feed.json`) that names 
 bundle and the engine package of every platform and build. The app asks for the releases of each
 repository and for that feed, reads the digest of every file from the release that carries it, and
 writes `feeds/releases.json`. An engine whose release publishes no digest for the file is left
-out.
+out. A package that Strata's feed names by its file alone is in the release that carries the feed. A
+newest release that cannot be read hides no other engine: that engine keeps what the last check read,
+and the Versions card names it with the words of the refusal.
 
 An offer is a plan, never an install. It names the build, the file, its size and the digest the
 bytes are checked against, in the same plan "Install" uses. The download address is the release's

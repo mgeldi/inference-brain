@@ -185,6 +185,11 @@ impl ProductService {
                 if let Err(error) = self.write_feed(&path, &found, ARCHIVE_LOG) {
                     refused = refused.or(Some(error));
                 }
+                if let Some(detail) = found.refused {
+                    let error = FeedError::Release { detail };
+                    self.log_release_refusal(&error, ARCHIVE_LOG);
+                    refused = refused.or(Some(error));
+                }
             }
             Err(error) => {
                 self.log_release_refusal(&error, ARCHIVE_LOG);

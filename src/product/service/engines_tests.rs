@@ -320,6 +320,7 @@ fn archives_document(checked_ms: u64) -> ReleasesDocument {
     ReleasesDocument {
         checked_ms,
         engines: BTreeMap::new(),
+        refused: None,
     }
 }
 
@@ -789,6 +790,7 @@ fn a_check_writes_the_document_of_the_release_archives_where_the_feed_reads_it()
         Ok(ReleasesDocument {
             checked_ms: NOW,
             engines: BTreeMap::new(),
+            refused: None,
         })
     });
     service.request_release_check();

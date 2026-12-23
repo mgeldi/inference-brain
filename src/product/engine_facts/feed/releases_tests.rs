@@ -104,6 +104,7 @@ fn document(release: EngineRelease) -> ReleasesDocument {
     ReleasesDocument {
         checked_ms: 1_762_000_000_000,
         engines: BTreeMap::from([("basalt".to_owned(), release)]),
+        refused: None,
     }
 }
 
@@ -318,6 +319,7 @@ fn the_offer_of_strata_keeps_the_build_of_the_installed_runtime() {
                 control_version: None,
             },
         )]),
+        refused: None,
     };
     storage::write_json_atomic(&document_path(&paths), &found).expect("the document");
     let installed = managed(&temp, "strata", "0.1.91", "0.1.91-cuda13");
@@ -381,6 +383,7 @@ fn strata_document(control_version: &str, engine_version: &str) -> ReleasesDocum
             "strata".to_owned(),
             strata_release(control_version, engine_version),
         )]),
+        refused: None,
     }
 }
 
@@ -493,6 +496,7 @@ fn a_check_that_finds_the_same_newest_releases_reads_the_lists_and_nothing_else(
             ),
             ("strata".to_owned(), strata_release("0.1.79", "0.1.74")),
         ]),
+        refused: None,
     };
     let found = check(&client, &ProductPlatform::Windows, Some(&previous)).expect("the document");
     assert_eq!(
@@ -535,7 +539,7 @@ fn strata_feed_json() -> String {
   ]}},
   "engine": {{"packages": [
     {{"version": "0.1.74", "platform": "windows-x86_64", "backend": "cuda", "variant": "cuda13",
-      "url": "https://github.com/Niko1221/Strata/releases/download/v0.3.0/strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.9/strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
       "sha256": "{engine}", "size": 513439435}}
   ]}}
 }}"#,
@@ -547,10 +551,10 @@ fn strata_feed_json() -> String {
 /// The release that carries the engine package of Strata, with the digest the feed states.
 fn strata_engine_release_json() -> String {
     format!(
-        r#"{{"tag_name": "v0.3.0", "draft": false, "prerelease": false, "assets": [
+        r#"{{"tag_name": "v0.2.9", "draft": false, "prerelease": false, "assets": [
   {{"id": 1, "name": "strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
     "digest": "sha256:{engine}", "size": 513439435,
-    "browser_download_url": "https://github.com/Niko1221/Strata/releases/download/v0.3.0/strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"}}
+    "browser_download_url": "https://github.com/Niko1221/Strata/releases/download/v0.2.9/strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"}}
 ]}}"#,
         engine = hex64('c'),
     )
@@ -598,7 +602,7 @@ fn the_check_reads_the_releases_of_every_engine_and_the_feed_of_strata() {
     let strata = found.engines.get("strata").expect("the release of Strata");
     let engine = strata.engines.get("cuda13").expect("the CUDA 13 build");
     assert_eq!(engine.version, "0.1.74");
-    assert_eq!(engine.file.tag, "v0.3.0");
+    assert_eq!(engine.file.tag, "v0.2.9");
     assert_eq!(engine.file.sha256, hex64('c'));
     let control = strata.control.as_ref().expect("the Control bundle");
     assert_eq!(control.name, "strata-control-0.1.79-windows-x86_64.zip");
@@ -607,6 +611,77 @@ fn the_check_reads_the_releases_of_every_engine_and_the_feed_of_strata() {
         !found.engines.contains_key("ninfer"),
         "the repository of NInfer published no release with a file of its own"
     );
+}
+
+/// The releases of Strata whose newest one carries its feed, its Control and its engine package.
+fn strata_own_releases_json(port: u16, engine_digest: &str) -> String {
+    format!(
+        r#"[{{"tag_name": "v0.3.1", "draft": false, "prerelease": false, "assets": [
+  {{"id": 1, "name": "strata-feed.json", "digest": "sha256:{feed}", "size": 4096,
+    "browser_download_url": "http://127.0.0.1:{port}/strata-feed.json"}},
+  {{"id": 2, "name": "strata-control-0.1.79-windows-x86_64.zip", "digest": "sha256:{control}", "size": 63667055,
+    "browser_download_url": "https://github.com/Niko1221/Strata/releases/download/v0.3.1/strata-control-0.1.79-windows-x86_64.zip"}},
+  {{"id": 3, "name": "strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz", "digest": "sha256:{engine_digest}", "size": 513439435,
+    "browser_download_url": "https://github.com/Niko1221/Strata/releases/download/v0.3.1/strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"}}
+]}}]"#,
+        feed = hex64('d'),
+        control = hex64('b'),
+    )
+}
+
+/// The feed of Strata that names the engine package by its file alone (v0.2.41 does).
+fn strata_own_feed_json() -> String {
+    strata_feed_json().replace(
+        "https://github.com/Niko1221/Strata/releases/download/v0.2.9/",
+        "",
+    )
+}
+
+fn basalt_releases_json() -> String {
+    format!(
+        r#"[{{"tag_name": "v0.7.3", "draft": false, "prerelease": false, "assets": [
+  {{"id": 1, "name": "basalt-v0.7.3-windows-x64.zip", "digest": "sha256:{basalt}", "size": 80145993,
+    "browser_download_url": "https://github.com/jesdga95/basalt/releases/download/v0.7.3/basalt-v0.7.3-windows-x64.zip"}}
+]}}]"#,
+        basalt = hex64('a'),
+    )
+}
+
+#[test]
+fn a_package_named_by_its_file_alone_is_in_the_release_of_the_feed() {
+    let feed_server = serve_once(vec![http_ok(&strata_own_feed_json())]);
+    let api_server = serve_once(vec![
+        http_ok(&basalt_releases_json()),
+        http_ok("[]"),
+        http_ok(&strata_own_releases_json(feed_server.port, &hex64('c'))),
+    ]);
+    let client = GitHubApi::loopback(api_server.port);
+    let found = check(&client, &ProductPlatform::Windows, None).expect("the document");
+    assert_eq!(found.refused, None);
+    let engine = &found.engines["strata"].engines["cuda13"];
+    assert_eq!(engine.file.tag, "v0.3.1");
+    assert_eq!(
+        engine.file.name,
+        "strata-engine-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"
+    );
+}
+
+#[test]
+fn an_engine_whose_release_cannot_be_read_hides_no_other_and_keeps_its_last_answer() {
+    let feed_server = serve_once(vec![http_ok(&strata_own_feed_json())]);
+    let api_server = serve_once(vec![
+        http_ok(&basalt_releases_json()),
+        http_ok("[]"),
+        // The feed states another digest than this release publishes.
+        http_ok(&strata_own_releases_json(feed_server.port, &hex64('e'))),
+    ]);
+    let client = GitHubApi::loopback(api_server.port);
+    let previous = strata_document("0.1.78", "0.1.73");
+    let found = check(&client, &ProductPlatform::Windows, Some(&previous)).expect("the document");
+    assert!(found.engines.contains_key("basalt"), "Basalt is answered");
+    assert_eq!(found.engines["strata"], previous.engines["strata"]);
+    let words = found.refused.expect("the words of the refusal");
+    assert!(words.starts_with("strata: "), "{words}");
 }
 
 #[test]

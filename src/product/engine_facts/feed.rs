@@ -69,6 +69,9 @@ pub(crate) enum FeedError {
     TooManyHops { limit: usize },
     #[error("the answer is not what the feed reads: {detail}")]
     Malformed { detail: String },
+    /// The newest release of one engine could not be read; the others were answered.
+    #[error("{detail}")]
+    Release { detail: String },
     #[error("{tag} is not a stable release (draft {draft}, prerelease {prerelease})")]
     NotStable {
         tag: String,
