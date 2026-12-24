@@ -7,8 +7,9 @@ release notes say so.
 ## 0.10.1 (unreleased)
 
 - **Stop means stop.** A program that cancels a request now stops the model at once. The gateway used to
-  read the abandoned answer to its end, and the next request waited for it, for 10 seconds in one
-  measured case.
+  read the abandoned answer to its end, and the next request waited for it. Measured with Mistral 5 Nano
+  Preview on Basalt: the first token after a cancelled answer came after 9.5 seconds and now after 0.14.
+  An engine that ignores a closed connection still finishes first; only Basalt was measured.
 
 ## 0.10.0 (2026-12-24)
 
