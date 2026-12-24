@@ -61,7 +61,9 @@ const NINFER_LOG_CAP_BYTES: u64 = 64 * 1024 * 1024;
 /// server that is never idle cannot grow it without bound.
 const NINFER_LOG_HARD_CAP_FACTOR: u64 = 4;
 /// How long one poll of a backend endpoint is shared (see `PerformanceSession::cache_window`).
-const BACKEND_CACHE_WINDOW: Duration = Duration::from_secs(1);
+const BACKEND_CACHE_WINDOW: Duration = Duration::from_millis(400);
+/// How often a backend that is asked over HTTP is polled while it works on a request.
+pub(crate) const HTTP_BUSY_POLL_INTERVAL: Duration = Duration::from_millis(500);
 const NINFER_LOG_CACHE_WINDOW: Duration = Duration::from_millis(200);
 /// How often a collector reads NInfer's request log while it is busy, and while it is not.
 const NINFER_BUSY_POLL_INTERVAL: Duration = Duration::from_millis(250);
@@ -767,20 +769,19 @@ impl PerformanceSnapshot {
     /// How long a collector waits before it polls again. NInfer's request log is
     /// a local file, so while a request is in flight it is read every quarter
     /// second to keep the live speed live, and an idle one often enough to see
-    /// the next request start. Any other backend is asked over HTTP at `base`.
+    /// the next request start. Any other backend is asked over HTTP: at `base`,
+    /// and more often while it works on a request.
     pub(crate) fn next_poll_interval(&self, base: Duration) -> Duration {
-        if self.source != NINFER_REQUEST_LOG_SOURCE {
-            return base;
-        }
         let busy = self
             .current
             .processing_requests
             .is_some_and(|count| count > 0)
             || self.current.queued_requests.is_some_and(|count| count > 0);
-        if busy {
-            NINFER_BUSY_POLL_INTERVAL
-        } else {
-            base.min(NINFER_IDLE_POLL_INTERVAL)
+        match (self.source == NINFER_REQUEST_LOG_SOURCE, busy) {
+            (true, true) => NINFER_BUSY_POLL_INTERVAL,
+            (true, false) => base.min(NINFER_IDLE_POLL_INTERVAL),
+            (false, true) => base.min(HTTP_BUSY_POLL_INTERVAL),
+            (false, false) => base,
         }
     }
 
@@ -2673,7 +2674,7 @@ mod tests {
             ninfer(Some(0), None).next_poll_interval(Duration::from_millis(400)),
             Duration::from_millis(400)
         );
-        // Other backends are asked over HTTP: busy or not, at the base pace.
+        // Other backends are asked over HTTP: at the base pace, and faster while one answers.
         for source in [
             LLAMA_METRICS_SOURCE,
             FREETOKEN_STATS_SOURCE,
@@ -2681,6 +2682,10 @@ mod tests {
         ] {
             assert_eq!(
                 snapshot(source, Some(1), None).next_poll_interval(base),
+                HTTP_BUSY_POLL_INTERVAL
+            );
+            assert_eq!(
+                snapshot(source, Some(0), None).next_poll_interval(base),
                 base
             );
         }

@@ -3331,7 +3331,7 @@ The daemon's main threads:
 | Lifecycle worker, exactly one | `ControlPlane::spawn_worker` | When the command channel closes. Catches job panics. |
 | Snapshot refresher | `ControlPlane::spawn_refresher` | On shutdown, every 250 ms. |
 | Exit watchdog | `spawn_exit_watchdog_until` | Joined at shutdown, every second. |
-| Performance sampler | `daemon::sampler` | Joined at shutdown, every 2 s. |
+| Performance sampler | `daemon::sampler` | Joined at shutdown, every 2 s; every 0.5 s while a request is open or the backend says it works on one (NInfer's log: 0.25 s). |
 | Energy sampler | `control_plane::energy::spawn_sampler` | Joined at shutdown (after the shutdown flag, woken at once), then the daemon flushes the ledger. Once a second; it never takes the Supervisor lock. |
 | Gateway runtime | `GatewayPorts::new` | With the gateway. Two async workers; calls into the supervisor use `spawn_blocking`. A client connection is a task on it, at most 256. |
 | Per launch: log watchers, readiness watcher, cache restore | `supervisor::start`, `readiness` | When the child's pipes close or the launch is cancelled. |

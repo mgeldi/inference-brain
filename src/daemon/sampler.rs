@@ -6,7 +6,9 @@ use crate::backend_http::fetch_body;
 use crate::backends::current_slots_path;
 #[cfg(all(test, unix))]
 use crate::control_error::error_json;
-use crate::performance::{self, PerformanceError, PerformanceObservationStart};
+use crate::performance::{
+    self, HTTP_BUSY_POLL_INTERVAL, PerformanceError, PerformanceObservationStart,
+};
 use crate::platform::stdio::error_line;
 use crate::supervisor::Supervisor;
 use crate::sync::LockExt;
@@ -124,11 +126,19 @@ pub(super) fn spawn_performance_collector(
     let history = supervisor.lock_recover().performance.model_history();
     thread::spawn(move || {
         let mut next_sample = Instant::now();
+        let mut sampled_at = next_sample;
         let mut last_save_error = None;
         while !shutdown.load(Ordering::SeqCst) {
+            // A request that came in since the last poll does not wait for the idle pace.
+            if next_sample > sampled_at + HTTP_BUSY_POLL_INTERVAL
+                && supervisor.lock_recover().has_open_request()
+            {
+                next_sample = sampled_at + HTTP_BUSY_POLL_INTERVAL;
+            }
             if Instant::now() >= next_sample {
                 let snapshot = observe_performance(&supervisor);
-                next_sample = Instant::now() + snapshot.next_poll_interval(interval);
+                sampled_at = Instant::now();
+                next_sample = sampled_at + snapshot.next_poll_interval(interval);
             }
             report_history_flush(
                 history.flush_if_due(crate::clock::unix_ms()),

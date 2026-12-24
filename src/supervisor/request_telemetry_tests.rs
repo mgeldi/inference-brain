@@ -57,5 +57,6 @@ fn every_kind_that_runs_publishes_a_source_or_a_reason() {
             crate::protocol::request_telemetry::GatewayRequestsDto::default(),
             "{name}: a daemon without a gateway counts nothing"
         );
+        assert!(!supervisor.has_open_request(), "{name}: and has none open");
     }
 }

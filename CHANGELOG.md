@@ -17,7 +17,8 @@ release notes say so.
   Roles or Energy took 0.3 seconds and now takes about 8 milliseconds.
 - **Updates show themselves.** A dot with a number beside "Engines" says how many engines have an update.
   The app looks once a day while its window is open and newer versions are offered.
-- **What the model is doing.** While a long prompt is read, the start page and Activity say so.
+- **What the model is doing.** While a long prompt is read, the start page and Activity say so. The speed
+  of a running answer is read twice a second instead of every two seconds.
 
 ## 0.8.0 (2026-12-24)
 

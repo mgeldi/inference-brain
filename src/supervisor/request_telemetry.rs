@@ -31,6 +31,17 @@ impl Supervisor {
         RequestTelemetryDto::of(model, kind.capabilities().telemetry, counts)
     }
 
+    /// Whether the public port has a request open for the loaded model. The collector asks it to
+    /// see the start of a request before the backend was asked again.
+    pub(crate) fn has_open_request(&self) -> bool {
+        let Some(model) = self.primary.model.as_deref() else {
+            return false;
+        };
+        self.sleep
+            .gateway()
+            .is_some_and(|gateway| gateway.request_counts(model).in_flight > 0)
+    }
+
     /// What the public port counted of the current local day, per name it routed and of its
     /// routed switches: the body of `GET /gateway/usage`. Read from the gateway's own leaf, for
     /// one statement, under the lifecycle lock (the order `inference_gateway`'s header states).
