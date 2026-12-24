@@ -1,7 +1,7 @@
 // Released chat models with a published artifact the engine can load. Selecting one opens the
 // live Hub listing, where the product reads the current file size, checksum, and licence.
 import { heretic, openUncensored } from './qwen4Community.ts';
-import { basaltEditions, mistralEditions, museEditions, qwen4Editions } from './editions.ts';
+import { basaltEditions, mistralEditions, mistralStrataPacks, museEditions, qwen4Editions } from './editions.ts';
 import { basaltInklingPacks } from './basaltInkling.ts';
 import type { HubFile } from '../../api/huggingface';
 import type { ModelDraft, RuntimeRegistration } from '../../api/types';
@@ -121,6 +121,7 @@ const PUBLISHED: readonly ReleaseGroup[] = [
       { ...heretic, compatibleSince: '0.1.73' },
       ...qwen4Editions('0.1.73'),
       ...museEditions('0.1.93'),
+      ...mistralStrataPacks,
       { ...strata023, label: 'Inkling 2 Mini · SQ-10', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-10.strata' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-15', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQ-15.strata' },
       { ...strata023, label: 'Inkling 2 Mini · SQ-20 v2', repo: 'strata-engine/Inkling-2-Mini-Strata', file: 'Inkling-2-Mini-SQv2-20.strata' },

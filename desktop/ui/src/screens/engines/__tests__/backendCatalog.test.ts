@@ -44,6 +44,7 @@ describe('the model catalog of each installed engine', () => {
       ['UD-Q4_K_XL', undefined, undefined], ['UD-IQ4_XS', undefined, undefined], ['UD-IQ2_XS', undefined, undefined],
     ]);
     expect(choices('llama-cpp').map((entry) => entry.quant)).toEqual(['Q4_K_M', 'Q8_0']);
+    expect(backendCatalog('strata', 'windows').filter((entry) => entry.label === 'Mistral 5 Nano Preview').map((entry) => entry.quant)).toEqual(['Compact', 'Ultra']);
     expect(choices('polystrata').filter((entry) => entry.provenance === 'upstream-default')
       .map((entry) => entry.quant)).toEqual(['UD-Q4_K_XL']);
     const tiers = choices('polystrata');

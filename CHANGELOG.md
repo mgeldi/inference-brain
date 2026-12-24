@@ -13,6 +13,8 @@ release notes say so.
   longer blocks adding a model.
 - **Files you deleted or moved yourself are no problem.** The dialog says the file is gone, clears the
   entry, and offers to delete the folder that was prepared for the engine.
+- **Mistral 5 Nano Preview is in Strata's model list**, with both packs, Compact and Ultra. It ran on Strata since
+  0.9.0 but had to be searched on Hugging Face.
 - **Clearing one role of a one-line `roles = { … }` table** no longer removes the others.
 
 ## 0.10.1 (2026-12-24)

@@ -101,6 +101,8 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
   strata: [
     { label: 'Qwen4-35B-A3B', repo: 'strata-engine/Qwen4-35B-A3B-Strata', source: 'https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#pick-your-pack', route: 'pair', compatibleSince: '0.1.73',
       files: ['Compact', 'Balanced', 'Ultra'].map((tier) => file(tier, `Qwen4-35B-A3B-${tier}.strata`, 'upstream-option', 'qwen4-strata-' + tier.toLowerCase())) },
+    { label: 'Mistral 5 Nano Preview', repo: 'strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata', source: 'https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata', compatibleSince: '0.1.85',
+      files: ['Compact', 'Ultra'].map((tier) => file(tier, `NemoChonk-Nano-95B-A7B-${tier}.strata`)) },
     { ...strata023, label: 'Qwen3.8 Flash-Next', repo: 'ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF', source: strata + '#pick-by-memory',
       files: ['Q2_0', 'IQ2_XS', 'IQ3_XXS', 'IQ3_S'].map((q) => file(q, `${q}/Qwen3.8-Flash-Next-GSQ-RCO-${q}-00001-of-00002.gguf`, 'upstream-default')) },
     { ...strata023, label: 'Qwen3.8 Flash-Next Coder', repo: 'ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF', source: strata + '#coder',

@@ -41,6 +41,10 @@ export function mistralEditions(since: string): ReleaseModel[] {
   ];
 }
 
+/** Strata's own packs: the installed Strata fetches their tokenizer and picture reader in its setup. */
+export const mistralStrataPacks: readonly ReleaseModel[] = edition('Mistral 5 Nano Preview', 'strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata', '0.1.85',
+  ['Compact', 'Ultra'].map((tier) => [tier, `NemoChonk-Nano-95B-A7B-${tier}.strata`]));
+
 /** The Basalt packs of the same editions; an abliterated Muse pack is not published. */
 export const basaltEditions: readonly ReleaseModel[] = [
   ...edition('Qwen4-35B-A3B Abliterated', 'SC117/Qwen4-35B-A3B-abliterated-Basalt', '0.7.1', [['NVFP4', 'Qwen4-35B-A3B-abliterated-NVFP4.basalt']]),
