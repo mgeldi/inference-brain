@@ -36,7 +36,7 @@ jobs:
           tag=${TAG#publish-}
           gh release download "$tag" --dir dist
           (cd dist && ls -l && sha256sum -c SHA256SUMS.txt)
-          for kind in _x64-setup.exe .zip .tar.gz; do
+          for kind in -windows-setup.exe .zip .tar.gz; do
             ls dist/*"$kind" > /dev/null
           done
           gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$tag" -H "Accept: application/vnd.github.raw" > changelog.md
