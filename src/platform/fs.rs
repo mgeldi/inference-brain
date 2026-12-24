@@ -34,6 +34,8 @@ mod endpoint;
 pub(crate) use endpoint::is_unix_socket_endpoint;
 #[cfg(all(test, unix))]
 pub(crate) mod injection;
+#[cfg(windows)]
+mod private_dacl;
 mod regular;
 pub(crate) use regular::{flush_regular, open_regular_within};
 mod space;
@@ -486,7 +488,7 @@ fn owned_as_described(file: &File, descriptor: &Descriptor) -> io::Result<bool> 
     Ok(owned)
 }
 
-/// Replaces the DACL of `file` with the protected one `descriptor` carries.
+/// Gives `file` the protected DACL `descriptor` carries, unless it has it already (`private_dacl`).
 #[cfg(windows)]
 fn set_protected_dacl(file: &File, descriptor: &Descriptor) -> io::Result<()> {
     use std::os::windows::io::AsRawHandle;
@@ -508,6 +510,10 @@ fn set_protected_dacl(file: &File, descriptor: &Descriptor) -> io::Result<()> {
     // `SetSecurityInfo` as "everyone has full access", so it fails closed.
     if present == 0 || dacl.is_null() {
         return Err(io::Error::other("private descriptor has no DACL"));
+    }
+    // A list that cannot be read is set anew.
+    if private_dacl::stands_already(file, dacl).unwrap_or(false) {
+        return Ok(());
     }
     // SAFETY: `file` owns an open handle for the whole call; `dacl` is non-null (checked above)
     // and points into `descriptor`, which the caller keeps alive until this function returns,
@@ -728,6 +734,8 @@ mod named_dir_tests;
 mod new_file_tests;
 #[cfg(all(test, unix))]
 mod open_tests;
+#[cfg(all(test, windows))]
+mod private_dacl_tests;
 #[cfg(test)]
 mod regular_tests;
 #[cfg(all(test, windows))]

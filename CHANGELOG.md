@@ -13,6 +13,9 @@ release notes say so.
   the helper program `nvidia-smi` twice a second, around the clock, and more often while a model ran.
 - **Less memory.** A window that is minimised, or that nobody has clicked for a minute, gives its memory
   back (Windows). In the measured case it went from 525 to 162 MB.
+- **The window opens at once on Windows.** Every start, and every small file written to the data folder,
+  set the access rights of everything below that folder again. With several engines installed that was
+  240,000 files and 20 seconds before the window came. The rights are now set only where they are missing.
 - **Pages open at once.** The code of a page is loaded before the first click on it. The first click on
   Roles or Energy took 0.3 seconds and now takes about 8 milliseconds.
 - **Updates show themselves.** A dot with a number beside "Engines" says how many engines have an update.
