@@ -120,13 +120,15 @@ test.describe('a download that adds its row', () => {
     expect(await models(page)).not.toContain('borealis-27b-2');
     expect(await sentOf(page, 'register_model')).toEqual([]);
 
-    // The person adds it: that is the one `register_model`, and then it is on the list.
-    await panel.getByRole('button', { name: 'Add it again' }).click();
+    // Every installed engine that reads the file is a way on. The person adds it: that is the one
+    // `register_model`, for the engine they named, and then it is on the list.
+    await expect(panel.getByRole('button', { name: /^Add with / }).first()).toHaveText('Add with llama.cpp');
+    await panel.getByRole('button', { name: 'Add with PolyStrata' }).click();
     await expect(panel.getByText('borealis-27b is added to your models.')).toBeVisible();
     const registered = await sentOf(page, 'register_model');
     expect(registered).toHaveLength(1);
     expect(registered[0]).toMatchObject({
-      draft: { key: 'borealis-27b-2', model_ref: BOREALIS, artifact: '~/.local/share/inference-brain/models/acme-labs/borealis-27b-it-GGUF/borealis-27b.gguf' },
+      draft: { key: 'borealis-27b-2', backend: 'polystrata', model_ref: BOREALIS, artifact: '~/.local/share/inference-brain/models/acme-labs/borealis-27b-it-GGUF/borealis-27b.gguf' },
     });
     expect(await models(page)).toContain('borealis-27b-2');
   });
