@@ -4,7 +4,11 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## Unreleased
+## 0.11.0 (2026-12-25)
+
+Verified on one Windows 11 PC with an RTX 5090, in the installed app: the new window with its Hugging Face search,
+a model removed after its file was deleted by hand, Strata's reason for a refused file, and the folder button. A PC
+without a Blackwell card was only simulated. On Linux this release was only compiled.
 
 - **Removing a model always works.** A role that pointed to the model blocked its removal ("role … names
   model …, which the catalog does not have"), whether or not the file was still there. The roles now go
