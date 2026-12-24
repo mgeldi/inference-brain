@@ -116,6 +116,23 @@ def run(args):
     return config
 
 
+def overlooked(refusal, path):
+    """Whether the setup looked for a published name in the file's folder and never at the file itself."""
+    return str(path.parent) in refusal and path.name not in refusal
+
+
+def prepare(args, path):
+    """Run the setup. Under a label some families search the folder for a published name and miss a file
+    named otherwise: that file is handed over once more by itself, so that Strata runs it or says why not."""
+    try:
+        return run(args)
+    except SystemExit as refusal:
+        if "--custom-label" not in args or not overlooked(str(refusal), path):
+            raise
+    at = args.index("--custom-label")
+    return run(args[:at] + args[at + 2:])
+
+
 def pictures(cfg):
     """Whether the setup turned the picture reader on: its families name it in keys of their own."""
     return any(("vision" in key or "mmproj" in key) and value and value not in ("off", "none")
@@ -130,7 +147,7 @@ def main():
     sys.path.insert(0, a.runtime_dir)
     family, model, published = recognise(path)
     print(f"Strata runs this file as {family} {model}", flush=True)
-    config = run(command(a, path, family, model, published))
+    config = prepare(command(a, path, family, model, published), path)
     cfg = json.loads(Path(config).read_text(encoding="utf-8-sig"))
     result = Path(a.result)
     part = result.with_name(result.name + ".part")
