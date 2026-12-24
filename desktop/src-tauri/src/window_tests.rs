@@ -107,6 +107,25 @@ fn a_window_that_is_not_the_main_one_closes_without_touching_the_process() {
 }
 
 #[test]
+fn a_minimised_window_rests_and_is_not_on_screen_until_it_is_back() {
+    let (door, seen) = DoorLog::new("main");
+    for minimised in [true, false] {
+        window_event(door.as_ref(), "main", WindowFact::Minimised(minimised));
+        assert!(waits_for(
+            &seen,
+            |asked| matches!(asked, Asked::Rest { minimised: told } if *told == minimised)
+        ));
+        assert!(
+            waits_for(
+                &seen,
+                |asked| matches!(asked, Asked::Noted { visible, .. } if *visible != minimised)
+            ),
+            "minimised {minimised}: the poller's pace follows"
+        );
+    }
+}
+
+#[test]
 fn focus_and_visibility_events_feed_the_core() {
     let (door, seen) = DoorLog::new("main");
     window_event(door.as_ref(), "main", WindowFact::Focused(false));

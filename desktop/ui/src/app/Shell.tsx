@@ -4,21 +4,19 @@
 // regions and the "Stopping" state of a quit. The palette is a chunk of its own, loaded the first
 // time it opens and kept after that: it is no part of the first paint, which keeps the window's
 // start inside the initial-JavaScript budget (`tools/audit-config.json`), as the crash dialog is.
-import { Suspense, lazy, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { useI18n } from '../i18n/react';
 import { Banner } from './Banner';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useFirstRun, useShortcuts } from './hooks';
+import { PAGES } from './pages';
 import { PaletteContext, type PaletteControl } from './PaletteContext';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 
-const Palette = lazy(async () => {
-  const module = await import('./Palette');
-  return { default: module.Palette };
-});
+const Palette = PAGES.palette.View;
 
 /** The shell of every screen but the wizard. `launchedAtRoot` is whether the window opened at the bare address. */
 export function Shell({ launchedAtRoot }: { readonly launchedAtRoot: boolean }) {

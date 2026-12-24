@@ -58,6 +58,7 @@ compile_error!(
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use inference_brain::desktop::timing::{self, Timing};
 use inference_brain::desktop::{DesktopCore, DesktopOptions, EventSink};
@@ -89,6 +90,7 @@ pub(crate) mod tray;
 mod tray_start;
 pub(crate) mod webkit;
 pub(crate) mod webview;
+mod webview2;
 pub(crate) mod window;
 pub(crate) mod worker;
 
@@ -434,6 +436,7 @@ fn leave_with<R: Runtime>(handle: &AppHandle<R>, shell: &Shell, leave: Leave) {
 fn on_window(
     door: Arc<WindowDoor<Wry>>,
 ) -> impl Fn(&tauri::Window<Wry>, &WindowEvent) + Send + Sync + 'static {
+    let minimised = AtomicBool::new(false);
     move |window, event| {
         let label = window.label();
         match event {
@@ -456,7 +459,14 @@ fn on_window(
             WindowEvent::Focused(focused) => {
                 window::window_event(door.as_ref(), label, WindowFact::Focused(*focused));
             }
+            WindowEvent::Resized(_) if label == door.main_label() => {
+                let now = window.is_minimized().unwrap_or(false);
+                if minimised.swap(now, Ordering::Relaxed) != now {
+                    window::window_event(door.as_ref(), label, WindowFact::Minimised(now));
+                }
+            }
             WindowEvent::Destroyed => {
+                minimised.store(false, Ordering::Relaxed);
                 window::window_event(door.as_ref(), label, WindowFact::Destroyed);
             }
             _ => {}

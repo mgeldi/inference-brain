@@ -28,15 +28,35 @@ pub(crate) const TICK: Duration = Duration::from_millis(20);
 /// One thing the shell asked of the window.
 #[derive(Clone, Debug)]
 pub(crate) enum Asked {
-    Show { on: ThreadId },
+    /// The page was told that the window is minimised, or back.
+    Rest {
+        minimised: bool,
+    },
+    Show {
+        on: ThreadId,
+    },
     Hide,
-    Zoom { factor: f64 },
+    Zoom {
+        factor: f64,
+    },
     Destroyed,
     Exit,
-    Noted { visible: bool, focused: bool },
-    QuitProgress { elapsed_s: u64, saves_state: bool },
-    Notified { title: String, body: String },
-    Emitted { channel: String, payload: Value },
+    Noted {
+        visible: bool,
+        focused: bool,
+    },
+    QuitProgress {
+        elapsed_s: u64,
+        saves_state: bool,
+    },
+    Notified {
+        title: String,
+        body: String,
+    },
+    Emitted {
+        channel: String,
+        payload: Value,
+    },
 }
 
 /// A window that records.
@@ -106,6 +126,11 @@ impl Door for DoorLog {
 
     fn window_destroyed(&self) {
         let _ = self.asked.send(Asked::Destroyed);
+    }
+
+    fn rest(&self, minimised: bool) {
+        self.visible.store(!minimised, Ordering::SeqCst);
+        let _ = self.asked.send(Asked::Rest { minimised });
     }
 
     fn is_visible(&self) -> bool {

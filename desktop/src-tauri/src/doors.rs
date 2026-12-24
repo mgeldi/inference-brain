@@ -16,6 +16,7 @@ use crate::commands::ShellError;
 use crate::shell::Shell;
 use crate::text::Lang;
 use crate::webview::{Frame, Gate};
+use crate::webview2;
 use crate::window::{Door, Lifecycle};
 use crate::{MAIN_WINDOW, QUIT_PROGRESS};
 
@@ -137,9 +138,16 @@ impl<R: Runtime> Door for WindowDoor<R> {
         self.on_main_thread("build again", Frame::destroyed);
     }
 
+    fn rest(&self, minimised: bool) {
+        if let Some(window) = self.window() {
+            webview2::rest(&window, minimised);
+        }
+    }
+
     fn is_visible(&self) -> bool {
-        self.window()
-            .is_some_and(|window| window.is_visible().unwrap_or(true))
+        self.window().is_some_and(|window| {
+            window.is_visible().unwrap_or(true) && !window.is_minimized().unwrap_or(false)
+        })
     }
 
     fn is_focused(&self) -> bool {

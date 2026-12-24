@@ -8,7 +8,7 @@
 // none ended, and the samples only where an engine reports no request figure, named as a throughput then. The ranges offered are the ones the
 // data can fill (the history is one hour of the current launch). While the model cannot answer the
 // frame stays and one sentence says why; there is never a flat line or a zero standing in for data.
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 
 import { trendWindowMs } from '../../components/charts/trend';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
@@ -21,11 +21,13 @@ import type { TelemetryHistory } from '../../api';
 import { tokensShort } from './homeData';
 import { RANGES, availableRanges, speedOf, STALE_MS, type RangeId } from './homeData';
 import { Running } from '../activity/parts';
-import { SpeedChart } from '../speed/SpeedChart';
 import { sampledSpeeds, speedLineOf } from '../speed/speedLine';
 import { MIN_SPEED_TOKENS, promptSpeedOf, rangeSpeedOf, requestSeriesOf, requestsInRange } from '../speed/speedMath';
 import type { SpeedRequests } from '../speed/speedRequests';
 import { TTFT_APPROXIMATE as APPROXIMATE } from './stripModel';
+
+/** The chart's code (uPlot) loads apart from the window's first script; the card keeps its place. */
+const SpeedChart = lazy(async () => ({ default: (await import('../speed/SpeedChart')).SpeedChart }));
 
 /** Why there is nothing to draw, when there is not. */
 export type SpeedIdle = 'idle' | 'loading' | 'lent' | 'sleeping' | 'stopped';
@@ -186,17 +188,19 @@ export function SpeedCard({ history, measured, idle, running, nowMs }: SpeedCard
             <Figure label={t('home.speed.cacheShare', { share: `${format.number(Math.trunc(prompt.cacheShare * 1000) / 10, 1)}${NBSP}%` })} />
           )}
         </p>
-        <SpeedChart
-          line={line}
-          dotsLabel={seriesLabel}
-          trendMs={trendMs}
-          spanMs={rangeMs}
-          rangeText={rangeText}
-          running={running}
-          summary={summary}
-          empty={dynamic(IDLE_TEXT[history === null ? idle : 'idle'])}
-          nowMs={nowMs}
-        />
+        <Suspense fallback={<div className="mt-4 min-h-[250px]" />}>
+          <SpeedChart
+            line={line}
+            dotsLabel={seriesLabel}
+            trendMs={trendMs}
+            spanMs={rangeMs}
+            rangeText={rangeText}
+            running={running}
+            summary={summary}
+            empty={dynamic(IDLE_TEXT[history === null ? idle : 'idle'])}
+            nowMs={nowMs}
+          />
+        </Suspense>
       </CardBody>
     </Card>
   );

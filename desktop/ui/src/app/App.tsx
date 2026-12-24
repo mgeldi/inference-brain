@@ -16,6 +16,7 @@ import { languageFor, pseudoRequested, PSEUDO_ALLOWED } from './language';
 import { LiveRegions } from './LiveRegions';
 import { useAnnouncements, usePauseContract } from './hooks';
 import { ModelsScreen } from '../screens/models/ModelsScreen';
+import { PAGES, warmPages } from './pages';
 import { applyPrefs, pageTarget, watchSystemTheme } from './preferences';
 import { HOME } from './routes';
 import { Shell } from './Shell';
@@ -27,56 +28,15 @@ import { Home } from '../screens/home/Home';
 import { PreflightProvider } from '../screens/preflight/PreflightProvider';
 import { useDownloadContinuation } from '../screens/models/useDownloadContinuation';
 
-/** The cost history is an Advanced page with its own charts: its code loads when the page is first opened,
- * which keeps the window's first paint inside the initial-JavaScript budget (tools/audit-config.json). */
-const EnergyScreen = lazy(async () => {
-  const module = await import('../screens/energy/EnergyScreen');
-  return { default: module.EnergyScreen };
-});
-
-/** Activity is the same case: its time charts are uPlot, and uPlot and its CSS live only in the
- * Activity chunk, so the window's first paint pays for them (budget: `tools/audit-config.json`). */
-const Activity = lazy(async () => {
-  const module = await import('../screens/activity/Activity');
-  return { default: module.Activity };
-});
-
-/** The model page is the same case: the Expert view, the context probe and the preview are its own code,
- * and they load when a row is opened. The page is never the window's first paint (a person comes to it
- * from a row), and the budget of `tools/audit-config.json` is what the first paint is measured against. */
-const ModelDetail = lazy(async () => {
-  const module = await import('../screens/model-detail/ModelDetail');
-  return { default: module.ModelDetail };
-});
-
-/** Settings is the same case: eleven sections and their dialogs — the catalog export, the doctor, the
- * credential table, the API examples — are the largest screen of the app, and nobody lands on it in the
- * first paint (the sidebar and the palette open it). Its code, and the Appearance and Energy rows that
- * live inside it, load when the page is first opened (budget: `tools/audit-config.json`). */
-const Settings = lazy(async () => {
-  const module = await import('../screens/settings/Settings');
-  return { default: module.Settings };
-});
-
-/** Engines is the same case: the engine list, the install progress, the adopt dialog and the compute
- * rows are its own code, and a person comes to it from the sidebar or the palette, never as the
- * window's first paint (budget: `tools/audit-config.json`). */
-const EnginesScreen = lazy(async () => {
-  const module = await import('../screens/engines/EnginesScreen');
-  return { default: module.EnginesScreen };
-});
-
-const EngineModelsScreen = lazy(async () => {
-  const module = await import('../screens/engines/EngineModelsScreen');
-  return { default: module.EngineModelsScreen };
-});
-
-/** Roles is the same case: the role table, its model pickers and the usage figures load when the page
- * is first opened (budget: `tools/audit-config.json`). */
-const RolesScreen = lazy(async () => {
-  const module = await import('../screens/roles/RolesScreen');
-  return { default: module.RolesScreen };
-});
+// Their code loads apart from the window's first script (`pages.ts`). None of them is the window's first
+// paint: a person comes to them from a row, the sidebar or the palette.
+const EnergyScreen = PAGES.energy.View;
+const Activity = PAGES.activity.View;
+const ModelDetail = PAGES.modelDetail.View;
+const Settings = PAGES.settings.View;
+const EnginesScreen = PAGES.engines.View;
+const EngineModelsScreen = PAGES.engineModels.View;
+const RolesScreen = PAGES.roles.View;
 
 /** The specimen is a dev page: in a production build this is `null` and its code is not in the bundle. */
 const SPECIMEN_ALLOWED = import.meta.env.DEV || import.meta.env.VITE_IB_API === 'fixture';
@@ -131,6 +91,7 @@ function Routing() {
   useDownloadContinuation();
   useEffect(() => {
     document.documentElement.setAttribute('data-app-ready', 'true');
+    return warmPages();
   }, []);
   return (
     <>
