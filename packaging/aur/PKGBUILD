@@ -61,7 +61,7 @@ conflicts=('inference-brain' 'inference-brain-git')
 _default_source="https://github.com/mgeldi/inference-brain/releases/download/v${_version}/${_pkgname}-${_version}-x86_64-linux.tar.gz"
 source=("${_source:-$_default_source}")
 # This digest is for the 0.7.5 hosted tarball.
-sha256sums=('e3a896366cfb061ba152057d6bd26380c5644bfc922fb8ca5cc1f6ca6ad4be08')
+sha256sums=('e53878936ac6b6350ab22ea48989a646af2ca6dd4cf1b1f0b59cb6e3cdef6fb8')
 
 package() {
   cd "$srcdir/$_pkgname-$_version-x86_64-linux"
