@@ -16,7 +16,7 @@ python3 -B -m unittest tests.test_docs_drift        # one Python check
 ```
 
 The gate is local and the only gate. One hosted workflow, `.github/workflows/packages.yml`,
-builds the Windows and the Linux packages and checks nothing. Run `scripts/check.sh` once before
+builds the Windows and the Linux packages and checks nothing; `publish.yml` beside it publishes a draft release. Run `scripts/check.sh` once before
 handing work over, not after every edit. `--release` adds the release builds. The
 steps, the Python 3.11 requirement and the hook are described in
 [docs/development.md](docs/development.md).

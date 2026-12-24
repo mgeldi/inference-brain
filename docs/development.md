@@ -1642,7 +1642,7 @@ cd packaging/aur && makepkg --printsrcinfo -p PKGBUILD > .SRCINFO
 
 ## Hosted packages
 
-`.github/workflows/packages.yml` is the one hosted workflow. It builds the files a person
+`.github/workflows/packages.yml` is the one hosted workflow that builds. It builds the files a person
 installs on a Windows PC: an NSIS installer, a portable zip of `ib.exe` and `inference-brain.exe`,
 and `SHA256SUMS.txt`; and the Linux package, the tarball a person unpacks, with its
 `SHA256SUMS`. It is a packaging step and **not a gate**: it runs no test and none of the
@@ -1777,7 +1777,10 @@ GitHub lists and starts a workflow only when its file is on the default branch. 
 **draft release** with the files of both platforms, which only people with access to the
 repository see; a
 warning in the log says when the tag does not match the crate version. Publishing the draft is a
-decision of the owner. The files are not code-signed, so Windows SmartScreen warns when they are
+decision of the owner: on the release page, or with `.github/workflows/publish.yml`, which checks the
+files against their checksums, writes the version's changelog section as the notes and publishes. It
+starts from the Actions tab or with a tag (`git tag publish-v0.1.0 && git push origin
+publish-v0.1.0`). The files are not code-signed, so Windows SmartScreen warns when they are
 run.
 
 Every action in the workflow is pinned by the full commit SHA of its release, with the version in

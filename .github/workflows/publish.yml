@@ -1,0 +1,45 @@
+# Publishes the draft release that `packages.yml` made for a version tag. It is the owner's decision
+# in one step: start it from the Actions tab, or push the tag `publish-v1.2.3` on the release
+# commit. It builds nothing (docs/development.md, "Hosted packages").
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The version tag of the draft, such as v1.2.3"
+        required: true
+        type: string
+  push:
+    tags: ["publish-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish the draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Reads the draft and publishes it.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      # The files must be complete and match their checksums; the notes are the version's section of
+      # the changelog.
+      - name: Check the draft and publish it
+        run: |
+          tag=${TAG#publish-}
+          gh release download "$tag" --dir dist
+          (cd dist && ls -l && sha256sum -c SHA256SUMS.txt)
+          for kind in _x64-setup.exe .zip .tar.gz; do
+            ls dist/*"$kind" > /dev/null
+          done
+          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$tag" -H "Accept: application/vnd.github.raw" > changelog.md
+          awk -v head="## ${tag#v} " 'index($0, "## ") == 1 { on = index($0, head) == 1; next } on' changelog.md > notes.md
+          test -s notes.md
+          gh release edit "$tag" --draft=false --latest --notes-file notes.md
