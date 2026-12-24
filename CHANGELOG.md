@@ -6,6 +6,10 @@ release notes say so.
 
 ## 0.10.0 (unreleased)
 
+Verified on one Windows 11 PC with an RTX 5090, in the installed app: an older build found 0.9.0 on GitHub,
+downloaded, checked and installed it, and started again as 0.9.0. On Linux this release was only compiled:
+the update there was not run. 0.9.0 has no update function yet, so 0.10.0 itself is installed by hand once.
+
 - **Unload and Pause in the window.** Two buttons at the foot of the sidebar. "Unload" frees the graphics
   card, and the next request loads the model again. "Pause" unloads the model and loads nothing until it is
   turned off. The tray's "Pause model loading" is the same switch, so it now unloads the model too.
