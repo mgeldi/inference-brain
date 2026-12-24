@@ -24,7 +24,7 @@ import { useI18n } from '../../i18n/react';
 import { modelsFolderOf } from '../settings/defaultModels';
 import { SPACE } from '../../lib/symbols';
 import type { Recipe } from '../../api/recipes';
-import { useHuggingFace } from '../huggingface/useHuggingFace';
+import { useModelBrowser } from '../models/add/useModelBrowser';
 import { DEFAULT_CONTEXT, draftOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
 import { buildItems, machineOf, type ModelItem } from '../models/items';
 import { wordsOfRejection } from '../engines/jobs';
@@ -322,7 +322,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
   // A verified download is a model of the catalog; like a chosen file it is taken as soon as the list has it.
   // A download is added to the engine chosen on the step before (Strata packs it), and a file that
   // engine cannot run is refused before it is downloaded.
-  const hf = useHuggingFace({
+  const browser = useModelBrowser({
     engine: nav.engine,
     onAdded: ({ key }) => {
       setPending(key);
@@ -354,7 +354,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
   const get = (recipe: Recipe): void => {
     setSearching(true);
     setReveal((count) => count + 1);
-    hf.seek({ repo: recipe.model, file: recipe.file });
+    browser.hf.seek({ repo: recipe.model, file: recipe.file });
   };
   // The panel is below the cards; whatever opened it brings it to the top of the page.
   useEffect(() => {
@@ -414,7 +414,8 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
       )}
       {searchHelps ? (
         <HuggingFaceCard
-          hf={hf}
+          browser={browser}
+          product={product}
           open={searching}
           onOpenChange={(open) => {
             setSearching(open);

@@ -11,10 +11,19 @@ release notes say so.
   with the model and the dialog names them; so do the fallback, the approval model and the hooks' skip
   lists, and an archived card is never made the new default. A role left behind by an older version no
   longer blocks adding a model.
+- **"Add model" is one large window.** One search finds the models the app knows and, with Enter, everything on
+  Hugging Face. Each model is listed once, sorted by what works on this PC right away, with its engines, whether
+  it fits and its size. A click leads to its editions, engines and versions; a pasted link or file path works too.
+- **Engines that cannot run on this PC no longer get in the way.** Basalt without a Blackwell card, for example, is
+  gone from the model list and greyed out with the reason wherever engines are chosen.
 - **Files you deleted or moved yourself are no problem.** The dialog says the file is gone, clears the
   entry, and offers to delete the folder that was prepared for the engine.
 - **Mistral 5 Nano Preview is in Strata's model list**, with both packs, Compact and Ultra. It ran on Strata since
   0.9.0 but had to be searched on Hugging Face.
+- **A download an engine refuses is not lost.** "Add with llama.cpp" hands the file to another installed engine
+  without downloading it again. Strata now gives its real reason: for a GGUF of Mistral 5 Nano it said "no model file
+  was found", although it only runs its own `.strata` packs of that model.
+- **"Open models folder"** at the top of Models shows everything that lies in the folder.
 - **Clearing one role of a one-line `roles = { … }` table** no longer removes the others.
 
 ## 0.10.1 (2026-12-24)

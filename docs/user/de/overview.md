@@ -50,7 +50,7 @@ Auswählen muss man keine: Das erledigt die Einrichtung. Der Bildschirm „Engin
 | Strata | Sehr große Mixture-of-Experts-Modelle (MoE), mit den Experten im Arbeitsspeicher | NVIDIA | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells; das Pack bereitet die App beim Hinzufügen vor | Ja (die Modelle Swift 1.5 und Flash Next) |
 | PolyStrata | MoE-Modelle in einer einzigen Datei, eine Strata-Variante | NVIDIA | Eine einzelne GGUF-Datei plus Tokenizer | Nein; eine Datei selbst hinzufügen |
 | Edge0 | Die eigenen MoE-Modelle 145B und 120B von Edge0 | NVIDIA | Den veröffentlichten Edge0-Modellordner | Ja (Edge0 145B) |
-| Basalt | Dichte Modelle und MoE-Modelle, deren Experten bei Bedarf im Arbeitsspeicher liegen | NVIDIA Blackwell (Compute Capability 12.0) | Eine `.basalt`-Datei mit dem Modell und seinen unterstützten Funktionen | Qwen3.8-Modellpaare in der Einrichtung. Gemma-4- und ERNIE-Packs unter „Modelle nach Engine-Version“ im Hugging-Face-Tab. |
+| Basalt | Dichte Modelle und MoE-Modelle, deren Experten bei Bedarf im Arbeitsspeicher liegen | NVIDIA Blackwell (Compute Capability 12.0) | Eine `.basalt`-Datei mit dem Modell und seinen unterstützten Funktionen | Qwen3.8-Modellpaare in der Einrichtung. Gemma-4- und ERNIE-Packs unter „Modell hinzufügen“. |
 | NInfer | Eigenes Modellformat, schnell auf einer Karte | NVIDIA; die Windows-Version und der Linux-Build zielen auf die RTX 5090 | `.ninfer`-Dateien (Formatversion 3) | Nein; eine Datei selbst hinzufügen |
 | vLLM | Viele gleichzeitige Anfragen | Nur NVIDIA | Einen Hugging-Face-Modellordner | Ja (ein kleines Qwen3-Modell) |
 | FreeToken | Kleine, sparsame Modelle | NVIDIA | Einen Modellordner oder eine unterstützte GGUF-Datei | Ja (ein kleines Qwen3-Modell) |

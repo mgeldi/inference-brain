@@ -5,23 +5,13 @@
 import type { Catalog } from './en';
 
 export const hfDe: Catalog['hf'] = {
-  tab: {
-    label: 'Woher das Modell kommt',
-    pc: 'Auf diesem PC',
-    hub: 'Hugging Face',
-  },
   panel: { label: 'Hugging Face' },
   notice: {
     lead: 'Das verbindet mit huggingface.co.',
     body: 'Wenn du suchst, ein Modell aus der Liste auswählst oder einen Download startest. Gesendet werden die Suchworte, die gewählte Datei und, falls gespeichert, das Token.',
   },
   search: {
-    releases: 'Modelle nach Engine-Version',
     needRelease: 'Installiere oder aktualisiere {engine} unter Engines, um dieses Modell hinzuzufügen.',
-    label: 'Bei Hugging Face suchen',
-    hint: 'Suche nach dem Modellnamen oder gib Besitzer/Repository ein.',
-    placeholder: 'Name eines Modells oder eines Autors',
-    submit: 'Suchen',
     cancel: 'Suche abbrechen',
     needQuery: 'Ein Suchwort eingeben.',
   },
@@ -40,10 +30,6 @@ export const hfDe: Catalog['hf'] = {
   addExistingFile: 'Vorhandene Datei hinzufügen',
   catalogUnavailable: 'Die Katalogdatei ist nicht verfügbar: {file}',
   cancelled: 'Die Suche wurde abgebrochen.',
-  idle: {
-    title: 'Noch nichts gesucht',
-    body: 'Die Treffer erscheinen hier, jeder mit der Version, die zu diesem PC passt.',
-  },
   none: {
     title: 'Nichts gefunden für „{query}“',
     body: 'Weniger oder andere Worte versuchen.',
@@ -234,6 +220,9 @@ export const hfDe: Catalog['hf'] = {
     failed: 'Die Datei liegt im Modellordner, wurde aber nicht zu den Modellen hinzugefügt: {words}',
     failedNone: 'Die Datei liegt im Modellordner, wurde aber nicht zu den Modellen hinzugefügt. Details stehen in den Logs.',
     retry: 'Noch einmal hinzufügen',
+    with: 'Mit {engine} hinzufügen',
+    other: 'Die Datei bleibt, wie sie ist. Vielleicht läuft sie mit einer anderen Engine.',
+    otherMissing: 'Die Datei bleibt, wie sie ist. Vielleicht läuft sie mit einer anderen Engine: llama.cpp zum Beispiel liest die meisten GGUF-Dateien.',
   },
   // Ein Download, der endet, während kein Panel ihn verfolgt, mit der Datei im Modellordner und ohne
   // Eintrag dafür: wird einmal als Benachrichtigung vom Kern gesagt (`Notice::DownloadNotAdded`).
@@ -241,7 +230,7 @@ export const hfDe: Catalog['hf'] = {
   // Protokoll des Auftrags.
   unadded: {
     title: 'Ein heruntergeladenes Modell wurde nicht hinzugefügt',
-    body: '{file} liegt im Modellordner, steht aber nicht in der Modellliste. Zum Hinzufügen: „Modell hinzufügen“, dann „Auf diesem PC“.',
+    body: '{file} liegt im Modellordner, steht aber nicht in der Modellliste. Zum Hinzufügen: „Modell hinzufügen“, dann „Datei auf diesem PC“.',
   },
   end: {
     cancelled: {

@@ -32,7 +32,6 @@ async function openHub(page: Page, query: string): Promise<Locator> {
   await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
   const panel = page.getByRole('dialog');
   await expect(panel).toBeVisible();
-  await panel.getByRole('tab').last().click();
   await expect(panel.getByRole('search')).toBeVisible();
   return panel;
 }

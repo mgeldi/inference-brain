@@ -45,7 +45,7 @@ export function searchTextOf(parts: readonly string[]): string {
 }
 
 /** Whether every word of the search is somewhere in the row (as written, or with the punctuation left out). */
-export function matches(option: PickerOption, words: readonly string[]): boolean {
+export function matches(option: Pick<PickerOption, 'search'>, words: readonly string[]): boolean {
   if (words.length === 0) return true;
   const squeezed = compact(option.search);
   return words.every((word) => option.search.includes(word) || squeezed.includes(compact(word)));

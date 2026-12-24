@@ -61,6 +61,43 @@ export function DialogContent({ title, description, icon, closeLabel, onCloseAut
   );
 }
 
+interface DialogWindowProps {
+  readonly title: string;
+  readonly closeLabel: string;
+  readonly onCloseAutoFocus?: (event: Event) => void;
+  /** Esc: `preventDefault` keeps the window open. */
+  readonly onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /** A `DialogWindowBody` and a footer. */
+  readonly children: ReactNode;
+}
+
+/** A task of its own in the middle of the window: large, with the title and the footer in place and only the body scrolling. */
+export function DialogWindow({ title, closeLabel, onCloseAutoFocus, onEscapeKeyDown, children }: DialogWindowProps) {
+  return (
+    <Primitive.Portal>
+      <Primitive.Overlay className="fixed inset-0 z-(--ib-z-scrim) bg-scrim data-[state=closed]:animate-[ib-fade-out_var(--ib-duration-exit)_var(--ib-ease-in)_forwards]" />
+      <Primitive.Content
+        aria-describedby={undefined}
+        onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={onEscapeKeyDown}
+        className="fixed inset-0 z-(--ib-z-scrim) m-auto flex h-[min(760px,calc(100vh-32px))] w-[min(1040px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl bg-panel shadow-pop outline-none data-[state=closed]:animate-[ib-fade-out_var(--ib-duration-exit)_var(--ib-ease-in)_forwards] data-[state=open]:animate-enter max-sm:h-[calc(100vh-16px)] max-sm:w-[calc(100vw-16px)]"
+      >
+        <div className="flex flex-none items-center gap-3 border-b border-line px-5 py-3.5">
+          <Primitive.Title className="m-0 min-w-0 flex-1 text-lg font-semibold">{title}</Primitive.Title>
+          <Primitive.Close asChild>
+            <IconButton icon={X} label={closeLabel} dense tip={false} />
+          </Primitive.Close>
+        </div>
+        {children}
+      </Primitive.Content>
+    </Primitive.Portal>
+  );
+}
+
+export function DialogWindowBody({ className, ...rest }: ComponentProps<'div'>) {
+  return <div {...rest} className={cn('grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-5 pt-5 pb-7', className)} />;
+}
+
 export function DialogBody({ className, ...rest }: ComponentProps<'div'>) {
   return <div {...rest} className={cn('grid gap-4 p-5', className)} />;
 }

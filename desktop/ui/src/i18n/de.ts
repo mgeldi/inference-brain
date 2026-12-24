@@ -12,6 +12,7 @@ import { rolesDe } from './rolesDe';
 import { settingsDe } from './settingsDe';
 import { wizardDe } from './wizardDe';
 import { preflightDe } from './preflightDe';
+import { addModelDe } from './addModelDe';
 import { hfDe } from './huggingFaceDe';
 import { recipesDe } from './recipesDe';
 
@@ -258,6 +259,7 @@ export const de: Catalog = {
   },
   models: {
     browseByEngine: 'Nach Engine durchsuchen',
+    openFolder: 'Modellordner öffnen',
     title: 'Modelle',
     countOnPc: { one: '{count} Modell auf diesem PC', other: '{count} Modelle auf diesem PC' },
     fitFor: 'Bewertet für eine Grafikkarte mit {gpu} und {ram} Arbeitsspeicher',
@@ -508,15 +510,11 @@ export const de: Catalog = {
     },
     addSheet: {
       modelFiles: 'Modelldateien',
-      vllmUpdate: 'Für diese Modelle wird vLLM ab Version 0.34 benötigt. Du kannst vLLM unter Engines aktualisieren.',
-      vllmCustom: 'Andere Modell-ID eingeben',
       vllmId: 'Hugging-Face-Modell-ID',
       needModelId: 'Gib eine Hugging-Face-ID in der Form Anbieter/Modell ein.',
       vllmRipple: 'Der BF16-Checkpoint mit 65 Milliarden Parametern benötigt rund 130 GB allein für die Gewichte. Bei mehreren GPUs stellst du die Tensorparallelität in den Experteneinstellungen des Modells ein.',
       vllmMiniMax: 'Lege vor dem Start die GPU-Konfiguration fest. Die vLLM-Anleitung verwendet vier Blackwell-Rechenzentrums-GPUs oder acht Hopper-GPUs mit unterschiedlichen KV- und Attention-Einstellungen.',
       vllmMistral: 'Die FP8-Gewichte benötigen rund 1,06 TB. Stelle vor dem Start die Tensorparallelität für deinen GPU-Cluster in den Experteneinstellungen des Modells ein.',
-      vllmRelease: 'Modelle für vLLM 0.34',
-      localSource: 'Lokale Datei oder lokalen Ordner verwenden',
       vllmReferenceLede: 'Ein Modell über seine Hugging-Face-ID hinzufügen.',
       vllmReferenceHint: 'Mit der ID wird das Modell eingetragen. Erst beim ersten Start lädt vLLM die Gewichte herunter. Prüfe vorher den freien Speicherplatz und die Hardwareanforderungen.',
       title: 'Modell hinzufügen',
@@ -1443,6 +1441,7 @@ export const de: Catalog = {
   roles: rolesDe,
   wizard: wizardDe,
   preflight: preflightDe,
+  addModel: addModelDe,
   hf: hfDe,
   recipes: recipesDe,
   /** Wo der Speicher eines Starts liegt, Zahlen zuerst (`placementText`). */

@@ -245,7 +245,7 @@ const data: Readonly<Record<string, readonly ModelFiles[]>> = {
   freetoken: [
     { label: 'Qwen4-35B-A3B', repo: 'ggml-org/Qwen4-35B-A3B-GGUF', source: 'https://github.com/FlashML-org/FreeToken/blob/v0.2.5/docs/models.md', compatibleSince: '0.2.4',
       files: qwen4GgufQuants.map((q) => file(q, qwen4Shard(q))) },
-    { label: 'Flint', repo: 'RecursiveSI/flint-nvfp4-gguf', compatibleSince: '0.2.3', source: freeToken, files: [file('NVFP4', 'flint-nvfp4.gguf')] },
+    { label: 'Flint 40B-A2.5B', repo: 'RecursiveSI/flint-nvfp4-gguf', compatibleSince: '0.2.3', source: freeToken, files: [file('NVFP4', 'flint-nvfp4.gguf')] },
     { label: 'Ripple 65B Preview', repo: 'AtomicChat/Ripple-65B-Preview-GGUF', compatibleSince: '0.2.3', source: freeToken,
       files: [file('Q4_K_M', 'Ripple-65B-Preview-Q4_K_M.gguf'), file('Q8_0', 'Ripple-65B-Preview-Q8_0-00001-of-00002.gguf')] },
     { label: 'DeepSeek V4.1 Flash 1017', repo: 'unsloth/DeepSeek-V4.1-Flash-1017-GGUF', compatibleSince: '0.2.3', source: freeToken + '#notes',

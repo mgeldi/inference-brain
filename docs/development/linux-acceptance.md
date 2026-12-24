@@ -145,7 +145,7 @@ Thinking is the lever that matters for quality; the sampling made no measurable 
 Not measured: the NVFP4 folder, the 120B model, context above 131072 in real use, concurrent
 requests and long sessions.
 
-### Edge0 145B NVFP4, added from the Hugging Face tab
+### Edge0 145B NVFP4, added from Hugging Face
 
 Native run, 2026-11-16, same PC (RTX 5090 32 GiB, driver 620.70.06, CUDA Toolkit 13.4, Edge0 `0.2.0`
 built by the installer): the folder `Edge0/Edge0-145B-NVFP4` (20 files, 106 GB on disk) was downloaded

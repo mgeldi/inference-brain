@@ -8,11 +8,12 @@ export const openUncensored = {
   reviewedShards: ['15de1f950864ffa55ab2dcfe1da06addb69cff87e83538afed2165024d329e05'],
 } as const;
 
+// The publisher renamed the repository for its third edition and kept the reviewed files under `v1/`.
 export const heretic = {
   label: 'Qwen4-35B-A3B Uncensored Heretic · UD-Q4_K_XL',
-  repo: 'OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF',
-  file: 'Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00001-of-00002.gguf',
-  source: 'https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md',
+  repo: 'OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF',
+  file: 'v1/Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00001-of-00002.gguf',
+  source: 'https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF/blob/a31d2884817f3a887bf3df014d9ac4106a287b18/v1/README.md',
   reviewedShards: [
     '5ce6099143f69a193b3e7c4e4a8d8ebb23402446ef4c863132f8d81e416db56b',
     '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4',

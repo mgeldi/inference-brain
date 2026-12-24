@@ -14,7 +14,7 @@ and file names through Hub metadata. Record the engine maker’s default packs a
 with their pinned upstream guide in [the backend catalog](../desktop/ui/src/screens/engines/backendCatalog.ts).
 New chat models also have [release shortcuts](../desktop/ui/src/screens/huggingface/releaseModels.ts).
 Run
-`node desktop/ui/tools/check-release-models.ts` to check file names, sizes, digests and licences
+`node desktop/ui/tools/check-release-models.ts --sizes` to check file names, sizes, digests and licences
 against current Hub metadata. Check that the picker opens
 the exact file and registers it with the intended engine. A draft head or projector belongs to its
 main model. Record native model runs and measured recommendations separately from installer and UI tests.

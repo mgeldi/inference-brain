@@ -11,8 +11,8 @@ const LANGS = ['en', 'de'] as const;
 type Lang = (typeof LANGS)[number];
 
 const WORDS = {
-  en: { tag: 'Images', add: 'Add model', search: 'Search', download: 'Download' },
-  de: { tag: 'Bilder', add: 'Modell hinzufügen', search: 'Suchen', download: 'Herunterladen' },
+  en: { tag: 'Images', add: 'Add model', search: 'Search Hugging Face', download: 'Download' },
+  de: { tag: 'Bilder', add: 'Modell hinzufügen', search: 'Hugging Face durchsuchen', download: 'Herunterladen' },
 } as const;
 
 const LINES = {
@@ -33,7 +33,6 @@ async function search(page: Page, lang: Lang, query: string, text: string): Prom
   await ready(page);
   await page.getByRole('button', { name: WORDS[lang].add }).first().click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('tab', { name: 'Hugging Face' }).click();
   await dialog.getByRole('searchbox').or(dialog.getByRole('textbox').first()).fill(text);
   await dialog.getByRole('button', { name: WORDS[lang].search, exact: true }).click();
 }

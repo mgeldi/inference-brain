@@ -1,0 +1,43 @@
+// The words of the "Add a model" window: the one search over the listed models and Hugging Face, a
+// model's page, and why an engine cannot be used (English, the shape its German twin must match).
+
+export const addModel = {
+  search: 'Search models',
+  placeholder: 'Model name, owner/repository or link',
+  submit: 'Search Hugging Face',
+  badLink: 'This link does not lead to a Hugging Face model.',
+  localPath: 'This is a path on this PC. Choose the file with “Choose a file” instead.',
+  engine: 'Engine',
+  allEngines: 'All usable engines',
+  fitsOnly: 'Only what fits',
+  local: 'File on this PC',
+  listed: { one: '{count} listed model', other: '{count} listed models' },
+  noneListed: 'No listed model for “{query}”.',
+  noneFiltered: 'No listed model matches these filters.',
+  onlyBlocked: '“{query}” is listed only for engines that do not run here. {engine} {reason}',
+  hidden: {
+    one: '{count} model is not shown because its engine does not run on this PC.',
+    other: '{count} models are not shown because their engines do not run on this PC.',
+  },
+  showAll: 'Show all {count}',
+  section: { ready: 'Ready to use', update: 'Engine update needed', install: 'Engine not installed yet' },
+  recommended: 'Recommended',
+  askHub: 'Search Hugging Face for “{query}”',
+  addById: 'Add {id} by ID for vLLM',
+  back: 'Back to the list',
+  edition: 'Edition',
+  original: 'Original',
+  version: 'Version',
+  engineState: { ready: 'Installed', update: 'Update needed', install: 'Not installed yet' },
+  allFiles: 'All files in this repository',
+  openEngines: 'Open Engines',
+  fit: { card: 'Fits the graphics card', memory: 'Uses system memory too', none: 'Too big for this PC' },
+  fitCheck: 'Judged by the size of the file against the memory of this PC. Once the model is added, the Models screen judges it with its context.',
+  setupNote: 'The setup shows what is downloaded and how the model runs on this PC before it starts.',
+  referenceNote: 'vLLM downloads the weights itself at the first start.',
+  existingNote: 'This file is already on this PC for another engine and is not downloaded again.',
+  blocked: {
+    gpu: 'does not run on this graphics card.',
+    driver: 'needs a newer NVIDIA driver.',
+  },
+} as const;

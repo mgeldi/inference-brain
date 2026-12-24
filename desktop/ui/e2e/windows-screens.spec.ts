@@ -112,7 +112,6 @@ test('Hugging Face: the panel searches and draws a result against this card', as
   await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
   const panel = page.getByRole('dialog');
   await expect(panel).toBeVisible();
-  await panel.getByRole('tab').last().click();
   await expect(panel.getByRole('search')).toBeVisible();
   await panel.getByRole('searchbox').fill('aster');
   await panel.getByRole('searchbox').press('Enter');

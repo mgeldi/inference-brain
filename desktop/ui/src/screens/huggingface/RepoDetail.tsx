@@ -18,13 +18,13 @@ import { useI18n } from '../../i18n/react';
 import { runtimeChoice } from '../models/addModel';
 import { BLOCK_KEY, fileBlock, isModelFolder, isOnThisPc, modelFiles, quantOf, readsImages, setAside } from './model';
 import { FolderPage } from './FolderPage';
-import { OfferButton, OfferSummary } from './Offer';
+import { InlineOffer } from './Offer';
 import { TokenField } from './TokenField';
 import { useFocusOnMount } from './useFocusOnMount';
 import type { EnginePick, HuggingFace, Target } from './useHuggingFace';
 import { bytesText, nameOf, popularity } from './words';
 
-function SectionTitle({ children, id }: { readonly children: string; readonly id?: string }) {
+export function SectionTitle({ children, id }: { readonly children: string; readonly id?: string }) {
   return (
     <h4 id={id} className="m-0 text-sm font-semibold">
       {children}
@@ -33,7 +33,7 @@ function SectionTitle({ children, id }: { readonly children: string; readonly id
 }
 
 /** The licence, in the author's own word, before anything is downloaded. */
-function Licence({ repo }: { readonly repo: RepoHit }) {
+export function Licence({ repo }: { readonly repo: RepoHit }) {
   const { t } = useI18n();
   const { licence } = repo;
   return (
@@ -156,13 +156,23 @@ function EngineChoice({ pick }: { readonly pick: EnginePick }) {
   );
 }
 
-function Gated({ hf }: { readonly hf: HuggingFace }) {
+export function Gated({ hf }: { readonly hf: HuggingFace }) {
   const { t } = useI18n();
   return (
     <section aria-label={t('hf.gated.tag')} className="grid gap-2.5">
       <FieldMessage tone="warn">{t('hf.gated.body')}</FieldMessage>
       <TokenField token={hf.token} note={null} />
     </section>
+  );
+}
+
+/** The shell refused the press of the download button. */
+export function NotStarted({ hf }: { readonly hf: HuggingFace }) {
+  const { t } = useI18n();
+  return hf.startWords === null ? null : (
+    <div role="alert">
+      <FieldMessage tone="error">{hf.startWords === '' ? t('hf.download.notStartedNone') : t('hf.download.notStarted', { words: hf.startWords })}</FieldMessage>
+    </div>
   );
 }
 
@@ -180,12 +190,7 @@ export function RepoDetail({ repo, hf, offer, catalogTarget = null }: RepoDetail
   const heading = useFocusOnMount<HTMLHeadingElement>();
   // The shell refused the press. A folder's page shows it with its button, which stays in view; a file's below its list.
   const fixedFile = catalogTarget === null ? null : modelFiles(repo).find((file) => file.path === catalogTarget.file);
-  const notStarted =
-    hf.startWords === null ? null : (
-      <div role="alert">
-        <FieldMessage tone="error">{hf.startWords === '' ? t('hf.download.notStartedNone') : t('hf.download.notStarted', { words: hf.startWords })}</FieldMessage>
-      </div>
-    );
+  const notStarted = hf.startWords === null ? null : <NotStarted hf={hf} />;
   return (
     <div className="grid gap-5">
       {catalogTarget === null && <div>
@@ -213,12 +218,7 @@ export function RepoDetail({ repo, hf, offer, catalogTarget = null }: RepoDetail
       {catalogTarget !== null || hf.enginePick == null ? null : <EngineChoice pick={hf.enginePick} />}
       {isModelFolder(repo) ? null : notStarted}
       {offer === 'inline' && !isModelFolder(repo) ? (
-        <div className="grid gap-2.5 border-t border-line pt-4">
-          <OfferSummary hf={hf} id="hf-offer" />
-          <div className="flex flex-wrap items-center gap-2.5">
-            <OfferButton hf={hf} describedBy="hf-offer" variant="secondary" />
-          </div>
-        </div>
+        <InlineOffer hf={hf} />
       ) : null}
     </div>
   );

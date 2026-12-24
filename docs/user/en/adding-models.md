@@ -19,14 +19,21 @@ When you already know which engine you want, start at **Engines → Models** in 
 
 ## A model from Hugging Face
 
-1. Open **Models** and press **"Add model"**, then the tab **"Hugging Face"**. (In the setup the
-   same search is behind "Search Hugging Face".)
-2. Choose **“Models by engine release”** to see the chat models added by recent engines. Choose a model to
-   open its repository with the release file selected. In the setup wizard the menu follows your engine choice.
-   You can also type a model name or an exact `owner/repository` and press **“Search”**. The search finds GGUF, Strata, Basalt and NInfer
-   files, what is trending first; add the name of an engine to see its files only.
+1. Open **Models** and press **"Add model"**. One window holds everything: the models the app knows,
+   Hugging Face and your own files. (In the setup the same search is behind "Search Hugging Face".)
+2. The list shows each model once, with the engines that run it on this PC, whether it fits and its
+   size. "Ready to use" stands first, then "Engine update needed" and "Engine not installed yet".
+   Models that only run on engines this PC cannot use are left out; a line under the list says how
+   many. For example, Basalt needs an NVIDIA Blackwell card.
+   - Type to filter the list by model, edition, quant or engine. "Engine" and **"Only what fits"**
+     narrow it further. Typing sends nothing.
+   - Press Enter or **"Search Hugging Face"** to look there too: the hits appear under the list. The
+     search finds GGUF, Strata, Basalt and NInfer files, what is trending first.
+   - An exact `owner/repository` or a huggingface.co link opens that model directly.
+   Click a model to choose its **Edition** (the original or, for example, an uncensored one), its
+   **Engine** and its **Version**. An engine that does not run here is greyed out, with the reason.
 3. Check the selected file and download size. For a general GGUF search the app suggests a quant by
-   file size. A release choice opens its named pack or quant. If the engine needs an update, the panel
+   file size. A listed model starts with the largest version that fits. If the engine needs an update, the window
    names the required version. Open **Engines** to update it before downloading the model.
    Searching by repository also identifies listed Basalt packs. For example, “Listed as compatible with Basalt 0.6.0 or later” is the catalog requirement for the selected file.
    When several installed engines read the file, **"Engine"** under the versions says which one runs the
@@ -37,9 +44,13 @@ When you already know which engine you want, start at **Engines → Models** in 
    the Windows Credential Manager.
 5. Press **"Download"**. The app contacts huggingface.co, downloads the file, checks it against the
    checksum Hugging Face publishes, moves it into the models folder and adds it to your models. You
-   can close the panel; the download goes on.
+   can close the window; the download goes on.
 
-For a reviewed community build, the catalog compares the published SHA-256 of every weight shard with the version checked for the selected engine. If the publisher replaces a shard, the panel identifies the change. During download, the app verifies the bytes of each shard, including a file already present in the download folder.
+If the engine refuses the finished file, the window shows its reason and keeps the file. **"Add with …"**
+hands it to another installed engine that reads it, without a second download. Strata, for example, runs Mistral 5
+Nano Preview only from its own `.strata` packs; its GGUF files run with llama.cpp.
+
+For a reviewed community build, the catalog compares the published SHA-256 of every weight shard with the version checked for the selected engine. If the publisher replaces a shard, the window identifies the change. During download, the app verifies the bytes of each shard, including a file already present in the download folder.
 
 A repository that lists a picture reader (a projector file) carries the tag **"Images"**, in the
 results and when it is open. After the download one line says what became of the picture reader:
@@ -134,7 +145,7 @@ If another model runs, the Start row says "Not started: another model is running
 (the start) says "The model was added but not started".
 
 Closing the panel does not stop the setup,
-and opening the Hugging Face tab again shows the setup that runs, with its progress and its
+and opening "Add model" again shows the setup that runs, with its progress and its
 cancel, even while it is only reading the folder's file list; while another folder's setup runs,
 this page says "Another setup is running."
 
@@ -153,14 +164,15 @@ set up":
   that changed on Hugging Face can cause this; try again later."
 - "Not enough disk space: … still to download, … free."
 
-A folder that is already on this PC is added without any download with **"Add model"**, **"On this
-PC"**, "Choose folder".
+A folder that is already on this PC is added without any download with **"Add model"**, **"File on
+this PC"**, "Choose folder".
 
 ## A model file you already have
 
 Use this for a model you downloaded yourself, for example in LM Studio.
 
-1. Open **Models**, press **"Add model"**, tab **"On this PC"**.
+1. Open **Models**, press **"Add model"**, then **"File on this PC"**. Pasting a path into
+   the search field and pressing Enter opens the same form.
 2. **Model file or folder**: "Choose file" for a `.gguf` file, "Choose folder" for a folder model.
 3. **Name**: how it is shown in the lists; the short key apps can use is made from it.
 4. **Engine**: the engine that runs it. Only installed engines are offered; install one first under
@@ -179,7 +191,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. The current build also reads Mistral 5 Nano Preview's MXFP4 and Q2_K GGUFs and Muse 1.5 Glimmer; with the matching picture reader they also read images. |
 | PolyStrata | A GGUF for the strata-poly engine. The app extracts its tokenizer on local add and after a verified Hub download. The 0.2.20-poly.17 build adds text support for Inkling 2 Mini (Unsloth UD-Q4_K_XL) and Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Choose Qwen4 in the Strata engine catalog to download the pack together with its lookup table, tokenizer and draft layer. Detail below |
-| Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
+| Edge0 | The released Edge0 model folder, as provided. "Add model" downloads and sets up such a folder (see above). |
 | Basalt | One `.basalt` pack. Detail below |
 | NInfer | A version 3 `.ninfer` artifact. The Linux RTX 5090 build accepts compatible Qwen4 v3 conversions and fine-tunes. Select the local `.ninfer` file. DFlash2 and vision require their corresponding components in that artifact. The build also supports Inkling-2-Mini, distributed as `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. |
 | vLLM | A Hugging Face model folder with its config, tokenizer and weights. vLLM 0.34 adds chat models including Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 and ZAYA1. Check each model’s hardware requirements. |
@@ -207,9 +219,9 @@ Detail of the rows marked "Detail below", one per row:
   include vision. The 12B and ERNIE packs are text-only. ERNIE downloads about 167 GB and upstream
   recommends 192 GB of system RAM with a 16–32 GB GPU.
 
-With vLLM 0.34 or later installed, open **Models → Add model → On this PC** and choose a release under **“vLLM 0.34 models”**. This registers its Hugging Face model ID. vLLM downloads the weights on the first start. Choose **“Use a local file or folder”** for weights already on your PC.
+With vLLM 0.34 or later installed, open **Models → Add model**, set **Engine** to vLLM and choose a model. This registers its Hugging Face model ID. vLLM downloads the weights on the first start. Choose **“File on this PC”** for weights already on your PC.
 
-Use **“Enter another model ID”** for another chat or vision-language checkpoint that vLLM supports, including models from earlier releases. Enter its exact `owner/repository` ID. Custom IDs use the normal vLLM arguments. The listed releases set their reasoning and tool parsers.
+For another chat or vision-language checkpoint that vLLM supports, including models from earlier releases, type its exact `owner/repository` ID and choose **“Add … by ID for vLLM”**. Custom IDs use the normal vLLM arguments. The listed releases set their reasoning and tool parsers.
 
 Liquid’s LFM3 example uses a 4,096-token context. ZAYA1 uses BF16 and a float32 Mamba cache. Ripple’s BF16 weights alone occupy about 130 GB. MiniMax-M3.1-Flash requires a block size of 128, set by the release choice. Its documented configurations use four datacenter Blackwell GPUs or eight Hopper GPUs with hardware-specific KV and attention settings. The selected Mistral Large 4 FP8 checkpoint has about 1.06 TB of weights. For multi-GPU deployments, set the matching tensor parallelism and other raw arguments under **Expert** before starting. [Liquid’s vLLM guide](https://docs.liquid.ai/deployment/gpu-inference/vllm) · [MiniMax serving configurations](https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3.1-Flash) · [Mistral Large 4 serving configurations](https://recipes.vllm.ai/mistralai/Mistral-Large-4-1T-A52B)
 
@@ -230,7 +242,8 @@ its own page, in the "Engine" card.
 | Engines | `%LOCALAPPDATA%\InferenceBrain\` (in their own folders) |
 | Models you added from elsewhere | where they were; the app only remembers the path |
 
-Settings, General, **"Models folder"** changes where the app looks for model files. A model's page
+**"Open models folder"** at the top of Models shows the folder in the file manager, with everything that lies
+in it. Settings, General, **"Models folder"** changes where the app looks for model files. A model's page
 shows its file's path in the "File" card ("Copy path").
 
 ## Remove a model

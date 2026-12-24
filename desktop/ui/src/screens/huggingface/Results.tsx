@@ -21,7 +21,7 @@ import { quantOf, readsImages, repoFit, showsBar } from './model';
 import { fitBarLabel, fitVerdict, folderSize, folderTag, nameOf, ownerOf, popularity, quantSize, sizeAfterQuant } from './words';
 
 /** The name as the one button of a row: its hit area is the whole row, and the focus ring draws round it. */
-const OPEN_BUTTON =
+export const OPEN_BUTTON =
   "block max-w-full truncate text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-iris";
 
 interface RowProps {
@@ -31,6 +31,8 @@ interface RowProps {
   readonly gpuGb: number | null;
   readonly ramGb: number | null;
   readonly markGb: number;
+  /** Why no engine that reads it runs on this PC; it takes the place of the fit. */
+  readonly blocked: string | null;
   readonly onOpen: (repo: RepoHit) => void;
 }
 
@@ -71,7 +73,7 @@ function SizeText({ repo, file }: { readonly repo: RepoHit; readonly file: HubFi
   );
 }
 
-function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
+function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, blocked, onOpen }: RowProps) {
   const i18n = useI18n();
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -89,7 +91,8 @@ function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
           <button
             ref={button}
             type="button"
-            className={OPEN_BUTTON}
+            data-ib-row=""
+            className={cn(OPEN_BUTTON, blocked !== null && 'text-fg-3')}
             onClick={() => {
               onOpen(repo);
             }}
@@ -111,9 +114,9 @@ function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
         <span aria-hidden="true">{MIDDLE_DOT}</span>
         <span className="flex-none whitespace-nowrap tabular-nums">{popularity(repo, i18n)}</span>
       </p>
-      {showsBar(fit) ? <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={markGb} label={fitBarLabel(fit, i18n)} /> : null}
+      {blocked === null && showsBar(fit) ? <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={markGb} label={fitBarLabel(fit, i18n)} /> : null}
       <div className="flex min-w-0 items-center gap-2 tabular-nums">
-        <FitLabel tone={verdict.tone} label={verdict.label} detail={verdict.detail} className="flex-none" />
+        {blocked === null ? <FitLabel tone={verdict.tone} label={verdict.label} detail={verdict.detail} className="flex-none" /> : <FitLabel tone="idle" label={blocked} />}
         <SizeText repo={repo} file={fit.file} />
       </div>
       {repo.note === null ? null : (
@@ -134,11 +137,13 @@ interface ResultsProps {
   /** The system memory in GB, which a launch that keeps part of the weights there adds to the card. */
   readonly ramGb?: number | null;
   readonly markGb: number;
+  /** Why no engine that reads a repository runs on this PC, in words. */
+  readonly blockedOf?: (repo: RepoHit) => string | null;
   readonly onOpen: (repo: RepoHit) => void;
   readonly className?: string;
 }
 
-export function Results({ query, returnTo, repos, gpuGb, ramGb = null, markGb, onOpen, className }: ResultsProps) {
+export function Results({ query, returnTo, repos, gpuGb, ramGb = null, markGb, blockedOf = () => null, onOpen, className }: ResultsProps) {
   const { t, tn, format } = useI18n();
   if (repos.length === 0) {
     return (
@@ -155,7 +160,7 @@ export function Results({ query, returnTo, repos, gpuGb, ramGb = null, markGb, o
       </p>
       <ul className="m-0 grid list-none divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface p-0 shadow-hi">
         {repos.map((repo) => (
-          <ResultRow key={repo.repo} repo={repo} focusMe={repo.repo === returnTo} gpuGb={gpuGb} ramGb={ramGb} markGb={markGb} onOpen={onOpen} />
+          <ResultRow key={repo.repo} repo={repo} focusMe={repo.repo === returnTo} gpuGb={gpuGb} ramGb={ramGb} markGb={markGb} blocked={blockedOf(repo)} onOpen={onOpen} />
         ))}
       </ul>
       <Legend markGb={markGb} scale={t('hf.legend.scale', { max: format.number(SCALE.max) })} />

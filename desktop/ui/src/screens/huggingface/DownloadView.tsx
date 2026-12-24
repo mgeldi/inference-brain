@@ -6,15 +6,16 @@
 // nothing is in the models folder), or stopped (with the library's words). A running download is
 // never hidden: closing the panel does not stop it, and opening it again finds it.
 import { CircleAlert, X } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { useAppState } from '../../app/AppContext';
-import { modelPath } from '../../app/routes';
+import { ENGINES, modelPath } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
 import { Progress } from '../../components/ui/Progress';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
+import { engineLabel } from '../engines/words';
 import { FolderRun } from './FolderRun';
 import { cardOfFile, endingOf, fileHere, isRunning, jobWords, percentOf, stageOf, type Ending } from './model';
 import { Head } from './RunHead';
@@ -105,6 +106,18 @@ function Verified({ result }: { readonly result: DownloadResult }) {
   );
 }
 
+/**
+ * The ways on for a file whose engine did not take it: every installed engine that reads it, by name.
+ * A refusal that is the file's own (`final`) is Strata's, and Strata is not offered again.
+ */
+export function AddAgain({ addTo, final, onAdd }: { readonly addTo: readonly string[]; readonly final: boolean; readonly onAdd: (backend?: string) => void }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const engines = addTo.filter((backend) => !final || backend !== 'strata');
+  if (engines.length < 2 && !final) return <Button onClick={() => { onAdd(); }}>{t('hf.add.retry')}</Button>;
+  return engines.map((backend) => <Button key={backend} onClick={() => { onAdd(backend); }}>{t('hf.add.with', { engine: engineLabel(i18n, backend) })}</Button>);
+}
+
 function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result: DownloadResult; readonly hf: HuggingFace; readonly onDone?: () => void }) {
   const { t, dynamic } = useI18n();
   const { add } = run;
@@ -122,6 +135,10 @@ function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result
             <CircleAlert className="mt-0.5 size-3.5 flex-none" aria-hidden="true" strokeWidth={1.5} />
             <span>{add.words === '' ? t('hf.add.failedNone') : t('hf.add.failed', { words: add.words })}</span>
           </p>
+          <p className="m-0 max-w-[64ch] text-fg-2">
+            {t((hf.addTo ?? []).length > 1 ? 'hf.add.other' : 'hf.add.otherMissing')}
+            {(hf.addTo ?? []).length > 1 ? null : <Link to={ENGINES.path} className="ml-1.5 rounded-sm font-medium text-fg underline">{t('addModel.openEngines')}</Link>}
+          </p>
         </div>
       ) : (
         <p role="status" className="m-0 text-fg-3">
@@ -129,7 +146,7 @@ function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2.5">
-        {add.phase === 'failed' && add.final !== true ? <Button onClick={hf.retryAdd}>{t('hf.add.retry')}</Button> : null}
+        {add.phase === 'failed' ? <AddAgain addTo={hf.addTo ?? []} final={add.final === true} onAdd={hf.retryAdd} /> : null}
         {onDone === undefined || add.phase !== 'added' ? null : (
           <Button variant="primary" onClick={onDone}>
             {t('hf.done.close')}

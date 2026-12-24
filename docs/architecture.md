@@ -2429,7 +2429,7 @@ The layers, lowest first:
     written to the user catalog the daemon names, and refused when it names none.
   - The recommended setup (`DesktopCore::set_up_pair`, the window's `setup_pair` command, and
     `DesktopCore::set_up_model_folder`, the window's `setup_model_folder` command) runs the same
-    chain over a model folder of the Hugging Face tab under the same one-at-a-time gate:
+    chain over a model folder of the Hugging Face search under the same one-at-a-time gate:
     `desktop::pair_setup` lends the chain of `product::pairs` its process. Each part is queued
     through `DesktopCore::dispatch`, so it passes the doors of the window's own action (a model
     file that was found is registered by `register_found_model`, behind the same doors, with its

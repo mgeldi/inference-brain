@@ -408,7 +408,6 @@ test('"Later" skips the question for this window, and a price that is set asks n
 async function startDownload(page: Page, words: (typeof WORDS)[keyof typeof WORDS], panel: Locator): Promise<void> {
   await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
   await expect(panel).toBeVisible();
-  await panel.getByRole('tab').last().click();
   const box = panel.getByRole('searchbox');
   await box.fill('borealis');
   await box.press('Enter');

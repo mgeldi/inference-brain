@@ -3115,7 +3115,7 @@ Detail of the longer `Meaning` cells, one per row:
   - A small file of a folder that the hub keeps in git has no SHA-256 there (only a git object
     id): the curator states the SHA-256 of the bytes whose git object id is the hub's, and the
     download of that file is checked against it.
-  - The Hugging Face tab derives it the same way for a folder no candidate sets up: it holds the
+  - The Hugging Face search derives it the same way for a folder no candidate sets up: it holds the
     bytes to the listing's git object id and takes their SHA-256 ([Hugging Face downloads](operation.md#model-downloads-from-hugging-face)).
 
 ### `[candidate.prepare]`
@@ -3209,7 +3209,7 @@ the card, by the same Pack rule the model list judges that row with. Its engine 
 card has left with experts, so a 32 GB card reads as used in full and the offer and the model's
 card say one figure.
 
-The floor of a folder entry (an Edge0 candidate) is also what the Hugging Face tab judges another
+The floor of a folder entry (an Edge0 candidate) is also what the Hugging Face search judges another
 model folder by: moved by how much more or less expert weight that folder has than the entry's
 `experts.bin` (`size_bytes`), so the folder's estimate is never kinder than the entry's own floor.
 

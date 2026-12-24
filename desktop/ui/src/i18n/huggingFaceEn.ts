@@ -5,23 +5,13 @@
 // are the library's own words and are shown as they stand.
 
 export const hf = {
-  tab: {
-    label: 'Where the model comes from',
-    pc: 'On this PC',
-    hub: 'Hugging Face',
-  },
   panel: { label: 'Hugging Face' },
   notice: {
     lead: 'This contacts huggingface.co.',
     body: 'When you search, select a released model or start a download. It sends your search words, the file you pick and, if saved, your token.',
   },
   search: {
-    releases: 'Models by engine release',
     needRelease: 'To add this model, install or update {engine} under Engines.',
-    label: 'Search Hugging Face',
-    hint: 'Search by model name or enter an owner/repository.',
-    placeholder: 'Name of a model or an author',
-    submit: 'Search',
     cancel: 'Cancel search',
     needQuery: 'Enter a word to search for.',
   },
@@ -40,10 +30,6 @@ export const hf = {
   addExistingFile: 'Add existing file',
   catalogUnavailable: 'The catalog file is unavailable: {file}',
   cancelled: 'The search was cancelled.',
-  idle: {
-    title: 'Nothing searched yet',
-    body: 'Results appear here, each with the version that fits this PC.',
-  },
   none: {
     title: 'Nothing found for “{query}”',
     body: 'Try fewer or other words.',
@@ -234,13 +220,16 @@ export const hf = {
     failed: 'The file is in your models folder, but it was not added to your models: {words}',
     failedNone: 'The file is in your models folder, but it was not added to your models. Details are in the logs.',
     retry: 'Add it again',
+    with: 'Add with {engine}',
+    other: 'The file stays as it is. Another engine may run it.',
+    otherMissing: 'The file stays as it is. Another engine may run it: llama.cpp, for example, reads most GGUF files.',
   },
   // A download that ends while no panel follows it, with the file in the models folder and no row
   // for it: told once as a notification, by the core (`Notice::DownloadNotAdded`). The library's
   // words can hold the catalog's path, so they stay in the panel and the job's log.
   unadded: {
     title: 'A downloaded model was not added',
-    body: '{file} is in your models folder, but not on your model list. To add it, use “Add model”, then “On this PC”.',
+    body: '{file} is in your models folder, but not on your model list. To add it, use “Add model”, then “File on this PC”.',
   },
   end: {
     cancelled: {

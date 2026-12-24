@@ -19,16 +19,23 @@ Weißt du bereits, welche Engine du verwenden möchtest, öffne **Engines** und 
 
 ## Ein Modell von Hugging Face
 
-1. **Modelle** öffnen, **„Modell hinzufügen“** drücken, dann den Reiter **„Hugging Face“**. (In der
-   Einrichtung steckt dieselbe Suche hinter „Bei Hugging Face suchen“.)
-2. Unter **„Modelle nach Engine-Version“** findest du Chatmodelle, die in neueren Engine-Versionen
-   hinzugekommen sind. Wähle ein Modell, um sein Repository mit der passenden Datei zu öffnen.
-   Im Einrichtungsassistenten richtet sich die Liste nach der zuvor gewählten Engine. Du kannst auch
-   nach einem Modellnamen suchen oder direkt `Besitzer/Repository` eingeben und **„Suchen“** drücken. Die Suche findet Dateien für GGUF, Strata,
-   Basalt und NInfer, die gefragtesten zuerst. Mit dem Namen einer Engine dazu zeigt sie nur deren Dateien.
+1. **Modelle** öffnen und **„Modell hinzufügen“** drücken. Ein Fenster enthält alles: die Modelle, die
+   die App kennt, Hugging Face und eigene Dateien. (In der Einrichtung steckt dieselbe Suche hinter
+   „Bei Hugging Face suchen“.)
+2. Die Liste zeigt jedes Modell einmal, mit den Engines, die es auf diesem PC ausführen, ob es passt
+   und wie groß es ist. „Sofort nutzbar“ steht zuerst, dann „Engine-Update nötig“ und „Engine noch
+   nicht installiert“. Modelle, die nur mit Engines laufen, die dieser PC nicht nutzen kann, fehlen;
+   eine Zeile unter der Liste nennt ihre Zahl. Basalt zum Beispiel braucht eine NVIDIA-Blackwell-Karte.
+   - Tippen filtert die Liste nach Modell, Ausgabe, Quant oder Engine. „Engine“ und **„Nur was
+     passt“** grenzen weiter ein. Beim Tippen wird nichts gesendet.
+   - Die Eingabetaste oder **„Hugging Face durchsuchen“** sucht auch dort: Die Treffer stehen unter der
+     Liste. Die Suche findet Dateien für GGUF, Strata, Basalt und NInfer, die gefragtesten zuerst.
+   - Ein genaues `Besitzer/Repository` oder ein Link zu huggingface.co öffnet das Modell direkt.
+   Klicke ein Modell an und wähle **Ausgabe** (die Originalfassung oder etwa eine unzensierte),
+   **Engine** und **Version**. Eine Engine, die hier nicht läuft, ist ausgegraut, mit dem Grund dazu.
 3. Prüfe die gewählte Datei und ihre Downloadgröße. Bei einer allgemeinen GGUF-Suche schlägt die App
-   einen Quant anhand der Dateigröße vor. Bei einem Modell aus der Versionsliste ist der zugehörige
-   Pack oder Quant vorausgewählt. Brauchst du dafür eine neuere Engine, zeigt die App die Version an.
+   einen Quant anhand der Dateigröße vor. Bei einem gelisteten Modell ist die größte
+   Version vorausgewählt, die passt. Brauchst du dafür eine neuere Engine, zeigt die App die Version an.
    Öffne **Engines**, um sie vor dem Modelldownload zu aktualisieren.
    Auch die Suche nach einem Repository erkennt gelistete Basalt-Packs. „Im Katalog als kompatibel mit Basalt ab 0.6.0 geführt“ nennt beispielsweise die Engine-Version für die gewählte Datei.
    Lesen mehrere installierte Engines die Datei, steht unter den Versionen bei **„Engine“**, welche das
@@ -40,6 +47,10 @@ Weißt du bereits, welche Engine du verwenden möchtest, öffne **Engines** und 
 5. **„Herunterladen“** drücken. Die App verbindet sich mit huggingface.co, lädt die Datei, prüft sie
    gegen die Prüfsumme, die Hugging Face veröffentlicht, legt sie in den Modellordner und nimmt sie
    in die Modelle auf. Das Fenster darf geschlossen werden; der Download läuft weiter.
+
+Lehnt die Engine die fertige Datei ab, zeigt das Fenster ihren Grund und behält die Datei. **„Mit … hinzufügen“**
+gibt sie ohne zweiten Download an eine andere installierte Engine, die sie liest. Strata zum Beispiel führt
+Mistral 5 Nano Preview nur aus seinen eigenen `.strata`-Paketen aus; GGUF-Dateien davon laufen mit llama.cpp.
 
 Bei einer geprüften Community-Version vergleicht der Katalog die veröffentlichte SHA-256-Prüfsumme jeder Gewichtsdatei mit der für die gewählte Engine geprüften Version. Ersetzt der Herausgeber eine Teildatei, weist das Fenster auf die Änderung hin. Beim Herunterladen prüft die App den Inhalt jeder Teildatei, auch wenn sie bereits im Downloadordner liegt.
 
@@ -144,7 +155,7 @@ Scheitert die Einrichtung erst nach dem Hinzufügen des Modells (beim Start), st
 wurde hinzugefügt, aber nicht gestartet“.
 
 Den Bereich zu schließen hält die Einrichtung nicht an;
-öffnet man den Reiter Hugging Face wieder, zeigt er die laufende Einrichtung mit ihrem Fortschritt
+öffnet man „Modell hinzufügen“ wieder, zeigt das Fenster die laufende Einrichtung mit ihrem Fortschritt
 und dem Abbrechen, auch solange sie nur die Dateiliste des Ordners liest. Läuft die Einrichtung
 eines anderen Ordners, sagt diese Seite „Eine andere Einrichtung läuft.“
 
@@ -166,14 +177,15 @@ wurde nicht eingerichtet“:
   erneut.“
 - „Nicht genug Speicherplatz: … sind noch herunterzuladen, … sind frei.“
 
-Ein Ordner, der schon auf diesem PC liegt, wird ohne Download mit **„Modell hinzufügen“**, **„Auf
-diesem PC“**, „Ordner wählen“ hinzugefügt.
+Ein Ordner, der schon auf diesem PC liegt, wird ohne Download mit **„Modell hinzufügen“**, **„Datei
+auf diesem PC“**, „Ordner wählen“ hinzugefügt.
 
 ## Eine Modelldatei, die schon da ist
 
 Für ein Modell, das schon heruntergeladen wurde, etwa mit LM Studio.
 
-1. **Modelle** öffnen, **„Modell hinzufügen“**, Reiter **„Auf diesem PC“**.
+1. **Modelle** öffnen, **„Modell hinzufügen“**, dann **„Datei auf diesem PC“**. Ein Pfad im Suchfeld
+   und die Eingabetaste öffnen dasselbe Formular.
 2. **Modelldatei oder -ordner**: „Datei wählen“ für eine `.gguf`-Datei, „Ordner wählen“ für ein
    Modell in einem Ordner.
 3. **Name**: so erscheint es in den Listen; daraus entsteht der kurze Schlüssel, den Apps nutzen
@@ -195,7 +207,7 @@ nennt.
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. Die aktuelle Version liest auch die MXFP4- und Q2_K-GGUF-Dateien von Mistral 5 Nano Preview sowie Muse 1.5 Glimmer; mit dem passenden Bildleser verarbeiten sie auch Bilder. |
 | PolyStrata | Eine GGUF-Datei für die Engine strata-poly. Die App extrahiert den Tokenizer beim Hinzufügen einer lokalen Datei und nach einem geprüften Hub-Download. Die Version 0.2.20-poly.17 unterstützt Textchat mit Inkling 2 Mini (Unsloth UD-Q4_K_XL) und Groot 19B-A3B 261023 (Bartowski Q4_K_M). |
 | Strata | Wähle Qwen4 im Strata-Engine-Katalog. Dort lädt die App das Paket zusammen mit Nachschlagetabelle, Tokenizer und Entwurfsmodell herunter. Detail unten |
-| Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
+| Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. „Modell hinzufügen“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
 | Basalt | Eine `.basalt`-Datei. Detail unten |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. Der Linux-Build für die RTX 5090 unterstützt jetzt Inkling-2-Mini. Die Datei heißt `neroued/Inkling-2-Mini-NInfer/inkling2_mini.ninfer`. Der Linux-Build für die RTX 5090 liest auch kompatible Qwen4-Konvertierungen und Fine-Tunes im v3-Format. Wähle die lokale `.ninfer`-Datei. DFlash2 und Bildeingaben erfordern die entsprechenden Komponenten in dieser Datei. |
 | vLLM | Einen Hugging-Face-Modellordner mit Konfiguration, Tokenizer und Gewichten. vLLM 0.34 unterstützt unter anderem die neuen Chatmodelle Ripple-65B Preview, MiniMax-M3.1-Flash, Mistral Large 4 und ZAYA1. Die Hardwareanforderungen hängen vom Modell ab. |
@@ -225,9 +237,9 @@ Detail der Zeilen mit „Detail unten“, je eine pro Zeile:
   ERNIE-Download ist rund 167 GB groß. Für eine Grafikkarte mit 16 bis 32 GB empfiehlt der Anbieter
   192 GB Arbeitsspeicher.
 
-Wenn vLLM ab Version 0.34 installiert ist, öffne **Modelle → Modell hinzufügen → Auf diesem PC**. Unter **„Modelle für vLLM 0.34“** kannst du eine Veröffentlichung auswählen. Die App trägt die Hugging-Face-ID ein. Beim ersten Start lädt vLLM die Gewichte herunter. Für bereits vorhandene Gewichte wähle **„Lokale Datei oder lokalen Ordner verwenden“**.
+Wenn vLLM ab Version 0.34 installiert ist, öffne **Modelle → Modell hinzufügen**, stelle **Engine** auf vLLM und wähle ein Modell. Die App trägt die Hugging-Face-ID ein. Beim ersten Start lädt vLLM die Gewichte herunter. Für bereits vorhandene Gewichte wähle **„Datei auf diesem PC“**.
 
-Über **„Andere Modell-ID eingeben“** kannst du weitere von vLLM unterstützte Chat- und Bild-Sprach-Modelle auswählen, auch aus früheren Veröffentlichungen. Gib die vollständige ID in der Form `Anbieter/Repository` ein. Eigene IDs verwenden die normalen vLLM-Argumente. Bei den gelisteten Modellen trägt die App die passenden Parser für Denktext und Werkzeugaufrufe ein.
+Für weitere von vLLM unterstützte Chat- und Bild-Sprach-Modelle, auch aus früheren Veröffentlichungen, tippe die vollständige ID in der Form `Anbieter/Repository` ein und wähle **„… per ID für vLLM eintragen“**. Eigene IDs verwenden die normalen vLLM-Argumente. Bei den gelisteten Modellen trägt die App die passenden Parser für Denktext und Werkzeugaufrufe ein.
 
 Liquids Beispiel für LFM3 verwendet 4.096 Tokens Kontext. ZAYA1 nutzt BF16 und einen float32-Mamba-Cache. Allein die BF16-Gewichte von Ripple belegen rund 130 GB. MiniMax-M3.1-Flash benötigt eine Blockgröße von 128, die die App beim Auswählen einträgt. Die dokumentierten Konfigurationen nutzen vier Blackwell-Rechenzentrums-GPUs oder acht Hopper-GPUs mit unterschiedlichen KV- und Attention-Einstellungen. Der ausgewählte FP8-Checkpoint von Mistral Large 4 umfasst rund 1,06 TB. Stelle bei mehreren GPUs vor dem Start unter **Experte** die passende Tensorparallelität und weitere Rohargumente ein. [Liquids vLLM-Anleitung](https://docs.liquid.ai/deployment/gpu-inference/vllm) · [MiniMax-Konfigurationen](https://recipes.vllm.ai/MiniMaxAI/MiniMax-M3.1-Flash) · [Mistral-Large-4-Konfigurationen](https://recipes.vllm.ai/mistralai/Mistral-Large-4-1T-A52B)
 
@@ -248,6 +260,7 @@ wechselt auf seiner eigenen Seite, in der Karte „Engine“, zu einer anderen E
 | Engines | `%LOCALAPPDATA%\InferenceBrain\` (in eigenen Ordnern) |
 | Modelle, die von woanders hinzugefügt wurden | wo sie lagen; die App merkt sich nur den Pfad |
 
+**„Modellordner öffnen“** oben unter „Modelle“ zeigt den Ordner im Dateimanager, mit allem, was darin liegt.
 Einstellungen, Allgemein, **„Modellordner“** ändert, wo die App nach Modelldateien sucht. Die Seite
 eines Modells zeigt den Pfad seiner Datei in der Karte „Datei“ („Pfad kopieren“).
 

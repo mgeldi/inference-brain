@@ -14,6 +14,7 @@ import { roles } from './rolesEn';
 import { settings } from './settingsEn';
 import { wizard } from './wizardEn';
 import { preflight } from './preflightEn';
+import { addModel } from './addModelEn';
 import { hf } from './huggingFaceEn';
 import { recipes } from './recipesEn';
 
@@ -259,6 +260,7 @@ export const en = {
   },
   models: {
     browseByEngine: 'Browse by engine',
+    openFolder: 'Open models folder',
     title: 'Models',
     countOnPc: { one: '{count} model on this PC', other: '{count} models on this PC' },
     fitFor: 'Judged for a {gpu} graphics card and {ram} of memory',
@@ -509,15 +511,11 @@ export const en = {
     },
     addSheet: {
       modelFiles: 'Model files',
-      vllmUpdate: 'Install or update to vLLM 0.34 or later to select these releases.',
-      vllmCustom: 'Enter another model ID',
       vllmId: 'Hugging Face model ID',
       needModelId: 'Enter a Hugging Face ID in the form owner/model.',
       vllmRipple: 'This is the BF16 65B checkpoint. The weights alone require roughly 130 GB. Set tensor parallelism in the model’s expert settings if using several GPUs.',
       vllmMiniMax: 'Set the GPU configuration before starting. The vLLM recipe uses four datacenter Blackwell GPUs or eight Hopper GPUs, with different KV and attention settings for each.',
       vllmMistral: 'This FP8 checkpoint has about 1.06 TB of weights. Before starting, configure tensor parallelism for your GPU cluster in the model’s expert settings.',
-      vllmRelease: 'vLLM 0.34 models',
-      localSource: 'Use a local file or folder',
       vllmReferenceLede: 'Add a model by its Hugging Face ID.',
       vllmReferenceHint: 'Adding the ID registers the model. vLLM downloads its weights on the first start. Check disk space and hardware requirements first.',
       title: 'Add a model',
@@ -1445,6 +1443,7 @@ export const en = {
   roles,
   wizard,
   preflight,
+  addModel,
   hf,
   recipes,
   /** Where a launch's memory stands, figures first (`placementText`). */

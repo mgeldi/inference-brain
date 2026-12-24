@@ -150,7 +150,6 @@ for (const lang of LANGS) {
       await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
       const panel = page.getByRole('dialog');
       await expect(panel).toBeVisible();
-      await panel.getByRole('tab').last().click();
       await panel.getByRole('searchbox').fill('edge0');
       await panel.getByRole('searchbox').press('Enter');
       const list = panel.getByRole('region', { name: lang === 'en' ? 'Search results' : 'Suchergebnisse' });

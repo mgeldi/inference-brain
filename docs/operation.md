@@ -3001,8 +3001,8 @@ store. A keyring that cannot be asked does not stop a public search or a public 
 ahead without a token and the answer carries a note that says so. A gated repository, which needs
 the token, is then refused with the store's own words, never with "store a token".
 
-**In the desktop window.** The window has this in two places, both the same panel: the
-Hugging Face tab of "Add a model" on the Models screen, and the model step of the setup wizard,
+**In the desktop window.** The window has this in two places, both the same search: the
+"Add a model" window on the Models screen, and the model step of the setup wizard,
 which also lets a suggestion that is not on the PC start its download there.
 
 The window sends the
@@ -3030,7 +3030,7 @@ says so and offers "Add it again", which is the person's own `RegisterModel`.
 A download that ends with
 a file and no row while no panel is on screen (the sheet was closed, the Models page was left, the
 wizard moved on) is told once as a notification: "A downloaded model was not added", the file's name
-and where to add it ("Add model", "On this PC"). The library's words are not in it: they can hold the
+and where to add it ("Add model", "File on this PC"). The library's words are not in it: they can hold the
 catalog's path, and a notification also goes to the desktop.
 
 The desktop core tells it, once per

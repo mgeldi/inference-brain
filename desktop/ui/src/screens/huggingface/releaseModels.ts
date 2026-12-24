@@ -161,7 +161,7 @@ const PUBLISHED: readonly ReleaseGroup[] = [
       })),
       { ...openUncensored, compatibleSince: '0.2.4' },
       { ...heretic, compatibleSince: '0.2.4' },
-      { label: 'Flint · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', file: 'flint-nvfp4.gguf', compatibleSince: '0.2.3' },
+      { label: 'Flint 40B-A2.5B · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', file: 'flint-nvfp4.gguf', compatibleSince: '0.2.3' },
       { label: 'Gemma 4 E2B IT', repo: 'unsloth/gemma-4-E2B-it-GGUF', file: 'gemma-4-E2B-it-Q4_K_M.gguf', compatibleSince: '0.2.3' },
       { label: 'Gemma 4 E4B IT', repo: 'unsloth/gemma-4-E4B-it-GGUF', file: 'gemma-4-E4B-it-Q4_K_M.gguf', compatibleSince: '0.2.3' },
     ],

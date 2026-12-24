@@ -874,27 +874,35 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
     not say is a plain stop.
 - A Quit that leaves the daemon alone (`--attach-only`) shows nothing at all: the shell sends no progress for it, so the dialog never opens, and the service is not said to be shutting down because it is not.
 
-- **As built (Add a model, Hugging Face):** the side panel gains two underline tabs, "On this PC"
-  (the file form) and "Hugging Face".
-  - The Hugging Face tab is one panel that the setup wizard's model step shows too (opened in place
-    under a card beside "Choose a file", where a suggestion that is not on the PC opens it already
-    searching for its repository).
-  - Order: a one-sentence notice that it contacts huggingface.co, the search field (a form: Enter
-    and the button search, typing never does), an optional token disclosure, then the state.
+- **As built (Add a model):** a large modal window (`DialogWindow`, at most 1040 px wide, the header
+  and footer fixed, the body scrolling) with one search over the listed models and Hugging Face. The
+  setup wizard's model step shows the same browser in place, for the engine chosen there.
+  - Order: the search field (sticky in the window), the engine filter and "Only what fits", the listed
+    models, then Hugging Face with a one-sentence notice that it contacts huggingface.co, the hits and
+    an optional token disclosure. Typing filters the listed models and sends nothing; Enter or the
+    button asks Hugging Face. A failed search leaves the listed models in place.
+  - The listed models are one row per model (`familiesOf`), never one per engine or file, in three
+    sections: ready to use, engine update needed, engine not installed yet. Inside a section the
+    library's recommendations stand first, then what fits, then what most engines run.
+  - An engine this PC cannot use (`engineAccess`) is left out of the rows and is greyed, with its
+    reason, in the engine filter, on the model's page and under "Browse by engine". An unknown
+    verdict greys nothing.
+  - A listed model opens in place of the list: edition, engine and version, with the largest version
+    that fits chosen. Back restores the text, the hits, and the focus on the row.
   - Results are hairline rows in one `surface` frame (name, licence tag, owner · downloads · likes,
     a fit bar at the one fixed scale with the card's mark and the legend under the list, the verdict
     in words and the chosen quant with its size).
   - A repository replaces the list (back button, heading takes the focus): licence, then the
     versions as option cards with the
     one the library chose first and its reason in a reason block under it, then the one action.
-  - In the sheet the action lives in the footer: the summary says what happens or, when the button
+  - In the window the action lives in the footer: the summary says what happens or, when the button
     is off, why (no licence recorded, no checksum published, no engine); in the wizard it sits under
     the files, as a secondary button because the step bar already has the one primary.
-  - A download takes the whole panel: the stage as a status, the determinate `dl` glyph, a 4 px
+  - A download takes the whole body: the stage as a status, the determinate `dl` glyph, a 4 px
     progress bar with the percent and the
     amount in text, and "Cancel download"; the end is a statement, not a toast: verified and added,
     cancelled (the partial file is deleted), failed the checksum (the file is deleted), stopped. A
-    download that is still running is found again when the panel is opened.
+    download that is still running is found again when the window is opened.
   - The token field is a masked mono field that is emptied the moment it is sent and never shown
     again. The sentences of the library (why a quant was chosen, what the hub answered) are shown as
     they stand, in English.

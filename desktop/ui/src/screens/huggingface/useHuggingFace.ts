@@ -35,7 +35,8 @@ import { useHubToken, type HubToken } from './useHubToken';
 export type SearchState =
   | { readonly phase: 'idle' }
   | { readonly phase: 'invalid' }
-  | { readonly phase: 'searching'; readonly jobId: JobId; readonly query: string }
+  /** `jobId` is `null` until the shell has answered with the job. */
+  | { readonly phase: 'searching'; readonly jobId: JobId | null; readonly query: string }
   | { readonly phase: 'done'; readonly hits: SearchHits }
   | { readonly phase: 'cancelled'; readonly query: string }
   | { readonly phase: 'failed'; readonly query: string; readonly words: string };
@@ -99,8 +100,13 @@ export interface HuggingFace {
   /** Searches for the query as typed; the button and Enter call this and nothing else does. */
   readonly runSearch: () => void;
   readonly cancelSearch: () => void;
-  /** Searches for a suggestion's repository and opens it on its file. */
+  /** Looks one repository up and opens it on `file` (none: the library's choice). The query and the
+   *  results of the last search stay, and `closeRepo` leads back to them. */
   readonly seek: (target: Target) => void;
+  /** The repository `seek` asked for, while it is looked up or open. */
+  readonly lookup: Target | null;
+  /** Forgets the search and what is open; a download goes on. */
+  readonly reset: () => void;
   /** The repository that is open, and the file chosen in it. */
   readonly open: RepoHit | null;
   readonly chosen: string | null;
@@ -130,7 +136,10 @@ export interface HuggingFace {
   readonly startWords: string | null;
   readonly cancelRun: () => void;
   readonly leaveRun: () => void;
-  readonly retryAdd: () => void;
+  /** Adds the verified file again: to the engine it was for, or to the one named. */
+  readonly retryAdd: (backend?: string) => void;
+  /** The installed engines that read the verified file, the preferred one first. */
+  readonly addTo?: readonly string[];
   /** Adds the file a refused download found already in the models folder, as it is (`fileHere`). */
   readonly addExisting: (path: string) => void;
   readonly token: HubToken;
@@ -190,7 +199,11 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   const [startWords, setStartWords] = useState<string | null>(null);
   /** The person ticked "Download it anyway" for the chosen file that is larger than this PC holds. */
   const [largeConfirmed, setLargeConfirmed] = useState(false);
-  const wanted = useRef<Target | null>(null);
+  const [lookup, setLookup] = useState<Target | null>(null);
+  /** The search a lookup replaced, to go back to. */
+  const before = useRef<SearchState>({ phase: 'idle' });
+  /** Counts what was sent: an answer to anything but the last is not shown. */
+  const sends = useRef(0);
   const added = useRef(new Set<JobId>());
   const mounted = useRef(true);
   const alive = useCallback((): boolean => mounted.current, []);
@@ -265,10 +278,8 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
         setSearch({ phase: 'failed', query: search.query, words: searchJob.status === 'failed' ? (searchJob.error ?? searchJob.message).trim() : '' });
       } else {
         setSearch({ phase: 'done', hits: parsed.data });
-        const target = wanted.current;
-        wanted.current = null;
-        const repo = target === null ? null : repoOf(parsed.data, target.repo);
-        if (target !== null && repo !== null) openRepo(repo, target.file, target.release !== undefined || catalogTarget !== null);
+        const repo = lookup === null ? null : repoOf(parsed.data, lookup.repo);
+        if (lookup !== null && repo !== null) openRepo(repo, lookup.file, lookup.release !== undefined || catalogTarget !== null);
       }
     }
     if (!cancelling) return;
@@ -281,18 +292,22 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [searchJob, search, openRepo, cancelling, catalogTarget]);
+  }, [searchJob, search, openRepo, cancelling, catalogTarget, lookup]);
 
   const send = useCallback(
     async (term: string): Promise<void> => {
+      sends.current += 1;
+      const sent = sends.current;
+      const current = (): boolean => alive() && sends.current === sent;
       setOpenId(null);
       setChosen(null);
+      setSearch({ phase: 'searching', jobId: null, query: term });
       try {
         const jobId = await api.dispatch({ action: 'search_models', query: term });
-        if (alive()) setSearch({ phase: 'searching', jobId, query: term });
+        if (current()) setSearch({ phase: 'searching', jobId, query: term });
+        else void api.cancelJob(jobId).catch(() => undefined);
       } catch (rejection) {
-        wanted.current = null;
-        if (alive()) setSearch({ phase: 'failed', query: term, words: wordsOfRejection(rejection) });
+        if (current()) setSearch({ phase: 'failed', query: term, words: wordsOfRejection(rejection) });
       }
     },
     [api, alive],
@@ -305,7 +320,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
       return;
     }
     if (search.phase === 'searching' || cancelling) return;
-    wanted.current = null;
+    setLookup(null);
     setRelease(null);
     void send(term);
   }, [query, search.phase, cancelling, send]);
@@ -313,21 +328,46 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   // A split model is under way between its parts too: the part in place hands over to the next.
   const between = run !== null && job !== null && (run.queue?.length ?? 0) > 0 && (job.status === 'succeeded' || fileHere(job) !== null);
   const active = run !== null && (job === null || isRunning(job) || between);
+  /** Stops asking for what is no longer wanted. */
+  const drop = useCallback((): void => {
+    if (search.phase !== 'searching') return;
+    sends.current += 1;
+    setCancelling(false);
+    if (search.jobId !== null) void api.cancelJob(search.jobId).catch(() => undefined);
+  }, [api, search]);
   const seek = useCallback(
     (target: Target): void => {
-      if (search.phase === 'searching' || cancelling) return;
+      drop();
       // A download that has ended has been read: the new search shows, not the end of the old one.
       if (!active) setRun(null);
-      wanted.current = target;
+      if (lookup === null) before.current = search.phase === 'done' ? search : { phase: 'idle' };
+      setLookup(target);
       setRelease(target.release ?? null);
-      setQuery(target.repo);
-      void send(target.repo);
+      // A listing that is at hand answers without asking the hub again.
+      const listed = hits === null ? null : repoOf(hits, target.repo);
+      if (listed !== null && listed.note === null) openRepo(listed, target.file, target.release !== undefined || catalogTarget !== null);
+      else void send(target.repo);
     },
-    [search.phase, cancelling, send, active],
+    [drop, send, active, lookup, search, hits, openRepo, catalogTarget],
   );
+  const reset = useCallback((): void => {
+    drop();
+    before.current = { phase: 'idle' };
+    setLookup(null);
+    setRelease(null);
+    setQuery('');
+    setSearch({ phase: 'idle' });
+    setOpenId(null);
+    setReturnTo(null);
+  }, [drop]);
 
   const cancelSearch = useCallback((): void => {
     if (search.phase !== 'searching') return;
+    if (search.jobId === null) {
+      drop();
+      setSearch({ phase: 'cancelled', query: search.query });
+      return;
+    }
     // The button stays the cancel until the job says it ended: see the state's comment.
     setCancelling(true);
     void api
@@ -335,7 +375,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
       .catch(() => {
         setCancelling(false);
       });
-  }, [api, search]);
+  }, [api, search, drop]);
 
   // A download is in view: the one this panel started, or one still running that it finds again.
   useEffect(() => {
@@ -482,8 +522,8 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
 
   // The person adds a file the library did not (or could not) add: the draft of `register_model`.
   const register = useCallback(
-    async (finished: Pick<DownloadResult, 'path' | 'repo' | 'file'>): Promise<void> => {
-      const draft = registerDraft({ path: finished.path, file: finished.file, repo: finished.repo, runtimes, support: product?.support ?? [], taken, engine });
+    async (finished: Pick<DownloadResult, 'path' | 'repo' | 'file'>, backend: string | null = null): Promise<void> => {
+      const draft = registerDraft({ path: finished.path, file: finished.file, repo: finished.repo, runtimes: backend === null ? runtimes : product?.runtimes ?? [], support: product?.support ?? [], taken, engine: backend ?? engine });
       if (draft === null) {
         say({ phase: 'failed', words: '' });
         return;
@@ -532,9 +572,11 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     onAdded?.({ key, name });
   }, [run, job, product, say, onAdded]);
 
-  const retryAdd = useCallback((): void => {
-    if (run !== null && result !== null) void register(result);
+  const retryAdd = useCallback((backend?: string): void => {
+    if (run !== null && result !== null) void register(result, backend);
   }, [run, result, register]);
+  const addTo = useMemo(() => (result === null ? [] : [...new Set(readersOf(result.file, product?.runtimes ?? [], product?.support ?? []).map((runtime) => runtime.backend))]),
+    [result, product]);
 
   const addExisting = useCallback(
     (path: string): void => {
@@ -556,6 +598,8 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     runSearch,
     cancelSearch,
     seek,
+    lookup,
+    reset,
     open,
     chosen,
     openRepo: (repo) => {
@@ -566,6 +610,10 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
       setRelease(null);
       setReturnTo(openId);
       setOpenId(null);
+      if (lookup === null) return;
+      drop();
+      setLookup(null);
+      setSearch(before.current);
     },
     choose: (path) => {
       setChosen(path);
@@ -589,6 +637,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     cancelRun,
     leaveRun,
     retryAdd,
+    addTo,
     addExisting,
     token,
   };

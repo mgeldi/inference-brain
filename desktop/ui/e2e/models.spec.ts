@@ -382,8 +382,9 @@ test.describe('add a model', () => {
     await open(page, 'scenario=notel&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();
     const panel = page.getByRole('dialog', { name: 'Add a model' });
-    await panel.getByRole('combobox', { name: 'vLLM 0.34 models' }).click();
-    await page.getByRole('option', { name: 'LFM3 1.7B' }).click();
+    await panel.getByRole('searchbox').fill('lfm3');
+    await panel.getByRole('button', { name: 'LFM3 1.7B', exact: true }).click();
+    await panel.getByRole('button', { name: 'Add model' }).click();
     await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('LFM3 1.7B');
     await expect(panel.getByRole('textbox', { name: 'Hugging Face model ID' })).toHaveValue('LiquidAI/LFM3-1.7B');
     await expect(panel.getByRole('button', { name: 'Choose folder' })).toHaveCount(0);
@@ -393,18 +394,17 @@ test.describe('add a model', () => {
     expect(await calls(page)).not.toContain('dispatch download_model');
   });
 
-  test('a custom vLLM model ID can be registered but URLs and local paths cannot', async ({ page }) => {
+  test('another vLLM model ID can be registered but URLs and local paths cannot', async ({ page }) => {
     await open(page, 'scenario=notel&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();
     const panel = page.getByRole('dialog', { name: 'Add a model' });
-    await panel.getByRole('combobox', { name: 'vLLM 0.34 models' }).click();
-    await page.getByRole('option', { name: 'Enter another model ID' }).click();
-    const id = panel.getByRole('textbox', { name: 'Hugging Face model ID' });
-    await id.fill('../local-model');
-    await panel.getByRole('button', { name: 'Add model' }).click();
-    await expect(id).toHaveAttribute('aria-invalid', 'true');
-    expect(await calls(page)).not.toContain('dispatch register_model');
-    await id.fill('example-org/Supported-Chat');
+    for (const other of ['../local-model', 'https://example.org/example-org/Supported-Chat', 'chat']) {
+      await panel.getByRole('searchbox').fill(other);
+      await expect(panel.getByRole('button', { name: /by ID for vLLM/ })).toHaveCount(0);
+    }
+    await panel.getByRole('searchbox').fill('example-org/Supported-Chat');
+    await panel.getByRole('button', { name: 'Add example-org/Supported-Chat by ID for vLLM' }).click();
+    await expect(panel.getByRole('textbox', { name: 'Hugging Face model ID' })).toHaveValue('example-org/Supported-Chat');
     await panel.getByRole('button', { name: 'Add model' }).click();
     await expect(panel).toBeHidden();
     expect(await calls(page)).toContain('dispatch register_model');
@@ -414,6 +414,7 @@ test.describe('add a model', () => {
     await open(page, 'scenario=ready&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();
     const panel = page.getByRole('dialog', { name: 'Add a model' });
+    await panel.getByRole('button', { name: 'File on this PC' }).click();
     await expect(panel).toBeVisible();
     await expect(panel.getByRole('combobox', { name: 'Engine' })).toContainText('llama.cpp');
 
@@ -443,6 +444,7 @@ test.describe('add a model', () => {
     await open(page, 'scenario=ready&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();
     const panel = page.getByRole('dialog', { name: 'Add a model' });
+    await panel.getByRole('button', { name: 'File on this PC' }).click();
     await panel.getByRole('button', { name: 'Choose file' }).click();
     await expect(panel.getByRole('textbox', { name: /Model file or folder/ })).toHaveValue('~/models/picked-model/picked-model-q4.gguf');
     // The name the card gets (the library's proposal), not the file's own name.
@@ -458,6 +460,7 @@ test.describe('add a model', () => {
     await open(page, 'scenario=ready&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();
     const panel = page.getByRole('dialog', { name: 'Add a model' });
+    await panel.getByRole('button', { name: 'File on this PC' }).click();
     await panel.getByRole('textbox', { name: /Model file or folder/ }).fill('~/models/not-there.gguf');
     await panel.getByRole('textbox', { name: 'Name' }).fill('Not there');
     await refuseDispatch(page, 'The model file does not exist.');
@@ -473,6 +476,7 @@ test.describe('add a model', () => {
     await open(page, 'scenario=windows&lang=de');
     await page.getByRole('button', { name: 'Modell hinzufügen' }).click();
     const panel = page.getByRole('dialog', { name: 'Modell hinzufügen' });
+    await panel.getByRole('button', { name: 'Datei auf diesem PC' }).click();
     await panel.getByRole('textbox', { name: /Modelldatei oder -ordner/ }).fill('~/models/Qwen3.5-2B-Q4_K_M.gguf');
     await panel.getByRole('textbox', { name: 'Name' }).fill('Noch einmal');
     await refuseNext(page, 'Qwen3.5-2B-Q4_K_M.gguf is already the model `qwen3-5-2b-q4-k-m`', 'job', undefined, {

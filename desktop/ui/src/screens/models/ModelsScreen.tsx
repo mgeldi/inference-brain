@@ -16,7 +16,7 @@ import { Tabs, TabsContent } from '../../components/ui/Tabs';
 import { useI18n } from '../../i18n/react';
 import type { Recipe } from '../../api/recipes';
 import { Suggestions } from '../recipes/Suggestions';
-import { AddModelSheet, type HubStart } from './AddModelSheet';
+import { AddModelWindow, type WindowStart } from './add/AddModelWindow';
 import { ArchiveDialog } from './ArchiveDialog';
 import { Legend } from './Legend';
 import { ModelCards } from './ModelCards';
@@ -67,7 +67,7 @@ export function ModelsScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
-  const [start, setStart] = useState<HubStart | null>(null);
+  const [start, setStart] = useState<WindowStart | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const search = useDeferredValue(query);
   const { loading, load } = useLoadModel();
@@ -114,10 +114,10 @@ export function ModelsScreen() {
     setAdding(true);
     void navigate(location.pathname, { replace: true, state: null });
   }, [askedToAdd, location.pathname, navigate]);
-  /** Opens "Add model" on the Hugging Face tab: for a suggestion's own repository, or for a search of the person's own. */
-  const openHub = (from: HubStart): void => {
+  /** Opens "Add model" on a suggestion's own repository. */
+  const openHub = (repo: string, file: string): void => {
     openAdd();
-    setStart(from);
+    setStart({ target: { repo, file } });
   };
   const openModel = (item: ModelItem): void => {
     void navigate(modelPath(item.key));
@@ -131,7 +131,7 @@ export function ModelsScreen() {
   return (
     <div className="ib-page-frame pt-(--ib-content-pad-top) pb-12">
       {/* The head counts the models that are on this PC: an archived card is a card, not a model. */}
-      <ModelsHead count={items === null ? 0 : counts.all} bytes={bytes} machine={machine} showAdd={items === null || items.length > 0} onAdd={openAdd} />
+      <ModelsHead product={product} count={items === null ? 0 : counts.all} bytes={bytes} machine={machine} showAdd={items === null || items.length > 0} onAdd={openAdd} />
       <HubDownloads
         downloads={hubDownloads}
         onCancel={(job) => {
@@ -268,20 +268,18 @@ export function ModelsScreen() {
           items={items}
           gpuMib={gpuMib}
           onGet={(recipe: Recipe) => {
-            openHub({ target: { repo: recipe.model, file: recipe.file } });
+            openHub(recipe.model, recipe.file);
           }}
           onOpen={openModel}
-          onBrowse={() => {
-            openHub({ target: null });
-          }}
+          onBrowse={openAdd}
           pairs={product?.pairs.lists ?? []}
           jobs={product?.jobs ?? []}
           onGetPair={(pair) => {
-            openHub({ target: { repo: pair.repo, file: pair.file } });
+            openHub(pair.repo, pair.file);
           }}
         />
       )}
-      <AddModelSheet open={adding} onOpenChange={setAdding} taken={taken} opener={opener} start={start} />
+      <AddModelWindow open={adding} onOpenChange={setAdding} taken={taken} opener={opener} start={start} />
       {archive.asking === null ? null : (
         <ArchiveDialog
           item={archive.asking}

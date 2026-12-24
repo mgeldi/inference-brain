@@ -29,7 +29,7 @@ interface Dispatched {
   readonly [key: string]: unknown;
 }
 
-/** Opens the Models page, the "Add a model" panel and its Hugging Face tab. */
+/** Opens the Models page and the "Add a model" window. */
 async function openHub(page: Page, query: string, theme: Theme = 'dark'): Promise<Locator> {
   await page.emulateMedia({ colorScheme: theme });
   await page.goto(`/?${query}&theme=${theme}#/models`);
@@ -49,7 +49,6 @@ async function openHub(page: Page, query: string, theme: Theme = 'dark'): Promis
   await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
   const panel = page.getByRole('dialog');
   await expect(panel).toBeVisible();
-  await panel.getByRole('tab').last().click();
   await expect(panel.getByRole('search')).toBeVisible();
   return panel;
 }
@@ -64,6 +63,9 @@ async function sentOf(page: Page, action: string): Promise<Dispatched[]> {
 
 const searchBox = (panel: Locator): Locator => panel.getByRole('searchbox');
 const results = (panel: Locator): Locator => panel.getByRole('region', { name: 'Search results' });
+
+/** The rows of the Hugging Face results, in any language. */
+const hits = (panel: Locator): Locator => panel.locator('section[aria-labelledby="add-hub"]').getByRole('listitem');
 
 async function search(panel: Locator, term: string): Promise<void> {
   await searchBox(panel).fill(term);
@@ -98,9 +100,10 @@ async function judge(page: Page, name: string, theme: Theme, lang: Lang): Promis
 test.describe('add a model, from Hugging Face', () => {
   test('a released model opens its exact file and uses the matching local engine', async ({ page }) => {
     const panel = await openHub(page, 'scenario=ready&lang=en&hf=fast');
-    await panel.getByRole('combobox', { name: 'Models by engine release' }).click();
-    await page.getByRole('option', { name: 'Domyn Edge 4B SFT' }).click();
-    await expect(panel.getByRole('radio', { checked: true })).toContainText('Domyn-Edge-SFT.Q4_K_M.gguf');
+    await searchBox(panel).fill('domyn');
+    await panel.getByRole('button', { name: 'Domyn Edge 4B SFT', exact: true }).click();
+    await expect(panel.getByText('Domyn-Edge-SFT.Q4_K_M.gguf')).toBeVisible();
+    await expect(download(panel)).toBeEnabled();
     expect(await sentOf(page, 'download_model')).toHaveLength(0);
     await download(panel).click();
     await expect.poll(() => sentOf(page, 'download_model')).toMatchObject([{
@@ -112,9 +115,10 @@ test.describe('add a model, from Hugging Face', () => {
 
   test('a Basalt release choice opens its pack and asks for Basalt when the PC has another engine', async ({ page }) => {
     const panel = await openHub(page, 'scenario=ready&lang=en&hf=fast');
-    await panel.getByRole('combobox', { name: 'Models by engine release' }).click();
-    await page.getByRole('option', { name: 'Gemma 4 26B A4B IT · NVFP4/FP8' }).click();
-    await expect(panel.getByRole('radio', { checked: true })).toContainText('Gemma-4-26B-A4B-it-NVFP4-F8.basalt');
+    await searchBox(panel).fill('gemma 4 26b basalt');
+    await panel.getByRole('button', { name: /^Gemma 4 26B/ }).click();
+    await panel.getByRole('radio', { name: /^Basalt/ }).click();
+    await expect(panel.getByText('Gemma-4-26B-A4B-it-NVFP4-F8.basalt')).toBeVisible();
     await expect(panel.getByText(/install or update Basalt 0.6.0/u)).toBeVisible();
     await expect(download(panel)).toBeDisabled();
   });
@@ -139,7 +143,7 @@ test.describe('add a model, from Hugging Face', () => {
     await searchBox(panel).fill('borealis');
     await page.waitForTimeout(300);
     expect(await sentOf(page, 'search_models')).toHaveLength(1);
-    await panel.getByRole('button', { name: 'Search', exact: true }).click();
+    await panel.getByRole('button', { name: 'Search Hugging Face', exact: true }).click();
     await expect(results(panel).getByRole('button', { name: 'borealis-27b-it-GGUF' })).toBeVisible();
     expect(await sentOf(page, 'search_models')).toHaveLength(2);
 
@@ -287,7 +291,6 @@ test.describe('add a model, from Hugging Face', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
     await page.getByRole('button', { name: /^Add model/ }).first().click();
-    await page.getByRole('dialog').getByRole('tab').last().click();
     const toggle = page.getByRole('dialog').getByRole('button', { name: /Hugging Face token/ });
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     await expect(page.getByRole('dialog').getByLabel('Token', { exact: true })).toHaveValue('');
@@ -376,10 +379,9 @@ test.describe('add a model, from Hugging Face', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
     expect(await calls(page)).not.toContain('cancelJob');
-    // It opens on the Hugging Face tab, on the download that is still there.
+    // It opens on the download that is still there.
     await page.getByRole('button', { name: /^Add model/ }).first().click();
     const again = page.getByRole('dialog');
-    await expect(again.getByRole('tab', { name: 'Hugging Face' })).toHaveAttribute('aria-selected', 'true');
     await expect(again.getByText(/^40\s?%/)).toBeVisible();
     await again.getByRole('button', { name: 'Cancel download' }).click();
     await expect(again.getByRole('alert')).toContainText('Download cancelled');
@@ -405,17 +407,15 @@ test.describe('add a model, from Hugging Face', () => {
     await expect(panel.getByRole('heading', { level: 3, name: 'Q5_K_M' })).toBeFocused();
   });
 
-  test('the tabs keep what was typed on the other tab', async ({ page }) => {
+  test('the form for a file on this PC leads back to the search as it was', async ({ page }) => {
     const panel = await openHub(page, 'scenario=ready&lang=en&hf=fast');
     await search(panel, 'aster');
     await expect(results(panel)).toBeVisible();
-    await panel.getByRole('tab', { name: 'On this PC' }).click();
+    await panel.getByRole('button', { name: 'File on this PC' }).click();
     await panel.getByRole('textbox', { name: 'Name' }).fill('A name');
-    await panel.getByRole('tab', { name: 'Hugging Face' }).click();
+    await panel.getByRole('button', { name: 'Back to the list' }).click();
     await expect(results(panel)).toBeVisible();
     await expect(searchBox(panel)).toHaveValue('aster');
-    await panel.getByRole('tab', { name: 'On this PC' }).click();
-    await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('A name');
   });
 });
 
@@ -428,10 +428,10 @@ for (const theme of THEMES) {
 
       await searchBox(panel).fill('a');
       await searchBox(panel).press('Enter');
-      await expect(panel.getByRole('listitem').first()).toBeVisible();
+      await expect(hits(panel).first()).toBeVisible();
       await judge(page, 'results', theme, lang);
 
-      await panel.getByRole('listitem').first().getByRole('button').first().click();
+      await hits(panel).first().getByRole('button').first().click();
       await expect(panel.getByRole('radio').first()).toBeVisible();
       await judge(page, 'detail', theme, lang);
 
@@ -452,7 +452,7 @@ for (const theme of THEMES) {
       const panel = await openHub(page, `scenario=ready&lang=${lang}&hf=fast`, theme);
       await searchBox(panel).fill('borealis');
       await searchBox(panel).press('Enter');
-      await panel.getByRole('listitem').first().getByRole('button').first().click();
+      await hits(panel).first().getByRole('button').first().click();
       await panel.getByRole('button', { name: /\d/ }).last().click();
       await expect(panel.getByRole('status').filter({ hasText: /borealis-27b/ })).toBeVisible({ timeout: 15_000 });
       await judge(page, 'done', theme, lang);
@@ -461,7 +461,7 @@ for (const theme of THEMES) {
       await panel.getByRole('button').filter({ hasText: /^(Back to results|Zurück zu den Treffern)$/ }).click();
       await searchBox(panel).fill('garnet');
       await searchBox(panel).press('Enter');
-      await panel.getByRole('listitem').first().getByRole('button').first().click();
+      await hits(panel).first().getByRole('button').first().click();
       await panel.getByRole('button', { name: /\d/ }).last().click();
       await expect(panel.getByRole('alert')).toBeVisible({ timeout: 15_000 });
       await judge(page, 'checksum', theme, lang);

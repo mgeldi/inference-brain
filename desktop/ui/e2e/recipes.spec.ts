@@ -271,13 +271,13 @@ test.describe('the suggestions of Models', () => {
     }
   });
 
-  test('Download opens Add model on the Hugging Face tab, looking for that repository; Open goes to the model page', async ({ page }) => {
+  test('Download opens Add model on that repository; Open goes to the model page', async ({ page }) => {
     await openModels(page, 'scenario=ready&lang=en');
     await row(page, 'Cedar 14B').getByRole('button', { name: 'Download Cedar 14B' }).click();
     const sheet = page.getByRole('dialog', { name: 'Add a model' });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('tab', { name: 'Hugging Face' })).toHaveAttribute('aria-selected', 'true');
-    await expect(sheet.getByRole('searchbox').or(sheet.getByRole('textbox')).first()).toHaveValue('acme-labs/Cedar-14B-GGUF');
+    await expect(sheet.getByRole('group', { name: 'Hugging Face' })).toBeVisible();
+    expect(await calls(page)).toContain('dispatch search_models');
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
 
@@ -285,11 +285,12 @@ test.describe('the suggestions of Models', () => {
     expect(await hash(page)).toBe('#/models/aster-35b-a3b');
   });
 
-  test('Search all models opens Add model on the Hugging Face tab with nothing searched', async ({ page }) => {
+  test('Search all models opens Add model with nothing searched', async ({ page }) => {
     await openModels(page, 'scenario=ready&lang=en');
     await suggestions(page).getByRole('button', { name: 'Search all models' }).click();
     const sheet = page.getByRole('dialog', { name: 'Add a model' });
-    await expect(sheet.getByRole('tab', { name: 'Hugging Face' })).toHaveAttribute('aria-selected', 'true');
+    await expect(sheet.getByRole('searchbox')).toHaveValue('');
+    expect(await calls(page)).not.toContain('dispatch search_models');
   });
 
   test('without the recipes slice the section shows the recommendation, and the rest of the page is whole', async ({ page }) => {

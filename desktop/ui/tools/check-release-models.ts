@@ -1,5 +1,6 @@
 // Check the engine catalogs and release pickers against Hub metadata without fetching model weights.
-import { readFileSync } from 'node:fs';
+// With `--sizes` the download sizes "Add a model" shows (`catalogSizes.json`) are written from the same listings.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { backendCatalog } from '../src/screens/engines/backendCatalog.ts';
 import { RELEASE_GROUPS } from '../src/screens/huggingface/releaseModels.ts';
@@ -17,7 +18,7 @@ const Listing = z.object({
 const strataPins = new Set(readFileSync(new URL('../../../assets/strata-inkling-models.txt', import.meta.url), 'utf8').trim().split(/\r?\n/u));
 const backends = new Set([...RELEASE_GROUPS.map((group) => group.backend), 'edge0', 'vllm']);
 const entries = [...backends].flatMap((backend) => ['linux', 'windows'].flatMap((os) =>
-  backendCatalog(backend, os).map((entry) => ({ ...entry.target, backend, reference: entry.route === 'vllm' }))));
+  backendCatalog(backend, os).map((entry) => ({ ...entry.target, backend, reference: entry.route === 'vllm', folder: entry.route === 'folder' }))));
 const models = entries.filter((entry) => !entry.reference);
 const references = new Set([...VLLM_RELEASES.map((release) => release.value), ...entries.filter((entry) => entry.reference).map((entry) => entry.repo)]);
 const repositories = new Set([...models.map((model) => model.repo), ...references]);
@@ -31,6 +32,20 @@ function checkShards(first: string, files: z.output<typeof Listing>['siblings'])
     if (!files.some((file) => file.rfilename === name && file.lfs)) throw new Error('missing shard or digest: ' + name);
   }
 }
+
+type Files = z.output<typeof Listing>['siblings'];
+
+/** The bytes of a file with its other parts, of a model folder, or of a reference's weights. */
+function bytesOf(model: { readonly file: string; readonly reference: boolean; readonly folder: boolean }, files: Files): number {
+  const stem = model.file.replace(/-00001-of-(\d{5})(\.\w+)$/u, '');
+  const total = /-00001-of-(\d{5}\.\w+)$/u.exec(model.file)?.[1];
+  const wanted = files.filter(({ rfilename: name }) =>
+    model.folder || (model.reference ? name.endsWith('.safetensors') && !name.includes('/')
+      : total === undefined ? name === model.file : name.startsWith(stem + '-') && name.endsWith('-of-' + total)));
+  return wanted.reduce((sum, file) => sum + (file.lfs?.size ?? 0), 0);
+}
+
+const sizes = new Map<string, number>();
 
 for (const repo of repositories) {
   try {
@@ -57,9 +72,15 @@ for (const repo of repositories) {
       || !listing.siblings.some((file) => file.rfilename.endsWith('.safetensors') && file.lfs !== undefined))) {
       throw new Error('missing configuration or safetensors weights');
     }
+    for (const entry of entries.filter((choice) => choice.repo === repo)) sizes.set(repo + '/' + entry.file, bytesOf(entry, listing.siblings));
     console.log(repo, listing.sha);
   } catch (error) {
     console.error(repo, error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   }
+}
+
+if (process.argv.includes('--sizes') && process.exitCode === undefined) {
+  const sorted = [...sizes].filter(([, bytes]) => bytes > 0).sort(([left], [right]) => (left < right ? -1 : 1));
+  writeFileSync(new URL('../src/screens/huggingface/catalogSizes.json', import.meta.url), JSON.stringify(Object.fromEntries(sorted), null, 2) + '\n');
 }

@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { overflow, ready, seriousViolations, settled, shotPath } from './helpers.ts';
 
-// A repository that is one released model folder (Edge0's) on the Hugging Face tab. The search lists the
+// A repository that is one released model folder (Edge0's) in Add a model. The search lists the
 // folder as what it is (its size, no "Images" tag, no bar, a verdict that says whether it is measured), and
 // the open page has ONE button that downloads and sets up the folder, with what it will do stated above it:
 // the size in files, where it comes from, the fit, the engine, how every file is checked, the disk. The press
@@ -75,8 +75,6 @@ const WORDS = {
       'unsafe-name': 'Index.TXT cannot be written: its name is not one this app can write as a file, or another file of the folder has the same name in other letters. Nothing was downloaded.',
       'path-too-long': 'A file of the folder would have a path of 281 characters, and Windows opens at most 259. Put the models folder higher in the filesystem, then start again. Nothing was downloaded.',
     },
-    idleTitle: 'Nothing searched yet',
-    idleBody: 'Results appear here, each with the version that fits this PC.',
     cancelledSetup: 'Setup cancelled',
     cancelledPlan: 'Nothing was downloaded.',
     anotherSetup: 'Another setup is running.',
@@ -130,8 +128,6 @@ const WORDS = {
       'unsafe-name': 'Index.TXT lässt sich nicht schreiben: Der Name ist keiner, den diese App als Datei schreiben kann, oder eine andere Datei des Ordners heißt gleich, nur in anderer Groß- und Kleinschreibung. Es wurde nichts heruntergeladen.',
       'path-too-long': 'Eine Datei des Ordners hätte einen Pfad von 281 Zeichen, und Windows öffnet höchstens 259. Legen Sie den Modellordner weiter oben im Dateisystem ab und starten Sie dann erneut. Es wurde nichts heruntergeladen.',
     },
-    idleTitle: 'Noch nichts gesucht',
-    idleBody: 'Die Treffer erscheinen hier, jeder mit der Version, die zu diesem PC passt.',
     cancelledSetup: 'Einrichtung abgebrochen',
     cancelledPlan: 'Es wurde nichts heruntergeladen.',
     anotherSetup: 'Eine andere Einrichtung läuft.',
@@ -145,7 +141,6 @@ async function openHub(page: Page, lang: Lang, scripts = 'hf=fast'): Promise<Loc
   await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
   const panel = page.getByRole('dialog');
   await expect(panel).toBeVisible();
-  await panel.getByRole('tab').last().click();
   await expect(panel.getByRole('search')).toBeVisible();
   return panel;
 }
@@ -219,7 +214,6 @@ test('the_folder_page_and_its_run_fit_the_dialog_in_the_pseudo_locale', async ({
   await ready(page);
   await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
   const panel = page.getByRole('dialog');
-  await panel.getByRole('tab').last().click();
   await panel.getByRole('searchbox').fill('edge0');
   await panel.getByRole('searchbox').press('Enter');
   await panel.getByRole('button', { name: NVFP4, exact: true }).click();
@@ -235,7 +229,7 @@ test('the_folder_page_and_its_run_fit_the_dialog_in_the_pseudo_locale', async ({
 for (const lang of ['en', 'de'] as const) {
   const words = WORDS[lang];
 
-  test.describe(`the Edge0 folders on the Hugging Face tab (${lang})`, () => {
+  test.describe(`the Edge0 folders in Add a model (${lang})`, () => {
     test('a_folder_is_listed_as_the_folder_with_its_size_and_nothing_of_a_quant', async ({ page }) => {
       // Tall enough for the whole list, the ordinary GGUF repository below the folders included.
       await page.setViewportSize({ width: 1440, height: 1100 });
@@ -475,18 +469,6 @@ for (const lang of ['en', 'de'] as const) {
       await expect(wholly.getByText(words.added)).toBeVisible();
     });
 
-    test('the_empty_state_of_the_tab_has_its_title_above_its_body', async ({ page }) => {
-      await page.setViewportSize(NARROW);
-      const panel = await openHub(page, lang);
-      const title = panel.getByText(words.idleTitle, { exact: true });
-      const body = panel.getByText(words.idleBody, { exact: true });
-      await expect(title).toBeVisible();
-      const [above, below] = [await title.boundingBox(), await body.boundingBox()];
-      // two lines, not one run together: the body starts under the title's last line
-      expect(below?.y ?? 0).toBeGreaterThanOrEqual((above?.y ?? 1e9) + (above?.height ?? 0) - 1);
-      await shot(page, 'empty-state', lang);
-    });
-
     // The owner's window: 1280 x 800, where the dialog is 736 px tall and the folder's facts are longer than it is.
     for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 800 }]) {
       test(`the_button_of_a_folder_is_in_view_at_the_default_height_of_the_dialog_${String(size.width)}`, async ({ page }) => {
@@ -515,7 +497,6 @@ for (const lang of ['en', 'de'] as const) {
       // the panel is closed (closing does not stop the setup) and opened again on a new visit of Models
       await leaveAndComeBack(page, panel);
       const again = page.getByRole('dialog');
-      await again.getByRole('tab').last().click();
       // the same setup, with its progress and its Cancel: not a page that calls it "another setup"
       await expect(again.getByLabel(lang === 'en' ? 'Progress of the setup' : 'Fortschritt der Einrichtung').getByText(words.downloading)).toBeVisible();
       await expect(again.getByRole('button', { name: words.cancel })).toBeVisible();
@@ -534,7 +515,6 @@ for (const lang of ['en', 'de'] as const) {
       // the plan step has no progress yet: the panel closed and opened again still follows the setup
       await leaveAndComeBack(page, panel);
       const again = page.getByRole('dialog');
-      await again.getByRole('tab').last().click();
       await expect(again.getByText(words.plan)).toBeVisible();
       await expect(again.getByText(words.anotherSetup)).toHaveCount(0);
       await again.getByRole('button', { name: words.cancel }).click();

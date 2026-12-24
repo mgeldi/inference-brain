@@ -15,7 +15,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { useI18n } from '../../i18n/react';
 import { releaseRuntimes } from '../huggingface/releaseModels';
 import { readDownload, downloadStateOf } from '../models/downloadRecord';
-import { AddModelSheet, type HubStart } from '../models/AddModelSheet';
+import { AddModelWindow, type WindowStart } from '../models/add/AddModelWindow';
 import { pairOfId } from '../recipes/interruptedSetup';
 import { registeredFile, registeredModels, type RegisteredEngineModel } from './registeredEngineModels';
 import { backendCatalog, preferredQuant } from './backendCatalog';
@@ -23,7 +23,6 @@ import { familyOf } from './model';
 import { familyName } from './words';
 
 type Entry = ReturnType<typeof backendCatalog>[number];
-type Selection = { readonly hub: HubStart } | { readonly vllm: string };
 const LINK = 'inline-flex items-center gap-1.5 rounded-sm text-sm text-fg-2 hover:text-fg hover:underline';
 const PADDING = 'px-4 py-3';
 const PROVENANCE = {
@@ -124,7 +123,7 @@ function EngineCatalogPage({ backend }: { readonly backend: string }) {
   const dashboard = useDashboard('models');
   const family = familyOf(backend);
   const entries = useMemo(() => family === null ? [] : backendCatalog(backend, product?.hardware.os), [backend, family, product?.hardware.os]);
-  const [selection, setSelection] = useState<Selection | null>(null);
+  const [selection, setSelection] = useState<WindowStart | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const allRows = useMemo(() => registeredModels(product, dashboard?.models.models ?? []), [product, dashboard]);
   const download = readDownload();
@@ -146,13 +145,13 @@ function EngineCatalogPage({ backend }: { readonly backend: string }) {
   function add({ entry, pairId, existingPath }: SetupChoice, button: HTMLButtonElement) {
     if (product === null) return;
     opener.current = button;
-    if (entry.route === 'vllm') { setSelection({ vllm: entry.target.repo }); return; }
+    if (entry.route === 'vllm') { setSelection({ local: { vllmModel: entry.target.repo } }); return; }
     if (pairId !== undefined) {
       void navigate(WIZARD.path, { state: { step: 'recommend', pair: pairId } });
       return;
     }
     if (entry.route === 'pair') return;
-    setSelection({ hub: { target: entry.target, ...(existingPath === undefined ? {} : { existingPath }) } });
+    setSelection(existingPath === undefined ? { target: entry.target } : { local: { target: entry.target, path: existingPath } });
   }
   return (
     <div className="ib-page-frame pt-(--ib-content-pad-top) pb-12">
@@ -200,9 +199,8 @@ function EngineCatalogPage({ backend }: { readonly backend: string }) {
               </ul>
             )}
           </Card>
-          {selection !== null && <AddModelSheet open onOpenChange={(open) => { if (!open) setSelection(null); }}
-            backend={backend} vllmModel={'vllm' in selection ? selection.vllm : null}
-            start={'hub' in selection ? selection.hub : null}
+          {selection !== null && <AddModelWindow open onOpenChange={(open) => { if (!open) setSelection(null); }}
+            backend={backend} start={selection}
             opener={opener} taken={new Set(allRows.map((row) => row.key))} />}
         </div>
       )}
