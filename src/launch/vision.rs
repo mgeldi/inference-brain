@@ -31,10 +31,9 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
                     .iter()
                     .any(|flag| has_option(&plan.built().args, flag)),
         ),
-        VisionSwitch::ProjectorAndFlag { .. } => Some(
-            projector::of(plan) != Projector::None
-                || crate::backends::strata_setup::reads_images(&plan.built().args),
-        ),
+        VisionSwitch::ProjectorAndFlag { .. } => {
+            Some(projector::of(plan) != Projector::None || setup_reads(&plan.built().args))
+        }
         VisionSwitch::Flag { flag } => Some(has_option(&plan.built().args, flag)),
         // The flag states images with a word of the engine's own that is not its `off`.
         VisionSwitch::FlagWithValue { flag, off, .. } => Some(
@@ -47,6 +46,12 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
         VisionSwitch::Own => None,
         VisionSwitch::None => Some(false),
     }
+}
+
+/// Whether a built command starts a model Strata's own setup prepared with its pictures on: the
+/// setup's result names the reader, so the command names no projector.
+pub(crate) fn setup_reads(args: &[String]) -> bool {
+    has_option(args, "--setup-result") && has_option(args, "--vision")
 }
 
 /// Whether `args` state images for an engine whose reader is named in its launch template: the

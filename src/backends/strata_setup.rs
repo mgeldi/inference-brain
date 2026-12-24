@@ -41,11 +41,6 @@ pub(crate) fn row(args: &[String]) -> bool {
     has_option(args, RESULT)
 }
 
-/// Whether a built command starts such a model with its pictures on.
-pub(crate) fn reads_images(args: &[String]) -> bool {
-    has_option(args, "--setup-result") && has_option(args, "--vision")
-}
-
 pub(super) fn command(
     config: &Config,
     request: &LaunchRequest,

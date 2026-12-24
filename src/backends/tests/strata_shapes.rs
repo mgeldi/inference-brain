@@ -3,7 +3,7 @@
 //! with images states.
 
 use super::{model_mut, request, strata_config, strings};
-use crate::backends::strata_setup::{RESULT, reads_images};
+use crate::backends::strata_setup::RESULT;
 use crate::backends::{strata_glimmer as glimmer, strata_qwen4 as qwen};
 use crate::config::Config;
 use crate::launch::LaunchCommand;
@@ -97,7 +97,7 @@ fn a_model_of_stratas_own_setup_starts_from_its_result() {
         last_stated_value(&command.args, "--temperature"),
         Some("0.7")
     );
-    assert!(reads_images(&command.args));
+    assert!(crate::launch::vision::setup_reads(&command.args));
     assert!(!has_option(&command.args, "--pack") && !has_option(&command.args, RESULT));
     let refused = request(KEY, "balanced", Some(18082), &["--expert-cache", "auto"]);
     build_command(&config, &refused).unwrap_err();

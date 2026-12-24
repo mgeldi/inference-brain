@@ -164,5 +164,4 @@ fn wheel(release: &ReleaseJson, name: &str, end: &str) -> Option<ReleaseBuild> {
 }
 
 #[cfg(test)]
-#[path = "more_sources_tests.rs"]
 mod tests;
