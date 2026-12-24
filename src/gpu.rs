@@ -4,8 +4,8 @@
 //! Sampling: `GpuCollector::snapshot_dto` returns the board's utilisation, memory, temperature and
 //! power as the `protocol` DTO, and `snapshot_json` the text of it; with NVML the sample also has
 //! clocks, throttle reasons and the processes holding device memory. NVML
-//! (`platform::gpu::nvml`) is tried first on Unix and `nvidia-smi` second (`collect_with`). Windows
-//! always uses the bounded helper to isolate driver faults from the daemon. A sample up to
+//! (`platform::gpu::nvml`) is tried first and `nvidia-smi` second (`collect_with`): a sample every
+//! second is a few driver calls and not two processes. A sample up to
 //! one second old is served again, and the collector holds its lock across a collection so that
 //! concurrent callers wait for one read. When neither source answers the result is an "unavailable"
 //! DTO, not an error.
@@ -297,7 +297,7 @@ fn collect_with(
     }
 }
 
-/// The board through `nvidia-smi`, the path of every Windows PC (no NVML there). The full query
+/// The board through `nvidia-smi`, where NVML is missing, fails or is switched off. The full query
 /// ends with the running energy counter (`total_energy_consumption`, mJ since the driver loaded),
 /// which NVML gives the Linux path: without it no answer of a model is measured. A driver refuses a
 /// whole query for one field it does not know (621.14 knows the clocks and not the counter), so the
@@ -590,7 +590,9 @@ fn sample_dto(
         memory_clock_mhz: gpu.memory_clock_mhz,
         throttle: gpu.throttle_mask.map(nvml::throttle_reasons),
         energy_mj: gpu.energy_mj,
-        processes: (sample.source == SampleSource::Nvml).then(|| processes_dto(apps, model_pid)),
+        // Under WDDM the driver attributes no memory to a process: no list, rather than an empty one.
+        processes: (sample.source == SampleSource::Nvml && !model_share::CARD_BASELINE_NEEDED)
+            .then(|| processes_dto(apps, model_pid)),
     }))
 }
 

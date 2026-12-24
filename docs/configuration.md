@@ -225,7 +225,7 @@ Detail of the longer `Effect` cells, one per row:
 
 | Variable | Read by | Effect |
 | --- | --- | --- |
-| `INFERENCE_BRAIN_GPU_BACKEND` | GPU observation | `nvidia-smi` skips NVML and reads the GPU through `nvidia-smi`. Windows always uses this bounded helper so a driver update cannot crash the daemon inside the driver's library. Any other value is ignored. |
+| `INFERENCE_BRAIN_GPU_BACKEND` | GPU observation | `nvidia-smi` skips NVML and reads the GPU through `nvidia-smi`. Without the variable `nvidia-smi` is asked only where NVML is missing or fails. Any other value is ignored. |
 | `INFERENCE_BRAIN_TUI_COLORS` | terminal dashboard | `semantic`, `accent` or `mono` (any case) fixes the color mode, ahead of terminal detection, `NO_COLOR` and the dashboard's own settings. Any other value is ignored. |
 | `NO_COLOR` | terminal dashboard | Standard variable. When set and not empty the dashboard starts monochrome. A mode chosen in the dashboard settings or by `INFERENCE_BRAIN_TUI_COLORS` overrides it. |
 | `TERMINAL` | tray app | Terminal emulator for the windows the tray opens (dashboard, settings editor), started as `$TERMINAL -e ...`. It overrides `terminal` in `app.toml`. |

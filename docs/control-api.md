@@ -86,7 +86,7 @@ Detail of the longer `Result` cells, one per row:
     `model_ram_share_source` — [Where the model keeps
     its memory](#where-the-model-keeps-its-memory)).
   - `available: false` with an `error` when the GPU cannot be read.
-  - Without NVML (Windows) the board is asked through `nvidia-smi`, fullest query
+  - Without NVML the board is asked through `nvidia-smi`, fullest query
     first: a driver that refuses one field (621.14 knows no `total_energy_consumption`)
     answers the next query without it, kept for the process, so `energy_mj` is absent
     and the clocks and throttle reasons stay.
@@ -1758,7 +1758,7 @@ the leases began with no model loaded, in which case nothing loads again by itse
 The holder PID is the borrower's **coordinator**, and it must outlive everything the borrower
 runs: what holds the card's memory is usually its children (an engine behind a launcher, a speech
 process), not the coordinator, which may hold none. So the `processes` list of the `gpu` body of
-`GET /gpu` and `GET /dashboard` (an NVML board only) marks each process with **`lease_holder`**,
+`GET /gpu` and `GET /dashboard` (an NVML board only, and not on Windows, whose driver names no memory per process) marks each process with **`lease_holder`**,
 the `holder` name of the lease, when the process is that lease's PID or one of its descendants.
 
 The daemon follows the parent each process names, at most 32 hops, to the nearest PID a current

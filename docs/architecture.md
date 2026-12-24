@@ -602,8 +602,8 @@ The layers, lowest first:
     data root and the Windows `Run` value. And `paths::installs` names the places of *other*
     programs — LM Studio's models and runtime folders, the Hugging Face hub cache, the `PATH`
     directories — for `desktop::scan`, from an injected environment, and touches no disk.
-  - The GPU: NVML loaded at run time on Unix, the bounded `nvidia-smi` helper on Windows so a
-    driver-library crash stays outside the daemon.
+  - The GPU: NVML loaded at run time (on Windows from the system directory alone), and the bounded
+    `nvidia-smi` helper where NVML is missing or fails.
   - The machine's own facts: boot id, memory, physical cores, sysfs.
 
 - `backend_kind`: `BackendKind` and `EngineSpec`, the record each kind declares about its engine.

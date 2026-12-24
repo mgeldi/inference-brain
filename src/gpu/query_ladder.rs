@@ -5,7 +5,7 @@
 //!
 //! Invariant: only a shorter query that answered is kept. A refusal of every query (a driver that
 //! is resetting refuses them all) keeps nothing, so one hiccup costs no field for good. Every
-//! platform; Windows reads the board and the energy counter here only.
+//! platform, where NVML gives no answer.
 
 use super::{energy_mj, run_nvidia_smi, run_nvidia_smi_at};
 use crate::platform::gpu::nvml;
@@ -69,8 +69,8 @@ fn energy_counter_known() -> bool {
     BOARD_QUERY.load(Ordering::Relaxed) == 0
 }
 
-/// The counter a model's answers are timed against: [`energy_mj`], and on Windows, which has no
-/// NVML path at all, one bounded `nvidia-smi` read of it. Without it no answer of a model was ever
+/// The counter a model's answers are timed against: [`energy_mj`], and on a Windows PC without
+/// NVML one bounded `nvidia-smi` read of it. Without it no answer of a model was ever
 /// measured there and the energy page had no average per model. Only the reads of a
 /// running model ask for it; the ledger's second-by-second meter keeps [`energy_mj`] and works the
 /// board out of its power where there is no counter, so an idle daemon spawns nothing more.

@@ -1,7 +1,8 @@
 //! GPU metrics through NVML, loaded at runtime with dlopen: no nvidia-smi process per sample and no
 //! build-time dependency. `handle()` is None when the library or a required symbol is missing, or
-//! when `INFERENCE_BRAIN_GPU_BACKEND=nvidia-smi` forces the fallback path. Windows uses the
-//! bounded nvidia-smi helper so a driver replacement cannot crash the daemon inside nvml.dll.
+//! when `INFERENCE_BRAIN_GPU_BACKEND=nvidia-smi` forces the fallback path. Windows loads `nvml.dll`
+//! from the system directory alone. A driver that is replaced under a running daemon answers with an
+//! error, and the caller asks nvidia-smi from then on.
 
 use crate::platform::host::GpuError;
 use crate::units::{Mib, Pid, saturating_u32_from_usize, size_of_u32};
@@ -165,12 +166,9 @@ impl NvmlSample {
 pub(crate) fn handle() -> Option<&'static Nvml> {
     static NVML: OnceLock<Option<Nvml>> = OnceLock::new();
     NVML.get_or_init(|| {
-        if cfg!(windows)
-            || std::env::var("INFERENCE_BRAIN_GPU_BACKEND").is_ok_and(|value| value == "nvidia-smi")
-        {
-            return None;
-        }
-        load(0).ok()
+        let forced =
+            std::env::var("INFERENCE_BRAIN_GPU_BACKEND").is_ok_and(|value| value == "nvidia-smi");
+        if forced { None } else { load(0).ok() }
     })
     .as_ref()
 }
@@ -475,10 +473,13 @@ fn running_processes(read: Option<ProcFn>, device: Device) -> Vec<ProcessInfo> {
 }
 
 /// Compute and graphics clients as `(pid, used MiB)`: the larger figure per pid, unavailable
-/// memory counted as 0, sorted by memory descending and then by pid.
+/// memory counted as 0, sorted by memory descending and then by pid. On Windows a client without a
+/// figure is left out, as every client is under WDDM: its memory is unknown there, never zero.
 fn merge_processes(compute: &[ProcessInfo], graphics: &[ProcessInfo]) -> Vec<(Pid, Mib)> {
     let mut by_pid = BTreeMap::new();
-    for process in compute.iter().chain(graphics) {
+    let unknown = |process: &&ProcessInfo| process.used_gpu_memory == NOT_AVAILABLE;
+    let listed = compute.iter().chain(graphics);
+    for process in listed.filter(|process| !(cfg!(windows) && unknown(process))) {
         let mib = match process.used_gpu_memory {
             NOT_AVAILABLE => 0,
             bytes => bytes >> 20,
@@ -551,12 +552,6 @@ impl Readings {
 mod nvml_tests {
     use super::*;
 
-    #[cfg(windows)]
-    #[test]
-    fn windows_never_loads_the_driver_library_into_the_daemon() {
-        assert!(handle().is_none());
-    }
-
     fn full() -> Readings {
         Readings::for_tests()
     }
@@ -615,10 +610,12 @@ mod nvml_tests {
                 ..Default::default()
             },
         ];
-        assert_eq!(
-            merge_processes(&compute, &graphics),
-            vec![pair(12, 5), pair(10, 2), pair(11, 0)]
-        );
+        let mut expected = vec![pair(12, 5), pair(10, 2)];
+        // WDDM names a process and not its memory: unknown there, never zero.
+        if !cfg!(windows) {
+            expected.push(pair(11, 0));
+        }
+        assert_eq!(merge_processes(&compute, &graphics), expected);
     }
 
     #[test]
