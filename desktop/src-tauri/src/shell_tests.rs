@@ -304,6 +304,19 @@ fn every_window_that_is_built_has_to_report_on_its_own() {
 }
 
 #[test]
+fn the_page_of_a_window_nobody_looks_at_is_told_to_rest() {
+    let (door, seen) = DoorLog::new("main");
+    let shell = shell_over(&door, None);
+    for told in [true, false] {
+        shell.rest(told);
+        assert!(waits_for(
+            &seen,
+            |asked| matches!(asked, Asked::Rest { resting } if *resting == told)
+        ));
+    }
+}
+
+#[test]
 fn a_window_closed_before_its_first_paint_is_never_named_blank() {
     let (door, seen) = DoorLog::new("main");
     let shell = shell_over(&door, None);

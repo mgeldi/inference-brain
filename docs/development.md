@@ -1289,6 +1289,12 @@ was closed — still alive seven minutes after the close, measured).
     stands in the answer of `app_ready`. What a form held that was not saved is gone with the
     page.
 
+  - A window nobody looks at (minimised, or unfocused for a minute) keeps its page, and on Windows
+    its webview is asked for a low memory target (`webview2.rs`; the poller tells it,
+    `EventSink::rest`). Measured on Windows 11 with an RTX 5090 (0.9.0 before its release, working
+    sets of the app, `ib` and the WebView2 processes together, debug port on): 525 MB open and used,
+    162 MB fifty seconds after it was minimised, 220 MB twenty-five seconds after it was back.
+
   - The method of the numbers below, run on a private D-Bus session that starts nothing
     ([Private D-Bus](#private-d-bus)) on a virtual X display (`Xvfb`, 1440 x 900,
     `GDK_BACKEND=x11`), the fake daemon serving the `ready` scenario and `--attach-only`:

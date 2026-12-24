@@ -28,9 +28,9 @@ pub(crate) const TICK: Duration = Duration::from_millis(20);
 /// One thing the shell asked of the window.
 #[derive(Clone, Debug)]
 pub(crate) enum Asked {
-    /// The page was told that the window is minimised, or back.
+    /// The page was told that nobody looks at it, or somebody does again.
     Rest {
-        minimised: bool,
+        resting: bool,
     },
     Show {
         on: ThreadId,
@@ -65,7 +65,7 @@ pub(crate) struct DoorLog {
     main: &'static str,
     pub(crate) lifecycle: Arc<Lifecycle>,
     pub(crate) focused: AtomicBool,
-    visible: AtomicBool,
+    pub(crate) visible: AtomicBool,
     /// Whether a window exists: none at the start, as in production; a show builds one and a hide
     /// destroys it.
     window: AtomicBool,
@@ -128,9 +128,8 @@ impl Door for DoorLog {
         let _ = self.asked.send(Asked::Destroyed);
     }
 
-    fn rest(&self, minimised: bool) {
-        self.visible.store(!minimised, Ordering::SeqCst);
-        let _ = self.asked.send(Asked::Rest { minimised });
+    fn rest(&self, resting: bool) {
+        let _ = self.asked.send(Asked::Rest { resting });
     }
 
     fn is_visible(&self) -> bool {

@@ -151,6 +151,11 @@ impl WindowCell {
         self.state = state;
     }
 
+    /// Whether nobody looks at the window: it is off screen, or has been unfocused for a minute.
+    pub(crate) fn is_resting(self) -> bool {
+        !self.state.visible || (!self.state.focused && self.blurred_for() >= FOCUS_SLOW_AFTER)
+    }
+
     /// How long the window has been unfocused.
     pub(crate) fn blurred_for(self) -> Duration {
         self.blurred_at.map_or(Duration::ZERO, |at| {
@@ -371,6 +376,8 @@ struct Loop {
     ever_held: bool,
     /// The starts of an owned daemon that died, when the idle start makes them.
     revival: Revival,
+    /// Whether the shell was last told that nobody looks at the window.
+    resting: bool,
 }
 
 impl Loop {
@@ -398,6 +405,7 @@ impl Loop {
             answered_once: false,
             ever_held: false,
             revival: Revival::default(),
+            resting: false,
         }
     }
 
@@ -405,6 +413,7 @@ impl Loop {
     /// wake or the stop.
     fn run(mut self, woken: &Receiver<()>, stop: &AtomicBool) {
         while !stop.load(Ordering::SeqCst) {
+            self.tell_rest();
             let turn = Stopwatch::start();
             timing::time(Kind::Poller, "poll", || self.poll());
             timing::time(Kind::Poller, "revive", || self.revive(stop));
@@ -415,6 +424,15 @@ impl Loop {
                 Ok(()) | Err(mpsc::RecvTimeoutError::Timeout) => {}
                 Err(mpsc::RecvTimeoutError::Disconnected) => return,
             }
+        }
+    }
+
+    /// Tells the shell when the window begins or ends to rest.
+    fn tell_rest(&mut self) {
+        let resting = self.window.lock_recover().is_resting();
+        if resting != self.resting {
+            self.resting = resting;
+            self.sink.rest(resting);
         }
     }
 

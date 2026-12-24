@@ -107,20 +107,17 @@ fn a_window_that_is_not_the_main_one_closes_without_touching_the_process() {
 }
 
 #[test]
-fn a_minimised_window_rests_and_is_not_on_screen_until_it_is_back() {
+fn a_minimised_window_is_not_on_screen_until_it_is_back() {
     let (door, seen) = DoorLog::new("main");
-    for minimised in [true, false] {
-        window_event(door.as_ref(), "main", WindowFact::Minimised(minimised));
-        assert!(waits_for(
-            &seen,
-            |asked| matches!(asked, Asked::Rest { minimised: told } if *told == minimised)
-        ));
+    for on_screen in [false, true] {
+        door.visible.store(on_screen, Ordering::SeqCst);
+        window_event(door.as_ref(), "main", WindowFact::Minimised);
         assert!(
             waits_for(
                 &seen,
-                |asked| matches!(asked, Asked::Noted { visible, .. } if *visible != minimised)
+                |asked| matches!(asked, Asked::Noted { visible, .. } if *visible == on_screen)
             ),
-            "minimised {minimised}: the poller's pace follows"
+            "on screen {on_screen}: the poller's pace follows"
         );
     }
 }

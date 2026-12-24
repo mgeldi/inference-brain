@@ -46,8 +46,8 @@ pub(crate) const QUIT_BOUND: Duration = Duration::from_secs(150);
 pub(crate) enum WindowFact {
     /// The keyboard focus came or went.
     Focused(bool),
-    /// The window went to the task bar, or came back from it.
-    Minimised(bool),
+    /// The window went to the task bar, or came back from it: the door knows which.
+    Minimised,
     /// The toolkit has destroyed the window: it is off screen, its webview and the processes behind
     /// it are gone, and the next show builds a new one. A compositor that hides a window without
     /// saying so is the gap AD-5 names, and the page reports its own.
@@ -76,8 +76,9 @@ pub(crate) trait Door: Send + Sync {
     /// The toolkit has finished destroying the window. A show that came while it was closing is
     /// carried out now.
     fn window_destroyed(&self);
-    /// The window was minimised, or came back: a page nobody sees gives back the memory it can.
-    fn rest(&self, minimised: bool);
+    /// Nobody looks at the window (`true`), or somebody does again: the page gives back the memory it
+    /// can, or takes it again.
+    fn rest(&self, resting: bool);
     /// Whether it is on screen: there, shown and not minimised.
     fn is_visible(&self) -> bool;
     /// Whether it has the keyboard focus.
@@ -219,13 +220,10 @@ pub(crate) fn window_event(door: &dyn Door, label: &str, fact: WindowFact) {
             visible: door.is_visible(),
             focused,
         }),
-        WindowFact::Minimised(minimised) => {
-            door.rest(minimised);
-            door.note_window(WindowState {
-                visible: door.is_visible(),
-                focused: door.is_focused(),
-            });
-        }
+        WindowFact::Minimised => door.note_window(WindowState {
+            visible: door.is_visible(),
+            focused: door.is_focused(),
+        }),
         WindowFact::Destroyed => {
             crate::timing_log::say_table("window_closed");
             door.note_window(hid());

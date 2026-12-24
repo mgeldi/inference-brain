@@ -3,9 +3,9 @@
 
 use super::dashboard::DashboardView;
 use super::events::WindowState;
-use super::poller::{Mailbox, Paces};
+use super::poller::{FOCUS_SLOW_AFTER, Mailbox, Paces, WindowCell};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[test]
 fn the_pace_table_is_the_documented_one() {
@@ -45,6 +45,27 @@ fn the_pace_table_is_the_documented_one() {
         documented.aside
     );
     assert_eq!(documented.for_window(hidden, true, long), documented.hidden);
+}
+
+#[test]
+fn a_window_rests_off_screen_or_after_a_minute_without_the_focus() {
+    let mut cell = WindowCell::default();
+    assert!(!cell.is_resting(), "a window that is looked at");
+    let blurred = WindowState {
+        visible: true,
+        focused: false,
+    };
+    cell.set(blurred);
+    assert!(!cell.is_resting(), "a glance at another window");
+    cell.blurred_at = Instant::now().checked_sub(FOCUS_SLOW_AFTER);
+    assert!(cell.blurred_at.is_none() || cell.is_resting());
+    cell.set(WindowState::default());
+    assert!(!cell.is_resting(), "looked at again");
+    cell.set(WindowState {
+        visible: false,
+        focused: false,
+    });
+    assert!(cell.is_resting(), "off screen, at once");
 }
 
 #[test]

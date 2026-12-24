@@ -50,6 +50,12 @@ impl EventSink for Sink {
             shell.publish(event);
         }
     }
+
+    fn rest(&self, resting: bool) {
+        if let Some(shell) = self.shell.get().and_then(Weak::upgrade) {
+            shell.rest(resting);
+        }
+    }
 }
 
 /// The door a window decision knocks on: the toolkit object of the run, and the shell that owns the
@@ -138,9 +144,9 @@ impl<R: Runtime> Door for WindowDoor<R> {
         self.on_main_thread("build again", Frame::destroyed);
     }
 
-    fn rest(&self, minimised: bool) {
+    fn rest(&self, resting: bool) {
         if let Some(window) = self.window() {
-            webview2::rest(&window, minimised);
+            webview2::rest(&window, resting);
         }
     }
 

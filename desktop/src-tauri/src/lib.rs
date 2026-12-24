@@ -462,7 +462,7 @@ fn on_window(
             WindowEvent::Resized(_) if label == door.main_label() => {
                 let now = window.is_minimized().unwrap_or(false);
                 if minimised.swap(now, Ordering::Relaxed) != now {
-                    window::window_event(door.as_ref(), label, WindowFact::Minimised(now));
+                    window::window_event(door.as_ref(), label, WindowFact::Minimised);
                 }
             }
             WindowEvent::Destroyed => {

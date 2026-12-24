@@ -49,6 +49,11 @@ pub trait EventSink: Send + Sync {
     /// Publishes one event. An implementation must not block on the window: the poller has one
     /// thread and the paces of [`crate::desktop::poller::Paces`] depend on it.
     fn emit(&self, event: DesktopEvent);
+
+    /// Nobody looks at the window now (it is off screen, or has been unfocused for a minute), or
+    /// somebody does again: a shell whose webview can give memory back asks it to. Told once per
+    /// change, on the poller's thread.
+    fn rest(&self, _resting: bool) {}
 }
 
 /// One thing the window needs to know.

@@ -276,6 +276,11 @@ impl Shell {
         }
     }
 
+    /// Nobody looks at the window, or somebody does again: its page gives back what it can.
+    pub(crate) fn rest(&self, resting: bool) {
+        self.door.rest(resting);
+    }
+
     /// Whether the first-paint watchdog is running, for the test that a tray-only run has none.
     #[cfg(test)]
     pub(crate) fn watchdog_running(&self) -> bool {
