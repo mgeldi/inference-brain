@@ -19,6 +19,7 @@ export const activityDe: Catalog['activity'] = {
   },
   chart: {
     now: 'Jetzt',
+    reading: 'Liest den Prompt',
     ago: 'vor {time}',
     showTable: 'Als Tabelle',
     showChart: 'Als Diagramm',

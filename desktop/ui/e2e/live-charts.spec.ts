@@ -30,15 +30,15 @@ async function drawsIn(page: Page, ms: number): Promise<number> {
 }
 
 /** Pushes a dashboard on which an answer is written at `tps`, or none. */
-async function answering(page: Page, tps: number | null): Promise<void> {
-  await page.evaluate(async (speed) => {
+async function answering(page: Page, tps: number | null, phase = tps === null ? 'idle' : 'decode'): Promise<void> {
+  await page.evaluate(async ({ speed, step }) => {
     const fixture = Reflect.get(window, 'ibFixture') as { dashboard: () => Promise<Record<string, unknown>>; push: (event: unknown) => void };
     const next = structuredClone(await fixture.dashboard()) as { sampled_at_ms: number; telemetry: { stale: boolean; current: Record<string, unknown> } };
     next.sampled_at_ms = Date.now() + 1000;
     next.telemetry.stale = false;
-    next.telemetry.current = { ...next.telemetry.current, phase: speed === null ? 'idle' : 'decode', decode_tps: speed, processing_requests: speed === null ? 0 : 1 };
+    next.telemetry.current = { ...next.telemetry.current, phase: step, decode_tps: speed, processing_requests: speed === null ? 0 : 1 };
     fixture.push({ kind: 'dashboard', dashboard: next });
-  }, tps);
+  }, { speed: tps, step: phase });
 }
 
 for (const [name, route] of [
@@ -65,7 +65,10 @@ for (const [name, route] of [
 
     test('a running answer stands at the edge with its speed, and leaves when it is done', async ({ page }) => {
       await open(page);
+      await answering(page, null, 'prefill');
+      await expect(page.getByText('Reading the prompt')).toBeVisible();
       await answering(page, 91.5);
+      await expect(page.getByText('Reading the prompt')).toHaveCount(0);
       const now = page.locator('[data-running-speed]');
       await expect(now).toContainText('91.5');
       await expect(page.locator('[data-chart-id="speed"][data-running]')).toHaveCount(1);
@@ -92,3 +95,14 @@ for (const [name, route] of [
     });
   });
 }
+
+test('the sidebar counts the engines with an update once the offers are on, and nothing before', async ({ page }) => {
+  await page.goto('/?scenario=ready&lang=en&theme=dark#/engines');
+  await ready(page);
+  const mark = page.locator('[data-nav-updates]');
+  await page.waitForTimeout(4500);
+  await expect(mark).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Offer untested versions' }).click();
+  await page.getByRole('link', { name: 'Start', exact: true }).click();
+  await expect(mark).toContainText('1 update available', { timeout: 8000 });
+});

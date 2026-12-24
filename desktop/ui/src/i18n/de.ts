@@ -34,6 +34,7 @@ export const de: Catalog = {
     model: 'Modell',
     shortcutHome: 'G H',
     shortcutModels: 'G M',
+    updates: { one: '{count} Update verfügbar', other: '{count} Updates verfügbar' },
   },
   search: {
     field: 'Modelle suchen',

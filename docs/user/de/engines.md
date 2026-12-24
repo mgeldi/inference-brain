@@ -220,7 +220,9 @@ Empfehlung der App für dieses Modell.
 
 Mit eingeschaltetem Schalter prüft die App im Hintergrund die Releases der Hersteller: wenn sich der
 Bildschirm „Engines“ öffnet, bei jedem Klick auf eine Engine, wenn eine Installation oder ein Update
-fertig ist, und wenn du neben dem Schalter auf **„Jetzt prüfen“** drückst. Eine laufende Prüfung wird
+fertig ist, wenn du neben dem Schalter auf **„Jetzt prüfen“** drückst, und einmal am Tag, solange das
+Fenster offen ist. Ein Punkt mit einer Zahl neben „Engines“ in der Seitenleiste sagt, für wie viele
+Engines es ein Update gibt. Eine laufende Prüfung wird
 nicht noch einmal eingereiht: eine einzige wartet hinter ihr, sodass ein Schwall von Klicks zwei
 Prüfungen sind. Die Karte unter dem Schalter sagt, was die letzte Prüfung ergeben hat — das Angebot
 mit Engine und Version, dass es nichts Neueres gibt, mit der Uhrzeit der Prüfung, dass die letzte

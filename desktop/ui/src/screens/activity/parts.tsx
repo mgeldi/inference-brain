@@ -8,6 +8,7 @@ import { RollingNumber } from '../../components/ui/RollingNumber';
 import { cn } from '../../lib/cn';
 import { useI18n } from '../../i18n/react';
 import type { ReactNode } from 'react';
+import type { RunningNow } from '../speed/speedLine';
 import type { LeaseGap } from './series';
 import { spanOf, whenOf } from './time';
 
@@ -21,10 +22,20 @@ export function Figure({ label, value }: { readonly label: string; readonly valu
   );
 }
 
-/** `Now 128.4`, with a pulse: the speed of the answer that is written at this moment. */
-export function Running({ speed }: { readonly speed: number | null }) {
+/** `Now 128.4`, with a pulse: the speed of the answer that is written at this moment; before its first
+ * token, that the prompt is being read, which takes long for a long one. */
+export function Running({ now }: { readonly now: RunningNow | null }) {
   const { t, format } = useI18n();
-  if (speed === null) return null;
+  if (now === null) return null;
+  const { speed } = now;
+  if (speed === null) {
+    return (
+      <span className="inline-flex items-baseline gap-1" data-running-reading>
+        <i aria-hidden="true" className="ib-running-dot self-center" />
+        {t('activity.chart.reading')}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-baseline gap-1" data-running-speed>
       <i aria-hidden="true" className="ib-running-dot self-center" />

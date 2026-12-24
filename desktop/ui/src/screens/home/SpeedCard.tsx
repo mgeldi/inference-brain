@@ -21,7 +21,7 @@ import type { TelemetryHistory } from '../../api';
 import { tokensShort } from './homeData';
 import { RANGES, availableRanges, speedOf, STALE_MS, type RangeId } from './homeData';
 import { Running } from '../activity/parts';
-import { sampledSpeeds, speedLineOf } from '../speed/speedLine';
+import { sampledSpeeds, speedLineOf, type RunningNow } from '../speed/speedLine';
 import { MIN_SPEED_TOKENS, promptSpeedOf, rangeSpeedOf, requestSeriesOf, requestsInRange } from '../speed/speedMath';
 import type { SpeedRequests } from '../speed/speedRequests';
 import { TTFT_APPROXIMATE as APPROXIMATE } from './stripModel';
@@ -49,8 +49,8 @@ interface SpeedCardProps {
   readonly measured: SpeedRequests;
   /** The reason to show when nothing can be drawn. */
   readonly idle: SpeedIdle;
-  /** The speed of the answer that is written now; `null` while none is. */
-  readonly running: number | null;
+  /** What the model does with a request now; `null` while none runs. */
+  readonly running: RunningNow | null;
   readonly nowMs: number;
 }
 
@@ -167,7 +167,7 @@ export function SpeedCard({ history, measured, idle, running, nowMs }: SpeedCard
           {depth === null ? null : <span className="text-fg-3">{depth}</span>}
         </div>
         <p className="m-0 mt-1 flex min-h-5 flex-wrap gap-x-4 text-fg-3">
-          <Running speed={running} />
+          <Running now={running} />
           {stale ? <Figure label={t('home.speed.lastMeasured', { time: format.ago(endMs - latestAtMs) })} /> : null}
           {hasData && average !== null ? <Figure label={t('home.speed.average')} value={decimal(Math.round(average * 10) / 10)} /> : null}
           {hasData && peak !== null ? <Figure label={t('home.speed.peak')} value={decimal(Math.round(peak * 10) / 10)} /> : null}
@@ -195,7 +195,7 @@ export function SpeedCard({ history, measured, idle, running, nowMs }: SpeedCard
             trendMs={trendMs}
             spanMs={rangeMs}
             rangeText={rangeText}
-            running={running}
+            running={running?.speed ?? null}
             summary={summary}
             empty={dynamic(IDLE_TEXT[history === null ? idle : 'idle'])}
             nowMs={nowMs}

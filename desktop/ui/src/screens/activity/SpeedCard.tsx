@@ -18,7 +18,7 @@ import { tokensShort } from '../home/homeData';
 import { TTFT_APPROXIMATE as APPROXIMATE } from '../home/stripModel';
 import type { SpeedIdle } from '../home/SpeedCard';
 import { SpeedChart } from '../speed/SpeedChart';
-import type { SpeedLine } from '../speed/speedLine';
+import type { RunningNow, SpeedLine } from '../speed/speedLine';
 import { Figure, Figures, Running } from './parts';
 import { RANGE_MS, type LeaseGap, type RangeId, type SpeedModel } from './series';
 
@@ -52,7 +52,7 @@ interface SpeedCardProps {
   /** The dots and the trend through them. */
   readonly line: SpeedLine;
   /** The speed of the answer that is written now; `null` while none is. */
-  readonly running: number | null;
+  readonly running: RunningNow | null;
   /** The trend window in ms, named live in the legend. */
   readonly trendMs: number;
   /** The page's zoom, shared with the other Activity time charts. */
@@ -111,7 +111,7 @@ export function SpeedCard({ figures, range, requests, notReported, idle, hourOnl
           {hasData && depth !== null ? <span className="text-fg-3">{depth}</span> : null}
         </div>
         <Figures>
-          <Running speed={notReported === null ? running : null} />
+          <Running now={notReported === null ? running : null} />
           {hasData && figures.peak !== null ? <Figure label={t('activity.speed.peak')} value={decimal(Math.round(figures.peak * 10) / 10)} /> : null}
           {hasData && promptText !== null ? (
             <Figure
@@ -136,7 +136,7 @@ export function SpeedCard({ figures, range, requests, notReported, idle, hourOnl
           trendMs={trendMs}
           spanMs={RANGE_MS[range]}
           rangeText={rangeText}
-          running={notReported === null ? running : null}
+          running={notReported === null ? (running?.speed ?? null) : null}
           summary={summary}
           empty={hourOnly ? t('activity.speed.hourOnly') : (notReported ?? dynamic(IDLE_TEXT[idle]))}
           nowMs={nowMs}

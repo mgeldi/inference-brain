@@ -208,8 +208,9 @@ engine here, find the model under "Hugging Face", download it for that engine an
 needs no update for that. What it does not have for such a model is a recommended setup of its own.
 
 With the switch on, the app checks the makers' releases in the background: when the Engines screen
-opens, whenever you click an engine, when an install or an update has finished, and when you press
-**"Check now"** beside the switch. A check that is already running is not queued up again: one may
+opens, whenever you click an engine, when an install or an update has finished, when you press
+**"Check now"** beside the switch, and once a day while the window is open. A dot with a number
+beside "Engines" in the sidebar says how many engines have an update. A check that is already running is not queued up again: one may
 wait behind it, so a burst of clicks is two checks. The card under the switch says what the last
 check came to — the offer with its engine and version, that there is nothing newer with the time it
 looked, that the last check got no answer, or that this hour's checks are used up with the time the

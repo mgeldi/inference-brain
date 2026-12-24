@@ -36,6 +36,7 @@ export const en = {
     model: 'Model',
     shortcutHome: 'G H',
     shortcutModels: 'G M',
+    updates: { one: '{count} update available', other: '{count} updates available' },
   },
   search: {
     field: 'Search models',

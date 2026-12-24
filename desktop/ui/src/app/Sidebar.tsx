@@ -12,12 +12,13 @@ import { Kbd } from '../components/ui/Tag';
 import { Tooltip } from '../components/ui/Tooltip';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/react';
-import { ADVANCED_PAGES, HOME, MAIN_PAGES, MODELS, type PageInfo } from './routes';
+import { ADVANCED_PAGES, ENGINES, HOME, MAIN_PAGES, MODELS, type PageInfo } from './routes';
 import { useAppState, useLive, useStore } from './AppContext';
 import { describeLive, setupPending } from './liveState';
 import { useDocumentTheme } from './preferences';
 import { ResourceMeter } from './ResourceMeter';
 import { usePalette } from './PaletteContext';
+import { useEngineUpdates } from './useEngineUpdates';
 import { useRail } from './useRail';
 import { WorkspaceMenu } from './WorkspaceMenu';
 
@@ -34,11 +35,25 @@ interface NavItemProps {
   readonly icon: LucideIcon;
   /** A count in `fg-3` at the right (the number of models). */
   readonly count?: number;
+  /** How many updates wait on the page: a dot and the number at the right. */
+  readonly updates?: number;
+}
+
+/** The dot and the number of a page with updates; the rail has room for the dot alone. */
+function UpdatesMark({ count }: { readonly count: number }) {
+  const { tn, format } = useI18n();
+  return (
+    <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-fg-2 tabular-nums max-[959px]:absolute max-[959px]:top-1.5 max-[959px]:right-1.5" data-nav-updates>
+      <i aria-hidden="true" className="size-1.5 rounded-full bg-iris" />
+      <span aria-hidden="true" className="max-[959px]:hidden">{format.number(count)}</span>
+      <span className="sr-only">{tn('nav.updates', count)}</span>
+    </span>
+  );
 }
 
 /** One page of the sidebar. The shortcut fades in on hover and focus, over the count if there is one. */
-function NavItem({ page, icon, count }: NavItemProps) {
-  const { t, dynamic, format } = useI18n();
+function NavItem({ page, icon, count, updates = 0 }: NavItemProps) {
+  const { t, tn, dynamic, format } = useI18n();
   const rail = useRail();
   const shortcut = SHORTCUT[page.path];
   const label = dynamic(page.title);
@@ -68,9 +83,11 @@ function NavItem({ page, icon, count }: NavItemProps) {
           )}
         </span>
       )}
+      {updates > 0 ? <UpdatesMark count={updates} /> : null}
     </NavLink>
   );
-  return rail ? <Tooltip content={label} side="right">{link}</Tooltip> : link;
+  if (rail) return <Tooltip content={updates > 0 ? `${label}: ${tn('nav.updates', updates)}` : label} side="right">{link}</Tooltip>;
+  return updates > 0 ? <Tooltip content={tn('nav.updates', updates)} side="right">{link}</Tooltip> : link;
 }
 
 function SearchField() {
@@ -130,6 +147,7 @@ export function Sidebar() {
   const { t } = useI18n();
   // A catalog without models serves no count: the daemon keeps the rows it had.
   // An archived card is a card, not a model on this PC: the count is the head's.
+  const updates = useEngineUpdates();
   const modelCount = useAppState((state) =>
     setupPending(state.product) ? 0 : (state.dashboard?.models.models.filter((row) => row.availability !== 'archived').length ?? 0),
   );
@@ -144,7 +162,7 @@ export function Sidebar() {
         <div className="px-2.5 pt-4 pb-1.5 text-xs leading-4 font-medium text-fg-3 max-[959px]:hidden">{t('nav.advanced')}</div>
         <div aria-hidden="true" className="mx-3 my-2 hidden h-px bg-line max-[959px]:block" />
         {ADVANCED_PAGES.map((page) => (
-          <NavItem key={page.path} page={page} icon={page.icon} />
+          <NavItem key={page.path} page={page} icon={page.icon} {...(page.path === ENGINES.path ? { updates } : {})} />
         ))}
       </nav>
       {/* The foot of the sidebar: the resource meter over the live-model card, both kept at the

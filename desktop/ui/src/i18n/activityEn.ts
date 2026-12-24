@@ -18,6 +18,7 @@ export const activity = {
   },
   chart: {
     now: 'Now',
+    reading: 'Reading the prompt',
     ago: '{time} ago',
     showTable: 'Show as table',
     showChart: 'Show as chart',

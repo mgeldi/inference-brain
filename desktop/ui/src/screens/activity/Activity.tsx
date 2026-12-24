@@ -41,7 +41,7 @@ import { clampZoom, zoomSpanMs, type ZoomWindow } from '../../components/charts/
 import { trendWindowMs } from '../../components/charts/trend';
 import { windowAt } from '../../components/charts/glide';
 import type { Zooming } from '../../components/charts/TimeChart';
-import { runningSpeedOf, sampledSpeeds, speedLineOf } from '../speed/speedLine';
+import { runningNowOf, sampledSpeeds, speedLineOf } from '../speed/speedLine';
 import {
   RANGE_MS,
   availableRanges,
@@ -242,7 +242,7 @@ function ActivityView({ dashboard, live }: ViewProps) {
             gaps={gaps}
             nowMs={nowMs}
             line={line}
-            running={runningSpeedOf(dashboard.telemetry)}
+            running={runningNowOf(dashboard.telemetry)}
             trendMs={trendMs}
             zooming={zooming}
           />

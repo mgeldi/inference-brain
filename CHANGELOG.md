@@ -9,6 +9,15 @@ release notes say so.
 - **Live graphs.** The answer-speed graph of the start page is the one of Activity and moves by itself:
   its window glides with the clock, new values flow in, and a running answer shows its speed at the end
   of the line. A window that only lost the focus keeps its graphs moving; it used to freeze after a minute.
+- **Less work in the background.** On Windows the graphics driver is read directly. The app used to start
+  the helper program `nvidia-smi` twice a second, around the clock, and more often while a model ran.
+- **Less memory.** A window that is minimised, or that nobody has clicked for a minute, gives its memory
+  back (Windows). In the measured case it went from 525 to 162 MB.
+- **Pages open at once.** The code of a page is loaded before the first click on it. The first click on
+  Roles or Energy took 0.3 seconds and now takes about 8 milliseconds.
+- **Updates show themselves.** A dot with a number beside "Engines" says how many engines have an update.
+  The app looks once a day while its window is open and newer versions are offered.
+- **What the model is doing.** While a long prompt is read, the start page and Activity say so.
 
 ## 0.8.0 (2026-12-24)
 

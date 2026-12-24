@@ -60,9 +60,16 @@ function isBreak(times: readonly number[], index: number, trendMs: number): bool
   return next !== undefined && next - (times[index] ?? 0) >= trendMs;
 }
 
-/** The speed of the answer that is written now, as the engine says it; `null` while none is. */
-export function runningSpeedOf(telemetry: Dashboard['telemetry']): number | null {
-  if (telemetry === null || telemetry.stale || telemetry.current.phase !== 'decode') return null;
-  const speed = telemetry.current.decode_tps;
-  return speed !== null && speed > 0 ? speed : null;
+/** What the model does with a request at this moment: it writes at a speed, or it still reads the prompt. */
+export interface RunningNow {
+  /** Tokens per second of the answer that is written; `null` while the prompt is read. */
+  readonly speed: number | null;
+}
+
+/** The request that runs now, as the engine says it; `null` while none does or no speed is known yet. */
+export function runningNowOf(telemetry: Dashboard['telemetry']): RunningNow | null {
+  if (telemetry === null || telemetry.stale) return null;
+  const { phase, decode_tps: speed } = telemetry.current;
+  if (phase === 'prefill') return { speed: null };
+  return phase === 'decode' && speed !== null && speed > 0 ? { speed } : null;
 }

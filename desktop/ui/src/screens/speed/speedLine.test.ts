@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Dashboard, TelemetryHistory } from '../../api';
-import { runningSpeedOf, sampledSpeeds, speedLineOf } from './speedLine';
+import { runningNowOf, sampledSpeeds, speedLineOf } from './speedLine';
 
 const sample = (t_ms: number, generated: number | null, decode_s: number | null): TelemetryHistory['samples'][number] => ({
   t_ms,
@@ -50,11 +50,11 @@ describe('the speed of the answer that is written now', () => {
   const telemetry = (phase: string, decode_tps: number | null, stale = false): Dashboard['telemetry'] =>
     ({ stale, current: { phase, decode_tps, prompt_tps: null, processing_requests: 1, queued_requests: 0 } }) as unknown as Dashboard['telemetry'];
 
-  it('is the engine\'s own figure while it decodes, and nothing else', () => {
-    expect(runningSpeedOf(telemetry('decode', 88))).toBe(88);
-    expect(runningSpeedOf(telemetry('prefill', 88))).toBeNull();
-    expect(runningSpeedOf(telemetry('decode', 0))).toBeNull();
-    expect(runningSpeedOf(telemetry('decode', 88, true))).toBeNull();
-    expect(runningSpeedOf(null)).toBeNull();
+  it('is the engine\'s own figure while it decodes, and none while it reads the prompt', () => {
+    expect(runningNowOf(telemetry('decode', 88))).toEqual({ speed: 88 });
+    expect(runningNowOf(telemetry('prefill', 88)), 'the prompt is still read').toEqual({ speed: null });
+    expect(runningNowOf(telemetry('decode', 0))).toBeNull();
+    expect(runningNowOf(telemetry('decode', 88, true))).toBeNull();
+    expect(runningNowOf(null)).toBeNull();
   });
 });

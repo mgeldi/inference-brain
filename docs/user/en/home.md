@@ -63,7 +63,7 @@ More: [connect an app](connect-apps.md).
 
 "Answer speed (decoding)" draws how many tokens per second the model wrote, over "5 min" or "1 h":
 "Average", "Peak", "Measured requests" and the prompt speed. "Show as table" shows the numbers. The graph moves on by itself: a dot is a finished
-request, the line is the trend, and while an answer is written, "Now" and the end of the line show
+request, the line is the trend, and while a request runs, "Reading the prompt" or "Now" and the end of the line show
 its speed. It is the same graph as in [Activity](activity.md). An
 engine that reports no speed (FreeToken, for example) shows "This engine reports no speed" and the
 requests Inference Brain counted itself instead.
