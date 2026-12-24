@@ -17,12 +17,7 @@ pub(crate) use crate::protocol::error::MEMBER_MISSING;
 /// Whether `error` refused because a file of the model's folder is missing.
 pub(crate) fn is_member_missing(error: &ControlError) -> bool {
     std::iter::successors(error.inner(), |cause| std::error::Error::source(*cause)).any(|cause| {
-        let missing = |error: &ArtifactError| {
-            matches!(
-                error,
-                ArtifactError::MissingMember { .. } | ArtifactError::MissingStrataMember { .. }
-            )
-        };
+        let missing = |error: &ArtifactError| matches!(error, ArtifactError::MissingMember { .. });
         cause.downcast_ref::<ArtifactError>().is_some_and(missing)
             || cause.downcast_ref::<LaunchError>().is_some_and(
                 |error| matches!(error, LaunchError::Artifact(inner) if missing(inner)),

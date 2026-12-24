@@ -65,6 +65,7 @@ pub(super) fn command(
             ("--runtime-dir", launch.root.to_owned()),
             ("--server-script", launch.root.join("serve/server.py")),
             ("--setup-result", result),
+            ("--model", config.settings.model_dir.join(&model.file)),
             ("--components", components(launch.root)),
         ],
     );

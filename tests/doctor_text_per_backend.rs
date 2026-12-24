@@ -21,25 +21,7 @@ use common::tempdir::TempDir;
 const ROOT: &str = "<root>";
 
 /// The files Strata's and PolyStrata's `--runtime-dir` must hold (`STRATA_RUNTIME_FILES`).
-const RUNTIME_FILES: [&str; 17] = [
-    "serve/server.py",
-    "serve/frontend.py",
-    "serve/mcp.py",
-    "serve/winjob.py",
-    "serve/cache_drop.py",
-    "serve/cpu_affinity.py",
-    "serve/images.py",
-    "serve/keepawake.py",
-    "serve/logit_bias.py",
-    "serve/prometheus.py",
-    "serve/replicas.py",
-    "serve/responses.py",
-    "serve/runconfig.py",
-    "serve/session_save_retry.py",
-    "serve/structured.py",
-    "serve/telemetry.py",
-    "tools/strata_tokenizer.py",
-];
+const RUNTIME_FILES: [&str; 1] = ["serve/server.py"];
 
 /// The golden text of one backend: what the three `doctor` invocations print.
 struct Golden {

@@ -921,7 +921,7 @@ export const en = {
       updates: { one: '{count} update available', other: '{count} updates available' },
     },
     projectPage: { link: 'Project page', label: 'Project page of {engine}' },
-    tier: { preview: 'Preview', previewHint: 'Preview: runs, but is less tested than llama.cpp, Strata and Edge0, and mostly needs a model of your own.' },
+    tier: { preview: 'Preview', previewHint: 'Preview: runs, but is less tested than llama.cpp, Strata, Basalt and Edge0, and mostly needs a model of your own.' },
     table: {
       label: 'Engines and builds',
       build: 'Build',

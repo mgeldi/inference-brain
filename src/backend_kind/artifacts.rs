@@ -52,15 +52,6 @@ pub enum ArtifactError {
         /// What makes the folder, as a sentence that starts with `. `; empty where nothing does.
         hint: &'static str,
     },
-    #[error("model `{key}` cannot read Strata HTTP server {}: {source}", .server.display())]
-    ReadStrataServer {
-        key: String,
-        server: PathBuf,
-        #[source]
-        source: std::io::Error,
-    },
-    #[error("model `{key}` missing Strata runtime member: {}", .member.display())]
-    MissingStrataMember { key: String, member: PathBuf },
 }
 
 impl ArtifactError {
@@ -79,8 +70,8 @@ impl ArtifactError {
             },
             Self::Missing { .. } => "artifact_missing",
             Self::NotExecutable { .. } => "artifact_not_executable",
-            Self::MissingMember { .. } | Self::MissingStrataMember { .. } => "member_missing",
-            Self::OptionNeedsValue { .. } | Self::ReadStrataServer { .. } => "other",
+            Self::MissingMember { .. } => "member_missing",
+            Self::OptionNeedsValue { .. } => "other",
         }
     }
 
@@ -90,10 +81,7 @@ impl ArtifactError {
             Self::ModelMissing { path, .. }
             | Self::Missing { path, .. }
             | Self::NotExecutable { path, .. } => Some(path.clone()),
-            Self::MissingMember { member, .. } | Self::MissingStrataMember { member, .. } => {
-                Some(member.display().to_string())
-            }
-            Self::ReadStrataServer { server, .. } => Some(server.display().to_string()),
+            Self::MissingMember { member, .. } => Some(member.display().to_string()),
             Self::OptionNeedsValue { .. } | Self::NoModelArtifact { .. } => None,
         }
     }
@@ -198,46 +186,9 @@ const STRATA_TOKENIZER_HINT: &str = ". Write the folder out of the GGUF with the
 pub(crate) const STRATA_MTP_FILES: &[&str] =
     &["dense.txt", "dense.bin", "experts.bin", "draft_vocab.bin"];
 
-// Reviewed source-server dependencies shared by 0.1.45 and 0.2.0-beta.
-// Include deferred startup/request imports (SAVE, telemetry and replicas), not
-// just server.py's top-level imports. Python package availability is separately
-// checked when importing the server under the configured interpreter.
-pub(crate) const STRATA_RUNTIME_FILES: &[&str] = &[
-    "serve/server.py",
-    "serve/frontend.py",
-    "serve/mcp.py",
-    "serve/winjob.py",
-    "serve/cache_drop.py",
-    "serve/cpu_affinity.py",
-    "serve/images.py",
-    "serve/keepawake.py",
-    "serve/logit_bias.py",
-    "serve/prometheus.py",
-    "serve/replicas.py",
-    "serve/responses.py",
-    "serve/runconfig.py",
-    "serve/session_save_retry.py",
-    "serve/structured.py",
-    "serve/telemetry.py",
-    "tools/strata_tokenizer.py",
-];
-
-const STRATA_BETA_RUNTIME_FILES: &[&str] = &[
-    "serve/launch_identity.py",
-    "serve/lifeline.py",
-    "serve/loader_diag.py",
-    "serve/owner_guard.py",
-    "serve/ready.py",
-    "strata_control/acquisition.py",
-    "strata_control/engine_component.py",
-    "strata_control/offline.py",
-    "strata_control/paths.py",
-    "strata_control/private_files.py",
-    "strata_control/procs.py",
-    "strata_control/targets.py",
-    "strata_control/vision_reader.py",
-    "strata_cli/client.py",
-];
+/// What a runtime folder of Strata must hold: the server the adapter starts. The modules that server
+/// imports are its version's own, and an import that fails says so in Python's words.
+pub(crate) const STRATA_RUNTIME_FILES: &[&str] = &["serve/server.py"];
 
 const fn directory(
     names: &'static [&'static str],
@@ -261,6 +212,7 @@ pub(crate) const STRATA: ArtifactArguments = ArtifactArguments {
     additional: &[
         directory(&["--runtime-dir"], "Strata runtime", STRATA_RUNTIME_FILES),
         file(&["--server-script"], "Strata HTTP server"),
+        file(&["--setup-result"], "Strata setup of the model"),
         ArtifactOption {
             executable: true,
             ..file(&["--engine-exe"], "Strata engine")
@@ -392,11 +344,7 @@ impl ArtifactOption {
                 path: path.to_owned(),
             });
         }
-        self.validate_members(path, key)?;
-        if self.names.contains(&"--runtime-dir") {
-            validate_strata_runtime_variant(Path::new(path), key)?;
-        }
-        Ok(())
+        self.validate_members(path, key)
     }
 
     pub(crate) fn validate_members(&self, path: &str, key: &str) -> Result<(), ArtifactError> {
@@ -416,31 +364,6 @@ impl ArtifactOption {
         }
         Ok(())
     }
-}
-
-fn validate_strata_runtime_variant(root: &Path, key: &str) -> Result<(), ArtifactError> {
-    let server = root.join("serve/server.py");
-    let source =
-        std::fs::read_to_string(&server).map_err(|source| ArtifactError::ReadStrataServer {
-            key: key.to_owned(),
-            server,
-            source,
-        })?;
-    // Inspect the server, not leftover beta files or the native engine's version:
-    // beta's bundled engine has a distinct 0.1.45.3 version. A source rollback
-    // must not require modules that its old server never imports.
-    if source.contains("from strata_control import engine_component") {
-        for member in STRATA_BETA_RUNTIME_FILES {
-            let path = root.join(member);
-            if !path.is_file() {
-                return Err(ArtifactError::MissingStrataMember {
-                    key: key.to_owned(),
-                    member: path,
-                });
-            }
-        }
-    }
-    Ok(())
 }
 
 fn values<'a>(args: &'a [String], options: &[&str]) -> Result<Vec<&'a str>, ArtifactError> {
@@ -603,7 +526,6 @@ mod tests {
 
     #[test]
     fn error_text_is_unchanged() {
-        let io = || std::io::Error::other("denied");
         let cases = [
             (
                 ArtifactError::OptionNeedsValue {
@@ -648,35 +570,9 @@ mod tests {
                 },
                 "model `m` missing pack member: /pack/tokenizer",
             ),
-            (
-                ArtifactError::ReadStrataServer {
-                    key: key(),
-                    server: PathBuf::from("/r/serve/server.py"),
-                    source: io(),
-                },
-                "model `m` cannot read Strata HTTP server /r/serve/server.py: denied",
-            ),
-            (
-                ArtifactError::MissingStrataMember {
-                    key: key(),
-                    member: PathBuf::from("/r/engine"),
-                },
-                "model `m` missing Strata runtime member: /r/engine",
-            ),
         ];
         for (error, text) in cases {
             assert_eq!(error.to_string(), text);
         }
-    }
-
-    #[test]
-    fn an_io_failure_keeps_its_cause() {
-        let error = ArtifactError::ReadStrataServer {
-            key: key(),
-            server: PathBuf::from("/r"),
-            source: std::io::Error::other("denied"),
-        };
-
-        assert!(std::error::Error::source(&error).is_some());
     }
 }

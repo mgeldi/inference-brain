@@ -85,6 +85,10 @@ fn a_model_of_stratas_own_setup_starts_from_its_result() {
         path_of(&command, "--setup-result"),
         Some("/m/start.json".into())
     );
+    assert!(
+        path_of(&command, "--model")
+            .is_some_and(|file| file.ends_with("Released-Tomorrow-Compact.strata"))
+    );
     assert_eq!(
         path_of(&command, "--components"),
         Some(root.join("runtime/components"))

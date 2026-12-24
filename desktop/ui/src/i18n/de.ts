@@ -915,7 +915,7 @@ export const de: Catalog = {
       updates: { one: '{count} Update verfügbar', other: '{count} Updates verfügbar' },
     },
     projectPage: { link: 'Projektseite', label: 'Projektseite von {engine}' },
-    tier: { preview: 'Vorschau', previewHint: 'Vorschau: läuft, ist aber weniger geprüft als llama.cpp, Strata und Edge0 und braucht meist ein eigenes Modell.' },
+    tier: { preview: 'Vorschau', previewHint: 'Vorschau: läuft, ist aber weniger geprüft als llama.cpp, Strata, Basalt und Edge0 und braucht meist ein eigenes Modell.' },
     table: {
       label: 'Engines und Builds',
       build: 'Build',

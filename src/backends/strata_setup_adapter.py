@@ -13,6 +13,8 @@ def parser():
     ap = argparse.ArgumentParser(allow_abbrev=False)
     for name in ("runtime-dir", "server-script", "setup-result", "components", "served-model-name", "host"):
         ap.add_argument("--" + name, required=True)
+    # The setup's configuration names the weights; the supervisor reads this one from the command.
+    ap.add_argument("--model", required=True)
     for name in ("port", "max-context"):
         ap.add_argument("--" + name, required=True, type=int)
     for name in ("default-max-tokens", "top-k"):
