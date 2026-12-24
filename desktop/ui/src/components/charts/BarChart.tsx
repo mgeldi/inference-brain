@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { Button, IconButton } from '../ui/Button';
 import { InlineEmpty } from '../ui/EmptyState';
-import { ChartTable, type ChartTableText } from './LineChart';
+import { ChartTable, type ChartTableText } from './ChartTable';
 import { bandIndex, bandWidth, bars, crisp, maxOf, niceAxis, scaleY, type Plot } from './path';
 
 interface BarChartProps {

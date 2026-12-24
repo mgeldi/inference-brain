@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { TooltipProvider } from '../ui/Tooltip';
 import { BarChart } from './BarChart';
-import { ChartTable } from './LineChart';
+import { ChartTable } from './ChartTable';
 import { MAX_BAR_WIDTH, bandIndex, bandWidth, bars, niceAxis, type Plot } from './path';
 
 const plot: Plot = { left: 0, right: 100, top: 10, bottom: 110 };

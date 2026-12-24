@@ -8,10 +8,11 @@
 // none ended, and the samples only where an engine reports no request figure, named as a throughput then. The ranges offered are the ones the
 // data can fill (the history is one hour of the current launch). While the model cannot answer the
 // frame stays and one sentence says why; there is never a flat line or a zero standing in for data.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { LineChart } from '../../components/charts/LineChart';
+import { trendWindowMs } from '../../components/charts/trend';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
+import { RollingNumber } from '../../components/ui/RollingNumber';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useI18n } from '../../i18n/react';
 import { NBSP, type MessageKey } from '../../i18n';
@@ -19,7 +20,10 @@ import { EN_DASH } from '../../lib/symbols';
 import type { TelemetryHistory } from '../../api';
 import { tokensShort } from './homeData';
 import { RANGES, availableRanges, speedOf, STALE_MS, type RangeId } from './homeData';
-import { MIN_SPEED_TOKENS, promptSpeedOf, rangeSpeedOf, requestsInRange } from '../speed/speedMath';
+import { Running } from '../activity/parts';
+import { SpeedChart } from '../speed/SpeedChart';
+import { sampledSpeeds, speedLineOf } from '../speed/speedLine';
+import { MIN_SPEED_TOKENS, promptSpeedOf, rangeSpeedOf, requestSeriesOf, requestsInRange } from '../speed/speedMath';
 import type { SpeedRequests } from '../speed/speedRequests';
 import { TTFT_APPROXIMATE as APPROXIMATE } from './stripModel';
 
@@ -34,9 +38,6 @@ const IDLE_TEXT: Readonly<Record<SpeedIdle, MessageKey>> = {
   stopped: 'home.speed.emptyStopped',
 };
 
-/** A sample this fresh is "now", not "5 s ago". */
-const JUST_NOW_MS = 5000;
-
 const RANGE_LABEL: Readonly<Record<RangeId, MessageKey>> = { m5: 'home.speed.range5', h1: 'home.speed.range60' };
 
 interface SpeedCardProps {
@@ -46,25 +47,31 @@ interface SpeedCardProps {
   readonly measured: SpeedRequests;
   /** The reason to show when nothing can be drawn. */
   readonly idle: SpeedIdle;
+  /** The speed of the answer that is written now; `null` while none is. */
+  readonly running: number | null;
+  readonly nowMs: number;
 }
 
 /** The speed card. */
-export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
+export function SpeedCard({ history, measured, idle, running, nowMs }: SpeedCardProps) {
   const { t, dynamic, format } = useI18n();
   const [chosen, setChosen] = useState<RangeId>('m5');
   const ranges = availableRanges(history);
   const range = ranges.includes(chosen) ? chosen : 'm5';
   const rangeMs = RANGES[range];
-  const view = speedOf(history, rangeMs);
-  const endMs = view.endMs ?? 0;
+  const view = useMemo(() => speedOf(history, rangeMs), [history, rangeMs]);
+  // An answer that ended after the newest sample is in the range too: it shows the second it is told.
+  const endMs = Math.max(view.endMs ?? 0, nowMs);
+  const fromMs = endMs - rangeMs;
   // The range's requests: what the engine said about each of them. Where there are any with a
   // figure, they are the speed the card shows; the samples of the ring stand in only for an engine
   // that reports none, and the card then says it measures a throughput over wall-clock time.
-  const inside = requestsInRange(measured.requests, endMs - rangeMs, endMs);
+  const answers = useMemo(() => requestSeriesOf(measured.requests, fromMs, endMs), [measured, fromMs, endMs]);
+  const inside = answers.requests;
   // Answers too short for a speed (`MIN_SPEED_TOKENS`) give no hero figure, no average, no peak and
   // no line, by one rule (`rangeSpeedOf`): a dozen tokens are no speed of the model, and the samples
   // of the same seconds are not either.
-  const spoken = rangeSpeedOf(view.times, inside);
+  const spoken = rangeSpeedOf(inside);
   const decode = spoken.decode;
   const fromRequests = spoken.answered;
   const prompt = promptSpeedOf(inside);
@@ -77,15 +84,18 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
       ? null
       : Math.max(...inside.flatMap((request) => (request.decode_tps === null ? [] : [request.decode_tps])));
   const kept = history === null ? null : requestsOf(measured, endMs, rangeMs);
-  // The chart shows the same number the hero shows: the engine's speed of each request, laid on the
-  // grid at the moment the request ended, a gap where none ended. Only an engine that reports no
-  // per-request figure leaves the 5-second samples in the line, and the line is then named a
-  // throughput, both in the table's header and in the read-out.
-  const seriesKey: MessageKey = fromRequests ? 'home.speed.seriesRequests' : 'home.speed.seriesSamples';
-  const seriesLabel = t(seriesKey);
-  const chartValues = fromRequests ? spoken.values : view.values;
+  // The chart is Activity's: one dot per request at the speed the hero is made of, and the trend
+  // through them. Only an engine that reports no per-request figure leaves the 5-second samples as
+  // the dots, and they are then named a throughput, in the legend and in the read-out.
+  const seriesLabel = t(fromRequests ? 'activity.speed.seriesRequests' : 'activity.speed.samplesSeries');
+  const trendMs = trendWindowMs(rangeMs);
+  const drawn = !fromRequests || decode !== null;
+  const line = useMemo(() => {
+    if (!drawn) return speedLineOf({ times: [], decode: [] }, [], trendMs);
+    if (!fromRequests) return speedLineOf({ times: view.times, decode: view.values }, [], trendMs);
+    return speedLineOf(answers, sampledSpeeds(history, fromMs, endMs), trendMs);
+  }, [drawn, fromRequests, answers, view, history, fromMs, endMs, trendMs]);
   const decimal = (value: number): string => format.rate(value);
-  const age = (ms: number): string => (ms < JUST_NOW_MS ? t('unit.now') : t('home.speed.ago', { time: format.ago(ms) }));
   const latestAtMs = view.latest === null ? endMs : view.latest.atMs;
   const stale = !fromRequests && view.latest !== null && endMs - latestAtMs > STALE_MS;
   const rangeText = format.duration(rangeMs);
@@ -114,8 +124,6 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
             series: seriesLabel,
           });
   const promptAverage = prompt === null ? view.promptAverage : prompt.tps;
-  /** The hero, with the mark that says the engine inferred its requests from samples. */
-  const heroText = hero === null ? EN_DASH : `${mark(decode?.approximate === true)}${format.number(hero, 0)}`;
 
   return (
     <Card aria-labelledby="home-speed">
@@ -149,11 +157,15 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
                 : t('home.speed.heroTipSamples')
           }
         >
-          <b className={hasData || hero !== null ? 'text-display font-medium tabular-nums' : 'text-display font-medium text-fg-3'}>{heroText}</b>
+          <b className={hasData || hero !== null ? 'text-display font-medium tabular-nums' : 'text-display font-medium text-fg-3'}>
+            {/* With the mark that says the engine inferred its requests from samples. */}
+            {hero === null ? EN_DASH : <RollingNumber value={hero} format={(value) => `${mark(decode?.approximate === true)}${format.number(value, 0)}`} />}
+          </b>
           <span className="text-fg-2">{t('home.speed.unit')}</span>
           {depth === null ? null : <span className="text-fg-3">{depth}</span>}
         </div>
         <p className="m-0 mt-1 flex min-h-5 flex-wrap gap-x-4 text-fg-3">
+          <Running speed={running} />
           {stale ? <Figure label={t('home.speed.lastMeasured', { time: format.ago(endMs - latestAtMs) })} /> : null}
           {hasData && average !== null ? <Figure label={t('home.speed.average')} value={decimal(Math.round(average * 10) / 10)} /> : null}
           {hasData && peak !== null ? <Figure label={t('home.speed.peak')} value={decimal(Math.round(peak * 10) / 10)} /> : null}
@@ -174,29 +186,16 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
             <Figure label={t('home.speed.cacheShare', { share: `${format.number(Math.trunc(prompt.cacheShare * 1000) / 10, 1)}${NBSP}%` })} />
           )}
         </p>
-        <LineChart
-          className="mt-4"
-          series={[{ id: 'decode', label: seriesLabel, values: chartValues }]}
+        <SpeedChart
+          line={line}
+          dotsLabel={seriesLabel}
+          trendMs={trendMs}
+          spanMs={rangeMs}
+          rangeText={rangeText}
+          running={running}
           summary={summary}
-          startLabel={t('home.speed.ago', { time: rangeText })}
-          endLabel={t('home.speed.now')}
-          formatValue={(value) => format.number(value, Number.isInteger(value) ? 0 : 1)}
-          tooltip={(index) => (
-            <>
-              <b>{format.number(chartValues[index] ?? 0, 1)}</b> {t('home.speed.promptUnit')}{' '}
-              <span className="text-fg-3">{seriesLabel}</span>
-              <br />
-              <span className="text-fg-3">{age(endMs - (view.times[index] ?? endMs))}</span>
-            </>
-          )}
           empty={dynamic(IDLE_TEXT[history === null ? idle : 'idle'])}
-          emptyAxisMax={150}
-          table={{
-            showTable: t('home.speed.showTable'),
-            showChart: t('home.speed.showChart'),
-            timeHeader: t('home.speed.timeHeader'),
-            rowLabel: (index) => age(endMs - (view.times[index] ?? endMs)),
-          }}
+          nowMs={nowMs}
         />
       </CardBody>
     </Card>

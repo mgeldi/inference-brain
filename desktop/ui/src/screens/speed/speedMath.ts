@@ -188,20 +188,14 @@ export function enoughTokens(decode: DecodeSpeed | null): decode is DecodeSpeed 
 }
 
 /**
- * What a speed card says and draws of the requests of a range, by the one rule of {@link enoughTokens}:
- * the decode figure said as the model's speed and the line of the requests' speeds on the grid of
- * `times`, or neither where the answers are too short for a speed. After answers of 16 and 4 tokens
+ * What a speed card says of the requests of a range, by the one rule of {@link enoughTokens}: the
+ * decode figure said as the model's speed, or none (and no line) where the answers are too short for a speed. After answers of 16 and 4 tokens
  * the head said "–" while the line drew 59 to 69 tok/s of a model measured at 117,7. `answered` says
  * the engine gave per-request figures at all, so the samples do not stand in for answers too short.
  */
-export function rangeSpeedOf(
-  times: readonly number[],
-  requests: readonly SpeedRequest[],
-): { readonly answered: boolean; readonly decode: DecodeSpeed | null; readonly values: readonly (number | null)[] } {
+export function rangeSpeedOf(requests: readonly SpeedRequest[]): { readonly answered: boolean; readonly decode: DecodeSpeed | null } {
   const decode = decodeSpeedOf(requests);
-  const answered = decode !== null;
-  if (enoughTokens(decode)) return { answered, decode, values: slotValuesOf(times, requests) };
-  return { answered, decode: null, values: times.map(() => null) };
+  return { answered: decode !== null, decode: enoughTokens(decode) ? decode : null };
 }
 
 /** The requests that ended inside `(fromMs, toMs]`, oldest first. */
@@ -230,55 +224,4 @@ export function requestSeriesOf(requests: readonly SpeedRequest[], fromMs: numbe
     decode: inside.map((request) => counted(request.decode_tps)),
     requests: inside,
   };
-}
-
-/**
- * The requests laid on an evenly spaced grid, oldest slot first: one value per slot, the decode
- * speed of the requests that ended there, weighted by the tokens they answered, and `null` where no
- * request ended. This is the shape of the start page's line chart, which draws slots of equal width:
- * the line is the engine's own per-request speed at the moment each request ended, held until the
- * next one for at most `SPEED_HOLD_MS`, and a longer stretch with no request is a gap in it, never a
- * flat line through idle time and never a zero. A request outside the grid has
- * no slot and is left out; a grid of one slot has no width to place anything on.
- */
-export function slotValuesOf(times: readonly number[], requests: readonly SpeedRequest[]): readonly (number | null)[] {
-  if (times.length < 2) return times.map(() => null);
-  const first = times[0] ?? 0;
-  const interval = (times[1] ?? 0) - first;
-  const slots: SpeedRequest[][] = Array.from({ length: times.length }, () => []);
-  if (interval > 0) {
-    for (const request of requests) {
-      const slot = Math.round((request.ended_ms - first) / interval);
-      if (slot < 0 || slot >= times.length) continue;
-      slots[slot]?.push(request);
-    }
-  }
-  const placed = slots.map((inSlot) => decodeSpeedOf(inSlot.filter((request) => request.decode_tps !== null))?.tps ?? null);
-  return holdUntilNext(placed, interval);
-}
-
-/** How long a request's speed stands on the line before the stretch counts as idle: requests of one
- *  working session come every few seconds, a pause longer than this is a gap. */
-export const SPEED_HOLD_MS = 30_000;
-
-/**
- * Each request's speed stands until the next request ends, for at most `SPEED_HOLD_MS`: requests are
- * single moments, a few seconds apart, and a line of equal-width slots draws nothing between two
- * slots that are not neighbours. So the line is the speed of the latest request while work goes on,
- * and a gap once nothing ended for longer than the hold — never a flat line through idle time.
- */
-function holdUntilNext(values: readonly (number | null)[], interval: number): readonly (number | null)[] {
-  if (interval <= 0) return values;
-  const holdSlots = Math.floor(SPEED_HOLD_MS / interval);
-  let last: number | null = null;
-  let since = 0;
-  return values.map((value) => {
-    if (value !== null) {
-      last = value;
-      since = 0;
-      return value;
-    }
-    since += 1;
-    return last !== null && since <= holdSlots ? last : null;
-  });
 }

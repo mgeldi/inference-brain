@@ -10,8 +10,6 @@ import {
   newTokensOf,
   promptSpeedOf,
   rangeSpeedOf,
-  slotValuesOf,
-  SPEED_HOLD_MS,
   requestSeriesOf,
   requestsInRange,
   type SpeedRequest,
@@ -222,65 +220,6 @@ describe('the chart of one dot per request', () => {
   });
 });
 
-describe('the requests laid on the evenly spaced grid of the start page', () => {
-  // The start page's chart is a line over slots of equal width: a request belongs to the slot of the
-  // time it ended at, and its speed stands until the next request (at most SPEED_HOLD_MS); before the
-  // first request, and after a longer pause, the line has a gap.
-  const at = 20 * MINUTE;
-  const grid = [at - 4 * SECOND, at - 3 * SECOND, at - 2 * SECOND, at - SECOND, at];
-
-  it('puts a request in the slot of the time it ended at', () => {
-    expect(slotValuesOf(grid, [request({ ended_ms: at - 2 * SECOND, decode_tps: 172 })])).toEqual([null, null, 172, 172, 172]);
-  });
-
-  it('takes the nearest slot for a time between two of them', () => {
-    expect(slotValuesOf(grid, [request({ ended_ms: at - 2 * SECOND - 400, decode_tps: 160 })])).toEqual([null, null, 160, 160, 160]);
-    expect(slotValuesOf(grid, [request({ ended_ms: at - 2 * SECOND - 600, decode_tps: 160 })])).toEqual([null, 160, 160, 160, 160]);
-  });
-
-  it('weighs two requests of one slot by the tokens they answered', () => {
-    // 100 tokens at 150 and 300 tokens at 200: the tokens decide, as they do in every speed figure
-    // of the app — (150·100 + 200·300) ÷ 400 = 187.5, not the mean of the two figures, 175.
-    const values = slotValuesOf(grid, [
-      request({ ended_ms: at - 2_400, decode_tps: 150, output_tokens: 100 }),
-      request({ ended_ms: at - 1_600, decode_tps: 200, output_tokens: 300 }),
-    ]);
-    expect(values[2]).toBeCloseTo((150 * 100 + 200 * 300) / 400, 6);
-    expect(values.slice(0, 2)).toEqual([null, null]);
-    expect(values.slice(3)).toEqual([values[2], values[2]]);
-  });
-
-  it('leaves a slot empty when the request that ended there reports no figure', () => {
-    expect(slotValuesOf(grid, [request({ ended_ms: at, decode_tps: null })])).toEqual([null, null, null, null, null]);
-  });
-
-  it('skips a request outside the grid and answers with one value per slot', () => {
-    const values = slotValuesOf(grid, [
-      request({ ended_ms: at - 9 * SECOND, decode_tps: 140 }),
-      request({ ended_ms: at + 4 * SECOND, decode_tps: 140 }),
-      request({ ended_ms: at - SECOND, decode_tps: 168 }),
-    ]);
-    expect(values).toEqual([null, null, null, 168, 168]);
-  });
-
-  it('holds a speed while work goes on and leaves a gap after a longer pause', () => {
-    // A grid of 10 s slots over 90 s: one request at the start, nothing for 60 s, one at the end.
-    const wide = Array.from({ length: 10 }, (_, slot) => at - (9 - slot) * 10 * SECOND);
-    const values = slotValuesOf(wide, [
-      request({ ended_ms: wide[0] ?? 0, decode_tps: 150 }),
-      request({ ended_ms: wide[8] ?? 0, decode_tps: 190 }),
-    ]);
-    // Held for SPEED_HOLD_MS (three slots of 10 s), then a gap, then the next request, held again.
-    expect(values).toEqual([150, 150, 150, 150, null, null, null, null, 190, 190]);
-    expect(SPEED_HOLD_MS).toBe(30_000);
-  });
-
-  it('is all gaps for a grid with no width to place a request on', () => {
-    expect(slotValuesOf([at], [request({ ended_ms: at, decode_tps: 172 })])).toEqual([null]);
-    expect(slotValuesOf([], [])).toEqual([]);
-  });
-});
-
 describe('the median', () => {
   it('is the middle of an odd count and the mean of the two in the middle of an even one', () => {
     expect(medianOf([3, 1, 2])).toBe(2);
@@ -290,24 +229,20 @@ describe('the median', () => {
   });
 });
 
-describe('what the start page says and draws of a range', () => {
+describe('what the start page says of a range', () => {
   const at = 20 * MINUTE;
-  const grid = [at - 4 * SECOND, at - 3 * SECOND, at - 2 * SECOND, at - SECOND, at];
 
-  it('draws no line of answers too short for a speed, as the head gives no figure of them', () => {
+  it('gives no figure of answers too short for a speed, and says that the engine reported them', () => {
     // Answers of 16 and 4 tokens: the head said "–", the line drew 59 to 69 tok/s of a model measured at 117,7.
     const short = [request({ ended_ms: at - 3 * SECOND, output_tokens: 16, decode_tps: 58.9 }), request({ ended_ms: at - SECOND, output_tokens: 4, decode_tps: 68.8 })];
-    expect(rangeSpeedOf(grid, short)).toEqual({ answered: true, decode: null, values: [null, null, null, null, null] });
+    expect(rangeSpeedOf(short)).toEqual({ answered: true, decode: null });
   });
 
-  it('draws the line and gives the figure from enough answer tokens on', () => {
-    const long = [request({ ended_ms: at - 2 * SECOND, output_tokens: 300, decode_tps: 117.7 })];
-    const spoken = rangeSpeedOf(grid, long);
-    expect(spoken.decode?.tps).toBe(117.7);
-    expect(spoken.values).toEqual([null, null, 117.7, 117.7, 117.7]);
+  it('gives the figure from enough answer tokens on', () => {
+    expect(rangeSpeedOf([request({ ended_ms: at, output_tokens: 300, decode_tps: 117.7 })]).decode?.tps).toBe(117.7);
   });
 
   it('says the engine gave no request figure at all, so the samples stand in', () => {
-    expect(rangeSpeedOf(grid, [request({ ended_ms: at, decode_tps: null })])).toEqual({ answered: false, decode: null, values: [null, null, null, null, null] });
+    expect(rangeSpeedOf([request({ ended_ms: at, decode_tps: null })])).toEqual({ answered: false, decode: null });
   });
 });

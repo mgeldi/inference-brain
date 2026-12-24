@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { IconButton } from '../../components/ui/Button';
+import { RollingNumber } from '../../components/ui/RollingNumber';
 import { cn } from '../../lib/cn';
 import { useI18n } from '../../i18n/react';
 import type { ReactNode } from 'react';
@@ -16,6 +17,21 @@ export function Figure({ label, value }: { readonly label: string; readonly valu
     <span className="inline-flex gap-1">
       {label}
       {value === undefined ? null : <b className="font-medium text-fg-2 tabular-nums">{value}</b>}
+    </span>
+  );
+}
+
+/** `Now 128.4`, with a pulse: the speed of the answer that is written at this moment. */
+export function Running({ speed }: { readonly speed: number | null }) {
+  const { t, format } = useI18n();
+  if (speed === null) return null;
+  return (
+    <span className="inline-flex items-baseline gap-1" data-running-speed>
+      <i aria-hidden="true" className="ib-running-dot self-center" />
+      {t('activity.chart.now')}
+      <b className="font-medium text-fg-2 tabular-nums">
+        <RollingNumber value={speed} format={(value) => format.number(value, 1)} />
+      </b>
     </span>
   );
 }

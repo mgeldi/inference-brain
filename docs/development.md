@@ -901,8 +901,8 @@ the pseudo-locale.
     - read what the screen shows and not `state.dashboard` whole, which is a new object on every tick.
 
   - `liveState.ts` (the one global state the live-model card and the announcements tell);
-  - `pause.ts` (the pause contract: `data-window="hidden"` from the shell's window event,
-    `document.hidden` or a minute without focus, and `visibleInterval` for loops);
+  - `pause.ts` (the pause contract: `data-window="hidden"` from the shell's window event
+    or `document.hidden`, never from a lost focus: the window may stand on a second screen; and `visibleInterval` for loops);
   - `firstRun.ts` (a first launch with nothing set up opens the wizard; a window opened at a
     screen's address does not);
   - `routes.tsx` (the table the sidebar, the top bar and the palette share).

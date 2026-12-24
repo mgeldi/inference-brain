@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { LineChart, type ChartSeries } from '../../../components/charts/LineChart';
+import type { ChartSeries } from '../../../components/charts/ChartTable';
+import { LineChart } from '../../../components/charts/LineChart';
 import { FitBar } from '../../../components/domain/FitBar';
 import { MemoryRail, type RailSegment } from '../../../components/domain/MemoryRail';
 import { FitLabel } from '../../../components/state/FitLabel';

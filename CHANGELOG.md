@@ -4,6 +4,12 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.9.0 (unreleased)
+
+- **Live graphs.** The answer-speed graph of the start page is the one of Activity and moves by itself:
+  its window glides with the clock, new values flow in, and a running answer shows its speed at the end
+  of the line. A window that only lost the focus keeps its graphs moving; it used to freeze after a minute.
+
 ## 0.8.0 (2026-12-24)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app: all eight engines answered, and

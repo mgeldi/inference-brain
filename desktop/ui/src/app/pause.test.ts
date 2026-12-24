@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BLUR_PAUSE_MS, PauseController, visibleInterval, type PauseSource, type Tick } from './pause';
+import { PauseController, visibleInterval, type PauseSource, type Tick } from './pause';
 
 /** An element that only records `data-window`. */
 function target() {
@@ -46,10 +46,10 @@ describe('the pause contract writes data-window', () => {
     const html = target();
     const pause = new PauseController(html);
 
-    pause.shell({ visible: false, focused: false });
+    pause.shell({ visible: false });
     expect(html.attributes.get('data-window')).toBe('hidden');
 
-    pause.shell({ visible: true, focused: true });
+    pause.shell({ visible: true });
     expect(html.attributes.has('data-window')).toBe(false);
   });
 
@@ -63,28 +63,12 @@ describe('the pause contract writes data-window', () => {
     expect(html.attributes.has('data-window')).toBe(false);
   });
 
-  it('counts a window without focus as hidden only after a minute, and resumes the moment focus returns', () => {
+  it('does not hide a window that has lost the focus: it stands on a second screen', () => {
     const html = target();
     const pause = new PauseController(html);
 
-    pause.focus(false);
-    vi.advanceTimersByTime(BLUR_PAUSE_MS - 1);
-    expect(html.attributes.has('data-window')).toBe(false);
-    vi.advanceTimersByTime(1);
-    expect(html.attributes.get('data-window')).toBe('hidden');
-
-    pause.focus(true);
-    expect(html.attributes.has('data-window')).toBe(false);
-  });
-
-  it('forgets a blur that ended before the minute was up', () => {
-    const html = target();
-    const pause = new PauseController(html);
-
-    pause.focus(false);
-    vi.advanceTimersByTime(BLUR_PAUSE_MS / 2);
-    pause.focus(true);
-    vi.advanceTimersByTime(BLUR_PAUSE_MS * 2);
+    pause.shell({ visible: true });
+    vi.advanceTimersByTime(3_600_000);
 
     expect(html.attributes.has('data-window')).toBe(false);
   });
@@ -93,11 +77,11 @@ describe('the pause contract writes data-window', () => {
     const html = target();
     const pause = new PauseController(html);
 
-    pause.shell({ visible: false, focused: true });
+    pause.shell({ visible: false });
     pause.page(true);
     pause.page(false);
     expect(pause.hidden).toBe(true);
-    pause.shell({ visible: true, focused: true });
+    pause.shell({ visible: true });
     expect(pause.hidden).toBe(false);
   });
 
@@ -108,7 +92,7 @@ describe('the pause contract writes data-window', () => {
 
     pause.page(true);
     pause.page(true);
-    pause.shell({ visible: false, focused: true });
+    pause.shell({ visible: false });
 
     expect(set).toHaveBeenCalledTimes(1);
   });

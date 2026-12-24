@@ -344,7 +344,10 @@ class Fixture implements FixtureApi, FixtureHandle {
       return Promise.resolve(noisyHourHistory(Date.now(), leaseSince));
     }
     const last = history.samples.at(-1)?.t_ms;
-    return Promise.resolve(shiftEpoch(history, last === undefined ? 0 : Date.now() - last));
+    const moved = shiftEpoch(history, last === undefined ? 0 : Date.now() - last);
+    // The scenario's token counters belong to its own requests, not to the agent's.
+    if (activityOptions(this.search).requests !== 'agent') return Promise.resolve(moved);
+    return Promise.resolve({ ...moved, samples: moved.samples.map((sample) => ({ ...sample, generated: null })) });
   }
 
   /**

@@ -128,3 +128,47 @@
   font-size: 11px;
   color: var(--ib-fg-3);
 }
+
+/* the end of the line: r 4 with a 2 px ring in the card surface; it is moved by its transform alone */
+.ib-chart-end {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--ib-iris);
+  box-shadow: 0 0 0 2px var(--ib-surface);
+}
+
+/* an answer runs: a ring leaves the dot, slowly (compositor only: opacity and scale) */
+.ib-uplot-host[data-running] .ib-chart-end::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ib-iris);
+  animation: ib-chart-running 1800ms var(--ib-ease-out) infinite;
+}
+
+@keyframes ib-chart-running {
+  from { opacity: 0.5; transform: scale(1); }
+  to { opacity: 0; transform: scale(3.2); }
+}
+
+/* the figure of a running answer: the same pulse, as a small dot beside its word */
+.ib-running-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ib-iris);
+  animation: ib-running 1800ms ease-in-out infinite;
+}
+
+@keyframes ib-running {
+  50% { opacity: 0.35; }
+}

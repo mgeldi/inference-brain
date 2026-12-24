@@ -12,6 +12,7 @@ fn the_pace_table_is_the_documented_one() {
     let documented = Paces::DOCUMENTED;
     assert_eq!(documented.normal, Duration::from_secs(1));
     assert_eq!(documented.live, Duration::from_millis(250));
+    assert_eq!(documented.aside, Duration::from_secs(2));
     assert_eq!(documented.hidden, Duration::from_secs(5));
     let visible = WindowState::default();
     let hidden = WindowState {
@@ -35,8 +36,13 @@ fn the_pace_table_is_the_documented_one() {
         "a window blurred for under a minute keeps the live pace"
     );
     assert_eq!(
+        documented.for_window(blurred, true, long),
+        documented.normal,
+        "a running answer watched on a second screen keeps moving"
+    );
+    assert_eq!(
         documented.for_window(blurred, false, long),
-        documented.hidden
+        documented.aside
     );
     assert_eq!(documented.for_window(hidden, true, long), documented.hidden);
 }

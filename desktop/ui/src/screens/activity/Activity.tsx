@@ -38,7 +38,10 @@ import { leaseRows, lentToday } from './leases';
 import { Failure } from './parts';
 import { PriceDialog } from '../energy/PriceDialog';
 import { clampZoom, zoomSpanMs, type ZoomWindow } from '../../components/charts/zoom';
-import { rollingMedian, trendWindowMs } from '../../components/charts/trend';
+import { trendWindowMs } from '../../components/charts/trend';
+import { windowAt } from '../../components/charts/glide';
+import type { Zooming } from '../../components/charts/TimeChart';
+import { runningSpeedOf, sampledSpeeds, speedLineOf } from '../speed/speedLine';
 import {
   RANGE_MS,
   availableRanges,
@@ -50,6 +53,7 @@ import {
 } from './series';
 import { useCounters, useLeaseHistory, useLongHistory } from './useActivityData';
 import { useEnergyHistory } from './useEnergyHistory';
+import { spanOf } from './time';
 
 /** The page's column and padding: the same frame as every screen. */
 function Page({ children, busy = false, label }: { readonly children: ReactNode; readonly busy?: boolean; readonly label?: string }) {
@@ -143,8 +147,9 @@ function ActivityView({ dashboard, live }: ViewProps) {
   // The requests the figures are worked out of, and the figures themselves: the engine's own
   // per-request speed where it has one, the 5 s samples of the ring only as its fallback.
   const measured = useMemo(() => speedRequestsOf(dashboard.telemetry, speedLog), [dashboard.telemetry, speedLog]);
-  const fromMs = grid.times[0] ?? grid.endMs;
-  const toMs = grid.endMs;
+  const { fromMs } = windowAt(nowMs, rangeMs);
+  // An answer that ended after the newest sample is in the range too: it shows the second it is told.
+  const toMs = Math.max(grid.endMs, nowMs);
   const speed = useMemo(() => speedModelOf(grid, measured.requests, fromMs, toMs), [grid, measured, fromMs, toMs]);
   const energy = useEnergyHistory(range, `${String(ledger?.tariff?.per_kwh ?? '')}|${ledger?.tariff?.currency ?? ''}|${String(ledger?.tariff?.since_ms ?? '')}`, ledger !== null);
   const gaps = useMemo(
@@ -159,8 +164,22 @@ function ActivityView({ dashboard, live }: ViewProps) {
   const [zoom, setZoom] = useState<ZoomWindow | null>(null);
   const openZoom = useMemo(() => clampZoom(zoom, fromMs, toMs), [zoom, fromMs, toMs]);
   const trendMs = trendWindowMs(zoomSpanMs(openZoom, fromMs, toMs));
-  const chartTimes = speed.series.times.length === 0 ? grid.times : speed.series.times;
-  const trend = useMemo(() => rollingMedian(chartTimes, speed.series.decode, trendMs), [chartTimes, speed, trendMs]);
+  const line = useMemo(
+    () => speedLineOf(speed.source === 'requests' ? speed.series : { times: grid.times, decode: grid.decode }, speed.source === 'requests' ? sampledSpeeds(history, fromMs, toMs) : [], trendMs),
+    [speed, grid, history, fromMs, toMs, trendMs],
+  );
+  const zooming: Zooming = {
+    zoom: openZoom,
+    onZoom: setZoom,
+    span: openZoom === null ? '' : spanOf(i18n, openZoom.fromMs, openZoom.toMs, nowMs),
+    controls: i18n.t('activity.zoom.controls'),
+    panLeftLabel: i18n.t('activity.zoom.panLeft'),
+    zoomOutLabel: i18n.t('activity.zoom.out'),
+    panRightLabel: i18n.t('activity.zoom.panRight'),
+    resetLabel: i18n.t('activity.zoom.resetShort'),
+    panHint: i18n.t('activity.zoom.panHint'),
+    zoomHint: i18n.t('activity.hint.zoom'),
+  };
   const pickRange = (next: RangeId): void => {
     setChosen(next);
     setZoom(null);
@@ -214,7 +233,6 @@ function ActivityView({ dashboard, live }: ViewProps) {
       <div className="grid gap-(--ib-gap)">
         <Pair even>
           <SpeedCard
-            grid={grid}
             figures={speed}
             range={range}
             requests={requests}
@@ -223,18 +241,17 @@ function ActivityView({ dashboard, live }: ViewProps) {
             hourOnly={range === 'd1' && day === null}
             gaps={gaps}
             nowMs={nowMs}
-            trend={trend}
+            line={line}
+            running={runningSpeedOf(dashboard.telemetry)}
             trendMs={trendMs}
-            zoom={openZoom}
-            onZoom={setZoom}
+            zooming={zooming}
           />
           <EnergyCard
             range={range}
             read={energy}
             supported={ledger !== null}
             nowMs={nowMs}
-            zoom={openZoom}
-            onZoom={setZoom}
+            zooming={zooming}
             onEditPrice={() => {
               const focused = document.activeElement;
               priceOpener.current = focused instanceof HTMLElement ? focused : null;

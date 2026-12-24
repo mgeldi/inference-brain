@@ -177,7 +177,7 @@ test.describe('the charts on the noisy hour', () => {
     await open(page, NOISY);
     // Hover the fixture's peak sample (227.5): find its slot in the history the page reads.
     const peak = await page.evaluate(async () => {
-      const fixture = Reflect.get(window, 'ibFixture') as { telemetryHistory: () => Promise<{ samples: { decode_tps: number | null }[] }> };
+      const fixture = Reflect.get(window, 'ibFixture') as { telemetryHistory: () => Promise<{ samples: { t_ms: number; decode_tps: number | null }[] }> };
       const history = await fixture.telemetryHistory();
       let best = 0;
       let at = 0;
@@ -188,13 +188,14 @@ test.describe('the charts on the noisy hour', () => {
           at = index;
         }
       });
-      return { at, best, count: history.samples.length };
+      return { atMs: history.samples[at]?.t_ms ?? 0, best };
     });
     expect(peak.best).toBe(227.5);
     const box = await chart(page, 'speed').boundingBox();
     expect(box).not.toBeNull();
     const plotW = (box?.width ?? 0) - 44;
-    await page.mouse.move((box?.x ?? 0) + (peak.at / (peak.count - 1)) * plotW, (box?.y ?? 0) + (box?.height ?? 0) / 2, { steps: 4 });
+    const [from, to] = await windowOf(page, 'speed');
+    await page.mouse.move((box?.x ?? 0) + ((peak.atMs - from) / (to - from)) * plotW, (box?.y ?? 0) + (box?.height ?? 0) / 2, { steps: 4 });
     const speedTip = card(page, 'speed').locator('.ib-chart-tip');
     const energyTip = card(page, 'energy').locator('.ib-chart-tip');
     await expect(speedTip).toBeVisible();
@@ -283,6 +284,8 @@ test.describe('the charts on the noisy hour', () => {
     for (const id of ['speed', 'energy'] as const) {
       for (const zoomed of [false, true]) {
         if (zoomed) await dragZoom(page, id);
+        // The axis eases to a new ceiling: read it where it has come to rest.
+        await expect.poll(async () => { const now = await drawn(page, id); return now.yMax === now.ticks.at(-1); }).toBe(true);
         const { ticks, yMax, highest, samples } = await drawn(page, id);
         const where = `${id}${zoomed ? ' zoomed' : ''}`;
         expect(samples, where).toBeGreaterThan(0);

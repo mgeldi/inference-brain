@@ -6,8 +6,9 @@
 „24 Std.“ getan hat:
 
 - **Antworttempo** (Dekodierung, Hauptmodell): Tokens pro Sekunde im Mittel, die Spitze, das
-  Prompt-Tempo und die Zahl der Anfragen. Über das Diagramm ziehen zoomt; „Als Tabelle zeigen“ zeigt
-  die Zahlen.
+  Prompt-Tempo und die Zahl der Anfragen. Das Diagramm läuft mit der Zeit weiter, und
+  „Jetzt“ zeigt das Tempo einer Antwort, die gerade geschrieben wird. Über das Diagramm ziehen
+  zoomt; „Als Tabelle“ zeigt die Zahlen.
 - **Energie**: was CPU und GPU in dieser Zeit verbraucht haben und was das zum eingetragenen
   Strompreis gekostet hat. Wo sich ein Teil nicht messen lässt, steht „Auf diesem PC nicht gemeldet“.
 - **Anfragen**: je Adresse die laufenden, wartenden und seit dem Start gezählten Anfragen.

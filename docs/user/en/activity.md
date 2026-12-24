@@ -5,7 +5,9 @@
 "Activity" (under "Advanced") shows what the model did over the last "5 min", "1 h" or "24 h":
 
 - **Answer speed** (decoding, main model): tokens per second on average, the peak, the prompt
-  speed and the number of requests. Drag over the chart to zoom; "Show as table" shows the numbers.
+  speed and the number of requests. The chart runs on with the
+  time, and "Now" shows the speed of an answer that is being written. Drag over the chart to zoom;
+  "Show as table" shows the numbers.
 - **Energy**: what the CPU and the GPU used in that time, and what it cost at your electricity
   price. "Not reported on this PC" where a part cannot be measured.
 - **Requests**: for each address, the requests running, waiting and since the start.

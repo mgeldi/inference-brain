@@ -8,8 +8,9 @@
 //! never a queue) and goes out through the [`EventSink`].
 //!
 //! The pace is the window's: [`Paces::DOCUMENTED`] is one second, a quarter second while the
-//! public port has a request in flight, and five seconds while the window is hidden or has been
-//! unfocused for a minute, because the tray still needs the status. A poll that answers nothing
+//! public port has a request in flight, two seconds once the window has been unfocused for a minute
+//! (one while a request runs: it may stand on a second screen, watched), and five seconds while it is
+//! hidden, because the tray still needs the status. A poll that answers nothing
 //! is counted by [`Liveness`]: three misses in a row are a [`ConnectionState::Lost`], one answer
 //! after them is [`ConnectionState::Connected`] again, and the exit of a daemon we own is
 //! [`ConnectionState::Gone`]. `Gone` settles: the exited child leaves the ownership cell (as the
@@ -85,25 +86,28 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-/// How long a window may be unfocused before the poll goes to the slow pace.
+/// How long a window may be unfocused before the poll goes one pace down.
 pub(crate) const FOCUS_SLOW_AFTER: Duration = Duration::from_secs(60);
 
-/// The three paces of a shell.
+/// The paces of a shell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Paces {
     /// A request is in flight and the window is on screen: watch the numbers move.
     pub(crate) live: Duration,
     /// The window is on screen: the tray's pace.
     pub(crate) normal: Duration,
-    /// The window is hidden, or has been unfocused for a minute.
+    /// The window is on screen and has been unfocused for a minute, with nothing running.
+    pub(crate) aside: Duration,
+    /// The window is hidden.
     pub(crate) hidden: Duration,
 }
 
 impl Paces {
-    /// The paces the plan fixes: one second, a quarter second, five seconds.
+    /// The paces the plan fixes: one second, a quarter second, two and five seconds.
     pub(crate) const DOCUMENTED: Paces = Paces {
         live: Duration::from_millis(250),
         normal: Duration::from_secs(1),
+        aside: Duration::from_secs(2),
         hidden: Duration::from_secs(5),
     };
 
@@ -118,13 +122,12 @@ impl Paces {
         if !state.visible {
             return self.hidden;
         }
-        if state.focused {
-            return if live { self.live } else { self.normal };
+        let aside = !state.focused && blurred_for >= FOCUS_SLOW_AFTER;
+        match (aside, live) {
+            (false, true) => self.live,
+            (false, false) | (true, true) => self.normal,
+            (true, false) => self.aside,
         }
-        if blurred_for >= FOCUS_SLOW_AFTER {
-            return self.hidden;
-        }
-        if live { self.live } else { self.normal }
     }
 }
 

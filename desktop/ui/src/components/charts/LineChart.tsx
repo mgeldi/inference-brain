@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { Button, IconButton } from '../ui/Button';
 import { InlineEmpty } from '../ui/EmptyState';
+import { ChartTable, type ChartSeries, type ChartTableText } from './ChartTable';
 import {
   areaPath,
   crisp,
@@ -19,26 +20,8 @@ import {
   type Plot,
 } from './path';
 
-export interface ChartSeries {
-  readonly id: string;
-  /** The series' name, in the legend and the table header. */
-  readonly label: string;
-  /** Evenly spaced samples, oldest first; `null` is a gap. */
-  readonly values: readonly (number | null)[];
-}
-
 /** The colour a lone series draws in: iris by default, `series-3` where the data is another kind of quantity (energy). */
 export type ChartAccent = 'iris' | 'series-3';
-
-export interface ChartTableText {
-  /** "Show as table" / "Show as chart". */
-  readonly showTable: string;
-  readonly showChart: string;
-  /** The first column's header ("Time"). */
-  readonly timeHeader: string;
-  /** The time of sample `index`, as the caller writes it ("1m 30s ago"). */
-  readonly rowLabel: (index: number) => string;
-}
 
 interface LineChartProps {
   readonly series: readonly ChartSeries[];
@@ -102,46 +85,6 @@ function useWidth(): [RefObject<HTMLDivElement | null>, number] {
     };
   }, []);
   return [ref, width];
-}
-
-/** The numbers of a chart as a table, one row per sample. `nullText` stands in a cell with no value (a bar chart says "not measured"). */
-export function ChartTable({ series, table, formatValue, nullText }: Pick<LineChartProps, 'series' | 'table' | 'formatValue'> & { readonly nullText?: string }) {
-  const count = series[0]?.values.length ?? 0;
-  return (
-    <div className="max-h-(--ib-chart-h) overflow-auto rounded-lg border border-line">
-      <table className="w-full border-separate border-spacing-0 text-left text-xs">
-        <thead>
-          <tr>
-            <th scope="col" className="sticky top-0 h-(--ib-row-head) border-b border-line bg-panel px-3 font-normal text-fg-3">
-              {table.timeHeader}
-            </th>
-            {series.map((entry) => (
-              <th key={entry.id} scope="col" className="sticky top-0 h-(--ib-row-head) border-b border-line bg-panel px-3 text-right font-normal text-fg-3">
-                {entry.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length: count }, (_, index) => (
-            <tr key={index} className="hover:bg-hover">
-              <th scope="row" className="h-7 border-b border-line px-3 text-left font-normal text-fg-2">
-                {table.rowLabel(index)}
-              </th>
-              {series.map((entry) => {
-                const value = entry.values[index];
-                return (
-                  <td key={entry.id} className="border-b border-line px-3 text-right tabular-nums">
-                    {value === null || value === undefined ? (nullText ?? null) : formatValue(value)}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
 /**

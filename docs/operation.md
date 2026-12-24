@@ -1007,10 +1007,11 @@ windowrule = match:class ^(io\.github\.mgeldi\.inference-brain)$, float on, size
 windowrule = match:class ^(inference-brain)$, float on, size 1280 800, center on
 ```
 
-A compositor sends no visibility event when it moves a window to another
-workspace, so the page stops its polling, chart ticks and animations from its own
-`document.hidden` and a minute without focus, and catches up from the data without
-animating the gap.
+The page stops its polling, chart motion and animations while the window is hidden
+(`document.hidden`, or the shell says so) and catches up from the data without
+animating the gap. A window without focus goes on: it may stand on a second screen.
+After a minute without focus the shell asks the background service every two seconds
+(every second while an answer runs) instead of every second.
 
 ## Tray app
 

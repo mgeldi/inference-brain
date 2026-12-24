@@ -2485,8 +2485,9 @@ The layers, lowest first:
     the daemon's `{"unchanged": true}` marker on the Rust side, keeps one slot for the newest
     snapshot (one `Arc<DashboardView>` that the mailbox, the event and the tray read, made once per
     poll, its `status` decoded once and its `digest` the hash of the daemon's answer). It picks the
-    pace of the window (one second, a quarter second while a request is in flight, five seconds
-    while the window is hidden or has been unfocused for a minute).
+    pace of the window (one second, a quarter second while a request is in flight, two seconds
+    once the window has been unfocused for a minute, or one while a request runs, and five seconds
+    while it is hidden).
   - `product_link` attaches the service to the daemon and watches the service's state, so a job's
     progress is an event even while the daemon is down.
   - `unadded` turns a download that ended with its file and no catalog row into one

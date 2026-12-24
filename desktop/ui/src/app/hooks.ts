@@ -101,8 +101,8 @@ export function useFirstRun(launchedAtRoot: boolean): void {
 }
 
 /**
- * The pause contract's writer: the shell's `ib://window` event (which the store keeps), the page's
- * own visibility and a minute without focus become `<html data-window="hidden">`.
+ * The pause contract's writer: the shell's `ib://window` event (which the store keeps) and the
+ * page's own visibility become `<html data-window="hidden">`.
  */
 export function usePauseContract(): void {
   const store = useStore();
@@ -118,21 +118,10 @@ export function usePauseContract(): void {
     const onVisibility = (): void => {
       controller.page(document.hidden);
     };
-    const onBlur = (): void => {
-      controller.focus(false);
-    };
-    const onFocus = (): void => {
-      controller.focus(true);
-    };
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('blur', onBlur);
-    window.addEventListener('focus', onFocus);
     return () => {
       stopStore();
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('focus', onFocus);
-      controller.dispose();
     };
   }, [store]);
 }

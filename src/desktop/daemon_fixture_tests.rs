@@ -371,6 +371,7 @@ pub(crate) fn quick_paces() -> Paces {
     Paces {
         live: Duration::from_millis(20),
         normal: Duration::from_millis(20),
+        aside: Duration::from_millis(20),
         hidden: Duration::from_millis(100),
     }
 }
@@ -382,6 +383,7 @@ pub(crate) fn still_paces() -> Paces {
     Paces {
         live: hour,
         normal: hour,
+        aside: hour,
         hidden: hour,
     }
 }

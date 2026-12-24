@@ -32,6 +32,7 @@ import { addressOf, contextOf, gpuMemoryOf, memoryPoolsOf, rowOf, savedOf, serve
 import { speedRequestsOf } from '../speed/speedRequests';
 import { recentEvents } from './recent';
 import { stripOf } from './stripModel';
+import { runningSpeedOf } from '../speed/speedLine';
 import { useGateway, useRequestHistory, useSpeedHistory } from './useHomeData';
 import { useHomeActions, type HomeActions } from './useHomeActions';
 
@@ -240,6 +241,8 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
         history={history}
         measured={speedRequestsOf(dashboard.telemetry, ledger)}
         idle={IDLE[kind] ?? 'idle'}
+        running={runningSpeedOf(dashboard.telemetry)}
+        nowMs={nowMs}
       />
     );
 

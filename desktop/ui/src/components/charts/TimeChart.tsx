@@ -23,7 +23,9 @@ import './time-chart.css';
 import { cn } from '../../lib/cn';
 import { Button, IconButton } from '../ui/Button';
 import { InlineEmpty } from '../ui/EmptyState';
-import { ChartTable, type ChartTableText } from './LineChart';
+import { ChartTable, type ChartTableText } from './ChartTable';
+import { windowAt } from './glide';
+import { LiveDraw, type Reading } from './liveDraw';
 import { MAX_BAR_WIDTH, niceAxis, tickDecimals } from './path';
 import { panStepMs, panZoom, selectZoom, zoomBy, zoomFactor, zoomOut, type ZoomWindow } from './zoom';
 
@@ -38,10 +40,8 @@ export interface TimeChartSeries {
   readonly color: 'iris' | 'series-3';
 }
 
-interface TimeChartProps {
-  /** The time of each sample in ms, oldest first; shared by all series. */
-  readonly times: readonly number[];
-  readonly series: readonly TimeChartSeries[];
+/** The zoom of a page and the words of its controls; a chart without one is looked at, not worked with. */
+export interface Zooming {
   /** The window the page has zoomed to; `null` shows the whole span. */
   readonly zoom: ZoomWindow | null;
   /** A drag selected a span, a wheel zoomed, a pan moved it, the toolbar / Esc / double-click reset. */
@@ -49,7 +49,7 @@ interface TimeChartProps {
   /** The window's span in the page's time format ("09:53–10:04"), in the chart's own toolbar. */
   readonly span: string;
   /** The name of that toolbar for a screen reader. */
-  readonly zoomControls: string;
+  readonly controls: string;
   /** The ‹ / ⊖ / › / ✕ buttons: their accessible names. */
   readonly panLeftLabel: string;
   readonly zoomOutLabel: string;
@@ -59,6 +59,22 @@ interface TimeChartProps {
   readonly panHint: string;
   /** The quiet line under the chart, while it is not zoomed: how to zoom. */
   readonly zoomHint: string;
+}
+
+/** What makes a chart live: its window ends now and moves with the clock. */
+export interface LiveWindow {
+  /** The length of the window. */
+  readonly spanMs: number;
+  /** The value of an answer that runs now: the line reaches the right edge at it. `null` when none runs. */
+  readonly head: number | null;
+}
+
+interface TimeChartProps {
+  /** The time of each sample in ms, oldest first; shared by all series. */
+  readonly times: readonly number[];
+  readonly series: readonly TimeChartSeries[];
+  readonly zooming?: Zooming;
+  readonly live: LiveWindow;
   /** Charts sharing this key follow one cursor and each show its own tooltip. */
   readonly syncKey: string;
   /** A value, formatted for the window's locale (German decimal comma), in the tooltip and the table. */
@@ -88,9 +104,20 @@ interface TimeChartProps {
   readonly testId: string;
 }
 
-/** A CSS custom property as the canvas needs it: the canvas takes colours, not `var()`. */
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const NO_ZOOM = (): void => undefined;
+
+/**
+ * Reads CSS custom properties as the canvas needs them (it takes colours, not `var()`), each once per
+ * theme: a style read in every frame costs more than the drawing.
+ */
+function tokenReader(): ((name: string) => string) & { forget: () => void } {
+  const known = new Map<string, string>();
+  const read = (name: string): string => {
+    const value = known.get(name) ?? getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    known.set(name, value);
+    return value;
+  };
+  return Object.assign(read, { forget: () => { known.clear(); } });
 }
 
 /** `#rrggbb` (the shape the colour tokens are) as `rgba(…, alpha)`. */
@@ -275,16 +302,8 @@ function bindZoomGestures(element: HTMLElement, instance: uPlot, live: LiveZoom)
 export function TimeChart({
   times,
   series,
-  zoom,
-  onZoom,
-  span,
-  zoomControls,
-  panLeftLabel,
-  zoomOutLabel,
-  panRightLabel,
-  resetLabel,
-  panHint,
-  zoomHint,
+  zooming,
+  live: { spanMs, head },
   syncKey,
   formatValue,
   formatTick,
@@ -303,7 +322,12 @@ export function TimeChart({
 }: TimeChartProps) {
   const host = useRef<HTMLDivElement | null>(null);
   const chart = useRef<uPlot | null>(null);
+  const mover = useRef<LiveDraw | null>(null);
   const [view, setView] = useState<'chart' | 'table'>('chart');
+  const zoom = zooming?.zoom ?? null;
+  const onZoom = zooming?.onZoom ?? NO_ZOOM;
+  // The window as this render sees it; between two renders `LiveDraw` moves it on with the clock.
+  const { fromMs, toMs } = windowAt(Date.now(), spanMs);
 
   /** What the uPlot callbacks read: the latest props, without re-creating the chart. */
   const live = useRef({
@@ -316,8 +340,8 @@ export function TimeChart({
     noData,
     onZoom,
     emptyAxisMax,
-    fromMs: times[0] ?? 0,
-    toMs: times[times.length - 1] ?? 0,
+    fromMs,
+    toMs,
   });
   useEffect(() => {
     live.current = {
@@ -330,28 +354,36 @@ export function TimeChart({
       noData,
       onZoom,
       emptyAxisMax,
-      fromMs: times[0] ?? 0,
-      toMs: times[times.length - 1] ?? 0,
+      fromMs,
+      toMs,
     };
-  }, [series, zoom, formatValue, formatTick, formatTime, unit, noData, onZoom, emptyAxisMax, times]);
+  }, [series, zoom, formatValue, formatTick, formatTime, unit, noData, onZoom, emptyAxisMax, fromMs, toMs]);
 
   // The plot's numbers as uPlot wants them: shared x in seconds, a gap as `null`. uPlot knows `null`
   // (and `undefined`) as "no sample" and breaks the line there; a `NaN` it takes for a value, poisons
   // the scale's min and max with, and draws a line across.
-  const data = useMemo<uPlot.AlignedData>(
-    () => [Float64Array.from(times, (ms) => ms / 1000), ...series.map((entry) => entry.values.map((value) => (value !== null && Number.isFinite(value) ? value : null)))] as uPlot.AlignedData,
-    [times, series],
+  const reading = useMemo<Reading>(
+    () => ({
+      xs: times.map((ms) => ms / 1000),
+      rows: series.map((entry) => entry.values.map((value) => (value !== null && Number.isFinite(value) ? value : null))),
+      kinds: series.map((entry) => entry.kind),
+      head,
+      spanMs,
+      fixed: zoom,
+    }),
+    [times, series, head, spanMs, zoom],
   );
+  const latest = useRef(reading);
+  latest.current = reading;
+  const zoomable = zooming !== undefined;
   // Only the structure re-creates the chart; data and zoom move it.
   const shape = useMemo(() => `${series.map((entry) => `${entry.id}:${entry.kind}:${entry.color}`).join(',')}|${syncKey}`, [series, syncKey]);
-  const hasData = useMemo(() => series.some((entry) => entry.values.some((value) => value !== null)), [series]);
+  const hasData = useMemo(() => head !== null || series.some((entry) => entry.values.some((value) => value !== null)), [series, head]);
   // A zoom into a stretch nothing was measured in: the frame stays and says so, rather than going blank.
   const inView = useMemo(
     () => zoom === null || series.some((entry) => entry.values.some((value, index) => value !== null && (times[index] ?? Number.NaN) >= zoom.fromMs && (times[index] ?? Number.NaN) <= zoom.toMs)),
     [series, times, zoom],
   );
-  const fromMs = times[0] ?? 0;
-  const toMs = times[times.length - 1] ?? 0;
 
   useEffect(() => {
     const element = host.current;
@@ -366,11 +398,19 @@ export function TimeChart({
     const dot = document.createElement('div');
     dot.className = 'ib-chart-dot';
     dot.style.display = 'none';
+    // Where the line stands now: its last value, with a slow pulse while an answer runs.
+    const end = document.createElement('div');
+    end.className = 'ib-chart-end';
+    end.hidden = true;
+    const token = tokenReader();
     const lineIdx = live.current.series.findIndex((entry) => entry.kind === 'line') + 1;
 
     /** The tooltip's text: the first series' value (or "no data"), its unit and the moment, then one row per other series. */
     const tipContent = (data: ArrayLike<ArrayLike<number | null>>, index: number): HTMLElement[] => {
-      const first = data[1]?.[index] ?? Number.NaN;
+      // The first series that has a value names the moment; a trend between two dots speaks for itself.
+      let lead = 1;
+      while (lead < colors.length && (data[lead]?.[index] ?? null) === null) lead += 1;
+      const first = data[lead]?.[index] ?? Number.NaN;
       const head = document.createElement('span');
       const strong = document.createElement('b');
       strong.textContent = Number.isNaN(first) ? live.current.noData : live.current.formatValue(first);
@@ -381,7 +421,7 @@ export function TimeChart({
       when.textContent = live.current.formatTime((data[0]?.[index] ?? 0) * 1000);
       head.append(when);
       const rows: HTMLElement[] = [];
-      for (let idx = 2; idx <= colors.length; idx += 1) {
+      for (let idx = lead + 1; idx <= colors.length; idx += 1) {
         const extra = data[idx]?.[index] ?? Number.NaN;
         if (Number.isNaN(extra)) continue;
         const row = document.createElement('span');
@@ -417,7 +457,7 @@ export function TimeChart({
       if (onLine === null) {
         dot.style.display = 'none';
       } else {
-        dot.style.background = token(colorVar(lineIdx));
+        dot.style.background = `var(${colorVar(lineIdx)})`;
         dot.style.left = `${String(Math.round(x))}px`;
         dot.style.top = `${String(Math.round(y))}px`;
         dot.style.display = 'block';
@@ -438,7 +478,29 @@ export function TimeChart({
     let axis = niceAxis(live.current.emptyAxisMax);
     const fit = (_self: uPlot, _min: number | null, max: number | null): uPlot.Range.MinMax => {
       axis = niceAxis(max !== null && Number.isFinite(max) && max > 0 ? max : live.current.emptyAxisMax);
-      return [0, axis.max];
+      return [0, mover.current?.ceiling(axis.max) ?? axis.max];
+    };
+
+    /** Puts the end dot on the last value of the line, while that lies in the window. */
+    const setEnd = (self: uPlot): void => {
+      const ys = (self.data[lineIdx] ?? []) as ArrayLike<number | null>;
+      let index = ys.length - 1;
+      while (index >= 0 && (ys[index] ?? null) === null) index -= 1;
+      const x = (self.data[0] as ArrayLike<number>)[index] ?? Number.NaN;
+      end.hidden = lineIdx === 0 || !(x >= (self.scales.x?.min ?? 0) && x <= (self.scales.x?.max ?? 0));
+      if (end.hidden) return;
+      end.style.transform = `translate(${self.valToPos(x, 'x').toFixed(2)}px, ${self.valToPos(ys[index] ?? 0, 'y').toFixed(2)}px)`;
+    };
+
+    /** The read-back is for a spec: four times a second is enough while the picture moves. */
+    let published = 0;
+    let readings = 0;
+    const publish = (self: uPlot): void => {
+      const now = performance.now();
+      if (mover.current?.moving === true && mover.current.readings === readings && now - published < 250) return;
+      published = now;
+      readings = mover.current?.readings ?? 0;
+      publishView(element, self, live.current.series.map((entry) => entry.kind));
     };
 
     const opts = {
@@ -473,7 +535,9 @@ export function TimeChart({
                   : undefined,
             width: kind === 'line' ? 2 : 1,
             cap: 'round',
-            paths: kind === 'points' ? () => null : kind === 'bars' ? (uPlot.paths.bars?.({ size: [0.7, MAX_BAR_WIDTH, 1] }) ?? undefined) : undefined,
+            // Whole pixels would make a gliding line and its bars tremble.
+            pxAlign: 0,
+            paths: kind === 'points' ? () => null : kind === 'bars' ? uPlot.paths.bars?.({ size: [0.7, MAX_BAR_WIDTH, 1] }) : uPlot.paths.spline?.(),
             points: { show: kind === 'points', size: 3, width: 0, stroke: () => token('--ib-fg-3'), fill: () => token('--ib-fg-3') },
           };
         }),
@@ -508,7 +572,7 @@ export function TimeChart({
           setSeries: false,
           filters: { pub: () => true, sub: (type: string) => type !== 'mousedown' && type !== 'mouseup' },
         },
-        drag: { x: true, y: false, setScale: false, dist: 8 },
+        drag: { x: zoomable, y: false, setScale: false, dist: 8 },
         bind: {
           // uPlot draws the drag band and keeps it in `self.select`; at mouseup the span under the
           // band becomes the page's zoom, and the band is cleared (the scale change redraws the plot).
@@ -536,18 +600,16 @@ export function TimeChart({
         // The shared cursor shows and moves the tooltip: one moment, every chart of the group.
         setCursor: [(self: uPlot) => { setTip(self); }],
         // What the canvas drew, for a spec: the y ceiling and what the visible window holds.
-        draw: [(self: uPlot) => { publishView(element, self, live.current.series.map((entry) => entry.kind)); }],
+        draw: [setEnd, publish],
       },
     } as uPlot.Options;
 
-    const instance = new uPlot(opts, data, element);
+    const instance = new uPlot(opts, [[]], element);
     chart.current = instance;
-    instance.over.append(dot, tooltip);
-    const applyZoom = (): void => {
-      const open = live.current.zoom;
-      instance.setScale('x', open === null ? { min: live.current.fromMs / 1000, max: live.current.toMs / 1000 } : { min: open.fromMs / 1000, max: open.toMs / 1000 });
-    };
-    applyZoom();
+    instance.over.append(end, dot, tooltip);
+    const draw = new LiveDraw(instance);
+    mover.current = draw;
+    draw.read(latest.current);
 
     const resize = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -556,7 +618,7 @@ export function TimeChart({
     });
     resize.observe(element);
 
-    const gestures = bindZoomGestures(element, instance, live);
+    const gestures = zoomable ? bindZoomGestures(element, instance, live) : NO_ZOOM;
 
     const onKey = (event: KeyboardEvent): void => {
       const { zoom: open, fromMs: dataFrom, toMs: dataTo, onZoom } = live.current;
@@ -590,6 +652,7 @@ export function TimeChart({
     element.addEventListener('dblclick', onDoubleClick);
 
     const redraw = (): void => {
+      token.forget();
       instance.redraw(true);
     };
     const theme = new MutationObserver(redraw);
@@ -602,6 +665,8 @@ export function TimeChart({
       theme.disconnect();
       scheme.removeEventListener('change', redraw);
       gestures();
+      draw.dispose();
+      mover.current = null;
       element.removeEventListener('keydown', onKey);
       element.removeEventListener('dblclick', onDoubleClick);
       instance.destroy();
@@ -609,17 +674,12 @@ export function TimeChart({
     };
     // `shape` names what the options are built from; data, zoom and props move the live chart.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, view]);
+  }, [shape, view, zoomable]);
 
   // Data and zoom move the chart that stands.
   useEffect(() => {
-    const instance = chart.current;
-    if (instance === null) return;
-    // New data without a reset, then the window: setting the x scale re-fits y to what it shows.
-    instance.setData(data, false);
-    const open = zoom;
-    instance.setScale('x', open === null ? { min: fromMs / 1000, max: toMs / 1000 } : { min: open.fromMs / 1000, max: open.toMs / 1000 });
-  }, [data, zoom, fromMs, toMs]);
+    mover.current?.read(reading);
+  }, [reading]);
 
   // A zoom (or its reset) ends every drag of the group: the band a drag drew, here or on the chart
   // that shares the cursor, goes away with it.
@@ -662,16 +722,16 @@ export function TimeChart({
           {/* The way out where the eye is: the chart's own toolbar, in the card's top-right corner
               above the plot (over no data) — the span it shows, and ‹ ⊖ › ✕ for one step back,
               one step out, and the reset — with the quiet word beside it on how to move the window. */}
-          {zoom === null ? null : (
-            <div className="ib-zoom-bar" data-zoom-toolbar role="group" aria-label={zoomControls}>
+          {zooming === undefined || zoom === null ? null : (
+            <div className="ib-zoom-bar" data-zoom-toolbar role="group" aria-label={zooming.controls}>
               <span className="ib-zoom-span" data-zoom-bar-span>
-                {span}
+                {zooming.span}
               </span>
-              <span className="ib-zoom-hint">{panHint}</span>
-              <IconButton icon={ChevronLeft} label={panLeftLabel} dense small onClick={() => { panBy(-1); }} />
-              <IconButton icon={ZoomOut} label={zoomOutLabel} dense small onClick={zoomOutStep} />
-              <IconButton icon={ChevronRight} label={panRightLabel} dense small onClick={() => { panBy(1); }} />
-              <IconButton icon={X} label={resetLabel} dense small onClick={resetZoom} />
+              <span className="ib-zoom-hint">{zooming.panHint}</span>
+              <IconButton icon={ChevronLeft} label={zooming.panLeftLabel} dense small onClick={() => { panBy(-1); }} />
+              <IconButton icon={ZoomOut} label={zooming.zoomOutLabel} dense small onClick={zoomOutStep} />
+              <IconButton icon={ChevronRight} label={zooming.panRightLabel} dense small onClick={() => { panBy(1); }} />
+              <IconButton icon={X} label={zooming.resetLabel} dense small onClick={resetZoom} />
             </div>
           )}
           <div className="relative flex min-h-0 flex-1 flex-col">
@@ -683,6 +743,7 @@ export function TimeChart({
               ref={host}
               tabIndex={0}
               data-chart-id={testId}
+              data-running={head === null ? undefined : ''}
               data-x-from={String(zoom?.fromMs ?? fromMs)}
               data-x-to={String(zoom?.toMs ?? toMs)}
               className="ib-uplot-host min-h-[180px] flex-1"
@@ -710,12 +771,12 @@ export function TimeChart({
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           {legend}
-          {zoom === null ? (
+          {zooming !== undefined && zoom === null ? (
             <div
               data-chart-hint
               className="ib-chart-hint opacity-0 transition-opacity duration-(--ib-duration-fast) group-hover/chart:opacity-100 group-focus-within/chart:opacity-100"
             >
-              {zoomHint}
+              {zooming.zoomHint}
             </div>
           ) : null}
         </div>

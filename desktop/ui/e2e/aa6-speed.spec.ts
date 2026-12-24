@@ -102,12 +102,13 @@ test.describe('A1 and A2: Activity reads the requests, at their depth', () => {
     // exactly that many dots: one per request, not one per 5-second sample of the ring.
     const hour = await figureNumber(speed, /^Anfragen/);
     expect(hour).toBeGreaterThanOrEqual(200);
-    expect((await drawn(page)).samples, 'one dot per request over the hour').toBe(hour);
+    // The window moves with the clock, so the oldest dots may have left it since the count was read.
+    expect(Math.abs((await drawn(page)).samples - hour), 'one dot per request over the hour').toBeLessThanOrEqual(3);
 
     await chooseRange(page, 'm5');
     const five = await figureNumber(speed, /^Anfragen/);
     expect(five).toBeLessThan(hour);
-    expect((await drawn(page)).samples, 'one dot per request in five minutes').toBe(five);
+    expect(Math.abs((await drawn(page)).samples - five), 'one dot per request in five minutes').toBeLessThanOrEqual(3);
 
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(await seriousViolations(page)).toEqual([]);
@@ -127,14 +128,14 @@ test.describe('A1 and A2: Activity reads the requests, at their depth', () => {
   });
 });
 
-/** The chart's table, opened: every cell of its one value column, as numbers (`null` for a gap). */
+/** The chart's table, opened: every cell of its first value column (the dots), as numbers (`null` for a gap). */
 async function chartColumn(card: Locator): Promise<readonly (number | null)[]> {
-  await card.getByRole('button', { name: 'Als Tabelle zeigen' }).click();
-  const cells = await card.locator('table tbody tr td').allInnerTexts();
-  await card.getByRole('button', { name: 'Als Diagramm zeigen' }).click();
+  await card.getByRole('button', { name: 'Als Tabelle' }).click();
+  const cells = await card.locator('table tbody tr td:nth-of-type(1)').allInnerTexts();
+  await card.getByRole('button', { name: 'Als Diagramm' }).click();
   return cells.map((cell) => {
     const bare = cell.trim();
-    if (bare === '') return null; // a slot where no request ended: a gap in the line
+    if (bare === '') return null; // a moment with no request of its own
     const digits = Number(bare.replace(/[^\d.,-]/g, '').replace(',', '.'));
     return Number.isFinite(digits) ? digits : null;
   });
@@ -161,13 +162,12 @@ test.describe('A3: Home reads the same requests', () => {
     expect(Number((await prompt.innerText()).replace(/[^\d]/g, ''))).toBeGreaterThan(3000);
 
     // The chart below tells the same story as the hero: one value per request, at the time the
-    // request ended, gaps where none ended — not the 5-second throughput of the ring.
-    await expect(speed.getByRole('img', { name: /· Dekodierung je Anfrage$/ })).toBeVisible();
+    // request ended — not the 5-second throughput of the ring.
+    await expect(speed.getByRole('img', { name: /· Ein Punkt je Anfrage$/ })).toBeVisible();
     const peak = await figureNumber(speed, /^Spitze/);
     const values = await chartColumn(speed);
     const filled = values.filter((value): value is number => value !== null);
     expect(filled.length, 'the requests of the range are in the line').toBeGreaterThan(0);
-    expect(values.length - filled.length, 'a slot with no request is a gap').toBeGreaterThan(0);
     expect(Math.max(...filled), 'the line holds the peak the card states').toBeCloseTo(peak, 1);
     expect(Math.min(...filled), 'no point of it is a throughput sample of this fixture').toBeGreaterThanOrEqual(145);
 
@@ -184,9 +184,9 @@ test.describe('A4: an engine that reports no per-request figure', () => {
     const speed = card(page, 'home-speed');
     // No request figures: the samples stand in, and the line says so in its read-out and in its table.
     await expect(speed.getByRole('img', { name: /· Durchsatz \(5-Sekunden-Mittel\)$/ })).toBeVisible();
-    await speed.getByRole('button', { name: 'Als Tabelle zeigen' }).click();
+    await speed.getByRole('button', { name: 'Als Tabelle' }).click();
     await expect(speed.getByRole('columnheader', { name: 'Durchsatz (5-Sekunden-Mittel)' })).toBeVisible();
-    await speed.getByRole('button', { name: 'Als Diagramm zeigen' }).click();
+    await speed.getByRole('button', { name: 'Als Diagramm' }).click();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(seen.problems).toEqual([]);
   });

@@ -62,8 +62,10 @@ Mehr: [eine App verbinden](connect-apps.md).
 ## Antworttempo
 
 „Antworttempo (Dekodierung)“ zeigt, wie viele Tokens pro Sekunde das Modell geschrieben hat, über
-„5 Min.“ oder „1 Std.“: „Mittel“, „Spitze“, „Gemessene Anfragen“ und das Prompt-Tempo. „Als Tabelle
-zeigen“ zeigt die Zahlen. Eine Engine, die kein Tempo meldet (etwa FreeToken), zeigt „Diese Engine
+„5 Min.“ oder „1 Std.“: „Mittel“, „Spitze“, „Gemessene Anfragen“ und das Prompt-Tempo. „Als Tabelle“
+zeigt die Zahlen. Das Diagramm läuft von selbst weiter: Ein Punkt ist eine fertige Anfrage, die Linie
+ist der Trend, und solange eine Antwort geschrieben wird, zeigen „Jetzt“ und das Ende der Linie ihr
+Tempo. Es ist dasselbe Diagramm wie in der [Aktivität](activity.md). Eine Engine, die kein Tempo meldet (etwa FreeToken), zeigt „Diese Engine
 meldet kein Tempo“ und stattdessen die Anfragen, die Inference Brain selbst gezählt hat.
 
 ## Speicher

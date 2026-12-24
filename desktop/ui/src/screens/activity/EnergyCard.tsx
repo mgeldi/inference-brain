@@ -11,8 +11,7 @@ import { ArrowRight, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { TimeChart, type TimeChartSeries } from '../../components/charts/TimeChart';
-import { type ZoomWindow } from '../../components/charts/zoom';
+import { TimeChart, type TimeChartSeries, type Zooming } from '../../components/charts/TimeChart';
 import { Button } from '../../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { InlineEmpty } from '../../components/ui/EmptyState';
@@ -28,9 +27,9 @@ import { useTariff } from '../energy/useTariff';
 import type { LedgerRead } from '../energy/useLedger';
 import { effectivePart, energyCardView, overWords, partWord, partsAvailable, PARTS, type Part } from './energyCardModel';
 import { Figure, Figures, Legend } from './parts';
-import { type RangeId } from './series';
+import { RANGE_MS, type RangeId } from './series';
 import { RANGE_LABEL } from './SpeedCard';
-import { clockSeconds, spanOf, whenOf } from './time';
+import { clockSeconds, whenOf } from './time';
 
 interface EnergyCardProps {
   readonly range: RangeId;
@@ -41,8 +40,7 @@ interface EnergyCardProps {
   readonly nowMs: number;
   readonly onEditPrice: () => void;
   /** The page's zoom, shared with the other Activity time charts. */
-  readonly zoom: ZoomWindow | null;
-  readonly onZoom: (zoom: ZoomWindow | null) => void;
+  readonly zooming: Zooming;
 }
 
 function PriceLine({ onEdit }: { readonly onEdit: () => void }) {
@@ -69,7 +67,8 @@ function stampOf(i18n: ReturnType<typeof useI18n>, ms: number, nowMs: number, ra
 }
 
 /** The card. */
-export function EnergyCard({ range, read, supported, nowMs, onEditPrice, zoom, onZoom }: EnergyCardProps) {
+export function EnergyCard({ range, read, supported, nowMs, onEditPrice, zooming }: EnergyCardProps) {
+  const { zoom } = zooming;
   const i18n = useI18n();
   const { t, dynamic, format } = i18n;
   const navigate = useNavigate();
@@ -183,17 +182,8 @@ export function EnergyCard({ range, read, supported, nowMs, onEditPrice, zoom, o
                 className="mt-4 min-h-0"
                 times={view.times}
                 series={series}
-                zoom={zoom}
-                onZoom={onZoom}
-                // The chart's own toolbar: the window it shows, and the words of its four buttons.
-                span={zoom === null ? '' : spanOf(i18n, zoom.fromMs, zoom.toMs, nowMs)}
-                zoomControls={t('activity.zoom.controls')}
-                panLeftLabel={t('activity.zoom.panLeft')}
-                zoomOutLabel={t('activity.zoom.out')}
-                panRightLabel={t('activity.zoom.panRight')}
-                resetLabel={t('activity.zoom.resetShort')}
-                panHint={t('activity.zoom.panHint')}
-                zoomHint={t('activity.hint.zoom')}
+                live={{ spanMs: RANGE_MS[range], head: null }}
+                zooming={zooming}
                 syncKey="activity"
                 formatValue={watts}
                 formatTick={(value, decimals) => format.number(value, decimals)}

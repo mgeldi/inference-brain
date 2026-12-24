@@ -1027,7 +1027,9 @@ Motion reports a state change; it never decorates. Nothing animates when a view 
 | `--ib-ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | Exit |
 
 - Only `transform` and `opacity` animate, plus colour transitions on hover.
-- Live data (decode chart) redraws in place without tweening; the hero figure changes instantly.
+- Live data never shows the poll: the window of a time chart glides with the clock, the line and the y axis go over to
+  new values in 500 ms (`components/charts/liveDraw.ts`), and a hero figure counts to its new value in the same time
+  (`RollingNumber`). With reduced motion every reading lands at once.
 - The determinate download arc and progress bars move with the data, not on a timer.
 
 **The pause contract.** Hyprland does not fire `visibilitychange` when the user switches workspace, so the app decides visibility itself (Tauri window focus/minimise events, plus Hyprland IPC workspace events on Linux) and writes `<html data-window="hidden">`. `tokens.css` pauses every CSS animation under that attribute. Every JS loop (chart ticker, `requestAnimationFrame`, toast timers, skeleton timers, polling that only feeds visuals) reads the same flag from one store and stops. Remove the attribute to resume; nothing replays.
