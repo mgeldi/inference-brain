@@ -367,7 +367,7 @@ test.describe('apply', () => {
   test('a model that does not run is saved and not restarted, and the bar says when it is used', async ({ page }) => {
     await open(page, 'scenario=resident&lang=en', 'dark', 'borealis-27b');
     await expect(page.getByText('Not loaded')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Unload' })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('button', { name: 'Unload' })).toHaveCount(0);
     await memory(page, 'ArrowLeft');
     await expect(bar(page)).toContainText('used at the next start of this model');
     await applyButton(page).click();
@@ -465,11 +465,11 @@ test.describe('apply', () => {
   test('Unload stops the running model, and a refusal shows its words', async ({ page }) => {
     await open(page, 'scenario=resident&lang=en');
     await refuseNext(page, 'A request is still running.', 'job');
-    await page.getByRole('button', { name: 'Unload' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Unload' }).click();
     await expect(alerts(page).filter({ hasText: 'could not be unloaded' })).toBeVisible();
-    await page.getByRole('button', { name: 'Unload' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Unload' }).click();
     await expect(page.getByText('Not loaded')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Unload' })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('button', { name: 'Unload' })).toHaveCount(0);
   });
 });
 

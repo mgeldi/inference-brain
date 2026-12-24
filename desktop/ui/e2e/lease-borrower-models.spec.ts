@@ -86,7 +86,7 @@ for (const lang of ['en', 'de'] as const) {
       await expect(head).toContainText(words.notLoaded);
       await expect(head).not.toContainText(LENT_WORDS);
       // Not "unload": the model does not run, so the head has nothing to take down.
-      await expect(page.getByRole('button', { name: /^(Unload|Entladen)/ })).toHaveCount(0);
+      await expect(page.getByRole('main').getByRole('button', { name: /^(Unload|Entladen)/ })).toHaveCount(0);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
 

@@ -69,7 +69,7 @@ test('a model that runs has no start in its head: the state line says it runs', 
   await openModel(page, 'scenario=resident&lang=en', RUNNING);
 
   await expect(startButton(page, /^Start$/)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Unload' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('button', { name: 'Unload' })).toBeVisible();
 });
 
 test('when another model runs the head asks to switch to this one', async ({ page }) => {

@@ -291,6 +291,30 @@ fn notice_title(notice: &Notice, lang: Lang) -> &'static str {
     }
 }
 
+/// Who asked for a model during the pause.
+fn refused_by_pause(client: Option<&str>, lang: Lang) -> String {
+    match lang {
+        Lang::En => format!(
+            "{} asked for a model and was turned away",
+            client.unwrap_or("A program")
+        ),
+        Lang::De => format!(
+            "{} wollte ein Modell nutzen und wurde abgewiesen",
+            client.unwrap_or("Ein Programm")
+        ),
+    }
+}
+
+/// A newer version of the app is out.
+fn update_available(version: &str, lang: Lang) -> String {
+    match lang {
+        Lang::En => format!("Inference Brain {version} is out. Open the window to install it."),
+        Lang::De => {
+            format!("Inference Brain {version} ist da. Im Fenster lässt es sich installieren.")
+        }
+    }
+}
+
 fn notice_body(notice: &Notice, lang: Lang) -> String {
     match (notice, lang) {
         (Notice::ModelStoppedFromOutside { model }, Lang::En) => {
@@ -307,14 +331,7 @@ fn notice_body(notice: &Notice, lang: Lang) -> String {
         (Notice::ResumeGaveUp { model }, Lang::De) => {
             format!("Inference Brain versucht nicht mehr, {model} zurückzuholen")
         }
-        (Notice::LoadRefusedByPause { client }, Lang::En) => format!(
-            "{} asked for a model and was turned away",
-            client.as_deref().unwrap_or("A program")
-        ),
-        (Notice::LoadRefusedByPause { client }, Lang::De) => format!(
-            "{} wollte ein Modell nutzen und wurde abgewiesen",
-            client.as_deref().unwrap_or("Ein Programm")
-        ),
+        (Notice::LoadRefusedByPause { client }, _) => refused_by_pause(client.as_deref(), lang),
         (Notice::DaemonGone { reason: None }, Lang::En) => "the daemon is gone".to_string(),
         (Notice::DaemonGone { reason: None }, Lang::De) => "Der Daemon ist beendet".to_string(),
         (Notice::DaemonGone { reason: Some(reason) }, Lang::En) => {
@@ -333,12 +350,7 @@ fn notice_body(notice: &Notice, lang: Lang) -> String {
             "Die Fenster-Einstellungen unter {} konnten nicht gelesen werden; die Standardwerte sind aktiv",
             path.display()
         ),
-        (Notice::AppUpdateAvailable { version }, Lang::En) => {
-            format!("Inference Brain {version} is out. Open the window to install it.")
-        }
-        (Notice::AppUpdateAvailable { version }, Lang::De) => format!(
-            "Inference Brain {version} ist da. Im Fenster lässt es sich installieren."
-        ),
+        (Notice::AppUpdateAvailable { version }, _) => update_available(version, lang),
         (Notice::TokenRegenerated, Lang::En) => {
             "a new gateway token is stored: restart the daemon so it uses the new value".to_string()
         }

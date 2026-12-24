@@ -562,9 +562,7 @@ impl Shell {
         let weak = self.me.clone();
         let look = Ticker::start("desktop-app-update", UPDATE_LOOK_PACE, move || {
             weak.upgrade().is_some_and(|shell| {
-                if let Some(core) = shell.owner.get() {
-                    core.look_for_app_update();
-                }
+                shell.look_for_update();
                 true
             })
         });
@@ -630,6 +628,13 @@ impl Shell {
         }
         if let Some(look) = self.update_look.get() {
             look.stop();
+        }
+    }
+
+    /// The core's daily look for a newer version, once there is a core.
+    fn look_for_update(&self) {
+        if let Some(core) = self.owner.get() {
+            core.look_for_app_update();
         }
     }
 

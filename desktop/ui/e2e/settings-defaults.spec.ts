@@ -87,8 +87,8 @@ for (const lang of ['en', 'de'] as const) {
 
     const ids = await page.locator('[data-setting^="general-"]').evaluateAll((rows) => rows.map((element) => element.getAttribute('data-setting')));
     // The look of the window is its own section now (Appearance), so General holds the language, the
-    // login entry, the load-last-model switch, the three defaults and the export.
-    expect(ids).toEqual(['general-language', 'general-autostart', 'general-load-last', 'general-default-model', 'general-fallback-model', 'general-models-folder', 'general-export']);
+    // login entry, the load-last-model switch, the three defaults, the export and the app's own updates.
+    expect(ids).toEqual(['general-language', 'general-autostart', 'general-load-last', 'general-default-model', 'general-fallback-model', 'general-models-folder', 'general-export', 'general-version', 'general-updates']);
 
     await expect(row(page, 'default-model')).toContainText(words.defaultModel);
     await expect(row(page, 'default-model')).toContainText(words.defaultHint);

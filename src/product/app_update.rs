@@ -30,7 +30,7 @@ const PACKAGE_DEADLINE: Duration = Duration::from_secs(120);
 /// the end, and nothing said about an earlier install.
 const SETUP_ARGS: [&str; 3] = ["/P", "/R", "/UPDATE"];
 /// Starts `$2` once the process `$1` is gone: two windows do not run at once.
-const RESTART: &str = r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; exec "$2""#;
+const RESTART: &str = r#"while kill -0 "$1"; do sleep 0.2; done; exec "$2""#;
 
 /// How a newer version gets onto this PC.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
