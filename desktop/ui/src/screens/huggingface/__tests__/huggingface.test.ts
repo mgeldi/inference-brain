@@ -440,3 +440,18 @@ it('uses only the matching installed engine for a native Hub file', async () => 
   expect(runtimeOf('Widget.basalt', { ...input, engine: 'llama-cpp' })).toBe('');
   expect(runtimeOf('Widget.gguf', { ...input, engine: 'basalt' })).toBe('');
 });
+
+it('gives a GGUF file nobody chose an engine for to llama.cpp, then to a core engine, then to a preview one', () => {
+  const engine = (id: string) => ({ id, backend: id });
+  const support = [
+    { backend: 'freetoken', model_formats: ['gguf_single'] },
+    { backend: 'llama-cpp', model_formats: ['gguf'] },
+    { backend: 'strata', model_formats: ['gguf_pack'] },
+  ];
+  const [freetoken, llama, strata] = [engine('freetoken'), engine('llama-cpp'), engine('strata')];
+  expect(runtimeOf('Widget.gguf', { runtimes: [freetoken, llama, strata], support })).toBe('llama-cpp');
+  expect(runtimeOf('Widget.gguf', { runtimes: [freetoken, strata], support })).toBe('strata');
+  expect(runtimeOf('Widget.gguf', { runtimes: [freetoken], support })).toBe('freetoken');
+  // The person's own choice stands.
+  expect(runtimeOf('Widget.gguf', { runtimes: [freetoken, llama, strata], support, engine: 'freetoken' })).toBe('freetoken');
+});

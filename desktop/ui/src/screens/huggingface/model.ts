@@ -15,6 +15,7 @@ import type { FolderFit, HubFile, ModelFolder, RepoHit, SearchHits } from '../..
 import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
 import { DEFAULT_CONTEXT, draftOf, nameFrom, readsFormat, type FormatSupport } from '../models/addModel';
+import { byPreference } from '../../lib/engineTier';
 import { BYTES_PER_GIB } from '../../lib/size';
 
 /** The last path component, lower case: how a suggestion's file name is compared with a listing. */
@@ -310,12 +311,13 @@ export interface RegisterInput {
 
 /**
  * The runtime a downloaded file is added to: the one of the engine the person chose (the wizard's
- * engine step, Strata among them, which packs the file when it is added), else the first that reads it.
+ * engine step, Strata among them, which packs the file when it is added), else the preferred one that
+ * reads it (`byPreference`).
  */
 export function runtimeOf(file: string, input: { readonly runtimes: readonly Pick<RuntimeRegistration, 'id' | 'backend'>[]; readonly support: readonly FormatSupport[]; readonly engine?: string | null }): string {
   const suffix = file.toLowerCase().split('.').at(-1);
   const formats = suffix === 'strata' ? ['strata_pack'] : suffix === 'basalt' ? ['basalt_pack'] : suffix === 'ninfer' ? ['ninfer_artifact'] : ['gguf', 'gguf_single', 'gguf_pack'];
-  const installed = input.runtimes.filter((r) => input.engine == null || input.engine === r.backend);
+  const installed = byPreference(input.runtimes).filter((r) => input.engine == null || input.engine === r.backend);
   return installed.find((r) => formats.some((format) => readsFormat(input.support, r.backend, format)))?.id ?? '';
 }
 

@@ -4,6 +4,7 @@
 // name, no engine, a context that is not a whole number above zero.
 import { isModelId, releaseArgs } from './vllmReleases';
 import type { ModelDraft, RuntimeRegistration } from '../../api';
+import { byPreference } from '../../lib/engineTier';
 import type { MessageKey } from '../../i18n';
 
 /** The context a new row starts with, in tokens; the model page changes it. The action needs a number. */
@@ -122,8 +123,8 @@ function formatsOf(extension: string | null): readonly string[] {
 }
 
 /**
- * The runtime to preselect for `path`: the first installed one whose backend reads the file's
- * format (a folder: the first that reads folders), else the first installed one. `null`
+ * The runtime to preselect for `path`: the preferred installed one (`byPreference`) whose backend reads
+ * the file's format (a folder: one that reads folders), else the first installed one. `null`
  * when none is installed.
  */
 export function runtimeFor(
@@ -133,7 +134,7 @@ export function runtimeFor(
 ): string | null {
   const format = extensionOf(path);
   const codes = formatsOf(format);
-  const readers = runtimes.filter((runtime) => codes.some((code) => readsFormat(support, runtime.backend, code)));
+  const readers = byPreference(runtimes).filter((runtime) => codes.some((code) => readsFormat(support, runtime.backend, code)));
   return readers[0]?.id ?? (format === 'strata' ? null : runtimes[0]?.id ?? null);
 }
 

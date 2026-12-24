@@ -11,3 +11,17 @@ export type EngineTier = 'core' | 'preview';
 export function engineTier(id: string): EngineTier {
   return PREVIEW.has(id) ? 'preview' : 'core';
 }
+
+/** The place of an engine when nobody chose one: llama.cpp reads the most models, then core, then preview. */
+function placeOf(backend: string): number {
+  if (backend === 'llama-cpp') return 0;
+  return engineTier(backend) === 'core' ? 1 : 2;
+}
+
+/**
+ * The installed engines in the order a model file nobody chose an engine for tries them. The list of
+ * installed engines is alphabetical, which says nothing about them; equal places keep its order.
+ */
+export function byPreference<T extends { readonly backend: string }>(runtimes: readonly T[]): readonly T[] {
+  return [...runtimes].sort((left, right) => placeOf(left.backend) - placeOf(right.backend));
+}

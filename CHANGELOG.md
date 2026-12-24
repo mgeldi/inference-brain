@@ -22,6 +22,9 @@ release notes say so.
   The app looks once a day while its window is open and newer versions are offered.
 - **Why a model did not start.** "Why?" shows the engine's own reason again. Newer Basalt versions write it
   to another output, and the app said that the model had reported no error.
+- **A found model gets the right engine.** A GGUF model from the search went to the first installed engine
+  in the alphabet that reads it, so to FreeToken instead of llama.cpp when both were installed: slow, and
+  without images. llama.cpp now comes first, then the other engines, then those in preview.
 - **What the model is doing.** While a long prompt is read, the start page and Activity say so. The speed
   of a running answer is read twice a second instead of every two seconds.
 
