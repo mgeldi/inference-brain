@@ -6,6 +6,11 @@ release notes say so.
 
 ## 0.9.0 (2026-12-24)
 
+Verified on one Windows 11 PC with an RTX 5090, in the installed app, with models on Basalt, Strata,
+llama.cpp and FreeToken. On Linux this release was only compiled: the tests for Unix alone were not run.
+The Windows installer is not signed, so SmartScreen warns. A model that nearly fills the graphics memory can
+need its settings lowered by hand before it starts.
+
 - **Live graphs.** The answer-speed graph of the start page is the one of Activity and moves by itself:
   its window glides with the clock, new values flow in, and a running answer shows its speed at the end
   of the line. A window that only lost the focus keeps its graphs moving; it used to freeze after a minute.
