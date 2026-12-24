@@ -4,7 +4,7 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## 0.10.0 (unreleased)
+## 0.10.0 (2026-12-24)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app: an older build found 0.9.0 on GitHub,
 downloaded, checked and installed it, and started again as 0.9.0. On Linux this release was only compiled:
