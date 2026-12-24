@@ -22,6 +22,7 @@ import {
   modelFiles,
   percentOf,
   registerDraft,
+  readersOf,
   runtimeOf,
   repoFit,
   repoOf,
@@ -452,6 +453,7 @@ it('gives a GGUF file nobody chose an engine for to llama.cpp, then to a core en
   expect(runtimeOf('Widget.gguf', { runtimes: [freetoken, llama, strata], support })).toBe('llama-cpp');
   expect(runtimeOf('Widget.gguf', { runtimes: [freetoken, strata], support })).toBe('strata');
   expect(runtimeOf('Widget.gguf', { runtimes: [freetoken], support })).toBe('freetoken');
+  expect(readersOf('Widget.gguf', [freetoken, llama, strata], support).map((runtime) => runtime.id)).toEqual(['llama-cpp', 'strata', 'freetoken']);
   // The person's own choice stands.
   expect(runtimeOf('Widget.gguf', { runtimes: [freetoken, llama, strata], support, engine: 'freetoken' })).toBe('freetoken');
 });

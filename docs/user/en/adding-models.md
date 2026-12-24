@@ -29,6 +29,9 @@ When you already know which engine you want, start at **Engines → Models** in 
    file size. A release choice opens its named pack or quant. If the engine needs an update, the panel
    names the required version. Open **Engines** to update it before downloading the model.
    Searching by repository also identifies listed Basalt packs. For example, “Listed as compatible with Basalt 0.6.0 or later” is the catalog requirement for the selected file.
+   When several installed engines read the file, **"Engine"** under the versions says which one runs the
+   model. llama.cpp is preselected for a GGUF file; choose Strata there, for example, for a model that a
+   Strata update has just added.
 4. Check the **Licence**. A model whose page records no licence is not downloaded. A **"Gated"**
    model needs a Hugging Face token of an account the author approved: "Add a token" saves it in
    the Windows Credential Manager.

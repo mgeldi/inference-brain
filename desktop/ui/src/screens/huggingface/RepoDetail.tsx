@@ -10,16 +10,18 @@ import { useAppState } from '../../app/AppContext';
 import { OptionCard, OptionGroup } from '../../components/domain/OptionCard';
 import { ReasonBlock } from '../../components/domain/ReasonBlock';
 import { Button } from '../../components/ui/Button';
-import { FieldMessage } from '../../components/ui/Field';
+import { Field, FieldMessage } from '../../components/ui/Field';
 import { Icon } from '../../components/ui/Icon';
+import { Select } from '../../components/ui/Select';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
+import { runtimeChoice } from '../models/addModel';
 import { BLOCK_KEY, fileBlock, isModelFolder, isOnThisPc, modelFiles, quantOf, readsImages, setAside } from './model';
 import { FolderPage } from './FolderPage';
 import { OfferButton, OfferSummary } from './Offer';
 import { TokenField } from './TokenField';
 import { useFocusOnMount } from './useFocusOnMount';
-import type { HuggingFace, Target } from './useHuggingFace';
+import type { EnginePick, HuggingFace, Target } from './useHuggingFace';
 import { bytesText, nameOf, popularity } from './words';
 
 function SectionTitle({ children, id }: { readonly children: string; readonly id?: string }) {
@@ -135,6 +137,25 @@ function FileOption({ file, tag, here }: { readonly file: HubFile; readonly tag:
   );
 }
 
+/** Which installed engine the chosen file is added to, where several read it. */
+function EngineChoice({ pick }: { readonly pick: EnginePick }) {
+  const { t } = useI18n();
+  return (
+    <Field label={t('models.addSheet.engine')}>
+      {(control) => (
+        <Select
+          id={control.id}
+          label={t('models.addSheet.engine')}
+          value={pick.value}
+          onValueChange={pick.pick}
+          entries={pick.readers.map((runtime) => ({ value: runtime.id, label: runtimeChoice(runtime) }))}
+          className="w-full"
+        />
+      )}
+    </Field>
+  );
+}
+
 function Gated({ hf }: { readonly hf: HuggingFace }) {
   const { t } = useI18n();
   return (
@@ -189,6 +210,7 @@ export function RepoDetail({ repo, hf, offer, catalogTarget = null }: RepoDetail
           {fixedFile && <span className="text-xs text-fg-2">{bytesText(fixedFile.bytes, i18n)}</span>}
         </section>
       )}
+      {catalogTarget !== null || hf.enginePick == null ? null : <EngineChoice pick={hf.enginePick} />}
       {isModelFolder(repo) ? null : notStarted}
       {offer === 'inline' && !isModelFolder(repo) ? (
         <div className="grid gap-2.5 border-t border-line pt-4">

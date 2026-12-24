@@ -31,6 +31,9 @@ Weißt du bereits, welche Engine du verwenden möchtest, öffne **Engines** und 
    Pack oder Quant vorausgewählt. Brauchst du dafür eine neuere Engine, zeigt die App die Version an.
    Öffne **Engines**, um sie vor dem Modelldownload zu aktualisieren.
    Auch die Suche nach einem Repository erkennt gelistete Basalt-Packs. „Im Katalog als kompatibel mit Basalt ab 0.6.0 geführt“ nennt beispielsweise die Engine-Version für die gewählte Datei.
+   Lesen mehrere installierte Engines die Datei, steht unter den Versionen bei **„Engine“**, welche das
+   Modell ausführt. Für eine GGUF-Datei ist llama.cpp vorgewählt; dort lässt sich zum Beispiel Strata
+   wählen, wenn ein Strata-Update das Modell gerade erst gebracht hat.
 4. Die **Lizenz** prüfen. Ein Modell, dessen Seite keine Lizenz nennt, wird nicht heruntergeladen.
    Ein **„Geschützt“** markiertes Modell braucht das Hugging-Face-Token eines Kontos, das der Autor freigegeben
    hat: „Token hinzufügen“ speichert es in der Windows-Anmeldeinformationsverwaltung.

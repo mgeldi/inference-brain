@@ -309,16 +309,19 @@ export interface RegisterInput {
   readonly taken: ReadonlySet<string>;
 }
 
-/**
- * The runtime a downloaded file is added to: the one of the engine the person chose (the wizard's
- * engine step, Strata among them, which packs the file when it is added), else the preferred one that
- * reads it (`byPreference`).
- */
-export function runtimeOf(file: string, input: { readonly runtimes: readonly Pick<RuntimeRegistration, 'id' | 'backend'>[]; readonly support: readonly FormatSupport[]; readonly engine?: string | null }): string {
+/** The installed engines that read a downloaded file, the preferred one first (`byPreference`). */
+export function readersOf<T extends Pick<RuntimeRegistration, 'id' | 'backend'>>(file: string, runtimes: readonly T[], support: readonly FormatSupport[]): readonly T[] {
   const suffix = file.toLowerCase().split('.').at(-1);
   const formats = suffix === 'strata' ? ['strata_pack'] : suffix === 'basalt' ? ['basalt_pack'] : suffix === 'ninfer' ? ['ninfer_artifact'] : ['gguf', 'gguf_single', 'gguf_pack'];
-  const installed = byPreference(input.runtimes).filter((r) => input.engine == null || input.engine === r.backend);
-  return installed.find((r) => formats.some((format) => readsFormat(input.support, r.backend, format)))?.id ?? '';
+  return byPreference(runtimes).filter((r) => formats.some((format) => readsFormat(support, r.backend, format)));
+}
+
+/**
+ * The runtime a downloaded file is added to: the one of the engine the person chose (Strata among
+ * them, which packs the file when it is added), else the preferred one that reads it.
+ */
+export function runtimeOf(file: string, input: { readonly runtimes: readonly Pick<RuntimeRegistration, 'id' | 'backend'>[]; readonly support: readonly FormatSupport[]; readonly engine?: string | null }): string {
+  return readersOf(file, input.runtimes, input.support).find((r) => input.engine == null || input.engine === r.backend)?.id ?? '';
 }
 
 /** What the row of a download needs: the file as the hub names it, the engines and the keys that are taken. */

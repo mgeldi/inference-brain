@@ -18,7 +18,7 @@
 // shows as the setup's own progress card; the row it added is read from `setup.model_key`, once.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { JobId, JobSnapshot } from '../../api';
+import type { JobId, JobSnapshot, RuntimeRegistration } from '../../api';
 import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoHit, type SearchHits } from '../../api/huggingface';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { errorCodeOf, holderOf } from '../models/addModel';
@@ -26,7 +26,7 @@ import { useRunAction, wordsOfRejection } from '../models/jobs';
 import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../models/downloadRecord';
 import { folderSetupOf, setupUnderway } from '../../app/setupUnderway';
 import { folderOfferOf, runningFolderSetup } from './folder';
-import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, readersOf, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { basaltPackRelease } from './basaltPackRelease';
 import { artifactReview, reviewedRelease, releaseRuntimes, type ReleaseChoice } from './releaseModels';
 import { useHubToken, type HubToken } from './useHubToken';
@@ -117,6 +117,8 @@ export interface HuggingFace {
   readonly basaltVersion?: string | null;
   /** The selected release's engine or the wizard's engine. Without either, use a compatible installed runtime. */
   readonly engine: string | null;
+  /** The engines that read the chosen file, where the person can choose between several; else none. */
+  readonly enginePick?: EnginePick | null;
   readonly run: Run | null;
   /** A download is under way (or just asked for): what must not be walked away from unseen. */
   readonly active: boolean;
@@ -132,6 +134,14 @@ export interface HuggingFace {
   /** Adds the file a refused download found already in the models folder, as it is (`fileHere`). */
   readonly addExisting: (path: string) => void;
   readonly token: HubToken;
+}
+
+/** The choice of the engine a found file is added to. */
+export interface EnginePick {
+  readonly readers: readonly RuntimeRegistration[];
+  /** The id of the runtime the file goes to as things stand. */
+  readonly value: string;
+  readonly pick: (runtimeId: string) => void;
 }
 
 const SETTLED: readonly JobSnapshot['status'][] = ['succeeded', 'failed', 'cancelled'];
@@ -174,6 +184,8 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   const [openId, setOpenId] = useState<string | null>(null);
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  /** The runtime the person chose for the files of the open repository. */
+  const [pickedRuntime, setPickedRuntime] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [startWords, setStartWords] = useState<string | null>(null);
   /** The person ticked "Download it anyway" for the chosen file that is larger than this PC holds. */
@@ -208,7 +220,10 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
 
   const hits = search.phase === 'done' ? search.hits : null;
   const open = useMemo(() => (hits === null || openId === null ? null : repoOf(hits, openId)), [hits, openId]);
-  const engine = wizardEngine ?? requestedRelease?.backend ?? null;
+  const fixedEngine = wizardEngine ?? requestedRelease?.backend ?? null;
+  const readers = useMemo(() => (fixedEngine !== null || chosen === null ? [] : readersOf(chosen, product?.runtimes ?? [], product?.support ?? [])),
+    [fixedEngine, chosen, product?.runtimes, product?.support]);
+  const engine = fixedEngine ?? readers.find((runtime) => runtime.id === pickedRuntime)?.backend ?? null;
   const pack = useMemo(() => basaltPackRelease(open?.repo, chosen, engine, product?.hardware.os),
     [open?.repo, chosen, engine, product?.hardware.os]);
   const knownCommunityBuild = useMemo(() => reviewedRelease(open?.repo, chosen, engine, product?.runtimes ?? [], product?.hardware.os),
@@ -217,15 +232,15 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   const review = artifactReview(release, open?.repo, open && chosen ? fileOf(open, chosen) : null);
   const basaltVersion = pack?.compatibleSince ?? pack?.version ?? null;
   const runtimes = useMemo(() => release === null ? product?.runtimes ?? [] : releaseRuntimes(product?.runtimes ?? [], release), [product?.runtimes, release]);
-  const hasEngine = chosen === null ? runtimes.length > 0 : runtimeOf(chosen, {
-    runtimes, support: product?.support ?? [], engine,
-  }) !== '';
+  const runtimeId = chosen === null ? '' : runtimeOf(chosen, { runtimes, support: product?.support ?? [], engine });
+  const hasEngine = chosen === null ? runtimes.length > 0 : runtimeId !== '';
   const taken = useMemo(() => new Set(product?.catalog.models.map((model) => model.key) ?? []), [product]);
 
   const cards = product?.catalog.models;
   const openRepo = useCallback((repo: RepoHit, file: string | null = null, exact = false): void => {
     setOpenId(repo.repo);
     setReturnTo(null);
+    setPickedRuntime(null);
     setChosen(exact ? modelFiles(repo).find((item) => item.path === file)?.path ?? null
       : startFile(repo, file, (candidate) => isOnThisPc(cards ?? [], repo.repo, candidate))?.path ?? null);
     setStartWords(null);
@@ -564,6 +579,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     missingRelease: hasEngine ? null : basaltVersion === null ? release?.group ?? null : 'Basalt ' + basaltVersion,
     basaltVersion,
     engine,
+    enginePick: readers.length > 1 ? { readers, value: runtimeId, pick: setPickedRuntime } : null,
     run,
     active,
     job,

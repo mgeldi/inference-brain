@@ -25,6 +25,8 @@ release notes say so.
 - **A found model gets the right engine.** A GGUF model from the search went to the first installed engine
   in the alphabet that reads it, so to FreeToken instead of llama.cpp when both were installed: slow, and
   without images. llama.cpp now comes first, then the other engines, then those in preview.
+  The search also asks which engine a file is for when several installed ones read it, so a model that an
+  engine update brings can be added to that engine from the search.
 - **What the model is doing.** While a long prompt is read, the start page and Activity say so. The speed
   of a running answer is read twice a second instead of every two seconds.
 
