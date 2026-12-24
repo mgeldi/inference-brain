@@ -9,6 +9,10 @@
   ],
   "allowedUrls": [
     {
+      "prefix": "https://github.com/mgeldi/inference-brain/releases/tag/",
+      "reason": "Release page of a newer version of the app, opened through the shell's external navigation handler on click"
+    },
+    {
       "prefix": "http://www.w3.org/2000/svg",
       "reason": "XML namespace of SVG elements, never fetched"
     },

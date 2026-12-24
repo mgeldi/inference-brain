@@ -159,6 +159,7 @@ export const en = {
   },
   appUpdate: {
     title: 'Version {version} is available',
+    short: 'Version {version}',
     card: 'Update',
     installed: 'Version {version} is installed.',
     what: 'Inference Brain downloads the new version, checks its SHA-256 checksum, closes, installs it and starts again. Models and settings stay as they are.',

@@ -7,13 +7,13 @@ test('nothing is said of updates while the newest version is installed', async (
   await page.goto('/?scenario=ready');
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
   await expect(sidebar.getByRole('group', { name: 'Model controls' })).toBeVisible();
-  await expect(sidebar.getByText(/is available/)).toHaveCount(0);
+  await expect(sidebar.getByRole('button', { name: 'Update' })).toHaveCount(0);
 });
 
 test('one click loads the update, checks it and closes the app', async ({ page }) => {
   await page.goto('/?scenario=ready&update=ready');
   const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
-  await expect(sidebar.getByText('Version 0.11.0 is available')).toBeVisible();
+  await expect(sidebar.getByText('Version 0.11.0')).toBeVisible();
   await page.screenshot({ path: 'test-results/app-update-card.png' });
   await sidebar.getByRole('button', { name: 'Update' }).click();
   const dialog = page.getByRole('dialog', { name: 'Version 0.11.0 is available' });

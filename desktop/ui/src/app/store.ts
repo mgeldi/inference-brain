@@ -320,6 +320,13 @@ function heardDashboard(state: AppState, arrived: Dashboard): AppState {
   return { ...state, dashboard, served, connection };
 }
 
+/** What a notice changes besides its toast: a newer version of the app has what is known of it read again. */
+function heardNotice(state: AppState, notice: Notice): AppState {
+  if (notice.kind === 'daemon_stopped_by_user') return { ...state, daemonStopped: true };
+  if (notice.kind === 'app_update_available') return { ...state, appUpdate: null };
+  return state;
+}
+
 /** The state after `action`. Pure: the same state and action are always the same result. */
 export function reduce(state: AppState, action: Action): AppState {
   switch (action.kind) {
@@ -341,7 +348,7 @@ export function reduce(state: AppState, action: Action): AppState {
       // A panel that follows the download says in place how it ended; the core tells each job once.
       if (action.notice.kind === 'download_not_added' && state.watched.includes(action.notice.job)) return state;
       const toast = toastOf(action.notice);
-      const next = action.notice.kind === 'daemon_stopped_by_user' ? { ...state, daemonStopped: true } : state;
+      const next = heardNotice(state, action.notice);
       return toast === null ? next : addToast(next, toast);
     }
     case 'quit-progress':

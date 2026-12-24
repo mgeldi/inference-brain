@@ -49,7 +49,7 @@ Inference Brain kopiert sie nicht. Den Modellordner ändert Einstellungen, Allge
 ## Aktualisieren
 
 Die App sieht einmal am Tag nach, ob es eine neue Version gibt. Wenn ja, meldet sie es, und unten in der
-Seitenleiste steht „Version … ist da“:
+Seitenleiste steht „Version …“:
 
 1. Dort **„Aktualisieren“** drücken. „Was ist neu“ öffnet die Seite der Version.
 2. **„Jetzt aktualisieren“** drücken. Die App lädt den Installer und vergleicht seine

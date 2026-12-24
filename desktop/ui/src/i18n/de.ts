@@ -157,6 +157,7 @@ export const de: Catalog = {
   },
   appUpdate: {
     title: 'Version {version} ist da',
+    short: 'Version {version}',
     card: 'Aktualisieren',
     installed: 'Installiert ist Version {version}.',
     what: 'Inference Brain lädt die neue Version, prüft ihre SHA-256-Prüfsumme, schließt sich, installiert sie und startet wieder. Modelle und Einstellungen bleiben, wie sie sind.',

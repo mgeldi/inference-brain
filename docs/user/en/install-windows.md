@@ -50,7 +50,7 @@ them. The models folder can be changed in Settings, General, "Models folder".
 ## Update
 
 The app checks once a day whether there is a new version. When there is one, a notification says so and
-"Version … is available" stands at the foot of the sidebar:
+"Version …" stands at the foot of the sidebar:
 
 1. Press **"Update"** there. "What is new" opens the page of the version.
 2. Press **"Update now"**. The app downloads the installer and compares its SHA-256 checksum with the one

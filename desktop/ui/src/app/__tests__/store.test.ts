@@ -252,3 +252,13 @@ describe('the daemon the owner stopped', () => {
     expect(reduce(INITIAL_STATE, { kind: 'notice', notice: { kind: 'daemon_gone' } }).daemonStopped).toBe(false);
   });
 });
+
+describe('a newer version of the app', () => {
+  it('has what is known of it read again when the shell tells of one, and says so once', () => {
+    const known = { current: '0.10.0', newer: null, way: 'setup', ready: false, automatic: true, checked_ms: null } as const;
+    const before = reduce(INITIAL_STATE, { kind: 'app-update', facts: known });
+    const told = reduce(before, { kind: 'notice', notice: { kind: 'app_update_available', version: '0.11.0' } });
+    expect(told.appUpdate).toBeNull();
+    expect(told.toasts.map((toast) => [toast.title, toast.values])).toEqual([['appUpdate.title', { version: '0.11.0' }]]);
+  });
+});
