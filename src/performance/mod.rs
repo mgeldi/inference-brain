@@ -2622,7 +2622,7 @@ mod tests {
             });
         // A file read costs the backend nothing; a metrics request is its work.
         assert_eq!(ninfer.cache_window(), Duration::from_millis(200));
-        assert_eq!(llama.cache_window(), Duration::from_secs(1));
+        assert_eq!(llama.cache_window(), Duration::from_millis(400));
 
         for (session, polls_again) in [(&mut ninfer, true), (&mut llama, false)] {
             let window = session.cache_window();
