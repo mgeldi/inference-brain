@@ -133,6 +133,10 @@
       "reason": "Publisher documentation opened from the Mistral 5 Nano Preview model catalog on click"
     },
     {
+      "prefix": "https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata",
+      "reason": "Publisher documentation opened from the Mistral 5 Nano Preview model catalog on click"
+    },
+    {
       "prefix": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata#pick-your-pack",
       "reason": "Publisher documentation opened from the Qwen4 model catalog on click"
     },
@@ -145,7 +149,7 @@
       "reason": "Pinned publisher model card for the reviewed community weights, opened on click"
     },
     {
-      "prefix": "https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF/blob/2d7f32140f9d4198ff2569f598b63867f9874def/README.md",
+      "prefix": "https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF/blob/a31d2884817f3a887bf3df014d9ac4106a287b18/v1/README.md",
       "reason": "Pinned publisher model card for the reviewed community weights, opened on click"
     }
   ],
