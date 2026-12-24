@@ -96,8 +96,8 @@ export class LiveDraw {
       }
       xs.push(edge);
       target.forEach((row, index) => row.push(next.kinds[index] === 'line' ? head : null));
-      holdAtEdge(xs, next.xs, edge);
     }
+    holdAtEdge(xs, next.xs, this.edge(next));
     this.from = target.map((row, index) => (flows ? startOf(next.kinds[index] ?? 'line', this.xs, this.shown[index] ?? [], xs, row) : row));
     this.reading = next;
     this.readings += 1;
@@ -114,15 +114,18 @@ export class LiveDraw {
     return this.reading?.fixed === null ? (this.reading.head ?? 0) : 0;
   }
 
-  /** The ceiling to draw for an axis that should end at `max`: it eases there while the chart is live. */
-  ceiling(max: number): number {
+  /**
+   * The ceiling to draw for an axis that should end at `max`: it eases there while the chart is live,
+   * and never lies below `drawn`, the highest value that stands already.
+   */
+  ceiling(max: number, drawn: number): number {
     const now = performance.now();
     const shown = this.eased(now);
     if (max !== this.axis.to) {
       const eases = this.axis.to > 0 && this.blendAt !== null && this.free();
       this.axis = { from: eases ? shown : max, to: max, at: now };
     }
-    return this.eased(now);
+    return Math.max(this.eased(now), drawn);
   }
 
   /** Stops the loop and lets go of the page. */
@@ -153,9 +156,12 @@ export class LiveDraw {
     return from + (to - from) * progress;
   }
 
-  /** Where the value of a running answer stands: the right edge of the live window. */
+  /** Where the line ends: the right edge of the live window; in a fixed one, no reading is held back. */
   private edge(reading: Reading): number {
-    return reading.spanMs === null ? (reading.xs[reading.xs.length - 1] ?? 0) : windowAt(Date.now(), reading.spanMs).toMs / 1000;
+    const last = reading.xs[reading.xs.length - 1] ?? 0;
+    if (reading.spanMs === null) return last;
+    const edge = windowAt(Date.now(), reading.spanMs).toMs / 1000;
+    return reading.fixed === null ? edge : Math.max(last, edge);
   }
 
   private draw(): void {
@@ -169,10 +175,10 @@ export class LiveDraw {
       mix(this.from[index] ?? row, row, progress, this.shown[index] ?? []);
     });
     if (progress >= 1) this.blendAt = null;
-    if (reading.head !== null) holdAtEdge(this.xs, reading.xs, this.edge(reading));
+    const held = holdAtEdge(this.xs, reading.xs, this.edge(reading));
     const { fromMs, toMs } = this.view();
     this.chart.batch(() => {
-      if (blending || reading.head !== null || this.chart.data[0] !== (this.xs as unknown)) {
+      if (blending || held || this.chart.data[0] !== (this.xs as unknown)) {
         this.chart.setData([this.xs, ...this.shown] as uPlot.AlignedData, false);
       }
       this.chart.setScale('x', { min: fromMs / 1000, max: toMs / 1000 });

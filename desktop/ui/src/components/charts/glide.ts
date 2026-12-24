@@ -73,15 +73,19 @@ export function startOf(kind: RowKind, oldXs: ArrayLike<number>, oldYs: Row, new
 
 /**
  * Keeps what lies beyond the right edge on it, and gives a moment the edge has passed its own place
- * back. The edge runs behind the clock, so a reading of the last two seconds lies beyond it; the
- * value of the running answer, the last of `xs`, stands on the edge and must not follow it out.
+ * back. The edge runs behind the clock, so a reading of the last two seconds lies beyond it: held,
+ * the line ends in the picture. A moment without its own place (the running answer, the last of
+ * `xs`) stands on the edge. Says whether anything moved.
  */
-export function holdAtEdge(xs: number[], own: readonly number[], edge: number): void {
+export function holdAtEdge(xs: number[], own: readonly number[], edge: number): boolean {
+  let moved = false;
   for (let index = xs.length - 1; index >= 0; index -= 1) {
     const at = Math.min(own[index] ?? edge, edge);
-    if (at === own[index] && xs[index] === at) return;
+    if (at === own[index] && xs[index] === at) break;
+    moved ||= xs[index] !== at;
     xs[index] = at;
   }
+  return moved;
 }
 
 /** Writes the row between `from` and `to` at `progress` into `out`. A gap is a gap at once. */

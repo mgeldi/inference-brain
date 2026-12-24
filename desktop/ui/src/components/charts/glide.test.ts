@@ -46,7 +46,8 @@ describe('the readings beyond the right edge', () => {
     expect(xs).toEqual([10, 19, 19, 19]);
     holdAtEdge(xs, own, 20.5);
     expect(xs).toEqual([10, 20, 20.5, 20.5]);
-    holdAtEdge(xs, own, 25);
+    expect(holdAtEdge(xs, own, 25)).toBe(true);
     expect(xs).toEqual([10, 20, 21, 25]);
+    expect(holdAtEdge([10, 20, 21], own, 25)).toBe(false);
   });
 });
