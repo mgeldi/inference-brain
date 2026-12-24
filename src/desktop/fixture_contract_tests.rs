@@ -282,6 +282,9 @@ fn every_notice() -> Vec<Notice> {
         Notice::ResumeGaveUp {
             model: "aster-35b-a3b".into(),
         },
+        Notice::LoadRefusedByPause {
+            client: Some("agent/1.2".into()),
+        },
         Notice::DaemonGone { reason: None },
         Notice::DaemonStoppedByUser,
         Notice::PrefsRestored {
@@ -304,6 +307,7 @@ fn every_notice() -> Vec<Notice> {
             Notice::ModelStoppedFromOutside { .. }
             | Notice::ModelReloaded { .. }
             | Notice::ResumeGaveUp { .. }
+            | Notice::LoadRefusedByPause { .. }
             | Notice::DaemonGone { .. }
             | Notice::DaemonStoppedByUser
             | Notice::PrefsRestored { .. }
@@ -439,6 +443,7 @@ fn a_notice_is_an_object_with_a_snake_case_kind() {
             "model_stopped_from_outside",
             "model_reloaded",
             "resume_gave_up",
+            "load_refused_by_pause",
             "daemon_gone",
             "daemon_stopped_by_user",
             "prefs_restored",

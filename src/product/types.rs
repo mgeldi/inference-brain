@@ -906,6 +906,11 @@ pub enum ControlAction {
         override_preflight: bool,
     },
     Unload,
+    /// Pauses model loading and unloads the model that runs, or allows loads again
+    /// (`POST /model-loading`).
+    SetModelLoading {
+        paused: bool,
+    },
     Restart,
     RestartIfCurrent(RestartIfCurrent),
     Fallback,

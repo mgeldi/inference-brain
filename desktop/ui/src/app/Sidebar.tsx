@@ -1,5 +1,6 @@
 // The sidebar: the workspace button, the search field that opens the palette, the pages (Start,
-// Models, then the "Advanced" group), and at the foot the live-model card and the theme switch.
+// Models, then the "Advanced" group), and at the foot the live-model card, the theme switch and
+// the two buttons that unload the model and pause loading.
 // Below 960 px it is a 56 px rail: icons only, the labels in tooltips.
 import { Moon, Search, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -17,6 +18,7 @@ import { useAppState, useLive, useStore } from './AppContext';
 import { describeLive, setupPending } from './liveState';
 import { useDocumentTheme } from './preferences';
 import { ResourceMeter } from './ResourceMeter';
+import { ModelControls } from './ModelControls';
 import { usePalette } from './PaletteContext';
 import { useEngineUpdates } from './useEngineUpdates';
 import { useRail } from './useRail';
@@ -125,12 +127,13 @@ function LiveCard() {
   );
 }
 
-function ThemeSwitch() {
+/** The last row: the theme switch, and the two buttons of the model. */
+function FootRow() {
   const { t } = useI18n();
   const store = useStore();
   const toLight = useDocumentTheme() === 'dark';
   return (
-    <div className="mt-2.5 flex items-center gap-1.5 text-fg-3 max-[959px]:justify-center">
+    <div className="mt-2.5 flex items-center justify-between gap-1.5 text-fg-3 max-[959px]:flex-col">
       <IconButton
         icon={toLight ? Sun : Moon}
         label={toLight ? t('workspace.toLight') : t('workspace.toDark')}
@@ -138,6 +141,7 @@ function ThemeSwitch() {
           void store.setPrefs({ theme: toLight ? 'light' : 'dark' });
         }}
       />
+      <ModelControls />
     </div>
   );
 }
@@ -173,7 +177,7 @@ export function Sidebar() {
         <ResourceMeter />
         <LiveCard />
       </div>
-      <ThemeSwitch />
+      <FootRow />
     </aside>
   );
 }

@@ -234,6 +234,7 @@ fn another_credential_and_the_everyday_actions_stay_open() {
             include_logs: false,
         },
         control(ControlAction::Unload),
+        control(ControlAction::SetModelLoading { paused: true }),
         control(ControlAction::Restart),
         control(ControlAction::Fallback),
         control(ControlAction::Shutdown),

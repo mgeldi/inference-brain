@@ -28,10 +28,17 @@ Stopping frees the graphics card and prepares the model for a cold start on the 
 With a "Fallback model" set in Settings, "More actions" on Start also offers "Switch to the
 fallback model".
 
-To keep the graphics card free, turn on **"Pause model loading"** in the notification-area menu
-before you stop the model. The checked item blocks starts, wakes and switches while the background
-service runs. A model that is already loaded can keep serving. Uncheck the item to allow loading
-again.
+The quickest way is **"Unload"** at the foot of the sidebar.
+
+## Pause: load nothing
+
+To keep the graphics card free, press **"Pause"** at the foot of the sidebar, or tick **"Pause model
+loading"** in the icon's menu. Both are the same switch: the loaded model is unloaded, and starts,
+wakes and switches are blocked until you turn it off. An answer that is running is cut off. The pause
+also ends when the background service restarts.
+
+A program that asks for a model during the pause is turned away, and a notification names the program
+as it calls itself. There is at most one every five minutes.
 
 ## Switch to another model
 

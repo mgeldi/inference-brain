@@ -234,6 +234,7 @@ fn control(command: &ControlAction) -> Result<(), DesktopError> {
         }),
         ControlAction::StartModel { .. }
         | ControlAction::Unload
+        | ControlAction::SetModelLoading { .. }
         | ControlAction::Restart
         | ControlAction::RestartIfCurrent(_)
         | ControlAction::Fallback

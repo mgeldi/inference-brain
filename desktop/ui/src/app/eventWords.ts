@@ -164,6 +164,7 @@ const WORDS: Readonly<Record<string, EventWords>> = {
   gateway_auth_rejected: { icon: 'warn', title: 'home.recent.appRefused', quiet: true },
   gateway_host_forbidden: { icon: 'warn', title: 'home.recent.requestRefused', quiet: true },
   gateway_image_refused: { icon: 'warn', title: 'activity.events.kinds.imageRefused', model: true },
+  gateway_loading_paused: { icon: 'info', title: 'activity.events.kinds.refusedByPause' },
   gateway_token_unavailable: { icon: 'warn', title: 'home.recent.keysUnreadable', quiet: true },
   gateway_token_keyring: { icon: 'error', title: 'activity.events.kinds.keyNotStored' },
 };

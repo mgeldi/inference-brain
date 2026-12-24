@@ -368,6 +368,8 @@ pub(crate) enum NoticeButton {
     Model,
     /// Start the daemon.
     Daemon,
+    /// Allow model loads again.
+    Resume,
 }
 
 /// The words of a button of a notification.
@@ -379,6 +381,8 @@ pub(crate) fn notice_button(button: NoticeButton, lang: Lang) -> &'static str {
         (NoticeButton::Model, Lang::De) => "Modell starten",
         (NoticeButton::Daemon, Lang::En) => "Start Inference Brain",
         (NoticeButton::Daemon, Lang::De) => "Inference Brain starten",
+        (NoticeButton::Resume, Lang::En) => "End the pause",
+        (NoticeButton::Resume, Lang::De) => "Pause beenden",
     }
 }
 
@@ -420,6 +424,20 @@ pub(crate) fn notice_text(notice: &Notice, lang: Lang) -> (String, String) {
             "Modell nicht neu geladen".to_owned(),
             format!(
                 "Die GPU hat sich nicht innerhalb von 30 Minuten beruhigt; {model} bleibt entladen."
+            ),
+        ),
+        (Notice::LoadRefusedByPause { client }, Lang::En) => (
+            "Model loading is paused".to_owned(),
+            format!(
+                "{} asked for a model and was turned away.",
+                client.as_deref().unwrap_or("A program")
+            ),
+        ),
+        (Notice::LoadRefusedByPause { client }, Lang::De) => (
+            "Modellladen ist pausiert".to_owned(),
+            format!(
+                "{} wollte ein Modell nutzen und wurde abgewiesen.",
+                client.as_deref().unwrap_or("Ein Programm")
             ),
         ),
         (Notice::DaemonGone { reason }, Lang::En) => (
@@ -553,6 +571,7 @@ mod tests {
             Notice::ModelStoppedFromOutside { model: model() },
             Notice::ModelReloaded { model: model() },
             Notice::ResumeGaveUp { model: model() },
+            Notice::LoadRefusedByPause { client: None },
             Notice::DaemonGone { reason: None },
         ] {
             let (en_title, en_body) = notice_text(&notice, Lang::En);
@@ -569,6 +588,7 @@ mod tests {
             NoticeButton::Again,
             NoticeButton::Model,
             NoticeButton::Daemon,
+            NoticeButton::Resume,
         ] {
             assert_ne!(
                 notice_button(button, Lang::En),

@@ -883,6 +883,7 @@ export const NoticeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('model_stopped_from_outside'), model: str }),
   z.object({ kind: z.literal('model_reloaded'), model: str }),
   z.object({ kind: z.literal('resume_gave_up'), model: str }),
+  z.object({ kind: z.literal('load_refused_by_pause'), client: str.optional() }),
   /** The last words a daemon this core started left in its log folder, when it left some of that run (src/desktop/events.rs: `Notice::DaemonGone`). */
   z.object({ kind: z.literal('daemon_gone'), reason: str.optional() }),
   z.object({ kind: z.literal('daemon_stopped_by_user') }),

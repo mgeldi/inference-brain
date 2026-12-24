@@ -75,6 +75,7 @@ mod limits;
 mod listen;
 mod model_list;
 mod notices;
+mod paused_load;
 mod peers;
 mod pinning;
 mod raw_reply;
@@ -617,6 +618,7 @@ async fn handle(
     owed: Owed,
 ) -> Result<Response<ProxyBody>, ClientGone> {
     owed.owe();
+    let client = paused_load::client_of(req.headers());
     match serve(req, &context).await {
         Ok(response) => Ok(response),
         Err(GatewayError::ClientDisconnected) => {
@@ -638,6 +640,7 @@ async fn handle(
                     message,
                 );
             }
+            paused_load::note(&error, client, &context);
             Ok(error_reply(&error, &context.admission))
         }
     }

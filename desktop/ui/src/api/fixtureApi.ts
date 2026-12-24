@@ -736,6 +736,10 @@ class Fixture implements FixtureApi, FixtureHandle {
       const stopped = await this.source('stopped-by-user');
       if (stopped.dashboard !== null) this.showDashboard(stopped.dashboard);
     }
+    if (command.action === 'set_model_loading') {
+      const { dashboard } = command.paused ? await this.source('stopped-by-user') : { dashboard: this.dashboardNow };
+      if (dashboard !== null) this.showDashboard({ ...dashboard, status: { ...dashboard.status, model_loading_paused: command.paused } });
+    }
     return this.newJob(command.action, 'succeeded').id;
   }
 

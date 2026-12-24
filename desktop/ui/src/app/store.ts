@@ -217,6 +217,10 @@ export function toastOf(notice: Notice): Omit<ToastEntry, 'id'> | null {
       return { kind: 'good', title: 'notice.modelReloaded', values: { model: notice.model } };
     case 'resume_gave_up':
       return { kind: 'warn', title: 'notice.resumeGaveUp', values: { model: notice.model } };
+    case 'load_refused_by_pause':
+      return notice.client === undefined
+        ? { kind: 'warn', title: 'notice.loadRefused', description: 'notice.loadRefusedUnnamed' }
+        : { kind: 'warn', title: 'notice.loadRefused', description: 'notice.loadRefusedBody', values: { client: notice.client } };
     case 'daemon_stopped_by_user':
       return { kind: 'neutral', title: 'notice.daemonStoppedByUser' };
     // The words of the library (which can hold the catalog's path) are not part of the notice.

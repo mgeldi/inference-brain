@@ -28,6 +28,7 @@ fn every_notice_kind_has_words_in_both_languages() {
         Notice::ModelReloaded {
             model: "test-model".to_string(),
         },
+        Notice::LoadRefusedByPause { client: None },
         Notice::ResumeGaveUp {
             model: "test-model".to_string(),
         },

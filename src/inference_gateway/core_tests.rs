@@ -1056,6 +1056,7 @@ fn paused_model_loading_refuses_a_wake_until_resumed() {
     );
     assert!(host.woken.lock_recover().is_empty());
     assert_eq!(state.phase(), crate::hibernation::Phase::Sleeping);
+    assert_eq!(state.refused_load().map(|refused| refused.number), Some(1));
 
     state.set_model_loading_paused(false, None);
     let backend = backend_says_ok(private);

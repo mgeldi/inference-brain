@@ -29,6 +29,7 @@ export function refusalWords(code: string | null, words: string): MessageKey {
   if (code === 'member_missing') return 'models.refused.member';
   if (code === 'model_file_gone') return 'models.refused.gone';
   if (code === 'model_file_unsound') return 'models.refused.damaged';
+  if (code === 'model_loading_paused') return 'models.refused.paused';
   return words === '' ? 'models.refused.none' : 'models.refused.reason';
 }
 

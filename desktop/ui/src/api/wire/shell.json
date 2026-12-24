@@ -39,6 +39,10 @@
       "model": "aster-35b-a3b"
     },
     {
+      "kind": "load_refused_by_pause",
+      "client": "agent/1.2"
+    },
+    {
       "kind": "daemon_gone"
     },
     {

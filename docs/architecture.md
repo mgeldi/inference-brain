@@ -1389,6 +1389,8 @@ The layers, lowest first:
     `reserve_switch` and its `SwitchReservation`, the fence-then-drain answer the gateway's drain
     and the host read, the fence's owner token and the fact a writer records under it, and the
     hand-back that applies it.
+  - `pause` (`src/hibernation/pause.rs`) is the operator's pause on model loads and the refusals it
+    made that are worth telling the owner; the gateway reports them (`inference_gateway::paused_load`).
   - `backend_port` (`src/hibernation/backend_port.rs`) is the loopback port the engine of the
     current launch listens on. A launch writes it with `serve_from` once the old model is gone, and
     the gateway reads it for every forward (`backend_port(public)`, `None` until a launch has

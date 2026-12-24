@@ -4,6 +4,16 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.10.0 (unreleased)
+
+- **Unload and Pause in the window.** Two buttons at the foot of the sidebar. "Unload" frees the graphics
+  card, and the next request loads the model again. "Pause" unloads the model and loads nothing until it is
+  turned off. The tray's "Pause model loading" is the same switch, so it now unloads the model too.
+- **Who asked during the pause.** A program that asks for a model while loading is paused is turned away, and
+  a notification names it, on Windows and on Linux.
+- **The size column of the suggested models** shows one total. A model with separate draft layers used to run
+  into the next column.
+
 ## 0.9.0 (2026-12-24)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app, with models on Basalt, Strata,

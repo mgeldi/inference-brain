@@ -11,7 +11,9 @@ use crate::platform::process::OwnedProcess;
 use crate::product::jobs::JobHandle;
 use crate::product::types::{ControlAction, JobStage, ProbeCommand, ProbeDepth};
 use crate::product::{Cancelled, CatalogError, ProductError};
-use crate::protocol::requests::{ModeRequest, ProbeProfile, ProbeRequest, SwitchRequest};
+use crate::protocol::requests::{
+    ModeRequest, ModelLoadingRequest, ProbeProfile, ProbeRequest, SwitchRequest,
+};
 use crate::protocol::to_value;
 use crate::sync::LockExt;
 use serde_json::{Value, json};
@@ -41,6 +43,12 @@ impl ProductService {
             ControlAction::Unload => {
                 self.lifecycle_request("POST", "/unload", &Value::Null, "Model unloaded")
             }
+            ControlAction::SetModelLoading { paused } => self.lifecycle_request(
+                "POST",
+                "/model-loading",
+                &to_value(&ModelLoadingRequest::pause_and_unload(paused)),
+                "Model loading pause set",
+            ),
             ControlAction::Restart => {
                 self.lifecycle_request("POST", "/restart", &Value::Null, "Model restart requested")
             }

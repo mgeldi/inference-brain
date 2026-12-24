@@ -258,6 +258,8 @@ fn notice_title(notice: &Notice, lang: Lang) -> &'static str {
         (Notice::ModelReloaded { .. }, Lang::De) => "Modell geladen",
         (Notice::ResumeGaveUp { .. }, Lang::En) => "Model not reloaded",
         (Notice::ResumeGaveUp { .. }, Lang::De) => "Modell nicht geladen",
+        (Notice::LoadRefusedByPause { .. }, Lang::En) => "Model loading is paused",
+        (Notice::LoadRefusedByPause { .. }, Lang::De) => "Modellladen ist pausiert",
         (Notice::DaemonGone { .. }, Lang::En) => "Inference Brain stopped",
         (Notice::DaemonGone { .. }, Lang::De) => "Inference Brain beendet",
         (Notice::DaemonStoppedByUser, Lang::En) => "Daemon stopped",
@@ -295,6 +297,14 @@ fn notice_body(notice: &Notice, lang: Lang) -> String {
         (Notice::ResumeGaveUp { model }, Lang::De) => {
             format!("Inference Brain versucht nicht mehr, {model} zurückzuholen")
         }
+        (Notice::LoadRefusedByPause { client }, Lang::En) => format!(
+            "{} asked for a model and was turned away",
+            client.as_deref().unwrap_or("A program")
+        ),
+        (Notice::LoadRefusedByPause { client }, Lang::De) => format!(
+            "{} wollte ein Modell nutzen und wurde abgewiesen",
+            client.as_deref().unwrap_or("Ein Programm")
+        ),
         (Notice::DaemonGone { reason: None }, Lang::En) => "the daemon is gone".to_string(),
         (Notice::DaemonGone { reason: None }, Lang::De) => "Der Daemon ist beendet".to_string(),
         (Notice::DaemonGone { reason: Some(reason) }, Lang::En) => {

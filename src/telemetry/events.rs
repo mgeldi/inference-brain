@@ -197,6 +197,7 @@ event_kinds! {
     GatewayConnectionRefused = "gateway_connection_refused",
     GatewayClientDisconnected = "gateway_client_disconnected",
     GatewayBodyBudgetFull = "gateway_body_budget_full",
+    GatewayLoadingPaused = "gateway_loading_paused",
     GatewayRequestRouted = "gateway_request_routed",
     /// The slot ledger of an endpoint, stated once per launch: the capacity it admits, and the
     /// shape the row derived (R-9). A pool's quota is the gateway's own standing, and this

@@ -24,8 +24,9 @@ import { ROW_COLUMN_HIDING } from '../../components/domain/ModelRow';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import type { WizardAsk } from '../wizard/nav';
+import { bytesText } from '../models/words';
 import { shownKind } from '../wizard/pairs';
-import { compactWords, pairSizeWords } from '../wizard/pairWords';
+import { compactWords } from '../wizard/pairWords';
 import { forgetStarted, pairOfId, readStarted, setUpIn, startedStateOf } from './interruptedSetup';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
 import { CELL, GRID } from './suggestionGrid';
@@ -112,8 +113,8 @@ function PairRow({ pair, running, interrupted, onGet }: RowProps) {
         <div role="cell" className={`${CELL} text-fg-2 ${ROW_COLUMN_HIDING.quant}`}>
           {pair.quant}
         </div>
-        <div role="cell" className={`${CELL} text-right text-fg-2 tabular-nums ${ROW_COLUMN_HIDING.size}`}>
-          {pair.size_bytes === null ? t('recipes.suggestions.sizeUnknown') : pairSizeWords(i18n, pair)}
+        <div role="cell" className={`${CELL} text-right whitespace-nowrap text-fg-2 tabular-nums ${ROW_COLUMN_HIDING.size}`}>
+          {pair.size_bytes === null ? t('recipes.suggestions.sizeUnknown') : bytesText(pair.size_bytes + (pair.prepare_bytes ?? 0), i18n)}
         </div>
         <div role="cell" className={CELL}>
           <FitLabel tone={verdict.tone} label={verdict.label} />

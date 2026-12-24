@@ -1225,15 +1225,16 @@ impl DesktopCore {
         .map(|_job| ())
     }
 
-    /// Sets the daemon's model loading pause from the tray and refreshes the window and menu.
+    /// Pauses model loading and unloads the model that runs, or allows loads again; the window and
+    /// the menu are refreshed.
     pub fn set_model_loading_paused(&self, paused: bool) -> Result<(), DesktopError> {
         const MODEL_LOADING: &str = "/model-loading";
         self.client
             .post_text(
                 MODEL_LOADING,
-                &crate::protocol::to_value(&crate::protocol::requests::ModelLoadingRequest {
-                    paused,
-                }),
+                &crate::protocol::to_value(
+                    &crate::protocol::requests::ModelLoadingRequest::pause_and_unload(paused),
+                ),
                 MUTATION_TIMEOUT,
             )
             .map_err(|source| DesktopError::Control {

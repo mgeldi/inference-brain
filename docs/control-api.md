@@ -281,6 +281,7 @@ The closed sets of words:
 | `state` | `running`, `stopped`, `crashed` |
 | `gateway_routing` | `route`, `fixed`, `loaded` (the active gateway policy, omitted without a gateway) |
 | `model_loading_paused` | `true` while the operator's loading pause is active, otherwise omitted |
+| `refused_load` | `{"number":1,"client":"agent/1.2"}`: the last request the pause turned away that is worth telling, otherwise omitted (see [`POST /model-loading`](#lifecycle-mutations)) |
 | `startup.state` | `starting`, `main_loop`, `restoring_cache`, `ready`, `failed`, `unavailable`, `cancelled` (a launch that was stopped, crashed or lent; the status keeps it) |
 | `transition.phase` | `idle`, `spawning`, `loading`, `restoring_cache`, `ready`, `failed`, `stopping`, `saving_cache`, `releasing_gpu` |
 | `transition.state` | `idle`, `running` (running while a start or stop is in flight, that is while the transition phase is moving) |
@@ -1467,7 +1468,7 @@ cannot be written does not fail the request, it is recorded as a
 | --- | --- |
 | `POST /start` | Start last/default selection if needed |
 | `POST /unload` | Stop owned model resources without fallback and park a cold start for the next inference request. A mark beside the last-model file suppresses eager resume at idle daemon startup. |
-| `POST /model-loading` | Set the loading pause. Send `{"paused":true}` to pause or `{"paused":false}` to allow loads again. Returns `200 {"ok":true}`. |
+| `POST /model-loading` | Set the loading pause. Send `{"paused":true}` to pause or `{"paused":false}` to allow loads again. With `"unload":true` beside `"paused":true` the model that runs is unloaded as `POST /unload` does it; the window and the tray send that. Returns `200 {"ok":true}`. |
 | `POST /stop` / `POST /fallback` | Select configured fallback |
 | `POST /restart` | Restart current selection |
 | `POST /restart-if-current` | After saving a model, restart its current process with the saved settings, retaining its preset and port. Send its exact catalog key as `{"model":"example"}`. A stopped or sleeping model, a different active model, or a launch replaced during the check yields `200 {"ok":true,"restarted":false}`. A restart returns the normal switch outcome. Optional `"override":true` applies only to the memory preflight and still requires the same active model. |
@@ -1477,7 +1478,12 @@ cannot be written does not fail the request, it is recorded as a
 
 The loading pause applies to new starts, wakes and switches for the lifetime of the background
 service. It leaves loaded models available to serve and allows unloads. A request that needs a
-load receives `503 model_loading_paused` on the public port with no `Retry-After`.
+load receives `503 model_loading_paused` on the public port with no `Retry-After`. The first such
+request, and then at most one in five minutes, is recorded as a `gateway_loading_paused` event and
+stated in `GET /status` as `refused_load`: a `number` that moves with each one, and the `client`,
+the program's own `User-Agent` cut short (`null` when it sends none). The window and the tray notify
+the owner when the number moves. The key is absent while nothing was turned away, and ends with the
+pause.
 A context probe in progress causes a pause request to return 409.
 
 Detail of the `POST /gateway/token` cell:
@@ -1524,6 +1530,8 @@ it once its file is there again`); the code is what a client branches on.
 Nothing is stopped, started or unloaded for the refusal, and the model that serves keeps serving. The code is
 **additive** like the others: a client that reads no `error_code` sees the reply it always saw, and
 every other refusal of the same route stays as it was, with no code key at all.
+
+A start that the loading pause refuses answers `409` with `"error_code": "model_loading_paused"`.
 
 A start whose model folder lacks a file its engine needs (a PolyStrata `--tokenizer` folder without
 `vocab.json`) carries `"error_code": "member_missing"` beside the same words, which name the file

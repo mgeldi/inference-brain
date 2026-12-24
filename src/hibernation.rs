@@ -43,6 +43,7 @@ use std::time::{Duration, Instant};
 mod adopt_tests;
 mod backend_port;
 mod fence;
+mod pause;
 #[cfg(test)]
 mod wire_tests;
 mod words;
@@ -142,6 +143,8 @@ impl From<&ArchiveUsage> for CacheUsageDto {
 struct State {
     policy: HibernationPolicy,
     model_loading_paused: bool,
+    /// The requests the loading pause turned away, for the notice the owner gets.
+    refused_loads: pause::RefusedLoads,
     phase: Phase,
     target: Option<RememberedTarget>,
     last_activity: Duration,
@@ -228,6 +231,7 @@ impl Hibernation {
             shared: Arc::new(Mutex::new(State {
                 policy,
                 model_loading_paused: false,
+                refused_loads: pause::RefusedLoads::default(),
                 phase: Phase::Stopped,
                 target: None,
                 last_activity: now,
@@ -261,24 +265,6 @@ impl Hibernation {
         self.shared.lock_recover().policy.clone()
     }
 
-    pub(crate) fn model_loading_paused(&self) -> bool {
-        self.shared.lock_recover().model_loading_paused
-    }
-
-    /// Called under the supervisor lock. A queued wake that has claimed the
-    /// gate but has yet to spawn loses its authority and leaves the target parked.
-    pub(crate) fn set_model_loading_paused(
-        &self,
-        paused: bool,
-        primary: Option<crate::units::Pid>,
-    ) {
-        let mut state = self.shared.lock_recover();
-        state.model_loading_paused = paused;
-        if paused && primary.is_none() && state.phase == Phase::Waking {
-            state.phase = Phase::Sleeping;
-            state.epoch = state.epoch.wrapping_add(1);
-        }
-    }
     /// The epoch of the current launch: `loading` and `block` advance it, so a reader can tell
     /// knowledge of this launch from knowledge of one that is over. A leaf lock, for one read.
     pub(crate) fn epoch(&self) -> u64 {

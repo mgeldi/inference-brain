@@ -1,6 +1,7 @@
 //! The operator's pause on new model loads and the launch guard that enforces it.
 
 use super::{Supervisor, SupervisorError};
+use crate::control_error::ControlError;
 
 impl Supervisor {
     pub(crate) fn model_loading_paused(&self) -> bool {
@@ -15,6 +16,15 @@ impl Supervisor {
         self.sleep
             .admission()
             .set_model_loading_paused(paused, self.primary.pid());
+        Ok(())
+    }
+
+    /// The unload of a pause that leaves nothing loaded: a model that runs or loads is parked as
+    /// `POST /unload` parks it, and with none there is nothing to do.
+    pub(crate) fn unload_for_pause(&mut self) -> Result<(), ControlError> {
+        if self.primary.is_running() {
+            self.unload_outcome()?;
+        }
         Ok(())
     }
 

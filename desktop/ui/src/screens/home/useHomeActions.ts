@@ -47,6 +47,7 @@ export function useJob(id: string | null): JobSnapshot | null {
  */
 export function codedWords(code: string | null | undefined, port: number | null | undefined, t: I18n['t']): string | null {
   if (code === 'port_in_use' && port !== null && port !== undefined) return t('home.action.portInUse', { port });
+  if (code === 'model_loading_paused') return t('models.refused.paused');
   return null;
 }
 

@@ -454,6 +454,10 @@ pub(crate) enum Notice {
     ResumeGaveUp {
         model: String,
     },
+    /// A program asked for a model while loads are paused. `client` is what it calls itself.
+    LoadRefusedByPause {
+        client: Option<String>,
+    },
     /// The daemon is gone. `reason` is why, when the exit of a daemon this app started was seen
     /// and the daemon left its last words; a status that stopped answering says nothing of why.
     DaemonGone {
@@ -471,6 +475,13 @@ pub(crate) fn detect_notices(prev: &Option<StatusDto>, next: &Option<StatusDto>)
         };
     };
     let mut notices = Vec::new();
+    if let Some(refused) = &next.refused_load
+        && (prev.refused_load.as_ref()).is_none_or(|told| told.number != refused.number)
+    {
+        notices.push(Notice::LoadRefusedByPause {
+            client: refused.client.clone(),
+        });
+    }
     let stayed = |status: &StatusDto| {
         status
             .recovery
@@ -689,6 +700,29 @@ mod tests {
             vec![Notice::DaemonGone { reason: None }]
         );
         assert!(notices(&None, &None).is_empty());
+    }
+
+    #[test]
+    fn a_request_during_the_pause_is_announced_once_per_number() {
+        let paused = |refused: Value| {
+            Some(
+                json!({"state":"stopped","model":null,"model_loading_paused":true,
+            "refused_load":refused,"lease":{"holders":[],"resume":null}}),
+            )
+        };
+        let quiet = paused(Value::Null);
+        let first = paused(json!({"number":1,"client":"agent/1.2"}));
+        let second = paused(json!({"number":2}));
+        let told = |client: Option<&str>| {
+            vec![Notice::LoadRefusedByPause {
+                client: client.map(str::to_owned),
+            }]
+        };
+
+        assert_eq!(notices(&quiet, &first), told(Some("agent/1.2")));
+        assert!(notices(&first, &first).is_empty());
+        assert_eq!(notices(&first, &second), told(None));
+        assert!(notices(&second, &quiet).is_empty());
     }
 
     #[test]

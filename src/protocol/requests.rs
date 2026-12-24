@@ -19,11 +19,24 @@ const DEFAULT_PROBE_PRESET: &str = "balanced";
 /// The mode name that carries explicit parameters instead of naming a preset.
 pub(crate) const MANUAL_MODE: &str = "manual";
 
-/// An explicit update of the tray's model loading pause.
+/// An explicit update of the model loading pause.
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ModelLoadingRequest {
     pub paused: bool,
+    /// With `paused`: the model that runs is unloaded as well.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unload: bool,
+}
+
+impl ModelLoadingRequest {
+    /// What the pause of the window and the tray is: nothing loads, and nothing stays loaded.
+    pub(crate) const fn pause_and_unload(paused: bool) -> Self {
+        Self {
+            paused,
+            unload: paused,
+        }
+    }
 }
 
 /// Why a request body was refused. The `Display` text is the daemon's answer.

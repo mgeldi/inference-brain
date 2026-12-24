@@ -437,6 +437,7 @@ fn control_actions_are_refused_with_these_texts() {
     );
     for command in [
         ControlAction::Unload,
+        ControlAction::SetModelLoading { paused: true },
         ControlAction::Restart,
         ControlAction::Fallback,
         ControlAction::Shutdown,

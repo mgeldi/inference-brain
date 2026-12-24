@@ -96,6 +96,9 @@ pub(crate) fn outcome(result: Result<SwitchOutcome, ControlError>) -> Response {
         // branches on, so the tray, the window and the CLI leave the row out without reading a
         // sentence (rule 3).
         Err(ref error) if is_archived_refusal(error) => error.coded_reply(MODEL_ARCHIVED),
+        Err(ref error) if model_loading::is_paused(error) => {
+            error.coded_reply(model_loading::PAUSED)
+        }
         Err(ref error) if is_member_missing(error) => error.coded_reply(MEMBER_MISSING),
         Err(ref error) if let Some(port) = port_in_use::port_in_use(error) => {
             port_in_use::reply(error, port)

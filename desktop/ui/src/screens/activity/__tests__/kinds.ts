@@ -94,6 +94,7 @@ export const EVENT_KINDS: readonly string[] = [
   'gateway_connection_refused',
   'gateway_client_disconnected',
   'gateway_body_budget_full',
+  'gateway_loading_paused',
   'gateway_request_routed',
   'gateway_slots_admitted',
   'gateway_switched',

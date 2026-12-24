@@ -209,8 +209,14 @@ export function modelOnGpu(dashboard: Pick<Dashboard, 'gpu' | 'fit_machine'>): b
   return gpu.model_pid !== null && budget !== null && gpu.memory_free_mib !== null && budget > gpu.memory_free_mib;
 }
 
-/** The facts after the state's name: where it runs, how far it is, who has the GPU, why it stopped. */
+/** The facts after the state's name; a standing pause of model loading comes first. */
 function detailsOf(kind: LiveKind, dashboard: LiveDashboard): readonly Detail[] {
+  const facts = factsOf(kind, dashboard);
+  return dashboard.status.model_loading_paused ? [{ key: 'live.paused' }, ...facts] : facts;
+}
+
+/** Where the model runs, how far it is, who has the GPU, why it stopped. */
+function factsOf(kind: LiveKind, dashboard: LiveDashboard): readonly Detail[] {
   const status = dashboard.status;
   switch (kind) {
     case 'ready': {
@@ -228,7 +234,8 @@ function detailsOf(kind: LiveKind, dashboard: LiveDashboard): readonly Detail[] 
     case 'sleeping':
       // A model whose conversation was not kept (an engine that reloads cold, a save it refused) is
       // never called one whose memory was saved.
-      if (status.hibernation.state !== 'sleeping') return [];
+      // While loads are paused no request wakes it: the pause is the fact.
+      if (status.hibernation.state !== 'sleeping' || status.model_loading_paused) return [];
       return [{ key: status.hibernation.conversation_kept ? 'live.cacheSaved' : 'live.reloadsCold' }];
     case 'lent': {
       const holder = status.lease.holders[0]?.holder ?? '';
@@ -239,7 +246,7 @@ function detailsOf(kind: LiveKind, dashboard: LiveDashboard): readonly Detail[] 
         ? [{ key: 'live.startFailed' }]
         : [{ key: 'live.unexpectedExit' }];
     case 'stopped':
-      return status.last_event === 'model_stopped' ? [{ key: 'live.onPurpose' }] : [];
+      return status.last_event === 'model_stopped' && !status.model_loading_paused ? [{ key: 'live.onPurpose' }] : [];
     default:
       return [];
   }

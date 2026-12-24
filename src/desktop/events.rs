@@ -211,6 +211,12 @@ pub enum Notice {
     ModelReloaded { model: String },
     /// The daemon stopped trying to bring a model back.
     ResumeGaveUp { model: String },
+    /// A program asked for a model while the owner has loads paused. `client` is what it calls
+    /// itself; left out of the wire when it says nothing.
+    LoadRefusedByPause {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        client: Option<String>,
+    },
     /// The daemon stopped answering, and it is not ours to restart. `reason` is the headline of the
     /// last words a daemon this core started left in its log folder, when it left some of that
     /// run; left out of the wire when there is none.
@@ -263,6 +269,7 @@ impl Notice {
             Self::ModelStoppedFromOutside { .. }
                 | Self::ModelReloaded { .. }
                 | Self::ResumeGaveUp { .. }
+                | Self::LoadRefusedByPause { .. }
                 | Self::DaemonGone { .. }
         )
     }
@@ -284,6 +291,11 @@ impl std::fmt::Display for Notice {
                     "Inference Brain stopped trying to bring {model} back"
                 )
             }
+            Self::LoadRefusedByPause { client } => write!(
+                formatter,
+                "{} asked for a model while model loading is paused",
+                client.as_deref().unwrap_or("a program")
+            ),
             Self::DaemonGone { reason: None } => formatter.write_str("the daemon is gone"),
             Self::DaemonGone {
                 reason: Some(reason),
@@ -319,6 +331,9 @@ impl From<crate::app::model::Notice> for Notice {
             }
             crate::app::model::Notice::ModelReloaded { model } => Self::ModelReloaded { model },
             crate::app::model::Notice::ResumeGaveUp { model } => Self::ResumeGaveUp { model },
+            crate::app::model::Notice::LoadRefusedByPause { client } => {
+                Self::LoadRefusedByPause { client }
+            }
             crate::app::model::Notice::DaemonGone { reason } => Self::DaemonGone { reason },
         }
     }

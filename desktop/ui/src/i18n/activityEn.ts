@@ -214,6 +214,7 @@ export const activity = {
       tookCardBack: 'The model took the card back',
       takeBackFailed: 'The model could not take the card back',
       takeBackGaveUp: 'The model gave up taking the card back',
+      refusedByPause: 'Request turned away during the pause',
       memorySavedIn: 'saved in {time}',
       memoryRestoredIn: 'conversation memory in {time}',
       conversationSaved: 'The conversation was saved',

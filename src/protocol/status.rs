@@ -178,6 +178,16 @@ wire_enum! {
     }
 }
 
+/// `refused_load`: a request the loading pause turned away.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct RefusedLoadDto {
+    /// Moves when there is another refusal to tell: at most once in five minutes.
+    pub number: u64,
+    /// What the program calls itself (its `User-Agent`, cut short), when it says.
+    pub client: Option<String>,
+}
+
 /// `GET /status`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -191,6 +201,9 @@ pub(crate) struct StatusDto {
     pub gateway_routing: Option<crate::config::GatewayRouting>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub model_loading_paused: bool,
+    /// The last request the standing pause turned away that is worth telling the owner.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refused_load: Option<RefusedLoadDto>,
     /// Whether the running launch's line loads draft layers of their own (Strata's `--mtp`, kept
     /// only while its folder is complete, `backends::strata_mtp`): what the window says of
     /// look-ahead for the model that runs, and whether a setup that made those layers restarts it.

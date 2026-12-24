@@ -210,6 +210,11 @@ fn notice_text(
         ),
         Notice::ModelReloaded { .. } => Vec::new(),
         Notice::ResumeGaveUp { .. } => button("start", NoticeButton::Model, AppAction::Start),
+        Notice::LoadRefusedByPause { .. } => button(
+            "resume-loading",
+            NoticeButton::Resume,
+            AppAction::SetModelLoadingPaused(false),
+        ),
         Notice::DaemonGone { .. } => button(
             "start-inference",
             NoticeButton::Daemon,
@@ -412,7 +417,7 @@ impl App {
             Failed::ModelLoading,
             "/model-loading",
             Some(crate::protocol::to_value(
-                &crate::protocol::requests::ModelLoadingRequest { paused },
+                &crate::protocol::requests::ModelLoadingRequest::pause_and_unload(paused),
             )),
         );
     }

@@ -214,6 +214,7 @@ export const activityDe: Catalog['activity'] = {
       tookCardBack: 'Das Modell hat die Karte zurückgenommen',
       takeBackFailed: 'Das Modell konnte die Karte nicht zurücknehmen',
       takeBackGaveUp: 'Das Modell gibt die Rücknahme der Karte auf',
+      refusedByPause: 'Anfrage während der Pause abgewiesen',
       memorySavedIn: 'gesichert in {time}',
       memoryRestoredIn: 'Gesprächsgedächtnis in {time}',
       conversationSaved: 'Das Gespräch wurde gesichert',

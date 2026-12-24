@@ -455,7 +455,7 @@ Steps are ~1.08–1.25 apart: the tight ratio of a tool UI. Sizes are fixed px, 
 ## Layout
 
 ### Shell
-- **Sidebar** 240 px on the window ground (`--ib-sidebar-w`), padding 10 / 10 / 12: workspace button, command field, nav, and the live-model card pinned to the bottom.
+- **Sidebar** 240 px on the window ground (`--ib-sidebar-w`), padding 10 / 10 / 12: workspace button, command field, nav, and the live-model card pinned to the bottom, over one row with the theme switch and the two model buttons ("Unload", "Pause"; the pressed pause is `warn`). The rail stacks the three as icons.
 - **Panel** inset 8 px from top, right and bottom (`--ib-panel-inset`), radius 12, hairline border, `panel` fill. It contains a 48 px top bar and a scrolling view; the side panel slides in under the top bar.
 - **Content** max 1260 px wide, centred, padding `--ib-content-pad-top` / `--ib-content-pad-x` / 48 px bottom.
 - **Home** is a two-column grid: main column fluid, right rail `--ib-rail-w`, gap `--ib-gap`.

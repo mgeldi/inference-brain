@@ -77,6 +77,7 @@ describe('the words of a refusal', () => {
     expect(refusalWords('model_file_gone', 'model `x` requires a model file: D:\\models\\x.gguf')).toBe('models.refused.gone');
     expect(refusalWords('model_file_unsound', 'x')).toBe('models.refused.damaged');
     expect(refusalWords('member_missing', 'x')).toBe('models.refused.member');
+    expect(refusalWords('model_loading_paused', 'x')).toBe('models.refused.paused');
     expect(refusalWords(null, '')).toBe('models.refused.none');
     expect(refusalWords(null, 'busy')).toBe('models.refused.reason');
     const de = createI18n('de');

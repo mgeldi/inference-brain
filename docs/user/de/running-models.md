@@ -28,10 +28,17 @@ Stoppen gibt die Grafikkarte frei. Bei der nächsten Anfrage kann Inference Brai
 laden. Ist in den Einstellungen ein „Ersatzmodell“ gesetzt, bietet „Weitere Aktionen“ auf „Start“
 auch „Zum Ersatzmodell wechseln“ an.
 
-Soll die Grafikkarte frei bleiben, aktiviere vor dem Stoppen **„Modellladen pausieren“** im Menü des
-Symbols im Infobereich. Solange der Hintergrunddienst läuft und der Menüpunkt angehakt ist, sind
-Starten, Aufwecken und Wechseln gesperrt. Ein bereits geladenes Modell kann weiter antworten.
-Sobald du den Haken entfernst, ist Laden wieder möglich.
+Am schnellsten geht es unten in der Seitenleiste mit **„Entladen“**.
+
+## Pausieren: nichts mehr laden
+
+Soll die Grafikkarte frei bleiben, drücke unten in der Seitenleiste **„Pause“** oder hake
+**„Modellladen pausieren“** im Menü des Symbols an. Beides ist derselbe Schalter: Das geladene Modell
+wird entladen, und Starten, Aufwecken und Wechseln sind gesperrt, bis du ihn wieder ausschaltest.
+Eine laufende Antwort bricht dabei ab. Die Pause endet auch, wenn der Hintergrunddienst neu startet.
+
+Fragt während der Pause ein Programm nach einem Modell, wird es abgewiesen, und eine Benachrichtigung
+nennt das Programm, so wie es sich selbst nennt. Höchstens alle fünf Minuten kommt eine neue.
 
 ## Zu einem anderen Modell wechseln
 

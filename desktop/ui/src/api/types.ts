@@ -89,6 +89,8 @@ export type ControlAction =
       readonly override?: boolean;
     }
   | { readonly action: 'unload' }
+  /** `ControlAction::SetModelLoading`: pauses model loading and unloads the model that runs, or allows loads again. */
+  | { readonly action: 'set_model_loading'; readonly paused: boolean }
   | { readonly action: 'restart' }
   | { readonly action: 'restart_if_current'; readonly model: string; readonly override?: boolean }
   | { readonly action: 'fallback' }
