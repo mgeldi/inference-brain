@@ -4,7 +4,7 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## 0.9.0 (unreleased)
+## 0.9.0 (2026-12-24)
 
 - **Live graphs.** The answer-speed graph of the start page is the one of Activity and moves by itself:
   its window glides with the clock, new values flow in, and a running answer shows its speed at the end
