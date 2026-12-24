@@ -71,6 +71,19 @@ export function startOf(kind: RowKind, oldXs: ArrayLike<number>, oldYs: Row, new
   });
 }
 
+/**
+ * Keeps what lies beyond the right edge on it, and gives a moment the edge has passed its own place
+ * back. The edge runs behind the clock, so a reading of the last two seconds lies beyond it; the
+ * value of the running answer, the last of `xs`, stands on the edge and must not follow it out.
+ */
+export function holdAtEdge(xs: number[], own: readonly number[], edge: number): void {
+  for (let index = xs.length - 1; index >= 0; index -= 1) {
+    const at = Math.min(own[index] ?? edge, edge);
+    if (at === own[index] && xs[index] === at) return;
+    xs[index] = at;
+  }
+}
+
 /** Writes the row between `from` and `to` at `progress` into `out`. A gap is a gap at once. */
 export function mix(from: Row, to: Row, progress: number, out: Row): void {
   for (let index = 0; index < to.length; index += 1) {

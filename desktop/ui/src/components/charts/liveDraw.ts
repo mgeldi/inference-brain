@@ -6,7 +6,7 @@
 import type uPlot from 'uplot';
 
 import { isWindowHidden, WINDOW_ATTRIBUTE } from '../../lib/windowState';
-import { BLEND_MS, easeOut, JOIN_MS, mix, startOf, stepMs, windowAt, type Row, type RowKind } from './glide';
+import { BLEND_MS, easeOut, holdAtEdge, JOIN_MS, mix, startOf, stepMs, windowAt, type Row, type RowKind } from './glide';
 import type { ZoomWindow } from './zoom';
 
 /** The least time between two drawings of a blend: 30 a second look smooth and cost half of 60. */
@@ -96,6 +96,7 @@ export class LiveDraw {
       }
       xs.push(edge);
       target.forEach((row, index) => row.push(next.kinds[index] === 'line' ? head : null));
+      holdAtEdge(xs, next.xs, edge);
     }
     this.from = target.map((row, index) => (flows ? startOf(next.kinds[index] ?? 'line', this.xs, this.shown[index] ?? [], xs, row) : row));
     this.reading = next;
@@ -106,6 +107,11 @@ export class LiveDraw {
     this.blendAt = flows ? performance.now() : null;
     if (!flows) this.axis.from = this.axis.to;
     this.draw();
+  }
+
+  /** The value of the running answer the line goes to, so the axis makes room before it is there. */
+  get coming(): number {
+    return this.reading?.fixed === null ? (this.reading.head ?? 0) : 0;
   }
 
   /** The ceiling to draw for an axis that should end at `max`: it eases there while the chart is live. */
@@ -147,10 +153,9 @@ export class LiveDraw {
     return from + (to - from) * progress;
   }
 
-  /** Where the value of a running answer stands: the right edge, and never before the last reading. */
+  /** Where the value of a running answer stands: the right edge of the live window. */
   private edge(reading: Reading): number {
-    const last = reading.xs[reading.xs.length - 1] ?? 0;
-    return Math.max(last + 0.002, reading.spanMs === null ? last : windowAt(Date.now(), reading.spanMs).toMs / 1000);
+    return reading.spanMs === null ? (reading.xs[reading.xs.length - 1] ?? 0) : windowAt(Date.now(), reading.spanMs).toMs / 1000;
   }
 
   private draw(): void {
@@ -164,7 +169,7 @@ export class LiveDraw {
       mix(this.from[index] ?? row, row, progress, this.shown[index] ?? []);
     });
     if (progress >= 1) this.blendAt = null;
-    if (reading.head !== null) this.xs[this.xs.length - 1] = this.edge(reading);
+    if (reading.head !== null) holdAtEdge(this.xs, reading.xs, this.edge(reading));
     const { fromMs, toMs } = this.view();
     this.chart.batch(() => {
       if (blending || reading.head !== null || this.chart.data[0] !== (this.xs as unknown)) {

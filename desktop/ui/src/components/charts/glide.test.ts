@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EDGE_LAG_MS, easeOut, mix, startOf, stepMs, windowAt, type Row } from './glide';
+import { EDGE_LAG_MS, easeOut, holdAtEdge, mix, startOf, stepMs, windowAt, type Row } from './glide';
 
 describe('the window of a live chart', () => {
   it('ends a little behind the clock, so that a finished answer comes in at the edge', () => {
@@ -35,5 +35,18 @@ describe('the way from the drawn line to a new reading', () => {
     expect(out).toEqual([5, 7, null]);
     mix([0, null, 4], [10, 7, null], easeOut(1), out);
     expect(out).toEqual([10, 7, null]);
+  });
+});
+
+describe('the readings beyond the right edge', () => {
+  it('wait on the edge with the running answer, and take their own place when the edge passes', () => {
+    const own = [10, 20, 21];
+    const xs = [10, 20, 21, 0];
+    holdAtEdge(xs, own, 19);
+    expect(xs).toEqual([10, 19, 19, 19]);
+    holdAtEdge(xs, own, 20.5);
+    expect(xs).toEqual([10, 20, 20.5, 20.5]);
+    holdAtEdge(xs, own, 25);
+    expect(xs).toEqual([10, 20, 21, 25]);
   });
 });

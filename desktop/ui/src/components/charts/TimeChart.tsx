@@ -477,7 +477,8 @@ export function TimeChart({
     // axis is computed once, in `range`, and `splits` reads it back.
     let axis = niceAxis(live.current.emptyAxisMax);
     const fit = (_self: uPlot, _min: number | null, max: number | null): uPlot.Range.MinMax => {
-      axis = niceAxis(max !== null && Number.isFinite(max) && max > 0 ? max : live.current.emptyAxisMax);
+      const highest = Math.max(max !== null && Number.isFinite(max) ? max : 0, mover.current?.coming ?? 0);
+      axis = niceAxis(highest > 0 ? highest : live.current.emptyAxisMax);
       return [0, mover.current?.ceiling(axis.max) ?? axis.max];
     };
 

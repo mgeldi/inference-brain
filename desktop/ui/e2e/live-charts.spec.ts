@@ -29,16 +29,17 @@ async function drawsIn(page: Page, ms: number): Promise<number> {
   return (await read()) - before;
 }
 
-/** Pushes a dashboard on which an answer is written at `tps`, or none. */
-async function answering(page: Page, tps: number | null, phase = tps === null ? 'idle' : 'decode'): Promise<void> {
-  await page.evaluate(async ({ speed, step }) => {
+/** Pushes a dashboard on which an answer is written at `tps`, or none; `finished` adds one that ended just now. */
+async function answering(page: Page, tps: number | null, phase = tps === null ? 'idle' : 'decode', finished = false): Promise<void> {
+  await page.evaluate(async ({ speed, step, done }) => {
     const fixture = Reflect.get(window, 'ibFixture') as { dashboard: () => Promise<Record<string, unknown>>; push: (event: unknown) => void };
-    const next = structuredClone(await fixture.dashboard()) as { sampled_at_ms: number; telemetry: { stale: boolean; current: Record<string, unknown> } };
+    const next = structuredClone(await fixture.dashboard()) as { sampled_at_ms: number; telemetry: { stale: boolean; current: Record<string, unknown>; recent_requests: Record<string, unknown>[] } };
     next.sampled_at_ms = Date.now() + 1000;
     next.telemetry.stale = false;
     next.telemetry.current = { ...next.telemetry.current, phase: step, decode_tps: speed, processing_requests: speed === null ? 0 : 1 };
+    if (done) next.telemetry.recent_requests = [{ ...next.telemetry.recent_requests[0], ended_ms: Date.now() }, ...next.telemetry.recent_requests];
     fixture.push({ kind: 'dashboard', dashboard: next });
-  }, { speed: tps, step: phase });
+  }, { speed: tps, step: phase, done: finished });
 }
 
 for (const [name, route] of [
@@ -77,6 +78,23 @@ for (const [name, route] of [
       await answering(page, null);
       await expect(now).toHaveCount(0);
       await expect(page.locator('[data-chart-id="speed"][data-running]')).toHaveCount(0);
+    });
+
+    test('the running answer stays in the picture when it is faster than all before and another one ends', async ({ page }) => {
+      await open(page);
+      await answering(page, 900, 'decode', true);
+      const chart = page.locator('[data-chart-id="speed"]');
+      const seen = await chart.evaluate(async (element) => {
+        const end = element.querySelector<HTMLElement>('.ib-chart-end');
+        const out: string[] = [];
+        for (let turn = 0; turn < 12; turn += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          const y = Number(/, (-?[\d.]+)px/.exec(end?.style.transform ?? '')?.[1] ?? Number.NaN);
+          if (end?.hidden !== false || !(y >= 0)) out.push(`${String(turn)}: hidden ${String(end?.hidden)}, y ${String(y)}`);
+        }
+        return out;
+      });
+      expect(seen).toEqual([]);
     });
 
     test('a hidden window draws nothing, and goes on when it is back', async ({ page }) => {
