@@ -4,6 +4,79 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.8.0 (2026-12-24)
+
+Verified on one Windows 11 PC with an RTX 5090, in the installed app: all eight engines answered, and
+Qwen4-35B-A3B, Mistral 5 Nano Preview and Muse 1.5 Glimmer answered text and images in their original,
+abliterated and uncensored editions, each on at least one engine. The formatter, the lints, the Rust, interface
+and browser tests passed there. Two of the Python checks fail on that PC because of how its uv writes the lock
+files. On Linux this release was only compiled: the tests for Unix alone and the engine recipes were not run.
+
+- **A new model needs an update of its engine, not of this app.** Update the engine, search the model on Hugging
+  Face, download it and start it. Checks for exact versions and known models that stood in the way are gone.
+  Strata prepares a model this app has no recipe for with its own setup: Mistral 5 Nano Preview runs on
+  Strata that way, with images. A Basalt pack that holds a picture reader reads images from the start.
+- **Every engine is updated inside the app on Windows.** PolyStrata, Edge0, vLLM and FreeToken joined Strata,
+  Basalt, llama.cpp and NInfer. "Offer newer, untested versions" is on until you switch it off, and only the engines you
+  installed are asked about, at most six times an hour.
+  Updates of Strata, Basalt, llama.cpp and PolyStrata were tried; the others had no newer release to try yet.
+- **The Hugging Face search finds the packs of every engine**, most wanted first. Packs for Strata and NInfer
+  were missing, and so was a model whose task the app did not know.
+- **Basalt is a core engine now**, beside llama.cpp and Strata, and no longer named a preview. PolyStrata,
+  NInfer, vLLM and FreeToken keep the word: images, the choice of graphics cards or the Windows port are not
+  complete there.
+- **Qwen4-35B-A3B on Strata reads images.** The images switch was missing for every Qwen4 model on Strata.
+  It is there now for the native packs and the GGUF files, and fetches the 0.9 GB picture reader when the
+  model's own repository has none.
+- **The Qwen4 packs made for Strata can be set up again.** Compact, Balanced and Ultra stopped while they were
+  prepared, on Windows and on Linux, because of a mistake in the conversion step.
+- **Muse 1.5 Glimmer runs on Strata, with images.** Its separate engine is fetched with the first model, which
+  can be the original, an abliterated or an uncensored GGUF. Basalt runs it with images too, and so
+  does the new llama.cpp. An older llama.cpp runs its text and keeps images off instead of failing at the start.
+- **New Qwen4 and Muse models on Strata read images from the start** when the graphics card has room. Until now
+  the switch on the model page had to be turned on first.
+- **Abliterated and uncensored editions are in the model catalog** for Qwen4-35B-A3B, Muse 1.5 Glimmer and
+  Mistral 5 Nano Preview, beside the originals. Strata also takes v3 and abliterated `.strata` packs of
+  Qwen4 now, where only three exact files were accepted before; each edition keeps its own conversion.
+- **An update of Strata no longer leaves models without their engine.** Qwen4, Muse and Inkling 2 Mini run on
+  engines that live in the Strata folder, and an update started a new folder without them. The update fetches
+  the ones your models use.
+- **Mistral 5 Nano Preview downloads on llama.cpp again.** The publisher replaced its files, so both setups
+  asked for ones that are gone. They use the new MXFP4 file, Q2_K in place of IQ2_M and the Q8_0 picture reader.
+- **Uncensored Mistral 5 Nano files on llama.cpp keep their thoughts out of the answer** and accept tools and
+  images. Some of these files come with a cut-down chat template; they start with the right one now.
+- **Large mixture-of-experts models on llama.cpp get images by themselves.** A model larger than the graphics card,
+  such as Mistral 5 Nano, was added with images off although its picture reader had room.
+- **An abliterated or uncensored model is named as one.** Many of these files still carry the original model's
+  title, so two editions looked the same in the model list.
+- **New Qwen4, Muse and Mistral 5 Nano models start with 64K of memory.** They started with 32K, on Basalt
+  with 8K, and agent programs that work with tools often refuse a model below 64,000 tokens. The setups still offer
+  less on a PC that has no room for it, and Mistral Q2_K and the STQ packs for small cards keep their value.
+- **A model that fails to start no longer blocks the default one.** Requests that waited for it were told that
+  the default model had failed, and that healthy model was then held back for 30 seconds.
+- **The Windows installer stops the running background service** before it replaces the program. An update over
+  a running app could keep the old `ib.exe`.
+- **FreeToken and vLLM on Windows.** FreeToken's Windows package runs GGUF models only, but the setup
+  recommended Qwen3 4B in another format, which could not start. It is no longer offered there. The vLLM
+  model list asked for 0.35.0, while 0.34.0 is the newest for Windows, so no model could be added from it.
+- **Smaller fixes.** Engine programs are recorded with Windows path separators. A file on this PC shows no "0 B"
+  while it is checked, and the warning for a large download says what it compares. The JSON library is updated
+  for three security advisories.
+- **Newer versions are offered again.** The list of Strata 0.2.41 has a new form, which stopped the lookup for
+  every engine. An engine whose list cannot be read no longer hides the others.
+- **An update that cannot start is refused.** A newer, untested Basalt was installed as "checked" although its
+  Python packages did not fit, and then no model started. The install now compares them with what the release
+  asks for, and the working version stays. A newer version you installed is no longer offered the older tested
+  one as an update; the menu still leads back to it.
+- **An update works again after a roll back.** The folder of the version you had left blocked every later update to
+  that version.
+- **Newest engines.** Basalt 0.11.0, Strata 0.2.41 (Control and engine 0.1.93, Inkling engine 0.1.83), PolyStrata
+  0.2.20-poly.17 and llama.cpp b13677. The Linux ROCm build of llama.cpp stays at b13468, the last one its makers
+  published. NInfer, FreeToken, vLLM and Edge0 were already at their newest.
+
+The Windows installer is unsigned. PolyStrata reads no images in this app. A model whose page on Hugging Face
+states no licence is not downloaded; add its file by hand.
+
 ## 0.7.5 (2026-12-21)
 
 Verified on Linux x86-64: every step of `scripts/check.sh` passed on this machine on the code of this
