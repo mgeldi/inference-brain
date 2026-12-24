@@ -27,6 +27,12 @@ describe('the cause of a crash is read from the lines the backend wrote', () => 
     expect(crashCauseOf(['0.913.101 E ggml_backend_cuda_buffer_type_alloc_buffer: cudaMalloc failed'])).toBe('oom');
   });
 
+  it('names out of memory for a Basalt start whose memory does not fit the card', () => {
+    expect(crashCauseOf(['[server] error: m did not load: --max-context 32768 needs 4301 MiB, 1057 MiB available; lower --max-context'])).toBe(
+      'oom',
+    );
+  });
+
   it('names an architecture this build cannot read, and an unknown type', () => {
     expect(crashCauseOf(['0.114.945 E unknown model architecture'])).toBe('architecture');
     expect(crashCauseOf(['0.114.945 E load_model: unknown model architecture: qwen3-moe'])).toBe('architecture');

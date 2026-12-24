@@ -10,7 +10,7 @@ export type CrashCause = 'mtp' | 'oom' | 'architecture';
 /** The words that name each cause, in the order they are read on one line. Lower-case; a line is read lower-cased. */
 const CAUSES: readonly { readonly cause: CrashCause; readonly words: readonly string[] }[] = [
   { cause: 'mtp', words: ['does not contain mtp layers'] },
-  { cause: 'oom', words: ['out of memory', 'cudamalloc failed'] },
+  { cause: 'oom', words: ['out of memory', 'cudamalloc failed', 'lower --max-context'] },
   { cause: 'architecture', words: ['unknown model architecture', 'unknown type'] },
 ];
 

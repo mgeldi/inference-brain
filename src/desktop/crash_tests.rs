@@ -255,10 +255,15 @@ fn every_word_that_makes_a_line_of_trouble_shows_and_a_routine_line_does_not() {
     }
 }
 
+/// Basalt 0.11.0 states why it does not start on its standard output, where 0.4.1 used its standard
+/// error: the reason shows whichever stream an engine takes, and the lines of both read in time.
 #[test]
-fn a_line_of_the_stdout_stream_or_of_the_sidecar_never_shows() {
+fn both_streams_of_the_model_show_in_the_order_of_time_and_the_sidecar_never_does() {
+    let reason = "[server] error: qwen did not load: --max-context 32768 needs 4301 MiB, 1057 MiB available; lower --max-context";
+    let mut later = stream("model", "stdout", &[reason, "[server] stopped"]);
+    later["lines"][0]["timestamp_ms"] = json!(1_762_000_000_002u64);
     let body = document(&json!([
-        stream("model", "stdout", &["Error: a line of the standard output"]),
+        later,
         stream("model", "stderr", &[" W a line of the standard error"]),
         stream(
             "approval",
@@ -272,7 +277,7 @@ fn a_line_of_the_stdout_stream_or_of_the_sidecar_never_shows() {
     let summary = crash_summary(&log_dir, &folder).expect("the folder is read");
     assert_eq!(
         summary.lines,
-        ["W a line of the standard error"],
+        ["W a line of the standard error", reason],
         "{summary:?}"
     );
 }
@@ -280,13 +285,13 @@ fn a_line_of_the_stdout_stream_or_of_the_sidecar_never_shows() {
 #[test]
 fn a_document_the_product_wrote_is_read_as_its_own_writer_orders_it() {
     // The crate's own log writer, the one `write_crash_bundle` calls for `raw-logs.json`: the
-    // lines of a stream are in the file oldest first, and only the backend's standard error shows.
+    // lines of a stream are in the file oldest first, and only the backend's own lines show.
     let mut store = RawLogStore::new(64);
     for (role, stream, text) in [
         (
             LogRole::Model,
             LogStream::Stdout,
-            "Error: the standard output stays out",
+            "a routine line of the standard output",
         ),
         (LogRole::Model, LogStream::Stderr, ROUTINE),
         (

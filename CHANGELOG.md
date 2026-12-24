@@ -20,6 +20,8 @@ release notes say so.
   Roles or Energy took 0.3 seconds and now takes about 8 milliseconds.
 - **Updates show themselves.** A dot with a number beside "Engines" says how many engines have an update.
   The app looks once a day while its window is open and newer versions are offered.
+- **Why a model did not start.** "Why?" shows the engine's own reason again. Newer Basalt versions write it
+  to another output, and the app said that the model had reported no error.
 - **What the model is doing.** While a long prompt is read, the start page and Activity say so. The speed
   of a running answer is read twice a second instead of every two seconds.
 

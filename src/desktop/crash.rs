@@ -4,7 +4,7 @@
 //! directory — `<log_dir>/crashes/<unix_ms>-<model>-pid<N>/`, holding `metadata.json`,
 //! `raw-logs.json` and `events.json` — and names it in `last_crash_log_dir` of the status. This
 //! module reads the one thing of that folder the window needs: the last lines of the backend's
-//! standard error that look like trouble, **of the process that stopped**: the log ring holds the
+//! output that look like trouble, **of the process that stopped**: the log ring holds the
 //! lines of every model that ran before it, and a line names its process (`pid`), so only the lines
 //! of the folder's `pid<N>` are kept; a line that names no process, and every line of a
 //! folder name that states none, are kept.
@@ -20,8 +20,9 @@
 //!
 //! Start at [`crash_summary`]; `crash_folder` is the same door the file-manager open uses, so
 //! the window can only be shown a folder this module has read. The answer is `{ "path", "lines" }`
-//! with the lines oldest first: the last twenty of the backend's standard error that carry one of
-//! the words of `SIGNALS`, in the order the file has them.
+//! with the lines oldest first: the last twenty of the backend's output that carry one of the words
+//! of `SIGNALS`, in the order they were written. Both of its streams are read: which one an engine
+//! reports an error on is its own choice, and an update may change it.
 //!
 //! Every refusal is a [`DesktopError::Refused`] that names the command: a path outside the rule,
 //! a folder that is not there, a folder with no `raw-logs.json`, a file past the bound, a document
@@ -38,10 +39,10 @@ use crate::platform::fs::open_regular_within;
 /// The most one `raw-logs.json` may weigh: 2 MiB. Past it the folder is refused, not read in part.
 pub(crate) const LIMIT: u64 = 2 * 1024 * 1024;
 
-/// The most lines of the backend's standard error the window is given.
+/// The most lines of the backend's output the window is given.
 pub(crate) const LINES: usize = 20;
 
-/// The words that make a line of the backend's standard error one a person should be shown. The
+/// The words that make a line of the backend's output one a person should be shown. The
 /// two spaced ones are the level letters a backend writes between its stamp and its text.
 pub(crate) const SIGNALS: [&str; 8] = [
     " E ",
@@ -60,8 +61,6 @@ const RAW_LOGS: &str = "raw-logs.json";
 const CRASHES: &str = "crashes";
 /// The role word of the stream of the model the daemon launched.
 const BACKEND: &str = "model";
-/// The stream word of what a process wrote to its standard error.
-const STDERR: &str = "stderr";
 
 /// The words of the folder rule, which every refusal of a path states.
 const RULE: &str =
@@ -76,7 +75,7 @@ pub struct CrashSummary {
     pub lines: Vec<String>,
 }
 
-/// The last lines of the backend's standard error in the crash folder `path` below `log_dir`.
+/// The last lines of the backend's output in the crash folder `path` below `log_dir`.
 ///
 /// # Errors
 ///
@@ -188,19 +187,23 @@ fn parse(text: &str, action: &'static str) -> Result<Logs, DesktopError> {
     })
 }
 
-/// The lines of the backend's standard error that look like trouble, of the process `pid` when it
-/// is known: the last `LINES` of them, oldest first, each on one line of its own.
+/// The lines of the backend's output that look like trouble, of the process `pid` when it is known:
+/// the last `LINES` of them, oldest first, each on one line of its own. The sort is stable, so the
+/// lines of one stream keep their order.
 fn trouble(logs: &Logs, pid: Option<u32>) -> Vec<String> {
-    let kept: Vec<String> = logs
+    let mut kept: Vec<&Line> = logs
         .streams
         .iter()
-        .filter(|stream| stream.role == BACKEND && stream.stream == STDERR)
+        .filter(|stream| stream.role == BACKEND)
         .flat_map(|stream| stream.lines.iter())
         .filter(|line| pid.is_none_or(|pid| line.pid.is_none_or(|own| own == pid)))
         .filter(|line| looks_like_trouble(&line.text))
-        .map(|line| one_line(&line.text))
         .collect();
-    kept[kept.len().saturating_sub(LINES)..].to_vec()
+    kept.sort_by_key(|line| line.timestamp_ms);
+    kept[kept.len().saturating_sub(LINES)..]
+        .iter()
+        .map(|line| one_line(&line.text))
+        .collect()
 }
 
 /// Whether the text of a line carries one of the words of `SIGNALS`.
@@ -223,17 +226,19 @@ struct Logs {
     streams: Vec<Stream>,
 }
 
-/// One stream of the snapshot: the role and the stream it was captured from, and its lines.
+/// One stream of the snapshot: the role it was captured from, and its lines.
 #[derive(Deserialize)]
 struct Stream {
     role: String,
-    stream: String,
     lines: Vec<Line>,
 }
 
-/// One captured line: its text, and the process that wrote it where the writer names one.
+/// One captured line: when it was read, its text, and the process that wrote it where the writer
+/// names one.
 #[derive(Deserialize)]
 struct Line {
+    #[serde(default)]
+    timestamp_ms: u64,
     text: String,
     #[serde(default)]
     pid: Option<u32>,
