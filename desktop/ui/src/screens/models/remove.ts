@@ -33,13 +33,13 @@ export interface ModelFile {
 
 const SHARD = /-\d{5}-of-(\d{5})\.gguf$/i;
 const PREPARED = /\.prepared([\\/]|$)/i;
+const namesPrepared = (args: readonly unknown[]): boolean => args.some((arg) => typeof arg === 'string' && PREPARED.test(arg));
 
 /**
  * The file that goes with the entry when the person asks for it, or `null` when there is none to
  * offer. The service deletes every member the catalog row owns (`remove_files.rs`): every shard of a
- * split model, the prepared folder its arguments name, and the download folders left empty; it
- * refuses the whole removal when the file is not there, so a row whose weights are not on this PC
- * offers nothing. `args` are the row's arguments as the saved catalog states them.
+ * split model, the prepared folder its arguments name, and the download folders left empty. A row
+ * whose weights are not on this PC offers no file (`leavesPrepared` says what else is left). `args` are the row's arguments as the saved catalog states them.
  */
 export function deletableFile(item: ModelItem, args: readonly unknown[] = []): ModelFile | null {
   const { row } = item;
@@ -48,8 +48,24 @@ export function deletableFile(item: ModelItem, args: readonly unknown[] = []): M
   return {
     bytes: item.fit.sizeBytes ?? row.artifact_bytes ?? null,
     parts: total === undefined ? 1 : Math.max(1, Number(total)),
-    prepared: args.some((arg) => typeof arg === 'string' && PREPARED.test(arg)),
+    prepared: namesPrepared(args),
   };
+}
+
+/**
+ * Whether the row's file is gone (deleted or moved by hand) but its arguments still name the folder
+ * that was prepared for its engine, which can be as large as the model. An archived card's went with
+ * the archive.
+ */
+export function leavesPrepared(item: ModelItem, args: readonly unknown[]): boolean {
+  return !item.row.artifact_available && item.row.file !== '' && !item.archived && namesPrepared(args);
+}
+
+/** The roles that dispatch to `key`, in name order: they name a job of this model, and go with it. */
+export function rolesOf(roles: Readonly<Record<string, { readonly model: string }>>, key: string): readonly string[] {
+  return Object.keys(roles)
+    .filter((name) => roles[name]?.model === key)
+    .sort();
 }
 
 /** The arguments of catalog row `key` as the saved catalog states them; empty when it states none. */
@@ -88,7 +104,7 @@ export function readerGoes(product: ProductSnapshot | null, key: string): boolea
   return named !== null && product !== null && inside(named, product.paths.models);
 }
 
-/** The action the dialog sends: the file only goes when the box is on and there is a file to offer. */
-export function removeAction(item: ModelItem, deleteFile: boolean): ProductAction {
-  return { action: 'remove_model', key: item.key, delete_artifact: deleteFile && deletableFile(item) !== null };
+/** The action the dialog sends: files only go when the box is on and there is something to offer. `args` as in `deletableFile`. */
+export function removeAction(item: ModelItem, deleteFiles: boolean, args: readonly unknown[] = []): ProductAction {
+  return { action: 'remove_model', key: item.key, delete_artifact: deleteFiles && (deletableFile(item) !== null || leavesPrepared(item, args)) };
 }

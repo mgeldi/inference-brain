@@ -106,16 +106,16 @@ pub(super) fn clear_role(
 /// ask derives it the way the daemon does, from the environment. A catalog that *is* its own user
 /// catalog is refused, because the only thing a "role of the user catalog" write could do there is
 /// write the shared file.
-fn user_catalog_file(operation: &Operation<'_>) -> Result<PathBuf, ProductError> {
+pub(super) fn user_catalog_file(operation: &Operation<'_>) -> Result<PathBuf, ProductError> {
     let shared = &operation.pin().catalog;
     let path = match &operation.pin().user_catalog {
         UserCatalog::Named(path) => path.clone(),
         UserCatalog::Unknown => return Err(ProductError::UserCatalogUnknown),
-        UserCatalog::Derived => Config::load(shared)
-            .map_err(|source| ProductError::UserCatalog(Cause::new(source)))?
-            .user_catalog_path()
-            .ok_or(ProductError::NoUserCatalogDirectory)?
-            .to_path_buf(),
+        // Not asked of the loaded configuration: a role to be repaired is why that does not load.
+        UserCatalog::Derived => {
+            crate::platform::paths::user_catalog_path(crate::host_config::process_environment)
+                .ok_or(ProductError::NoUserCatalogDirectory)?
+        }
     };
     if crate::host_config::same_file(&path, shared) {
         return Err(ProductError::UserCatalogIsShared);
@@ -192,7 +192,7 @@ fn load_staged(shared: &Path, path: &Path, staging: &Path) -> Result<Config, Pro
 /// not there is made private (0600: a user catalog holds paths and may hold model arguments), and
 /// only if nothing is at the path: `config_edit::require_absent` is the door that never replaces a
 /// file it did not read.
-fn publish(path: &Path, text: &str) -> Result<(), ProductError> {
+pub(super) fn publish(path: &Path, text: &str) -> Result<(), ProductError> {
     if path.exists() {
         return PreparedConfigEdit::read(path)
             .and_then(|edit| edit.with_output(text.to_owned()).commit())
@@ -374,11 +374,17 @@ fn no_shape(shape: &'static str) -> ProductError {
 }
 
 /// The text with role `name` gone: its line, or its whole block, and every other byte as it was.
-fn clear_role_text(text: &str, name: &str) -> Result<String, ProductError> {
+pub(super) fn clear_role_text(text: &str, name: &str) -> Result<String, ProductError> {
     let document = parse(text)?;
     let entry = entry(&document, name).ok_or_else(|| ProductError::RoleNotSet {
         name: name.to_owned(),
     })?;
+    if let Some(whole) = roles_node(&document)
+        .filter(|item| item.is_inline_table())
+        .and_then(Item::span)
+    {
+        return clear_inline(text, whole, name);
+    }
     let edits = match entry {
         Entry::Value(span) => vec![replace(line_range(text, span), String::new())],
         Entry::Block {
@@ -399,6 +405,17 @@ fn clear_role_text(text: &str, name: &str) -> Result<String, ProductError> {
         } => key_line_edits(text, model, mode),
     };
     Ok(apply(text, edits))
+}
+
+/// The text with role `name` out of the one inline table at `whole`: its line holds the others too.
+fn clear_inline(text: &str, whole: Range<usize>, name: &str) -> Result<String, ProductError> {
+    let mut table = text
+        .get(whole.clone())
+        .and_then(|inline| inline.trim().parse::<TomlValue>().ok())
+        .and_then(|value| value.as_inline_table().cloned())
+        .ok_or_else(|| no_shape("an inline roles table that does not read on its own"))?;
+    table.remove(name);
+    Ok(apply(text, vec![replace(whole, table.to_string())]))
 }
 
 /// The lines of a `[roles.<name>]` table that has no header of its own (a dotted entry): each key's

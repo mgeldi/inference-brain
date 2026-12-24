@@ -37,7 +37,7 @@ const PREPARED: &str = "prepared";
 /// What a removal with "also delete the model file" deletes for one row.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct OwnedFiles {
-    /// The file the row names: the path a missing model file is reported by.
+    /// The file the row names, whether or not it is there.
     root: PathBuf,
     /// The catalog's model folder, which the clean-up of empty folders never reaches.
     model_dir: PathBuf,
@@ -94,8 +94,8 @@ impl OwnedFiles {
         })
     }
 
-    /// Deletes every member: the model file first (a missing one is the refusal it always was),
-    /// then the prepared folders that are there, then the folders left empty above the model file.
+    /// Deletes every member that is still there (a file the person deleted or moved is gone already,
+    /// which is what was asked for): the model file first, then the prepared folders that are there, then the folders left empty above the model file.
     pub(super) fn delete(self) -> Result<Removed, ProductError> {
         let mut deleted = Vec::new();
         let mut freed = 0_u64;
@@ -106,6 +106,9 @@ impl OwnedFiles {
             .cloned();
         let reader = self.reader.iter().cloned();
         for path in self.model.iter().cloned().chain(present).chain(reader) {
+            if is_gone(&path) {
+                continue;
+            }
             let bytes = tree_bytes(&path);
             remove_artifact_explicitly(&path)?;
             freed = freed.saturating_add(bytes);
@@ -119,6 +122,11 @@ impl OwnedFiles {
         }
         Ok(Removed { deleted, freed })
     }
+}
+
+/// Whether nothing is at `path`. A path that cannot be looked at is not gone: its delete says why.
+fn is_gone(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
 }
 
 /// The picture reader row `key` of the parsed catalog `root` names, when it is a file in `model_dir`

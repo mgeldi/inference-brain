@@ -237,7 +237,10 @@ shows its file's path in the "File" card ("Copy path").
 
 In the model's menu on Models: **"Remove…"** takes it off the list and keeps the file unless you
 tick "Also delete the model file"; the dialog then says "Its picture reader goes with it, unless
-another model uses it too." and the model's picture reader goes with it. **"Archive…"** deletes the model's files but keeps the card with
+another model uses it too." and the model's picture reader goes with it. Roles that point to the model
+are removed too; the dialog names them. If you deleted or moved the file yourself, "Remove…" just
+clears the entry, and offers "Also delete what was prepared for it" when the engine had a prepared
+folder. **"Archive…"** deletes the model's files but keeps the card with
 its settings and speed history, so "Download again" can bring it back. A file outside the models
 folder is never deleted by the archive; the folder prepared for its engine in the models folder
 (Strata's `.prepared`) is. The dialog lists every file with its size, shard by shard.

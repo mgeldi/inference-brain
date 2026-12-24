@@ -255,7 +255,10 @@ eines Modells zeigt den Pfad seiner Datei in der Karte „Datei“ („Pfad kopi
 
 Im Menü des Modells unter „Modelle“: **„Entfernen…“** nimmt es aus der Liste und behält die Datei,
 außer „Modelldatei auch löschen“ ist angehakt; der Dialog sagt dann „Sein Bildleser wird mit gelöscht,
-es sei denn, ein anderes Modell nutzt ihn ebenfalls.“, und der Bildleser des Modells geht mit. **„Archivieren…“** löscht die Dateien des Modells,
+es sei denn, ein anderes Modell nutzt ihn ebenfalls.“, und der Bildleser des Modells geht mit. Rollen, die auf das Modell
+zeigen, werden mit entfernt; der Dialog nennt sie. Hast du die Datei selbst gelöscht oder verschoben,
+räumt „Entfernen…“ nur den Eintrag weg und bietet „Auch löschen, was dafür vorbereitet wurde“ an,
+wenn es für die Engine einen vorbereiteten Ordner gab. **„Archivieren…“** löscht die Dateien des Modells,
 behält aber die Karte mit Einstellungen und Tempoverlauf, sodass „Erneut herunterladen“ es
 zurückholt. Eine Datei außerhalb des Modellordners löscht das Archiv nie, den für die Engine
 vorbereiteten Ordner im Modellordner (`.prepared` bei Strata) schon. Der Dialog nennt jede Datei mit

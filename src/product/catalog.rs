@@ -15,6 +15,7 @@
 //! programs placed under `runtimes/<id>/`, secrets in arguments redacted.
 
 use super::catalog_error::CatalogError;
+use super::model_references;
 use super::types::{CatalogDocument, ModelDraft, ModelSummary, RuntimeRegistration};
 use super::vision::RowView;
 use crate::backend_kind::BackendKind;
@@ -87,10 +88,15 @@ pub(super) fn document(text: &str) -> Result<CatalogDocument, CatalogError> {
         .flatten()
         .map(|row| model_summary(row, &model_dir))
         .collect::<Vec<_>>();
+    // Archived cards alone are no catalog a daemon can load: none of them can be the default.
+    let configured = root
+        .get("models")
+        .and_then(toml::Value::as_array)
+        .is_some_and(|rows| rows.iter().any(model_references::is_live));
     Ok(CatalogDocument {
         toml: text.to_owned(),
         settings,
-        configured: !models.is_empty(),
+        configured,
         models,
     })
 }
@@ -302,30 +308,18 @@ pub(super) fn kind_of(row: &toml::Value) -> Option<BackendKind> {
     }
 }
 
+/// The catalog without the row `key` and without every reference to it (`model_references`).
 pub(super) fn remove_model(text: &str, key: &str) -> Result<String, CatalogError> {
     let mut root = parse_root(text)?;
-    let next = {
-        let models = array_mut(&mut root, "models")?;
-        let before = models.len();
-        models.retain(|row| row.get("key").and_then(toml::Value::as_str) != Some(key));
-        if models.len() == before {
-            return Err(model_not_registered(key));
-        }
-        models
-            .first()
-            .and_then(|model| model.get("key"))
-            .and_then(toml::Value::as_str)
-            .unwrap_or(SETUP_REQUIRED)
-            .to_owned()
-    };
-    let settings = table_mut(&mut root, "settings")?;
-    let removed_default = settings.get("default_model").and_then(toml::Value::as_str) == Some(key);
-    if removed_default {
-        settings.insert("default_model".into(), toml::Value::String(next));
+    let models = array_mut(&mut root, "models")?;
+    let before = models.len();
+    models.retain(|row| row.get("key").and_then(toml::Value::as_str) != Some(key));
+    if models.len() == before {
+        return Err(model_not_registered(key));
     }
-    if settings.get("fallback_model").and_then(toml::Value::as_str) == Some(key) {
-        settings.remove("fallback_model");
-    }
+    let names = model_references::Names::of(text, key);
+    let table = root.as_table_mut().ok_or(CatalogError::RootNotTable)?;
+    model_references::forget(table, &names);
     serialize(&root)
 }
 

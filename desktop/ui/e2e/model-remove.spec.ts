@@ -111,6 +111,13 @@ test('a model whose file is not on this PC offers no box', async ({ page }) => {
 
   await expect(dialog(page).getByRole('heading', { name: 'Remove Gale Code 24B?' })).toBeVisible();
   await expect(dialog(page).getByRole('checkbox')).toHaveCount(0);
+  await expect(dialog(page)).toContainText('Its file is not on this PC any more.');
+  // The role that points to it is named, and does not hold the removal back.
+  await expect(dialog(page)).toContainText('Roles that go with it: coder.');
+  await settled(page);
+  await page.screenshot({ path: shotPath('model-remove', 'dialog-gone', 'dark-en') });
+  await dialog(page).getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(card(page, 'Gale Code 24B')).toHaveCount(0);
 });
 
 for (const lang of ['en', 'de'] as const) {

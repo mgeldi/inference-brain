@@ -14,6 +14,7 @@ use super::diagnostics::export_action;
 use super::hf::discard::discard_download;
 use super::hf::download::{Request, download_model};
 use super::hf::search::search_models;
+use super::orphan_roles;
 use super::remove_files::OwnedFiles;
 use super::roles::set_role;
 use super::vision::Reach;
@@ -244,13 +245,14 @@ impl ProductService {
         {
             return Err(refused);
         }
-        let mut operation = self.begin(pin)?;
-        scope.check(&operation.text()?, draft)?;
+        let mut operation = self.begin_roles(pin)?;
+        let text = operation.text()?;
+        scope.check(&text, draft)?;
         // The row says what the file says it is: its quantisation is in its header, and the name
         // and the repository of a file the library ships are the library's.
         let draft = with_library_name(with_file_defaults(with_file_quant(draft.clone()))?);
-        let candidate = catalog::upsert_model(&operation.text()?, &draft)?;
-        operation.save(&candidate)?;
+        let candidate = catalog::upsert_model(&text, &draft)?;
+        orphan_roles::save_without_orphans(&operation, &candidate)?;
         drop(operation);
         let mut result = json!({"model": draft.key});
         // A reader beside the file comes on with it when it fits easily; nothing is downloaded.
@@ -281,7 +283,7 @@ impl ProductService {
     }
 
     fn remove_model(&self, pin: &CatalogBinding, key: &str, delete_artifact: bool) -> ActionResult {
-        let mut operation = self.begin(pin)?;
+        let mut operation = self.begin_roles(pin)?;
         let current = operation.text()?;
         let candidate = catalog::remove_model(&current, key)?;
         let owned = if delete_artifact {
@@ -289,8 +291,9 @@ impl ProductService {
         } else {
             None
         };
-        operation.save(&candidate)?;
-        let mut result = json!({"removed": key, "artifact_deleted": delete_artifact});
+        let roles = orphan_roles::save_without_orphans(&operation, &candidate)?;
+        let mut result =
+            json!({"removed": key, "artifact_deleted": delete_artifact, "removed_roles": roles});
         if let Some(owned) = owned {
             let removed = owned.delete()?;
             if let (Some(result), Value::Object(files)) = (result.as_object_mut(), removed.value())

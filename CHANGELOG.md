@@ -4,6 +4,17 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## Unreleased
+
+- **Removing a model always works.** A role that pointed to the model blocked its removal ("role … names
+  model …, which the catalog does not have"), whether or not the file was still there. The roles now go
+  with the model and the dialog names them; so do the fallback, the approval model and the hooks' skip
+  lists, and an archived card is never made the new default. A role left behind by an older version no
+  longer blocks adding a model.
+- **Files you deleted or moved yourself are no problem.** The dialog says the file is gone, clears the
+  entry, and offers to delete the folder that was prepared for the engine.
+- **Clearing one role of a one-line `roles = { … }` table** no longer removes the others.
+
 ## 0.10.1 (2026-12-24)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app. On Linux this release was only compiled.

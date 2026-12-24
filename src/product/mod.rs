@@ -22,6 +22,7 @@ mod gpu_sysfs;
 mod hibernation_edit;
 mod jobs;
 mod locate_runtime;
+mod model_references;
 mod pairs;
 mod paths;
 mod processor_graphics;

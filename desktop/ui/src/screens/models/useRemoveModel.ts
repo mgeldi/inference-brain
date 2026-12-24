@@ -7,7 +7,7 @@ import { useStore } from '../../app/AppContext';
 import type { ModelItem } from './items';
 import { useRunAction, type Outcome } from './jobs';
 import { menuButtonOf } from './ModelMenu';
-import { removeAction } from './remove';
+import { catalogArgsOf, removeAction } from './remove';
 
 export interface RemoveModel {
   /** The row whose dialog is open. */
@@ -32,7 +32,7 @@ export function useRemoveModel(): RemoveModel {
   }, []);
   const remove = useCallback(
     async (item: ModelItem, deleteFile: boolean): Promise<Outcome> => {
-      const outcome = await run(removeAction(item, deleteFile));
+      const outcome = await run(removeAction(item, deleteFile, catalogArgsOf(store.getState().product, item.key)));
       if (outcome.ok) {
         store.dispatch({
           kind: 'toast',
@@ -40,7 +40,7 @@ export function useRemoveModel(): RemoveModel {
             kind: 'good',
             title: 'models.remove.done',
             values: { model: item.name },
-            ...(deleteFile ? { description: 'models.remove.doneFile' as const } : {}),
+            ...(deleteFile ? { description: item.row.artifact_available ? ('models.remove.doneFile' as const) : ('models.remove.doneLeftovers' as const) } : {}),
           },
         });
       }

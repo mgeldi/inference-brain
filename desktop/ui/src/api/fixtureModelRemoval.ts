@@ -20,13 +20,14 @@ export interface RemovalHost {
   newJob(label: string, status: JobSnapshot['status'], outcome?: { result?: unknown; error?: string }): JobSnapshot;
 }
 
-/** `dashboard` without the rows whose keys are in `removed`; the default is the first row left when its own went. */
+/** `dashboard` without the rows whose keys are in `removed`; the default is the first row left when its own went, and their roles went with them. */
 export function withoutRemoved(dashboard: Dashboard, removed: ReadonlySet<string>): Dashboard {
   if (removed.size === 0) return dashboard;
   const kept = dashboard.models.models.filter((row: ModelRow) => !removed.has(row.key));
   if (kept.length === dashboard.models.models.length) return dashboard;
   const defaultModel = removed.has(dashboard.models.default_model) ? (kept[0]?.key ?? '') : dashboard.models.default_model;
-  return { ...dashboard, models: { ...dashboard.models, models: kept, default_model: defaultModel } };
+  const roles = Object.fromEntries(Object.entries(dashboard.models.roles).filter(([, role]) => !removed.has(role.model)));
+  return { ...dashboard, models: { ...dashboard.models, models: kept, default_model: defaultModel, roles } };
 }
 
 function remove(host: RemovalHost, key: string, deleteArtifact: boolean): JobId {

@@ -1,5 +1,6 @@
 // Taking a model out of the list. The entry goes; the file stays on this PC unless the person ticks the
-// box, which is off at first and only there when the row has a file the product service can delete. A
+// box, which is off at first and only there when the row has files the product service can delete: the
+// model file, or what was prepared for one that is gone. The roles of the model go with it, and are named. A
 // refusal (or a job that fails) is said inside the dialog, which stays open; the end of a removal is the
 // screen's toast.
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { useAppState } from '../../app/AppContext';
 import { useI18n } from '../../i18n/react';
 import type { Outcome } from './jobs';
 import type { ModelItem } from './items';
-import { catalogArgsOf, deletableFile, readerGoes } from './remove';
+import { catalogArgsOf, deletableFile, leavesPrepared, readerGoes, rolesOf } from './remove';
 import { deleteFileText } from './words';
 
 interface RemoveModelDialogProps {
@@ -26,7 +27,10 @@ export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }:
   const i18n = useI18n();
   const { t } = i18n;
   const product = useAppState((state) => state.product);
-  const file = deletableFile(item, catalogArgsOf(product, item.key));
+  const roles = rolesOf(useAppState((state) => state.dashboard?.models.roles) ?? {}, item.key);
+  const args = catalogArgsOf(product, item.key);
+  const file = deletableFile(item, args);
+  const offered = file !== null ? deleteFileText(file, i18n) : leavesPrepared(item, args) ? t('models.remove.deleteLeftovers') : null;
   const [deleteFile, setDeleteFile] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -39,19 +43,22 @@ export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }:
     >
       <DialogContent
         title={t('models.remove.title', { model: item.name })}
-        description={t('models.remove.body')}
+        description={t(item.row.artifact_available || item.row.file === '' ? 'models.remove.body' : 'models.remove.bodyGone')}
         closeLabel={t('models.remove.close')}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <DialogBody>
-          {file === null ? null : (
+          {roles.length === 0 ? null : (
+            <p className="m-0 text-sm text-fg-2">{t('models.remove.roles', { roles: i18n.format.list(roles) })}</p>
+          )}
+          {offered === null ? null : (
             <Checkbox
               checked={deleteFile}
               disabled={busy}
               onCheckedChange={(next) => {
                 setDeleteFile(next === true);
               }}
-              label={deleteFileText(file, i18n)}
+              label={offered}
             />
           )}
           {file?.prepared === true ? (
@@ -73,7 +80,7 @@ export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }:
             onClick={() => {
               setBusy(true);
               setRefusal(null);
-              void onRemove(item, deleteFile && file !== null).then((outcome) => {
+              void onRemove(item, deleteFile && offered !== null).then((outcome) => {
                 setBusy(false);
                 if (outcome.ok) onClose();
                 else setRefusal(outcome.words === '' ? t('models.remove.failedNone') : t('models.remove.failed', { reason: outcome.words }));

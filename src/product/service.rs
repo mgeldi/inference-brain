@@ -12,7 +12,8 @@
 //! thread of its own and returns the job id at once; the front end polls `snapshot`. The actions
 //! are in `actions`, `runtime_actions` and `control_actions`; taking an engine of the catalog's own
 //! `[backends.*]` blocks out of the configuration is `remove_configured`; the role table of the **user**
-//! catalog is in `roles`, which never writes the catalog file named above; the Hugging Face model
+//! catalog is in `roles`, which never writes the catalog file named above, and the roles a removed
+//! model leaves there are taken out by `orphan_roles`; the Hugging Face model
 //! client is in `hf`, whose search and verified download hold no lock, touch no catalog and write
 //! only into the product's own staging and models folders. A catalog that has
 //! models is written only after the validator has accepted it as a candidate file (`save_catalog`;
@@ -1910,6 +1911,9 @@ mod folder_setup;
 pub(super) mod hf;
 mod hibernation;
 pub(super) mod move_models;
+mod orphan_roles;
+#[cfg(test)]
+mod orphan_roles_tests;
 mod poly_tokenizer;
 mod preflight;
 mod prepare_model;

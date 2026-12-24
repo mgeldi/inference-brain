@@ -1728,7 +1728,8 @@ The layers, lowest first:
   - A change is **pinned** to the binding it was queued on and its write is refused, to both
     files, if the service has moved or the file is no longer the text the change read
     (`service::binding::Operation`). The role table lives in the **user** catalog
-    (`service::roles`), which it edits one entry's bytes at a time through `config_edit`,
+    (`service::roles`; `service::orphan_roles` takes out those of a removed model), which it
+    edits one entry's bytes at a time through `config_edit`,
     validates by loading the candidate exactly as the daemon loads it, and publishes
     atomically. The new stamp of that file is what the daemon's refresher watches, so the
     write is its own reload trigger.

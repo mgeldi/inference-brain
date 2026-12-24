@@ -35,6 +35,7 @@
 //! file that says neither leaves the row as the caller drew it.
 
 use super::super::archiving::Origin;
+use super::super::orphan_roles;
 use super::HfError;
 use super::download::Request;
 use super::publish::Placed;
@@ -244,9 +245,11 @@ pub(in crate::product::service) fn write_numbered(
     pin: &CatalogBinding,
     wanted: &ModelDraft,
 ) -> Result<String, ProductError> {
-    let mut operation = service.begin(pin)?;
+    let mut operation = service.begin_roles(pin)?;
     service.require_runtime(&wanted.runtime_id)?;
     let text = operation.text()?;
+    // Before the first load: the loader refuses everything while a role names a model that is gone.
+    orphan_roles::clear(&operation, &text)?;
     let taken = taken_names(operation.pin(), &text)?;
     let key = free_key(&taken, &wanted.key)?;
     let draft = with_library_name(with_file_defaults(with_file_quant(ModelDraft {

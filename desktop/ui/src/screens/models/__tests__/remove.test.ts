@@ -7,7 +7,7 @@ import type { ScenarioName } from '../../../api/fixtureOptions';
 import { liveStateOf } from '../../../app/liveState';
 import { createI18n } from '../../../i18n';
 import { buildItems, type ModelItem } from '../items';
-import { deletableFile, isLoaded, removeAction, removeStateOf } from '../remove';
+import { deletableFile, isLoaded, leavesPrepared, removeAction, removeStateOf, rolesOf } from '../remove';
 import { bytesText, deleteFileText } from '../words';
 
 // Which rows may be removed, and which can take their file with them, read over the same scenario files
@@ -111,6 +111,24 @@ describe('the action the dialog sends', () => {
   it('never asks for a file the row does not offer', async () => {
     const gale = itemOf(await itemsOf('ready'), 'gale-code-24b');
     expect(removeAction(gale, true)).toEqual({ action: 'remove_model', key: 'gale-code-24b', delete_artifact: false });
+  });
+});
+
+describe('what a model leaves behind', () => {
+  const pack = ['--pack', 'C:\\models\\Gale.prepared\\pack'];
+
+  it('offers the prepared folder of a model whose file was deleted by hand', async () => {
+    const items = await itemsOf('ready');
+    const gale = itemOf(items, 'gale-code-24b');
+    expect(leavesPrepared(gale, pack)).toBe(true);
+    expect(removeAction(gale, true, pack)).toMatchObject({ delete_artifact: true });
+    expect(leavesPrepared(gale, [])).toBe(false);
+    expect(leavesPrepared({ ...gale, archived: true }, pack)).toBe(false);
+    expect(leavesPrepared(itemOf(items, 'borealis-27b'), pack)).toBe(false);
+  });
+
+  it('names the roles of the model, and of no other', () => {
+    expect(rolesOf({ fast: { model: 'a' }, coder: { model: 'b' }, chat: { model: 'a' } }, 'a')).toEqual(['chat', 'fast']);
   });
 });
 

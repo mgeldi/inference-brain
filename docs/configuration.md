@@ -55,7 +55,7 @@ endings around it are left exactly as they are; a file that is not there is made
 The write is one atomic replace, the candidate is loaded and checked first exactly as the daemon
 loads it, and the daemon takes the change up on its next catalog reload: no model is stopped for
 it. A role the shared catalog states is never moved, rewritten or removed from here — that would be
-an edit of the machine's file, so the app refuses and says so.
+an edit of the machine's file, so the app refuses and says so. The one exception is the removal of its model.
 
 It has the tables of the catalog and each is optional: a user catalog can be one `[roles]`
 table or one row. It follows the same schema rules as the catalog, so a profile needs
@@ -1345,6 +1345,11 @@ Roles are checked on the catalog they end up in, after the user catalog is layer
 file may name a model of the other. A role of the user catalog replaces the catalog's of the same
 name as a whole: the model and the mode come from one file, never one from each.
 
+Removing a model in the desktop app removes every name of it: its roles in the user catalog and in
+the catalog, `fallback_model`, `approval_model` and the `skip_models` of the pre-start hooks; a
+`default_model` moves to the first model that is not archived. A role that named a model no catalog
+has any more is taken out with the next add or removal. A removal that is refused puts the roles back.
+
 The **pair** a role states is the identity of what the port serves: the mode rides the switch into
 the launch, the published view, the hibernation target and the wake of a model that slept in it,
 and the dwell of a freshly ready model holds a mode change of it as it holds a switch away from it.
@@ -1353,7 +1358,8 @@ The desktop app sets and clears a role of this table in the [user catalog](#user
 in the shared one. The write is refused before anything is published when the model is not a row of
 the merged catalog, when the mode is not one that row's table has, and when the name is one the port
 could not route — the rules above, judged by the loader on the candidate. A role the shared catalog
-states is not the user's to remove, and clearing it is refused with those words; setting a user role
+states is not the user's to remove, and clearing it is refused with those words (it goes only with its
+model); setting a user role
 of the same name replaces it whole, as layering does. Two roles that ask one model in **different**
 modes are allowed and reported: a request that moves between them restarts that model, and the write
 answers with the other roles of the model and their modes.
