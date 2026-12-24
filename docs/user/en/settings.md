@@ -24,6 +24,10 @@ start" applies the next time a model starts.
   folder; models whose files are not in the new folder then show as "Not on this PC".
 - **Export the model list**: "Export…" writes your list of models, engines and presets as a file,
   without paths, keys or passwords, to share or keep.
+- **Version**: the installed version. "Check for updates" asks for the newest one now; "Update" installs
+  it ([Update](install-windows.md#update)).
+- **Look for updates automatically**: asks GitHub once a day and tells you when there is a new version.
+  Nothing is installed without your click.
 
 ### Appearance
 

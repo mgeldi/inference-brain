@@ -1,4 +1,5 @@
 //! Shared desktop/CLI product services. Opening the service never starts a model.
+mod app_update;
 mod archive;
 mod catalog;
 mod catalog_error;
@@ -45,6 +46,7 @@ mod vision_wrapped;
 pub use crate::backends::builds::ProbeHold;
 pub use crate::control_error::Cause;
 pub use crate::ident::IdentError;
+pub use app_update::{AppUpdate, UpdateWay};
 pub use archive::{ArchiveError, BuildError, InstallFault, PythonStep};
 pub use catalog_error::CatalogError;
 pub use engine_facts::{

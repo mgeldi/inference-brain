@@ -2489,7 +2489,7 @@ only where the table names them.
 | Catalog | `inference-brain.models.toml` beside the launcher; `ib` without a place named reads it from the current directory | `ib --config PATH`; `INFERENCE_BRAIN_CONFIG`; `config` in `app.toml`, which `ib` reads only where the current directory has no catalog; for a read-only command, the catalog the running daemon names (see [Which catalog a command reads](#which-catalog-a-command-reads)) |
 | Local overlay | `inference-brain.local.toml` beside the catalog | `INFERENCE_BRAIN_LOCAL_CONFIG` |
 | User catalog ([configuration](configuration.md#user-catalog)) | `$XDG_CONFIG_HOME/inference-brain/catalog.toml`, default `~/.config/inference-brain/catalog.toml`; Windows `%APPDATA%\inference-brain\catalog.toml`. A relative `XDG_CONFIG_HOME` or `HOME` is ignored | `XDG_CONFIG_HOME` |
-| Desktop GUI data: runtimes, models, staging, logs, `downloads/`, `product-state.json`, `credentials.json`, `feeds/llama-cpp.json`, `feeds/releases.json`, `hardware/memory-bandwidth.json` and `logs/engine-releases.log`, `logs/engine-archives.log` (the files in detail below) | `$XDG_DATA_HOME/inference-brain`, default `~/.local/share/inference-brain`. Windows: `%LOCALAPPDATA%\InferenceBrain` | none |
+| Desktop GUI data: runtimes, models, staging, logs, `downloads/`, `product-state.json`, `credentials.json`, `feeds/llama-cpp.json`, `feeds/releases.json`, `feeds/app-update.json`, `app-update/`, `hardware/memory-bandwidth.json` and `logs/engine-releases.log`, `logs/engine-archives.log` (the files in detail below) | `$XDG_DATA_HOME/inference-brain`, default `~/.local/share/inference-brain`. Windows: `%LOCALAPPDATA%\InferenceBrain` | none |
 | Tray app settings (keys: [`app.toml`](configuration.md#apptoml)); `ui.toml` and the desktop's working catalog `inference-brain.models.toml` lie beside it | `$XDG_CONFIG_HOME/inference-brain/app.toml`, default `~/.config/inference-brain/app.toml`. Windows: `%LOCALAPPDATA%\inference-brain\app.toml` | `ib app --app-config PATH` |
 | Tray single-instance lock | `app.lock` in `$XDG_STATE_HOME/inference-brain`, default `~/.local/state/inference-brain`. Windows: `%LOCALAPPDATA%\inference-brain\app.lock` | `XDG_STATE_HOME` |
 | Dashboard settings (keys: [`tui.toml`](configuration.md#tuitoml)) | `$XDG_CONFIG_HOME/inference-brain/tui.toml`, else `$HOME/.config/inference-brain/tui.toml`. Windows: no file unless `XDG_CONFIG_HOME` or `HOME` is set to an absolute path, which a normal Windows session does not do | `XDG_CONFIG_HOME` |
@@ -2518,6 +2518,10 @@ The `Desktop GUI data` row in detail:
   of its own (Basalt, NInfer, Strata), with the file of each build, the release that
   carries it and the SHA-256 the release publishes for it. The Engines screen's offer of
   those engines is read from this file and never from the network.
+- `feeds/app-update.json`: the newest published version of the app itself, when that was asked, whether
+  the daily look is off, which version was told, and the download that is ready to install.
+- `app-update/`: that download (the Windows installer, or the unpacked Linux package). It is removed at
+  the first look after the update.
 - `hardware/memory-bandwidth.json`: this PC's measured system memory bandwidth:
   one figure per hardware fingerprint, see
   [configuration](configuration.md#the-measured-bandwidth-of-this-pc).

@@ -95,9 +95,9 @@ use crate::app::daemon_child::{DaemonChild, QUIT_TIMEOUT};
 use crate::backends::builds::ProbeHold;
 use crate::product::recipes::tuning::{AutoFit, RecipeView};
 use crate::product::{
-    AutostartIssue, CatalogBinding, ControlAction, EngineFacts, FolderSetupRequest, JobId,
-    JobSnapshot, JobStatus, ModelDraft, PairSetupRequest, ProductAction, ProductService,
-    ProductSnapshot, models_dir_of,
+    AppUpdate, AutostartIssue, CatalogBinding, ControlAction, EngineFacts, FolderSetupRequest,
+    JobId, JobSnapshot, JobStatus, ModelDraft, PairSetupRequest, ProductAction, ProductError,
+    ProductService, ProductSnapshot, models_dir_of,
 };
 use crate::protocol::GUI_POLL_TAG;
 use crate::protocol::client::{ControlClient, READ_TIMEOUT};
@@ -241,6 +241,13 @@ fn tell_the_service_when_a_model_serves(
     let mailbox = Arc::clone(mailbox);
     let connection = Arc::clone(connection);
     service.set_model_serving(move || serving_state_of(&mailbox, &connection).holds_probe());
+}
+
+/// A refusal of the product service, in its own words.
+fn product_error(source: ProductError) -> DesktopError {
+    DesktopError::Product {
+        source: DesktopError::cause(source),
+    }
 }
 
 impl DesktopCore {
@@ -822,6 +829,69 @@ impl DesktopCore {
         // The wait is for the check the service started, not for a request of this call's own.
         self.service.release_check_idle(RELEASE_CHECK_WAIT);
         self.engine_facts()
+    }
+
+    /// What is known of a newer version of the app: one state file, and nothing asked of anyone.
+    pub fn app_update(&self) -> AppUpdate {
+        self.service.app_update()
+    }
+
+    /// Asks the release page for the newest version now.
+    ///
+    /// # Errors
+    ///
+    /// [`DesktopError::Product`] when the page does not answer, or the state cannot be written.
+    pub fn check_app_update(&self) -> Result<AppUpdate, DesktopError> {
+        self.service.check_app_update().map_err(product_error)
+    }
+
+    /// Switches the daily look for a newer version on or off. On is the default.
+    ///
+    /// # Errors
+    ///
+    /// [`DesktopError::Product`] when the state cannot be written.
+    pub fn set_app_update_automatic(&self, automatic: bool) -> Result<AppUpdate, DesktopError> {
+        self.service
+            .set_app_update_automatic(automatic)
+            .map_err(product_error)
+    }
+
+    /// The look the app takes by itself, for a caller that asks every minute: a request goes out
+    /// once a day at most, and a version is told once. A core that only attaches (the smoke, the
+    /// gate) looks for nothing.
+    pub fn look_for_app_update(&self) {
+        if self.attach_only {
+            return;
+        }
+        if let Some(version) = self.service.look_for_app_update() {
+            self.sink
+                .emit(DesktopEvent::Notice(Notice::AppUpdateAvailable { version }));
+        }
+    }
+
+    /// Makes the downloaded version ready to take over: [`DesktopCore::start_app_update`] starts it
+    /// once the daemon has ended.
+    ///
+    /// # Errors
+    ///
+    /// [`DesktopError::RestartBusy`] while a job of the window runs, and [`DesktopError::Product`]
+    /// when there is no download, when it is not the file that was checked, or when the package's
+    /// installer failed.
+    pub fn begin_app_update(&self) -> Result<(), DesktopError> {
+        if let Some(busy) = restart_guard::busy(None, &self.service.snapshot().jobs) {
+            return Err(busy.into());
+        }
+        self.service.begin_app_update().map_err(product_error)
+    }
+
+    /// Starts the version [`DesktopCore::begin_app_update`] made ready, on its own; nothing when
+    /// there is none.
+    ///
+    /// # Errors
+    ///
+    /// When the operating system does not start it.
+    pub fn start_app_update(&self) -> std::io::Result<()> {
+        self.service.start_app_update()
     }
 
     /// The token door's first way: Rust reads the keyring and hands the value to `sink` (the

@@ -10,6 +10,7 @@ import { TooltipProvider } from '../components/ui/Tooltip';
 import { I18nProvider } from '../i18n/react';
 import type { Language } from '../i18n';
 import { AppProvider, useAppState } from './AppContext';
+import { AppUpdateLayer } from './AppUpdateLayer';
 import { CrashLayer } from './CrashLayer';
 import { ErrorBoundary } from './ErrorBoundary';
 import { languageFor, pseudoRequested, PSEUDO_ALLOWED } from './language';
@@ -144,6 +145,7 @@ function Routing() {
       </Routes>
       <Toasts />
       <CrashLayer />
+      <AppUpdateLayer />
       <LiveRegions />
       <StoppingOverlay />
       <QuitAskDialog />

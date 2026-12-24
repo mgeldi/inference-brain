@@ -48,8 +48,25 @@ Inference Brain kopiert sie nicht. Den Modellordner ändert Einstellungen, Allge
 
 ## Aktualisieren
 
-1. Inference Brain über das Symbol im Infobereich beenden („Beenden“).
-2. Den Installer der neuen Version starten, wie oben (SmartScreen fragt wieder).
+Die App sieht einmal am Tag nach, ob es eine neue Version gibt. Wenn ja, meldet sie es, und unten in der
+Seitenleiste steht „Version … ist da“:
+
+1. Dort **„Aktualisieren“** drücken. „Was ist neu“ öffnet die Seite der Version.
+2. **„Jetzt aktualisieren“** drücken. Die App lädt den Installer und vergleicht seine
+   SHA-256-Prüfsumme mit der, die zur Version veröffentlicht ist. Weichen sie ab, wird nichts installiert.
+3. Die App schließt sich, der Installer läuft ohne Fragen, und die App startet wieder.
+
+Ein geladenes Modell wird dabei entladen, laufende Anfragen enden. Wird der Dialog während des Downloads
+geschlossen, lädt die App weiter, und „Jetzt installieren“ im selben Dialog installiert später. Solange in
+der App eine Installation oder ein Modell-Download läuft, wartet das Update: danach noch einmal starten.
+
+„Nach Updates suchen“ in den Einstellungen, Allgemein, sieht sofort nach. „Automatisch nach Updates
+suchen“ schaltet den täglichen Blick aus. Gefragt wird GitHub nach der neuesten Version; über dich und
+deine Modelle wird nichts gesendet.
+
+Von Hand geht es auch: Inference Brain über das Symbol im Infobereich beenden („Beenden“) und den
+Installer der neuen Version starten, wie oben (SmartScreen fragt wieder). Das portable ZIP wird nur von
+Hand aktualisiert.
 
 Der Installer ersetzt die Programme. Modelle, Engines, Einstellungen, Logs und der Schlüssel
 bleiben, wo sie sind.
@@ -106,5 +123,8 @@ löschen. Modelle und Einstellungen liegen in denselben Ordnern wie oben.
 Der Code unterstützt Linux, das Linux-Paket dieser Version wurde aber noch nicht wieder geprüft.
 Die Schritte stehen in
 [install from the release package](../../operation.md#install-from-the-release-package) (englisch).
+Eine Kopie, die mit `install.sh --user` installiert wurde, aktualisiert sich aus dem Fenster wie oben.
+Eine eigenständig laufende Tray-App (`ib app`) behält die alte Version, bis sie neu gestartet wird. Jede
+andere Installation meldet die neue Version und wird so aktualisiert, wie sie installiert wurde.
 
 Weiter: [der erste Start](first-start.md).

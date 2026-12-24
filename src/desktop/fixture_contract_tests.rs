@@ -301,6 +301,9 @@ fn every_notice() -> Vec<Notice> {
         Notice::DaemonStartFailed {
             message: "the daemon did not answer within 10 s".into(),
         },
+        Notice::AppUpdateAvailable {
+            version: "0.11.0".into(),
+        },
     ];
     for notice in &all {
         match notice {
@@ -314,7 +317,8 @@ fn every_notice() -> Vec<Notice> {
             | Notice::TokenRegenerated
             | Notice::PollFailed { .. }
             | Notice::DownloadNotAdded { .. }
-            | Notice::DaemonStartFailed { .. } => {}
+            | Notice::DaemonStartFailed { .. }
+            | Notice::AppUpdateAvailable { .. } => {}
         }
     }
     all
@@ -451,6 +455,7 @@ fn a_notice_is_an_object_with_a_snake_case_kind() {
             "poll_failed",
             "download_not_added",
             "daemon_start_failed",
+            "app_update_available",
         ]
     );
     assert_eq!(

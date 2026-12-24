@@ -166,6 +166,28 @@ impl GitHubApi {
         })
     }
 
+    /// The URL of `path` on the host the files and the pages of releases are on.
+    pub(crate) fn release_url(&self, path: &str) -> Result<reqwest::Url, FeedError> {
+        if self.endpoint.loopback {
+            return self.url(path);
+        }
+        Self::absolute(&format!("https://{RELEASE_HOST}{path}"))
+    }
+
+    /// Where the release page `url` redirects to, on the same host. Nothing is read there: the
+    /// address itself is the answer (the page of the newest release names its tag).
+    pub(crate) fn redirect_of(&self, url: &reqwest::Url) -> Result<reqwest::Url, FeedError> {
+        self.guard(url, Target::Release)?;
+        let answer = self.attempt(url)?;
+        if !answer.status().is_redirection() {
+            return Err(FeedError::Status {
+                status: answer.status().as_u16(),
+                host: host_of(url),
+            });
+        }
+        self.hop(&answer, url, Target::Release)
+    }
+
     /// An absolute URL, parsed for [`allows`](Self::allows) to judge.
     pub(crate) fn absolute(url: &str) -> Result<reqwest::Url, FeedError> {
         reqwest::Url::parse(url).map_err(|_| FeedError::Malformed {

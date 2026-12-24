@@ -20,6 +20,7 @@ import { useDocumentTheme } from './preferences';
 import { ResourceMeter } from './ResourceMeter';
 import { ModelControls } from './ModelControls';
 import { usePalette } from './PaletteContext';
+import { AppUpdateCard } from './AppUpdateCard';
 import { useEngineUpdates } from './useEngineUpdates';
 import { useRail } from './useRail';
 import { WorkspaceMenu } from './WorkspaceMenu';
@@ -174,6 +175,7 @@ export function Sidebar() {
       {/* One column that may shrink below its content: a long GPU name truncates, it never widens the
           cards past the sidebar (a grid item's min-width is its content by default). */}
       <div className="mt-auto grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
+        <AppUpdateCard />
         <ResourceMeter />
         <LiveCard />
       </div>

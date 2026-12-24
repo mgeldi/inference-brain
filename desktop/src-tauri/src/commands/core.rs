@@ -36,7 +36,7 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    EngineFacts, FolderSetupRequest, LocatedRuntime, PairSetupRequest, ProductAction,
+    AppUpdate, EngineFacts, FolderSetupRequest, LocatedRuntime, PairSetupRequest, ProductAction,
     ProductSnapshot,
 };
 use serde_json::Value;
@@ -290,6 +290,34 @@ pub(crate) async fn engine_release_check(
     blocking(&bridge, |shell| shell.engine_release_check()).await
 }
 
+/// What is known of a newer version of the app. It reads one file and asks nothing.
+#[tauri::command]
+pub(crate) async fn app_update(bridge: State<'_, Shared>) -> Result<AppUpdate, ShellError> {
+    blocking(&bridge, |shell| shell.app_update()).await
+}
+
+/// Asks the release page for the newest version now.
+#[tauri::command]
+pub(crate) async fn app_update_check(bridge: State<'_, Shared>) -> Result<AppUpdate, ShellError> {
+    blocking(&bridge, |shell| shell.app_update_check()).await
+}
+
+/// Switches the daily look for a newer version on or off.
+#[tauri::command]
+pub(crate) async fn app_update_set(
+    bridge: State<'_, Shared>,
+    automatic: bool,
+) -> Result<AppUpdate, ShellError> {
+    blocking(&bridge, move |shell| shell.app_update_set(automatic)).await
+}
+
+/// Installs the version `download_app_update` left: the app stops like a Quit, and its installer
+/// takes over and starts the new version. The answer comes before the stop ends.
+#[tauri::command]
+pub(crate) async fn app_update_install(bridge: State<'_, Shared>) -> Result<(), ShellError> {
+    blocking(&bridge, |shell| shell.app_update_install()).await
+}
+
 /// The gateway token, onto the clipboard. The reply is nothing.
 #[tauri::command]
 pub(crate) async fn token_copy(bridge: State<'_, Shared>) -> Result<(), ShellError> {
@@ -472,6 +500,10 @@ registry![
     engine_facts,
     engine_offers_set,
     engine_release_check,
+    app_update,
+    app_update_check,
+    app_update_set,
+    app_update_install,
     token_copy,
     token_reveal,
     token_regenerate,

@@ -203,6 +203,8 @@ struct Inner {
     /// The store the optional Hugging Face token is read from. The supervisor's own reader, so one
     /// keyring policy serves both front ends; a test stands a table in.
     keyring: Keyring,
+    /// The looks for a newer version of the app (`service::app_update`).
+    app_updates: app_update::AppUpdates,
     /// The model files being downloaded right now: one download of one file at a time.
     downloads: hf::Downloads,
     /// What the Engines facts are read with (`engine_facts`): the files of the runtimes, the feed
@@ -617,6 +619,7 @@ impl ProductService {
                 stop_margin: STOP_MARGIN,
                 hf_endpoint: hf::Endpoint::hub(),
                 keyring: Keyring::default(),
+                app_updates: app_update::AppUpdates::default(),
                 downloads: hf::Downloads::default(),
                 engines: engines.sources,
                 release_check: engines.release_check,
@@ -1264,6 +1267,7 @@ fn action_label(action: &ProductAction) -> String {
         }
         ProductAction::PrepareModel { .. } => "Prepare model".into(),
         ProductAction::FetchPrepareNeeds { .. } => "Fetch what the preparation needs".into(),
+        ProductAction::DownloadAppUpdate => "Download the app update".into(),
         ProductAction::SampleInference { model, .. } => format!("Sample inference: {model}"),
         ProductAction::Preflight { .. } => "Check configuration".into(),
         ProductAction::SaveCatalog { .. } | ProductAction::SaveSettings { .. } => {
@@ -1887,6 +1891,7 @@ args = []
 
 mod actions;
 mod active_model;
+mod app_update;
 use active_model::status_active_model;
 #[cfg(all(test, unix))]
 mod archive_model_tests;

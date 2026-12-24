@@ -37,7 +37,7 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    EngineFacts, FolderSetupRequest, LocatedRuntime, PairSetupRequest, ProductAction,
+    AppUpdate, EngineFacts, FolderSetupRequest, LocatedRuntime, PairSetupRequest, ProductAction,
     ProductSnapshot,
 };
 
@@ -145,6 +145,14 @@ pub(crate) trait Bridge: Send + Sync {
     /// that check left them. Nothing is installed, and nothing is asked of the network while the
     /// offers are off or this hour's share of checks is used up.
     fn engine_release_check(&self) -> Result<EngineFacts, ShellError>;
+    /// What is known of a newer version of the app; nothing is asked of the network.
+    fn app_update(&self) -> Result<AppUpdate, ShellError>;
+    /// Asks the release page for the newest version now.
+    fn app_update_check(&self) -> Result<AppUpdate, ShellError>;
+    /// Switches the daily look for a newer version on or off.
+    fn app_update_set(&self, automatic: bool) -> Result<AppUpdate, ShellError>;
+    /// Stops the app like a Quit and lets the downloaded version take over.
+    fn app_update_install(&self) -> Result<(), ShellError>;
     /// Puts the gateway token on the clipboard. The value is in no reply.
     fn token_copy(&self) -> Result<(), ShellError>;
     /// The gateway token, for the one component that shows it for thirty seconds.

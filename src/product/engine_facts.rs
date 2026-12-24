@@ -60,7 +60,7 @@ mod wire_tests;
 pub use compute::{BuildCompute, BuildSwitch, ComputeOn, ProcessorWhy};
 pub(crate) use feed::{
     CachedFeeds, FeedDocument, FeedError, FeedReads, GitHubApi, ReleaseFeed, ReleasesDocument,
-    archives_document_path, check_release_archives, check_releases, document_path,
+    Target, archives_document_path, check_release_archives, check_releases, document_path,
     read_archives_document, read_document,
 };
 #[cfg(test)]

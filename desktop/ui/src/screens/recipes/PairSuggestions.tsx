@@ -114,7 +114,7 @@ function PairRow({ pair, running, interrupted, onGet }: RowProps) {
           {pair.quant}
         </div>
         <div role="cell" className={`${CELL} text-right whitespace-nowrap text-fg-2 tabular-nums ${ROW_COLUMN_HIDING.size}`}>
-          {pair.size_bytes === null ? t('recipes.suggestions.sizeUnknown') : bytesText(pair.size_bytes + (pair.prepare_bytes ?? 0), i18n)}
+          {pair.size_bytes === null ? t('recipes.suggestions.sizeUnknown') : bytesText(pair.size_bytes + pair.prepare_bytes, i18n)}
         </div>
         <div role="cell" className={CELL}>
           <FitLabel tone={verdict.tone} label={verdict.label} />

@@ -67,6 +67,10 @@
     {
       "kind": "daemon_start_failed",
       "message": "the daemon did not answer within 10 s"
+    },
+    {
+      "kind": "app_update_available",
+      "version": "0.11.0"
     }
   ],
   "prefs": [

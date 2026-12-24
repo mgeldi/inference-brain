@@ -82,6 +82,13 @@ export const settingsDe: Catalog['settings'] = {
       niri: 'die niri-Konfiguration',
       other: 'die Startliste der Sitzung',
     },
+    version: 'Version',
+    versionIs: 'Inference Brain {version}',
+    updateCheck: 'Nach Updates suchen',
+    updateNone: 'Das ist die neueste Version.',
+    updateFailed: 'Die Seite der Versionen hat nicht geantwortet. Bitte später noch einmal versuchen.',
+    updateAutomatic: 'Automatisch nach Updates suchen',
+    updateAutomaticHint: 'Fragt einmal am Tag bei GitHub nach der neuesten Version und meldet, wenn es eine gibt. Installiert wird nur auf Klick.',
     loadLast: 'Letztes Modell sofort laden',
     loadLastHint:
       'Lädt beim Start gleich das zuletzt genutzte Modell, statt auf eine Anfrage zu warten. Belegt dann sofort GPU-Speicher.',

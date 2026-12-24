@@ -34,7 +34,7 @@ mod llama_tests;
 #[cfg(test)]
 mod releases_tests;
 
-pub(crate) use github::GitHubApi;
+pub(crate) use github::{GitHubApi, Target};
 #[cfg(test)]
 pub(crate) use llama::FeedAsset;
 pub(crate) use llama::{

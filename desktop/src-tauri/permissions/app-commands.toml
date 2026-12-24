@@ -179,6 +179,26 @@ description = "Lets the main window ask for a check of the release feeds now and
 commands.allow = ["engine_release_check"]
 
 [[permission]]
+identifier = "allow-app-update"
+description = "Lets the main window read what is known of a newer version of the app; one state file is read and nothing is asked of the network."
+commands.allow = ["app_update"]
+
+[[permission]]
+identifier = "allow-app-update-check"
+description = "Lets the main window ask the release page on GitHub for the newest version now; nothing is downloaded or installed."
+commands.allow = ["app_update_check"]
+
+[[permission]]
+identifier = "allow-app-update-set"
+description = "Lets the main window switch the daily look for a newer version on or off; the one flag is kept below the data folder."
+commands.allow = ["app_update_set"]
+
+[[permission]]
+identifier = "allow-app-update-install"
+description = "Lets the main window install the version that was downloaded and whose SHA-256 was right: the app stops like a Quit and its installer takes over. The window names no file and no address."
+commands.allow = ["app_update_install"]
+
+[[permission]]
 identifier = "allow-token-copy"
 description = "Lets the main window ask for the gateway token on the clipboard; the value is written in Rust and is in no reply."
 commands.allow = ["token_copy"]

@@ -49,8 +49,23 @@ them. The models folder can be changed in Settings, General, "Models folder".
 
 ## Update
 
-1. Quit Inference Brain from the notification-area icon ("Quit").
-2. Run the installer of the new version, as above (SmartScreen asks again).
+The app checks once a day whether there is a new version. When there is one, a notification says so and
+"Version … is available" stands at the foot of the sidebar:
+
+1. Press **"Update"** there. "What is new" opens the page of the version.
+2. Press **"Update now"**. The app downloads the installer and compares its SHA-256 checksum with the one
+   the release lists. If they differ, nothing is installed.
+3. The app closes, the installer runs without questions, and the app starts again.
+
+A loaded model is unloaded and running requests end. If you close the dialog while it downloads, the
+download goes on, and "Install now" in the same dialog installs it later. While an install or a model
+download runs in the app, the update waits: start it again when that is done.
+
+"Check for updates" in Settings, General looks at once. "Look for updates automatically" turns the daily
+look off. It asks GitHub for the newest version and sends nothing about you or your models.
+
+By hand it works too: quit Inference Brain from the notification-area icon ("Quit") and run the installer
+of the new version, as above (SmartScreen asks again). The portable zip is updated by hand only.
 
 The installer replaces the programs. Your models, engines, settings, logs and the key stay where
 they are.
@@ -103,5 +118,8 @@ folder. Your models and settings live in the same folders as above.
 
 The code supports Linux, but this version's Linux package has not been checked again yet. The
 steps are in [install from the release package](../../operation.md#install-from-the-release-package).
+A copy installed with `install.sh --user` updates itself from the window as above. A tray app that runs
+on its own (`ib app`) keeps the old version until you restart it. Every other install is told of
+the new version and is updated the way it was installed.
 
 Next: [the first start](first-start.md).

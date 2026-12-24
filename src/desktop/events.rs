@@ -242,6 +242,8 @@ pub enum Notice {
     /// or the daemon's last words. The shell notes it in `desktop.log`; the setup says it in its
     /// own plain words when the wait for the service runs out, and no toast repeats it.
     DaemonStartFailed { message: String },
+    /// A newer version of the app is published. Told once per version.
+    AppUpdateAvailable { version: String },
 }
 
 impl Notice {
@@ -318,6 +320,9 @@ impl std::fmt::Display for Notice {
             ),
             Self::DaemonStartFailed { message } => {
                 write!(formatter, "the daemon could not be started: {message}")
+            }
+            Self::AppUpdateAvailable { version } => {
+                write!(formatter, "Inference Brain {version} is available")
             }
         }
     }

@@ -346,6 +346,10 @@ pub enum ProductError {
     /// deleted.
     #[error(transparent)]
     CardArchive(Cause),
+    /// The update of the app itself: no answer, no digest, nothing downloaded, or an installer that
+    /// failed.
+    #[error(transparent)]
+    AppUpdate(Cause),
     // ---- a typed profile edit
     /// The shared lift path's refusal of a `ProductAction::ApplyProfileEdits`: the unknown field,
     /// the refusal of the lift, the text edit's refusal of the file, the key no row carries, a

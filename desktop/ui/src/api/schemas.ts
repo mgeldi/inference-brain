@@ -894,6 +894,8 @@ export const NoticeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('download_not_added'), job: str, file: str }),
   /** The first daemon could not be started: the shell notes it; the setup says it in its own words. */
   z.object({ kind: z.literal('daemon_start_failed'), message: str }),
+  /** A newer version of the app is published: told once per version. */
+  z.object({ kind: z.literal('app_update_available'), version: str }),
 ]);
 
 /**

@@ -681,6 +681,10 @@ them with the `engine_facts` command, keeps the offers switch with `engine_offer
 for a check of the release feeds with `engine_release_check`, and the fixture answers them from
 `fixtureEngines.ts`.
 
+The update of the app itself (`src/api/appUpdate.ts`) is `fixtureAppUpdate.ts`: `&update=ready` has a
+newer version the setup can install, `&update=manual` one this copy cannot replace itself with, and
+`&update=bad` one whose checksum is wrong.
+
 `&facts=off` is a shell without the command, which draws the Engines screen from the product
 snapshot alone and says what it cannot tell.
 

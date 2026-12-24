@@ -25,7 +25,9 @@ use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::registered_reasoning::with_file_defaults;
 use crate::product::setup_fault::setup_fault;
-use crate::product::types::ProductAction::{InstallRuntime, RegisterBackendModel, RegisterModel};
+use crate::product::types::ProductAction::{
+    InstallRuntime, Preflight, RegisterBackendModel, RegisterModel,
+};
 use crate::product::types::{ModelDraft, ProductAction};
 use crate::product::{Cause, ProductError, catalog, recipes, storage};
 use crate::sync::LockExt;
@@ -67,10 +69,9 @@ impl ProductService {
             action @ ProductAction::DiscardDownload { .. } => discard_download(self, &action),
             ProductAction::PrepareModel { pair, runtime } => self.prepare(&pair, &runtime, job),
             ProductAction::FetchPrepareNeeds { pair } => self.fetch_needs(&pair, job),
+            ProductAction::DownloadAppUpdate => self.download_app_update(job),
             ProductAction::SampleInference { model, prompt } => self.sample(&model, &prompt, job),
-            ProductAction::Preflight { model, strict } => {
-                self.check_configuration(model.as_deref(), strict)
-            }
+            Preflight { model, strict } => self.check_configuration(model.as_deref(), strict),
             ProductAction::SaveCatalog { toml } => self.save_catalog_text(pin, &toml),
             ProductAction::SaveSettings { settings } => self.save_settings(pin, &settings),
             ProductAction::SavePreset { name, args } => self.save_preset(pin, &name, &args),

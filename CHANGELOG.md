@@ -11,6 +11,11 @@ release notes say so.
   turned off. The tray's "Pause model loading" is the same switch, so it now unloads the model too.
 - **Who asked during the pause.** A program that asks for a model while loading is paused is turned away, and
   a notification names it, on Windows and on Linux.
+- **Updates from inside the app.** Inference Brain looks once a day for a new version and says so, in the
+  window and with a notification. One click downloads it, checks its SHA-256 against the release's list,
+  installs it and starts the app again. The daily look can be turned off in Settings. A portable copy or
+  a system package is told about the version and is not replaced. The installer is still not code-signed:
+  the check shows that the file is the one the release page offers, not who built it.
 - **The size column of the suggested models** shows one total. A model with separate draft layers used to run
   into the next column.
 

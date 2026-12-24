@@ -115,6 +115,10 @@ and asks for no administrator rights.
    appears in the notification area. Closing the window hides it there; "Quit" in the icon's menu
    stops everything.
 
+**Update.** The app tells you when a new version is out and installs it on one click: it downloads the
+installer, compares its SHA-256 with the release's `SHA256SUMS.txt`, closes, installs and starts again. The
+installer is not signed, so this shows that the file is the one the release page offers and no more.
+
 **What it puts where.** The programs (`inference-brain.exe`, `ib.exe`, the two licence files, the
 third-party notices and `uninstall.exe`) go to `%LOCALAPPDATA%\Inference Brain\`, with a Start menu entry. Your models,
 engines, logs and downloads live apart from them, in `%LOCALAPPDATA%\InferenceBrain`; your settings

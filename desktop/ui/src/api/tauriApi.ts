@@ -24,6 +24,7 @@ import {
 import { ProfileFactsSchema } from './expert';
 import { CrashSummarySchema } from './crash';
 import { EnergyHistorySchema } from './energy';
+import { AppUpdateSchema } from './appUpdate';
 import { EngineFactsSchema } from './engines';
 import { ProfilePreviewSchema, editsPayload } from './preview';
 import { CostPreviewSchema } from './costs';
@@ -62,6 +63,10 @@ const COMMAND = {
   engineFacts: 'engine_facts',
   engineOffersSet: 'engine_offers_set',
   engineReleaseCheck: 'engine_release_check',
+  appUpdate: 'app_update',
+  appUpdateCheck: 'app_update_check',
+  appUpdateSet: 'app_update_set',
+  appUpdateInstall: 'app_update_install',
   prefsGet: 'prefs_get',
   prefsSet: 'prefs_set',
   sessionLanguage: 'session_language',
@@ -252,6 +257,18 @@ export function createTauriApi(): IbApi {
       async checkNow() {
         return read(EngineFactsSchema, await call(COMMAND.engineReleaseCheck), 'the engine facts');
       },
+    },
+    updates: {
+      async facts() {
+        return read(AppUpdateSchema, await call(COMMAND.appUpdate), 'the app update');
+      },
+      async check() {
+        return read(AppUpdateSchema, await call(COMMAND.appUpdateCheck), 'the app update');
+      },
+      async setAutomatic(automatic) {
+        return read(AppUpdateSchema, await call(COMMAND.appUpdateSet, { automatic }), 'the app update');
+      },
+      install: () => nothing(COMMAND.appUpdateInstall),
     },
     async preview(modelKey, edits, reader, unset) {
       return read(

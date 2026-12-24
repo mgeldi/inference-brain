@@ -2559,6 +2559,26 @@ The layers, lowest first:
     the process group named by one `GET /status` read the core makes, which is the model a switch
     stops, so a preview taken while a model runs counts what it holds as coming free (the row that
     runs and every other row alike). A card the host cannot read answers `unknown`, never `nofit`.
+  - The update of the app itself (`product::app_update`, doors in `service::app_update`):
+    - **The look.** One GET of `https://github.com/mgeldi/inference-brain/releases/latest` through the
+      feeds' client, whose redirect names the version. No API is asked. A ticker of the shell
+      asks the core once a minute whether a look is due: a day after the last answer, an hour after a try
+      without one, never while the switch is off or with `--attach-only`. A newer version is told once, as
+      `Notice::AppUpdateAvailable`.
+    - **The download** is the product action `download_app_update`, a job. It reads the release's
+      `SHA256SUMS.txt`, loads the file through the download cache and keeps it below `app-update/` only
+      when its digest is the listed one. The Linux package is also unpacked and its `ib` run once
+      (`--version`).
+    - **The way** is read from the install: `uninstall.exe` beside the programs is the setup's copy,
+      a line for `ib` in the manifest of `install.sh --user` is the package's, and any other copy
+      is not replaced.
+    - **The install** (`app_update_install`) is refused while a job runs. The setup is hashed again; the
+      package's `install.sh` runs first, over the programs of the running app. Then the
+      shell stops as for a Quit, and only after the daemon has ended it starts the successor: the
+      setup with `/P /R /UPDATE`, which starts the app again, or a shell that waits for this process
+      to leave and starts the new window.
+    - The commands are `app_update`, `app_update_check`, `app_update_set` and `app_update_install`; the
+      window names no file and no address in any of them.
   - The `engine_facts`, `engine_offers_set` and `engine_release_check` commands are
     `DesktopCore::engine_facts`, `set_engine_offers` and `check_engine_releases`: three doors
     over the product service's Engines facts, the opt-in flag it keeps (`product::engine_facts`) and

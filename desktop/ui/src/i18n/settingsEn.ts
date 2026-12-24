@@ -81,6 +81,13 @@ export const settings = {
       niri: 'the niri config',
       other: 'the startup list of the session',
     },
+    version: 'Version',
+    versionIs: 'Inference Brain {version}',
+    updateCheck: 'Check for updates',
+    updateNone: 'This is the newest version.',
+    updateFailed: 'The release page did not answer. Try again later.',
+    updateAutomatic: 'Look for updates automatically',
+    updateAutomaticHint: 'Asks GitHub once a day for the newest version and tells you when there is one. Nothing is installed without your click.',
     loadLast: 'Load the last model at once',
     loadLastHint:
       'Loads the model you used last when the app starts, instead of waiting for a request. It then takes GPU memory at once.',

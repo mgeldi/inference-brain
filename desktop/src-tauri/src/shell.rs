@@ -13,9 +13,10 @@
 //! started, a file written, a keyring answered), and the watch (`worker::Ticker`: the seconds of a
 //! stop's end, the first-paint bound, the clipboard's expiry). The three clicks that answer at once
 //! — the icon, "Open window" and "Quit" — are carried out on the thread that heard them, so a slow
-//! job in the queue never stands between a person and their window. Dropping the shell ends the
-//! worker and the watch; the process leaves long before that in practice, and [`Shell::leave`]
-//! tells both to stop.
+//! job in the queue never stands between a person and their window. A second ticker asks the core
+//! once a minute whether its daily look for a newer version of the app is due. Dropping the shell
+//! ends the worker and the tickers; the process leaves long before that in practice, and
+//! [`Shell::leave`] tells them to stop.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock, Weak};
@@ -39,8 +40,8 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    ControlAction, EngineFacts, FolderSetupRequest, JobSnapshot, LocatedRuntime, PairSetupRequest,
-    ProbeHold, ProductAction, ProductSnapshot, locate_runtime,
+    AppUpdate, ControlAction, EngineFacts, FolderSetupRequest, JobSnapshot, LocatedRuntime,
+    PairSetupRequest, ProbeHold, ProductAction, ProductSnapshot, locate_runtime,
 };
 use serde_json::Value;
 
@@ -60,6 +61,9 @@ use crate::worker::{Ticker, Worker};
 
 /// The pace of the shell's own watch.
 const WATCH_PACE: Duration = Duration::from_secs(1);
+/// How often the core is asked whether its daily look for a newer version is due; the first time
+/// this long after the start.
+const UPDATE_LOOK_PACE: Duration = Duration::from_secs(60);
 
 /// The shell of one run.
 pub(crate) struct Shell {
@@ -89,6 +93,8 @@ pub(crate) struct Shell {
     facts_error: Told,
     /// The dashboard the window was sent last: one that is the same again is not sent.
     sent: Sent,
+    /// The daily look for a newer version, on a thread of its own: it waits for the network.
+    update_look: OnceLock<Ticker>,
 }
 
 impl Shell {
@@ -116,6 +122,7 @@ impl Shell {
             watch: OnceLock::new(),
             facts_error: Told::new(),
             sent: Sent::new(),
+            update_look: OnceLock::new(),
         })
     }
 
@@ -552,6 +559,19 @@ impl Shell {
                 say!("inference-brain: no watch thread for this window: {error}")
             }
         }
+        let weak = self.me.clone();
+        let look = Ticker::start("desktop-app-update", UPDATE_LOOK_PACE, move || {
+            weak.upgrade().is_some_and(|shell| {
+                if let Some(core) = shell.owner.get() {
+                    core.look_for_app_update();
+                }
+                true
+            })
+        });
+        match look {
+            Ok(look) => arm_once(&self.update_look, look, "the look for updates"),
+            Err(error) => say!("inference-brain: no thread looks for updates: {error}"),
+        }
     }
 
     /// A test's door onto the worker of the clicks: armed with a worker of its own, so the test can
@@ -607,6 +627,18 @@ impl Shell {
         }
         if let Some(clicks) = self.clicks.get() {
             clicks.stop();
+        }
+        if let Some(look) = self.update_look.get() {
+            look.stop();
+        }
+    }
+
+    /// Starts the newer version that waits for this one to end, if any.
+    fn start_successor(&self, core: &DesktopCore) {
+        if let Err(error) = core.start_app_update() {
+            say!("inference-brain: the update did not start: {error}");
+            let lang = self.language();
+            self.notify(text::title(lang), &text::update_not_started(&error, lang));
         }
     }
 
@@ -795,6 +827,23 @@ impl Bridge for Shell {
         Ok(facts)
     }
 
+    fn app_update(&self) -> Result<AppUpdate, ShellError> {
+        Ok(self.core()?.app_update())
+    }
+
+    fn app_update_check(&self) -> Result<AppUpdate, ShellError> {
+        Ok(self.core()?.check_app_update()?)
+    }
+
+    fn app_update_set(&self, automatic: bool) -> Result<AppUpdate, ShellError> {
+        Ok(self.core()?.set_app_update_automatic(automatic)?)
+    }
+
+    fn app_update_install(&self) -> Result<(), ShellError> {
+        self.core()?.begin_app_update()?;
+        self.quit_app()
+    }
+
     fn token_copy(&self) -> Result<(), ShellError> {
         Ok(self.core()?.token_copy(self.clipboard.as_ref())?)
     }
@@ -921,7 +970,11 @@ impl Stopper for Shell {
             core.force_quit();
             return Ok(());
         }
-        Ok(core.quit(timeout)?)
+        let stopped = core.quit(timeout);
+        // Also after a stop that failed: this process leaves either way, and the installer of the
+        // newer version ends what is left of the old one.
+        self.start_successor(&core);
+        Ok(stopped?)
     }
 }
 

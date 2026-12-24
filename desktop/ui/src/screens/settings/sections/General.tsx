@@ -3,7 +3,7 @@
 // `app.toml`'s, the same one the tray writes) and whether an idle daemon loads the last model at
 // once (a catalog setting the daemon reads when it starts). Then the three defaults
 // (`DefaultModels.tsx`: the default model, the fallback model, the models folder). The last row
-// writes the portable model list (`CatalogExport.tsx`).
+// writes the portable model list (`CatalogExport.tsx`); after it stand the updates of the app (`AppUpdates.tsx`).
 import type { UiPrefs } from '../../../api';
 import { useAppState, useStore } from '../../../app/AppContext';
 import { issueKey, refusalKey, whereKey } from '../../../app/autostartWords';
@@ -16,6 +16,7 @@ import { SetRow, SetSection } from '../layout';
 import { SwitchRow } from '../rows';
 import { DEFAULTS, KEYS, RESTART_KEYS, flag } from '../model';
 import { type Outcome, useRunAction } from '../useAction';
+import { AppUpdateRows } from './AppUpdates';
 import { CatalogExport } from './CatalogExport';
 import { DefaultModelRow, FallbackModelRow, ModelsFolderRow } from './DefaultModels';
 
@@ -95,6 +96,7 @@ export function General() {
       <FallbackModelRow />
       <ModelsFolderRow />
       <CatalogExport />
+      <AppUpdateRows />
     </SetSection>
   );
 }

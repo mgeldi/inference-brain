@@ -5,6 +5,7 @@ import type { CredentialsView, Dashboard, GatewayInfo, IbEvent, JobId, ProductAc
 import type { ActivityApi } from './activity';
 import type { CrashApi } from './crash';
 import type { EnergyApi } from './energy';
+import type { AppUpdateApi } from './appUpdate';
 import type { EnginesApi } from './engines';
 import type { ExpertApi } from './expert';
 import type { LocateApi } from './locate';
@@ -122,6 +123,8 @@ export interface IbApi {
    * a page whose API cannot say, and the screen then says what it cannot tell.
    */
   readonly engines?: EnginesApi;
+  /** The update of the app itself (`appUpdate.ts`); a shell without it shows nothing of updates. */
+  readonly updates?: AppUpdateApi;
   /**
    * What the Activity screen reads beyond the dashboard and the hour of samples (earlier leases, the
    * gateway's other counters, the log, a persisted day). Only the fixture has it until the daemon

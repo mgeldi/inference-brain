@@ -5,6 +5,7 @@
 import type { ToastKind } from '../components/ui/Toast';
 import type { IbApi } from '../api';
 import type {
+  AppUpdate,
   ConnectionState,
   Dashboard,
   DashboardUpdate,
@@ -113,6 +114,10 @@ export interface AppState {
   readonly toldDownloads: readonly string[];
   /** The crash folder the window's one crash dialog is reading, or `null` while none is open. */
   readonly crash: string | null;
+  /** What is known of a newer version of the app; `null` until it is read, and to have it read again (`AppUpdateLayer`). */
+  readonly appUpdate: AppUpdate | null;
+  /** The dialog of the app update is open. */
+  readonly appUpdateOpen: boolean;
 }
 
 /**
@@ -153,6 +158,8 @@ export const INITIAL_STATE: AppState = {
   watched: [],
   toldDownloads: [],
   crash: null,
+  appUpdate: null,
+  appUpdateOpen: false,
 };
 
 /** At most this many toasts are kept; the oldest go first. */
@@ -173,6 +180,8 @@ export type LocalAction =
   | { readonly kind: 'show-crash'; readonly path: string }
   /** Closes it. */
   | { readonly kind: 'hide-crash' }
+  | { readonly kind: 'app-update'; readonly facts: AppUpdate | null }
+  | { readonly kind: 'show-app-update'; readonly open: boolean }
   /** The question before a Quit that would end a setup is answered "keep setting up". */
   | { readonly kind: 'quit-ask-done' };
 
@@ -230,6 +239,8 @@ export function toastOf(notice: Notice): Omit<ToastEntry, 'id'> | null {
       return { kind: 'warn', title: 'notice.prefsRestored', description: 'notice.prefsRestoredBody' };
     case 'token_regenerated':
       return { kind: 'good', title: 'notice.tokenRegenerated', description: 'notice.tokenRegeneratedBody' };
+    case 'app_update_available':
+      return { kind: 'neutral', title: 'appUpdate.title', values: { version: notice.version } };
     // The banner and the live card say the daemon is gone, a failed poll is a status, and a first
     // daemon that did not start is said by the setup (its wait runs out in plain words).
     case 'daemon_gone':
@@ -366,6 +377,10 @@ export function reduce(state: AppState, action: Action): AppState {
       return state.crash === action.path ? state : { ...state, crash: action.path };
     case 'hide-crash':
       return state.crash === null ? state : { ...state, crash: null };
+    case 'app-update':
+      return { ...state, appUpdate: action.facts };
+    case 'show-app-update':
+      return state.appUpdateOpen === action.open ? state : { ...state, appUpdateOpen: action.open };
   }
 }
 

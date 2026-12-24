@@ -1055,6 +1055,9 @@ pub enum ProductAction {
     FetchPrepareNeeds {
         pair: String,
     },
+    /// Download the newer version of the app the last look found, and check it against the digest
+    /// its release lists. Nothing is installed.
+    DownloadAppUpdate,
     SampleInference {
         model: String,
         prompt: String,

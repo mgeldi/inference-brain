@@ -14,6 +14,7 @@ import { FixtureKeyring, keyringMode } from './fixtureCredentials';
 import { installFixtureChrome, mountSwitcher } from './fixtureChrome';
 import { OPEN_CRASH_FOLDER_CALL, crashSummaryOf } from './fixtureCrash';
 import type { CrashSummary } from './crash';
+import { AppUpdateFixture } from './fixtureAppUpdate';
 import type { EngineFacts } from './engines';
 import { HubFixture, type HubHost } from './fixtureHuggingFace';
 import { expertOptions, expertPreview, expertSlice, factsOf, savedArgsOf, withExpertCatalog } from './fixtureExpert';
@@ -704,6 +705,8 @@ class Fixture implements FixtureApi, FixtureHandle {
     if (action.action === 'sample_inference') return this.sample(action.model);
     const probed = this.probe.play(this.probeHost(), action);
     if (probed !== null) return probed;
+    const update = this.appUpdate.play(action);
+    if (update !== null) return update;
     const played = playEngineAction(this.engineHost(), action) ?? playMoveModels(this.moveHost(), action) ?? playRoleAction(this.roleHost(), action) ?? playWizardAction(this.wizardHost(), action) ?? playRemovalAction(this.removalHost(), action) ?? playArchiveAction(this.archiveHost(), action, Date.now()) ?? this.hub.play(this.hubHost(), action) ?? this.vision.play(this.visionHost(), action);
     if (played !== null) return played;
     if (action.action !== 'control') return this.play(action);
@@ -922,6 +925,20 @@ class Fixture implements FixtureApi, FixtureHandle {
       return offersMode(this.search) === 'slow' ? this.settles(750).then(() => answered) : Promise.resolve(answered);
     },
   };
+
+  /** The update of the app itself (`fixtureAppUpdate.ts`); `?update=` scripts it. */
+  private readonly appUpdate = new AppUpdateFixture(this.search, {
+    newJob: (label, status) => this.newJob(label, status),
+    patchJob: (id, patch) => {
+      this.engineHost().patchJob(id, patch);
+    },
+    jobStatus: (id) => this.engineHost().jobStatus(id),
+    later: (milliseconds, work) => {
+      this.later(milliseconds, work);
+    },
+    quit: () => this.shell.quit(),
+  });
+  readonly updates = this.appUpdate.slice;
 
   /** The facts of this moment, as `engineFacts` makes them from the product and the options of the page. */
   private engineFactsNow(): EngineFacts {

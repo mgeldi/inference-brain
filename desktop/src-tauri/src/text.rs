@@ -225,6 +225,14 @@ pub(crate) fn status_text(status: &StatusLine, lang: Lang) -> String {
     }
 }
 
+/// The installer of a newer version could not be started, after the app had stopped for it.
+pub(crate) fn update_not_started(error: &std::io::Error, lang: Lang) -> String {
+    match lang {
+        Lang::En => format!("The update could not be started: {error}"),
+        Lang::De => format!("Das Update konnte nicht gestartet werden: {error}"),
+    }
+}
+
 /// The lease line: who holds the card and since when.
 pub(crate) fn lease_text(lease: &LeaseLine, lang: Lang) -> String {
     match lang {
@@ -278,6 +286,8 @@ fn notice_title(notice: &Notice, lang: Lang) -> &'static str {
         (Notice::DaemonStartFailed { .. }, Lang::De) => {
             "Der Hintergrunddienst wurde nicht gestartet"
         }
+        (Notice::AppUpdateAvailable { .. }, Lang::En) => "Update available",
+        (Notice::AppUpdateAvailable { .. }, Lang::De) => "Update verfügbar",
     }
 }
 
@@ -322,6 +332,12 @@ fn notice_body(notice: &Notice, lang: Lang) -> String {
         (Notice::PrefsRestored { path }, Lang::De) => format!(
             "Die Fenster-Einstellungen unter {} konnten nicht gelesen werden; die Standardwerte sind aktiv",
             path.display()
+        ),
+        (Notice::AppUpdateAvailable { version }, Lang::En) => {
+            format!("Inference Brain {version} is out. Open the window to install it.")
+        }
+        (Notice::AppUpdateAvailable { version }, Lang::De) => format!(
+            "Inference Brain {version} ist da. Im Fenster lässt es sich installieren."
         ),
         (Notice::TokenRegenerated, Lang::En) => {
             "a new gateway token is stored: restart the daemon so it uses the new value".to_string()

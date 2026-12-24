@@ -36,10 +36,10 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{self, AutoFit, RecipeView};
 use inference_brain::product::{
-    BuildHealth, CatalogDocument, CatalogState, EngineBuildFact, EngineFacts, EngineRanking,
-    Expects, FeedFacts, FolderSetupRequest, HardwareInventory, LocateError, LocatedRuntime,
-    PairRecommendation, PairSetupRequest, Picked, ProductAction, ProductPaths, ProductSnapshot,
-    RuntimeCandidate, Verification,
+    AppUpdate, BuildHealth, CatalogDocument, CatalogState, EngineBuildFact, EngineFacts,
+    EngineRanking, Expects, FeedFacts, FolderSetupRequest, HardwareInventory, LocateError,
+    LocatedRuntime, PairRecommendation, PairSetupRequest, Picked, ProductAction, ProductPaths,
+    ProductSnapshot, RuntimeCandidate, UpdateWay, Verification,
 };
 
 use super::{AppInfo, Bridge, COMMANDS, ShellError, handlers};
@@ -57,7 +57,7 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// A token value no command may carry anywhere but through `token_reveal`.
 const CANARY: &str = "ib_test_canary_0f1e2d3c4b5a";
 /// The commands of the shell task, in the order the shell registers them.
-pub(super) const DOCUMENTED: [&str; 42] = [
+pub(super) const DOCUMENTED: [&str; 46] = [
     "app_info",
     "dashboard",
     "telemetry_history",
@@ -81,6 +81,10 @@ pub(super) const DOCUMENTED: [&str; 42] = [
     "engine_facts",
     "engine_offers_set",
     "engine_release_check",
+    "app_update",
+    "app_update_check",
+    "app_update_set",
+    "app_update_install",
     "token_copy",
     "token_reveal",
     "token_regenerate",
@@ -641,6 +645,26 @@ impl Bridge for Fake {
     fn engine_release_check(&self) -> Result<EngineFacts, ShellError> {
         self.asked("engine_release_check");
         Ok(the_facts())
+    }
+
+    fn app_update(&self) -> Result<AppUpdate, ShellError> {
+        self.asked("app_update");
+        Ok(the_update(true))
+    }
+
+    fn app_update_check(&self) -> Result<AppUpdate, ShellError> {
+        self.asked("app_update_check");
+        Ok(the_update(true))
+    }
+
+    fn app_update_set(&self, automatic: bool) -> Result<AppUpdate, ShellError> {
+        self.asked("app_update_set");
+        Ok(the_update(automatic))
+    }
+
+    fn app_update_install(&self) -> Result<(), ShellError> {
+        self.asked("app_update_install");
+        Ok(())
     }
 
     fn token_copy(&self) -> Result<(), ShellError> {
@@ -1624,5 +1648,40 @@ fn the_release_check_command_asks_the_shell_once_and_answers_with_the_facts() {
         calls.try_iter().collect::<Vec<_>>(),
         ["engine_release_check"],
         "one command, one call, and the answer is the facts the window reads"
+    );
+}
+
+/// A newer version the setup can install.
+fn the_update(automatic: bool) -> AppUpdate {
+    AppUpdate {
+        current: "0.10.0".to_string(),
+        newer: Some("0.11.0".to_string()),
+        way: UpdateWay::Setup,
+        ready: false,
+        automatic,
+        checked_ms: Some(1),
+    }
+}
+
+#[test]
+fn the_update_commands_each_ask_the_shell_once() {
+    let (fake, calls, _events, _pasted) = Fake::new();
+    let app = mock_app(fake as Arc<dyn Bridge>);
+
+    let known = call(&app, "app_update", json!({}));
+    assert_eq!(known["newer"], "0.11.0", "{known}");
+    assert_eq!(known["way"], "setup", "{known}");
+    call(&app, "app_update_check", json!({}));
+    let off = call(&app, "app_update_set", json!({ "automatic": false }));
+    assert_eq!(off["automatic"], false, "{off}");
+    call(&app, "app_update_install", json!({}));
+    assert_eq!(
+        calls.try_iter().collect::<Vec<_>>(),
+        [
+            "app_update",
+            "app_update_check",
+            "app_update_set",
+            "app_update_install"
+        ]
     );
 }

@@ -28,6 +28,10 @@ nächsten Modellstart“ wirkt, wenn das nächste Mal ein Modell startet.
 - **Modellliste exportieren**: „Exportieren…“ schreibt die Liste der Modelle, Engines und
   Voreinstellungen als Datei, ohne Pfade, Schlüssel oder Passwörter, zum Weitergeben oder
   Aufbewahren.
+- **Version**: die installierte Version. „Nach Updates suchen“ fragt sofort nach der neuesten;
+  „Aktualisieren“ installiert sie ([Aktualisieren](install-windows.md#aktualisieren)).
+- **Automatisch nach Updates suchen**: fragt einmal am Tag bei GitHub nach und meldet, wenn es eine neue
+  Version gibt. Installiert wird nur auf Klick.
 
 ### Darstellung
 

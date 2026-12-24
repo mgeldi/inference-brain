@@ -318,7 +318,7 @@ const SHARED_WORDS: readonly string[] = [
   'engine', 'engines', 'expert', 'sampling', 'slots', 'slot', 'chat', 'prompt', 'gateway', 'hooks',
   'hook', 'sidecar', 'token', 'api', 'socket', 'port', 'logs', 'log', 'info', 'live', 'build',
   'version', 'download', 'format', 'filter', 'name', 'standard', 'system', 'normal', 'compact',
-  'large', 'coding', 'start', 'details', 'esc', 'tab', 'mo', 'moe', 'mtp', 'n-gram', 'mmproj',
+  'large', 'coding', 'start', 'pause', 'details', 'esc', 'tab', 'mo', 'moe', 'mtp', 'n-gram', 'mmproj',
   'upstream', 'vision', 'reasoning', 'threads', 'cpu', 'gpu', 'ram', 'ok', 'pid', 'zoom', 'span',
   // A unit, in both languages the same letters.
   'b', 'kb', 'mb', 'gb', 'tb', 'k', 'm', 's', 'ms', 'min', 'h', 'd', 'w', 'kwh', 'mib', 't/s', 'tokens/s',

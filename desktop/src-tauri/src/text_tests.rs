@@ -32,6 +32,9 @@ fn every_notice_kind_has_words_in_both_languages() {
         Notice::ResumeGaveUp {
             model: "test-model".to_string(),
         },
+        Notice::AppUpdateAvailable {
+            version: "0.11.0".to_string(),
+        },
         Notice::DaemonGone { reason: None },
         Notice::DaemonStoppedByUser,
         Notice::PrefsRestored {

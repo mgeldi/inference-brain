@@ -43,12 +43,7 @@ impl ProductService {
             ControlAction::Unload => {
                 self.lifecycle_request("POST", "/unload", &Value::Null, "Model unloaded")
             }
-            ControlAction::SetModelLoading { paused } => self.lifecycle_request(
-                "POST",
-                "/model-loading",
-                &to_value(&ModelLoadingRequest::pause_and_unload(paused)),
-                "Model loading pause set",
-            ),
+            ControlAction::SetModelLoading { paused } => self.set_model_loading(paused),
             ControlAction::Restart => {
                 self.lifecycle_request("POST", "/restart", &Value::Null, "Model restart requested")
             }
@@ -89,6 +84,16 @@ impl ProductService {
             }
             ControlAction::ContextProbe(command) => self.context_probe(command),
         }
+    }
+
+    /// The pause of model loading; setting it unloads the model as well.
+    fn set_model_loading(&self, paused: bool) -> ActionResult {
+        self.lifecycle_request(
+            "POST",
+            "/model-loading",
+            &to_value(&ModelLoadingRequest::pause_and_unload(paused)),
+            "Model loading pause set",
+        )
     }
 
     /// One of the three context-probe routes, with the body the daemon's own request type writes

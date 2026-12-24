@@ -135,6 +135,61 @@ fn install_on(
     }
 }
 
+/// The setup of a newer version of the app: one file, moved to the stage under a name of its own
+/// once its digest is right.
+pub(super) fn fetch_app_setup(
+    url: &str,
+    sha256: &str,
+    site: &Site<'_>,
+    job: &JobHandle,
+) -> Result<PathBuf, ArchiveError> {
+    let staged = fetch_app(url, sha256, site, job)?;
+    let setup = site.stage.join("inference-brain-setup.exe");
+    site.cache.promote(&staged, &setup)?;
+    Ok(setup)
+}
+
+/// The Linux package of a newer version of the app, unpacked into the stage: its digest is right,
+/// its files are complete, and its `ib` runs on this system.
+pub(super) fn fetch_app_package(
+    url: &str,
+    sha256: &str,
+    site: &Site<'_>,
+    job: &JobHandle,
+) -> Result<PathBuf, ArchiveError> {
+    let staged = fetch_app(url, sha256, site, job)?;
+    let package = Single {
+        url,
+        sha256,
+        format: &ArchiveFormat::TarGz,
+        executable: Path::new("bin/ib"),
+        required: &["install.sh".into(), "bin/inference-brain".into()],
+        strip: 1,
+        validation_args: &["--version".to_owned()],
+    };
+    install_staged(&package, &staged, site.stage, job)
+}
+
+/// The verified file at `url`, in the stage.
+fn fetch_app(
+    url: &str,
+    sha256: &str,
+    site: &Site<'_>,
+    job: &JobHandle,
+) -> Result<PathBuf, ArchiveError> {
+    std::fs::create_dir_all(site.stage).map_err(ArchiveError::CreateStaging)?;
+    let file = Single {
+        url,
+        sha256,
+        format: &ArchiveFormat::RawExecutable,
+        executable: Path::new(""),
+        required: &[],
+        strip: 0,
+        validation_args: &[],
+    };
+    fetch_to_stage(&file, site, job, None)
+}
+
 /// The archive of the plan in its entry of the download cache — downloaded there, or put there by
 /// `fetch` — its digest taken over the whole file **there**, and only then the verified file moved
 /// into the job's staging for extraction. A cancel and every failure of the transfer leave the
@@ -176,7 +231,7 @@ fn verify_cached(cached: &Path, sha256: &str, cache: &Cache) -> Result<(), Archi
 }
 
 /// Checks `path` against the pinned SHA-256 digest, ignoring the case of the hex digits.
-fn verify_sha256(path: &Path, expected: &str) -> Result<(), ArchiveError> {
+pub(super) fn verify_sha256(path: &Path, expected: &str) -> Result<(), ArchiveError> {
     let actual = digest(path)?;
     if actual.eq_ignore_ascii_case(expected) {
         Ok(())

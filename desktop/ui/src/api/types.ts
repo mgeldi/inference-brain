@@ -33,6 +33,7 @@ import type {
   WindowStateSchema,
 } from './schemas';
 
+export type { AppUpdate } from './appUpdate';
 export type Status = z.output<typeof StatusSchema>;
 export type Transition = z.output<typeof TransitionSchema>;
 export type ModelRow = z.output<typeof ModelRowSchema>;
@@ -228,6 +229,8 @@ export interface ArchiveSource {
 /** `ProductAction` of src/product/types.rs: every mutation the window can ask for, as a job. */
 export type ProductAction =
   | { readonly action: 'refresh' }
+  /** `ProductAction::DownloadAppUpdate`: the newer version of the app, checked and not installed (`appUpdate.ts`). */
+  | { readonly action: 'download_app_update' }
   | { readonly action: 'find_install_plan'; readonly backend: string; readonly variant: string | null }
   /** `ProductAction::SearchModels`: the hub's GGUF repositories for a query; the job's `result` is `SearchHitsSchema`. */
   | { readonly action: 'search_models'; readonly query: string }
