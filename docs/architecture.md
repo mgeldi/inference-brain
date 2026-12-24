@@ -1461,7 +1461,8 @@ The layers, lowest first:
     never proxied. And the document of one model under the list: `GET /v1/models/{id}` is that
     row, and nothing below `/v1/models/` is proxied, whatever the method.
   - `relay` carries a backend's answer to the client (the channel body, the drain that keeps the
-    request's place on the model to upstream EOF, the frame pass-through).
+    request's place on the model to upstream EOF or closes the backend's connection when the client
+    left, the frame pass-through).
   - `forward` is the dial to the backend and the two relays' owner — the bundle of what one
     forwarded request holds (the gate's permit, the ledger's slot, the host's prepared
     conversation, the id the answer must name) and the `Completion` that hands the conversation

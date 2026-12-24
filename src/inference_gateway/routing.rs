@@ -658,7 +658,7 @@ pub(super) struct Relay {
     /// The slot this request holds, given back with the answer: the verified path reads the
     /// backend's body to its end before it releases anything (R-9).
     pub(super) slot: Option<Ticket>,
-    pub(super) driver: tokio::task::JoinHandle<()>,
+    pub(super) driver: super::forward::Driver,
     pub(super) completion: Option<Completion>,
     /// The request's count, finished with the answer the client gets (`counters`).
     pub(super) meter: Option<RequestMeter>,
@@ -686,14 +686,8 @@ pub(super) async fn verified(
         meter,
     } = relay;
     let (parts, mut incoming) = answer.into_parts();
-    let bytes = match read_answer(&mut incoming, permit.as_ref()).await {
-        Ok(bytes) => bytes,
-        Err(error) => {
-            driver.abort();
-            return Err(error);
-        }
-    };
-    driver.abort();
+    let bytes = read_answer(&mut incoming, permit.as_ref()).await?;
+    drop(driver);
     let routed = expectation.routed.clone();
     let scanned = {
         let bytes = bytes.clone();

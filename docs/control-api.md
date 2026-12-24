@@ -474,7 +474,7 @@ whatever the engine reports.
 | `gap` | `null`, or `{"code": ..., "reason": ...}` when the engine's figures are not read: `code` is a stable `snake_case` word and `reason` one sentence for a person. The words: `not_read` (the engine serves figures that Inference Brain does not read yet; vLLM). A client treats a code it does not know as such and shows `reason` |
 | `gateway.started` | Requests the public port **admitted** for the model since the daemon started. A request the port refused *before* admitting it is not counted: the 401 and 403 of the head check, the 413 of a body over `gateway_max_body_mib`, a route the port does not speak, a model it has no row for, the gate's 503 (blocked, GPU lease, no model on the endpoint) |
 | `gateway.finished` | Of those, requests whose answer from the backend reached its end, whatever its status: a backend's 4xx answer is a finished answer, and an answer of 500 or above is a failed one |
-| `gateway.failed` | Of the admitted requests, those that never got an answer to its end — refused **after** admission (its turn, its slot, the preparation of its conversation), a connect that failed, a transport error, a task that ended — or whose answer was a server error (status 500 or above). A backend's 4xx answer is a finished answer |
+| `gateway.failed` | Of the admitted requests, those that never got an answer to its end — refused **after** admission (its turn, its slot, the preparation of its conversation), a connect that failed, a transport error, a client that closed its connection before the end, a task that ended — or whose answer was a server error (status 500 or above). A backend's 4xx answer is a finished answer |
 | `gateway.in_flight` | `started - finished - failed`: the requests the port holds for the model now, queued or running |
 | `gateway.usage_answers`, `prompt_tokens`, `completion_tokens` | How many finished answers carried an OpenAI `usage` object, and the sum of its `prompt_tokens` and `completion_tokens`. Detail below |
 | `gateway.started_1m`, `started_10m`, `started_1h` | Requests started in the last minute, ten minutes and hour: the windows of the dashboard's SPEED chart. Detail below |
@@ -2946,10 +2946,11 @@ Detail of the longer cells, one per row:
   - Such a request is counted all the same, against a free place.
 
 A slot is released at the backend's **upstream EOF**, the lifetime of the
-request's place on the model: a client that stops reading, or walks away once the
-backend has the request, gives nothing back, because only the backend finishing
-proves that the model stopped computing. A request that finds every place running
-takes a place in the line and waits.
+request's place on the model. A client that closes its connection cancels its
+request: 0.1 s later the port closes the connection to the backend, which is how an
+engine learns to stop, and the slot is free. An engine that ignores a closed
+connection goes on computing, and the next request waits inside the engine. A
+request that finds every place running takes a place in the line and waits.
 
 **The place in the line is the waiting request's own**: it is given back when the
 request is dropped — the client that went away before its request was forwarded, a

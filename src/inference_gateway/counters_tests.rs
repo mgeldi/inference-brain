@@ -175,11 +175,10 @@ fn a_streamed_answer_is_in_flight_until_the_backend_ends_it_and_then_gives_its_f
     );
 }
 
-/// The rule the drain is built on: EOF from the backend, not the client's reading, proves the
-/// model finished. A client that walks away mid-stream is therefore **finished** at the backend's
-/// end.
+/// A client may close on the last chunk it needs, a moment before the backend's end. The backend
+/// has a short grace for that end, and the answer is **finished**, with its tokens.
 #[test]
-fn a_client_that_hangs_up_mid_stream_is_finished_at_the_backends_end() {
+fn a_client_that_hangs_up_just_before_the_backends_end_is_finished() {
     let (_host, _admission, _clock, public, private, gateway) = host_fixture();
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, private.get())).unwrap();
     let (answer_on_its_way, answering) = std::sync::mpsc::channel::<()>();
@@ -194,7 +193,7 @@ fn a_client_that_hangs_up_mid_stream_is_finished_at_the_backends_end() {
             .unwrap();
         stream.flush().unwrap();
         answer_on_its_way.send(()).unwrap();
-        // The client is gone; the answer goes on to its end, which is what the drain reads for.
+        // The client is gone; the answer ends at once, inside the grace.
         gone_rx.recv_timeout(PATIENCE).unwrap();
         stream
             .write_all(b"data: {\"choices\":[],\"usage\":{\"prompt_tokens\":3,\"completion_tokens\":4}}\n\ndata: [DONE]\n\n")
@@ -235,6 +234,38 @@ fn a_client_that_hangs_up_mid_stream_is_finished_at_the_backends_end() {
         (1, 0, 0),
         "the backend's answer reached its end, so the request is finished and not failed"
     );
+}
+
+/// A client that closes its connection cancels its request, also before the backend answered at
+/// all: the backend's connection is closed, and the request is failed once.
+#[test]
+fn a_client_that_hangs_up_before_the_answer_closes_the_backend() {
+    let (_host, _admission, _clock, public, private, gateway) = host_fixture();
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, private.get())).unwrap();
+    let (arrived, arriving) = std::sync::mpsc::channel::<()>();
+    let backend = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(PATIENCE)).unwrap();
+        let _ = super::core_tests::read_request(&mut stream);
+        arrived.send(()).unwrap();
+        // No answer: the model is still reading the prompt when the client leaves.
+        std::io::Read::read(&mut stream, &mut [0_u8; 1])
+    });
+    let client = post_with_length(public, 2, b"{}");
+    arriving.recv_timeout(PATIENCE).unwrap();
+    drop(client);
+
+    let read = backend.join().unwrap();
+    assert!(
+        matches!(&read, Ok(0))
+            || matches!(&read, Err(error) if error.kind() == std::io::ErrorKind::ConnectionReset),
+        "the backend sees its connection closed: {read:?}"
+    );
+    wait_until("the cancelled request to be counted", PATIENCE, || {
+        gateway_counts(&gateway).failed == 1
+    });
+    let seen = gateway_counts(&gateway);
+    assert_eq!((seen.started, seen.finished, seen.in_flight), (1, 0, 0));
 }
 
 /// A client that walks away while its request stands in the gate's queue: the request never gets

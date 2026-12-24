@@ -4,8 +4,9 @@
 //! A request that reached this module has its place on the model: the hibernation gate admitted it
 //! (`permit`) and the slot ledger gave it a slot (`slot`, `slots`). Both are handed to the relay,
 //! which keeps them until the backend has finished: the streaming path to
-//! [`super::relay::ResponseDrain`], the verified path to [`super::routing::Relay`]. Neither is
-//! released by a client that stops reading, and a body that ends in a transport error makes the
+//! [`super::relay::ResponseDrain`], the verified path to [`super::routing::Relay`]. A client that
+//! closes its connection ends its request, before the answer as well as in it: the connection to
+//! the backend is closed, the engine stops, and both are given back. A body that ends in a transport error makes the
 //! gate's permit *uncertain* — the ledger's ticket is not the gate's account to settle, and it
 //! comes back with the request's end.
 //!
@@ -27,7 +28,7 @@ use super::ProxyBody;
 use super::budget::Held;
 use super::counters::{Metered, RequestMeter};
 use super::error::GatewayError;
-use super::relay::{ChannelBody, ResponseDrain};
+use super::relay::{ChannelBody, ResponseDrain, unless};
 use super::routing::{Expectation, Relay};
 use super::slots::Ticket;
 use crate::hibernation::RequestPermit;
@@ -69,11 +70,14 @@ pub(super) async fn proxy(
     request: Request<Held>,
     forward: Forward,
 ) -> Result<Response<ProxyBody>, GatewayError> {
-    let (tx, rx) = tokio::sync::oneshot::channel();
+    let (mut tx, rx) = tokio::sync::oneshot::channel();
     tokio::spawn(async move {
-        let result = proxy_worker(request, forward).await;
-        // best effort: the receiver is gone when the client disconnected
-        let _ = tx.send(result);
+        // When the client leaves before its answer began, dropping the worker closes the connection
+        // to the backend and gives the request's place back.
+        if let Some(result) = unless(proxy_worker(request, forward), tx.closed()).await {
+            // best effort: the receiver is gone when the client disconnected
+            let _ = tx.send(result);
+        }
     });
     rx.await.map_err(|_| GatewayError::UpstreamStopped)?
 }
@@ -92,7 +96,6 @@ async fn proxy_worker(
     } = forward;
     let (mut sender, driver) = connect_backend(port).await?;
     if permit.as_ref().is_some_and(|permit| !permit.is_current()) {
-        driver.abort();
         return Err(GatewayError::CancelledBeforeDispatch);
     }
     let response = match sender.send_request(request).await {
@@ -101,7 +104,6 @@ async fn proxy_worker(
             if let Some(permit) = &permit {
                 permit.uncertain("backend request failed after dispatch; completion is unknown, automatic unload blocked until explicit launch");
             }
-            driver.abort();
             return Err(GatewayError::backend_request(error));
         }
     };
@@ -165,16 +167,29 @@ fn streamed(
     )
 }
 
+/// The task that drives one connection to the backend. Dropping it closes the connection, on
+/// every path a request can end by; an engine takes that as the word to stop.
+pub(super) struct Driver(tokio::task::JoinHandle<()>);
+
+impl Driver {
+    /// Closes the connection and waits until it is closed.
+    pub(super) async fn close(mut self) {
+        self.0.abort();
+        // best effort: an aborted task reports a cancellation, which is the intent
+        let _ = (&mut self.0).await;
+    }
+}
+
+impl Drop for Driver {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 /// A connection to the backend on `port`, and the task that drives it.
 async fn connect_backend(
     port: Port,
-) -> Result<
-    (
-        hyper::client::conn::http1::SendRequest<Held>,
-        tokio::task::JoinHandle<()>,
-    ),
-    GatewayError,
-> {
+) -> Result<(hyper::client::conn::http1::SendRequest<Held>, Driver), GatewayError> {
     let stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port.get()))
         .await
         .map_err(GatewayError::BackendConnect)?;
@@ -185,7 +200,7 @@ async fn connect_backend(
         // best effort: a connection that ended in an error has nothing left to serve
         let _ = connection.await;
     });
-    Ok((sender, driver))
+    Ok((sender, Driver(driver)))
 }
 
 /// The request as the backend receives it: hop headers and the gateway's own control header

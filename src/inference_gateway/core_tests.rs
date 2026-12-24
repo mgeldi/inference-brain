@@ -176,7 +176,7 @@ pub(super) fn read_request(stream: &mut std::net::TcpStream) -> (String, Vec<u8>
     crate::testkit::read_head_and_body(&mut std::io::BufReader::new(stream))
 }
 #[test]
-fn sse_permit_survives_upstream_eof_until_downstream_end_and_cancel_drain() {
+fn sse_permit_survives_upstream_eof_until_downstream_end_and_a_cancel_closes_the_backend() {
     use std::io::Write;
     for cancel in [false, true] {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
@@ -190,6 +190,16 @@ fn sse_permit_survives_upstream_eof_until_downstream_end_and_cancel_drain() {
             let _ = read_request(&mut stream);
             stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n\r\n9\r\ndata: x\n\n\r\n").unwrap();
             stream.flush().unwrap();
+            if cancel {
+                // The backend learns of the client that left by the close of its connection.
+                let read = std::io::Read::read(&mut stream, &mut [0_u8; 1]);
+                assert!(
+                    matches!(&read, Ok(0))
+                        || matches!(&read, Err(error) if error.kind() == std::io::ErrorKind::ConnectionReset),
+                    "{read:?}"
+                );
+                return;
+            }
             released.recv_timeout(Duration::from_secs(3)).unwrap();
             stream.write_all(b"0\r\n\r\n").unwrap();
         });
@@ -219,9 +229,6 @@ fn sse_permit_survives_upstream_eof_until_downstream_end_and_cancel_drain() {
         *clock.lock_recover() = Duration::from_secs(1000);
         if cancel {
             drop(body);
-            assert_eq!(state.snapshot()["admitted_requests"], 1);
-            assert!(state.reserve_sleep().is_none());
-            release.send(()).unwrap();
         } else {
             release.send(()).unwrap();
             backend.join().unwrap();
@@ -235,9 +242,13 @@ fn sse_permit_survives_upstream_eof_until_downstream_end_and_cancel_drain() {
         }
         backend.join().unwrap();
         wait_until(
-            "the cancelled stream to drain",
+            "the cancelled stream to give its place back",
             PATIENCE,
             no_admitted_requests,
+        );
+        assert!(
+            state.snapshot()["blocked_reason"].is_null(),
+            "a cancelled answer blocks no automatic unload"
         );
     }
 }

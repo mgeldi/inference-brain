@@ -6,11 +6,13 @@
 //! whole, and every other answer — a stream, a body of no declared length, a refusal of the
 //! backend's own — runs through [`relay_frames`] and is relayed as it arrives.
 //!
-//! What must not break: a client that stops reading, or walks away, does **not** release the place
-//! on the model. Only the backend's upstream EOF does, which is why the drain keeps reading after
-//! the downstream is gone: EOF, not a disconnected client, proves the model finished computing, so
-//! no idle unload races it. A body that ends in a transport error makes that place *uncertain*
-//! ([`RequestPermit::uncertain`]), which blocks an automatic unload until an explicit launch.
+//! A client that walks away cancels its request: after [`CLIENT_LEFT_GRACE`] the connection to the
+//! backend is closed, which is how an engine learns to stop, and then the place on the model is
+//! given back. Reading on to the backend's end kept a model with one slot busy with an answer
+//! nobody wanted, and the next request waited for it. While the client is there, only the
+//! backend's upstream EOF releases the place. A body that ends in a transport error makes that
+//! place *uncertain* ([`RequestPermit::uncertain`]), which blocks an automatic unload until an
+//! explicit launch; a cancelled one does not, because the gateway itself ended it.
 //!
 //! Locks: none. The permit, the slot the ledger gave the request, the task driving the backend
 //! connection, and the conversation the host prepared are values this module owns for the life of
@@ -20,38 +22,40 @@
 
 use super::Error;
 use super::counters::Metered;
-use super::forward::Completion;
+use super::forward::{Completion, Driver};
+use super::limits::CLIENT_LEFT_GRACE;
 use super::slots::Ticket;
 use crate::hibernation::RequestPermit;
 use http_body_util::BodyExt;
 use hyper::body::{Body, Bytes, Frame, Incoming};
-use std::pin::Pin;
+use std::future::{Future, poll_fn};
+use std::pin::{Pin, pin};
 use std::task::{Context, Poll};
 use tokio::sync::mpsc;
 
 /// Streams a backend response to the client and keeps the request's permit until the backend has
-/// finished, whatever the client does.
+/// finished, or until its connection is closed because the client left.
 pub(super) struct ResponseDrain {
     pub(super) incoming: Incoming,
     pub(super) tx: mpsc::Sender<Result<Frame<Bytes>, Error>>,
     pub(super) permit: Option<RequestPermit>,
     /// The slot this request holds. It goes back at the backend's EOF, where the proof that the
-    /// model stopped computing is. The permit travels on past it — to the end of the downstream
+    /// model stopped computing is, or once the connection of a cancelled request is closed. The permit travels on past it — to the end of the downstream
     /// and the host's completion — so the two lifetimes are **not** the same, and the gate's
     /// serial rule is what covers the gap (M-4, R-9).
     pub(super) slot: Option<Ticket>,
-    pub(super) driver: tokio::task::JoinHandle<()>,
+    pub(super) driver: Driver,
     pub(super) finished: tokio::sync::oneshot::Receiver<()>,
     pub(super) completion: Option<Completion>,
     /// The request's count, settled at the backend's EOF: finished when the body ended cleanly,
-    /// failed when it ended in a transport error (`counters`).
+    /// failed when it ended in a transport error or the client left before it (`counters`).
     pub(super) metered: Option<Metered>,
 }
 
 impl ResponseDrain {
     pub(super) async fn run(self) {
         let Self {
-            incoming,
+            mut incoming,
             tx,
             permit,
             slot,
@@ -60,13 +64,17 @@ impl ResponseDrain {
             completion,
             mut metered,
         } = self;
-        let clean = relay_frames(incoming, tx, permit.as_ref(), metered.as_mut()).await;
-        // Upstream EOF: the model is done, and the slot it held is free for the next in line.
+        let relayed = relay_frames(&mut incoming, &tx, permit.as_ref(), metered.as_mut());
+        let clean = unless(relayed, client_left(&tx)).await.unwrap_or(false);
+        drop(tx);
+        drop(incoming);
+        // The backend's end, or the client's: the connection is closed before the slot is free, so
+        // the next in line never meets a model that was not told to stop.
+        driver.close().await;
         drop(slot);
         if let Some(metered) = metered.filter(|_| clean) {
             metered.complete();
         }
-        driver.abort();
         // best effort: a dropped sender also means the body ended
         let _ = finished.await;
         if let Some(permit) = permit.as_ref().filter(|permit| permit.is_current())
@@ -81,14 +89,33 @@ impl ResponseDrain {
     }
 }
 
-/// Passes the backend's frames on until its body ends. On a downstream drop it keeps draining:
-/// EOF, not a disconnected client, proves a backend has finished computing, so no idle unload
-/// can race it. A transport error makes the permit uncertain. Used by the drain above, and by
+/// What `work` gives, or `None` when `stop` ends first; `work` is dropped then.
+pub(super) async fn unless<T>(
+    work: impl Future<Output = T>,
+    stop: impl Future<Output = ()>,
+) -> Option<T> {
+    let mut work = pin!(work);
+    let mut stop = pin!(stop);
+    poll_fn(|cx| match work.as_mut().poll(cx) {
+        Poll::Ready(done) => Poll::Ready(Some(done)),
+        Poll::Pending => stop.as_mut().poll(cx).map(|()| None),
+    })
+    .await
+}
+
+/// Ends when the client has closed its connection and the backend's grace is over.
+async fn client_left(tx: &mpsc::Sender<Result<Frame<Bytes>, Error>>) {
+    tx.closed().await;
+    tokio::time::sleep(CLIENT_LEFT_GRACE).await;
+}
+
+/// Passes the backend's frames on until its body ends. After a downstream drop it reads on, for as
+/// long as its caller lets it ([`client_left`]). A transport error makes the permit uncertain. Used by the drain above, and by
 /// nothing outside this module. Each data frame is shown to the request's count on its way, which
 /// keeps the end of the body and nothing more; the result is whether the body ended cleanly.
 async fn relay_frames(
-    mut incoming: Incoming,
-    tx: mpsc::Sender<Result<Frame<Bytes>, Error>>,
+    incoming: &mut Incoming,
+    tx: &mpsc::Sender<Result<Frame<Bytes>, Error>>,
     permit: Option<&RequestPermit>,
     mut metered: Option<&mut Metered>,
 ) -> bool {

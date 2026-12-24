@@ -15,7 +15,8 @@
 //!   limit, a route the port does not speak, a model it has no row for, the gate's 503 (blocked,
 //!   lease, no model on the endpoint) — is **not counted**: the port never admitted it;
 //! - a request admitted and refused **on the way** — its turn, its slot, the preparation of its
-//!   conversation, a connect that failed — is **failed**, exactly once;
+//!   conversation, a connect that failed — is **failed**, exactly once, and so is one whose client
+//!   closed its connection before the answer's end;
 //! - a backend's 4xx answer is a **finished** answer; status 500 and above is failed.
 //!
 //! Counting adds no buffering. A request holds a [`RequestMeter`]; an answer that is relayed as it

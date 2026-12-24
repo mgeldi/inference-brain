@@ -234,10 +234,9 @@ the pattern.
 
 ## Cancellation
 
-The port has no cancel route. Closing the connection stops your client from reading, but the engine
-keeps computing until it finishes the request, and the slot is released only then. Bound the cost
-up front with `max_tokens`. A client that stops reading for 120 s is disconnected; the engine still
-finishes.
+Close the connection to cancel: the port has no cancel route and needs none. It closes its own
+connection to the engine, the engine stops, and the slot is free about 0.1 s later, also before the
+first token. A client that stops reading for 120 s is disconnected, which cancels its request too.
 
 ## Health and status
 

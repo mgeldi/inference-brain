@@ -4,6 +4,12 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## 0.10.1 (unreleased)
+
+- **Stop means stop.** A program that cancels a request now stops the model at once. The gateway used to
+  read the abandoned answer to its end, and the next request waited for it, for 10 seconds in one
+  measured case.
+
 ## 0.10.0 (2026-12-24)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app: an older build found 0.9.0 on GitHub,

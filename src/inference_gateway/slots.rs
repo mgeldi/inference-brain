@@ -56,8 +56,8 @@
 //! - [`SlotAdmission::Unbounded`] — the launch names no count: the ledger opens no count at all and
 //!   admits every request, which is what the port did before it existed.
 //!
-//! A ticket is released at the backend's **upstream EOF**: not when the client stops reading, and
-//! not at the end of a streamed answer's downstream, where the request's permit outlives the place
+//! A ticket is released at the backend's **upstream EOF**, or when the connection to the backend is
+//! closed because the client left (`relay`): not when the client stops reading, and not at the end of a streamed answer's downstream, where the request's permit outlives the place
 //! and the gate's serial rule covers the gap. A request refused by the gate, cancelled by the
 //! lifecycle, or dropped by its client on the way gives its place back when its guard drops.
 //!
@@ -357,7 +357,7 @@ impl Drop for Place {
 
 /// The place of one admitted request, won: the guard that gives it back, and the slot number the
 /// routing writes into the request's body. It drops at the end of the request's answer **at the
-/// backend** — the upstream EOF of the relay, not the client's last read, and not the permit of a
+/// backend** — the upstream EOF of the relay, or the close of a cancelled one, and not the permit of a
 /// streamed answer, which outlives the stream to the end of the downstream.
 pub(super) struct Ticket {
     /// The place this request owns in its endpoint's line: its drop is the rule the ticket exists

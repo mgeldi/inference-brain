@@ -642,11 +642,10 @@ fn a_pinned_slot_taken_by_a_live_stream_queues() {
     });
 }
 
-/// The ticket is released at **upstream** EOF, the lifetime of the admission permit (R-9): a
-/// client that stops reading, and closes, keeps its place on the model, because only the backend
-/// finishing proves that the model stopped computing.
+/// A client that closes its connection gives its place back although the backend never finished:
+/// the answer is cancelled, and the next in line does not wait for it.
 #[test]
-fn the_slot_is_held_until_upstream_eof() {
+fn a_client_that_walks_away_gives_its_slot_back_without_the_backends_end() {
     let (_host, admission, _clock, public, private, gateway) =
         slot_fixture(pinned_row(2), Limits::DEFAULT);
     let pool = pool(private);
@@ -654,26 +653,14 @@ fn the_slot_is_held_until_upstream_eof() {
     assert_eq!(gateway.slot_running(public), 1, "the stream holds a slot");
 
     client.walk_away();
-    // negative assertion: bounded observation window
-    std::thread::sleep(Duration::from_millis(50));
-    assert_eq!(
-        gateway.slot_running(public),
-        1,
-        "a client that walked away releases no slot: the model is still computing"
-    );
-    assert_eq!(
-        admitted(&admission),
-        1,
-        "and the gate still counts the request"
-    );
-
-    pool.release(1);
-    wait_until("the slot to come free at upstream EOF", PATIENCE, || {
+    // The pool is never told to end the stream: only the client's leaving can free the slot.
+    wait_until("the cancelled stream to free its slot", PATIENCE, || {
         gateway.slot_running(public) == 0
     });
     wait_until("the gate to see it end", PATIENCE, || {
         admitted(&admission) == 0
     });
+    drop(pool);
 }
 
 /// The slot the ledger named reaches the host **in the body it prepares the conversation key

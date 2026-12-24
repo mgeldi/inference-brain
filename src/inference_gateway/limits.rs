@@ -89,6 +89,12 @@ pub(super) const REFUSAL_WRITE_TIMEOUT: Duration = Duration::from_secs(1);
 /// enough for any client that is alive and busy.
 pub(super) const RESPONSE_STALL_TIMEOUT: Duration = Duration::from_secs(120);
 
+/// How long the backend may still finish an answer whose client has closed its connection. Many
+/// clients close on the last chunk they need, a moment before the backend's own end: that answer
+/// is finished and not cancelled. After it the connection to the backend is closed, which is what
+/// tells an engine to stop.
+pub(super) const CLIENT_LEFT_GRACE: Duration = Duration::from_millis(100);
+
 /// How much a client must read within [`RESPONSE_STALL_TIMEOUT`] to be reading at all.
 pub(super) const RESPONSE_STALL_PROGRESS_BYTES: usize = 4096;
 

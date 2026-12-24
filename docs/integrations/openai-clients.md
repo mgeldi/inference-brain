@@ -264,14 +264,12 @@ against the route.
 
 What a stream holds, and for how long, is the part clients get wrong:
 
-- **The place on the model is released at the backend's upstream EOF, not when your client
-  stops reading.** A client that walks away once the backend has the request gives nothing
-  back: only the backend finishing proves that the model stopped computing. The request's
-  admission permit rides on past the slot, to the end of the downstream and the host's
-  completion of the conversation.
-- **A client that stops reading is cut off, the model is not.** 120 s from the moment the
-  socket takes no more, measured until the client has read 4 KiB, ends the connection. The
-  model is released when the backend has finished.
+- **Close the connection to cancel.** The port then closes its connection to the backend, the
+  engine stops, and the place on the model is free about 0.1 s later. This holds for a stream, for
+  an answer that is not streamed, and before the first token. While your client stays connected,
+  the place is released at the backend's upstream EOF.
+- **A client that stops reading is cut off.** 120 s from the moment the socket takes no more,
+  measured until the client has read 4 KiB, ends the connection, and the request with it.
 - **A body that ends in a transport error makes the request's place *uncertain***, which
   blocks an automatic unload until a validated generation request or an explicit launch.
 - **A running stream is what a switch drains.** A routed switch never cuts it, and waits for
