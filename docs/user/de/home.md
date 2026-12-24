@@ -52,7 +52,8 @@ Die Karte „Verbinden“ enthält die drei Werte, die jede OpenAI-kompatible Ap
 
 Die Werte stehen fest, bevor ein Modell läuft; Apps lassen sich also jederzeit einrichten. Die Zeile
 unter der Karte sagt, wann das Modell antwortet, zum Beispiel „Das Modell schläft, damit die GPU frei
-ist. Die erste Anfrage weckt es, das dauert einen Moment.“
+ist. Die erste Anfrage weckt es, das dauert einen Moment.“ Während einer Pause steht dort, dass
+Anfragen abgewiesen werden.
 
 **Testnachricht**: „Testen“ schickt eine kurze Nachricht an die Adresse und zeigt die Antwort. Nichts
 wird gespeichert. „Eigener Text …“ erlaubt einen eigenen Text.

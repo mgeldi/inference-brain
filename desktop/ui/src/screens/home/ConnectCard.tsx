@@ -16,13 +16,14 @@ import type { MessageKey } from '../../i18n';
 import { MASK_BULLET } from '../../lib/symbols';
 
 /** Why the values do not answer right now; `null` while they do. */
-export type WaitKind = 'none' | 'loading' | 'restoring' | 'sleeping' | 'lent' | 'stopped';
+export type WaitKind = 'none' | 'loading' | 'restoring' | 'sleeping' | 'paused' | 'lent' | 'stopped';
 
 const WAIT_TEXT: Readonly<Record<WaitKind, MessageKey>> = {
   none: 'home.wait.none',
   loading: 'home.wait.loading',
   restoring: 'home.wait.restoring',
   sleeping: 'home.wait.sleeping',
+  paused: 'home.wait.paused',
   lent: 'home.wait.lent',
   stopped: 'home.wait.stopped',
 };

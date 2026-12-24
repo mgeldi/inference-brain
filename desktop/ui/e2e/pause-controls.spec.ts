@@ -20,6 +20,8 @@ test('the pause unloads the model, says so, and ends on a second press', async (
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
   await expect(controls.getByRole('button', { name: 'Unload' })).toBeDisabled();
   await expect(sidebar.getByText(/· paused/)).toBeVisible();
+  await expect(page.getByText(/requests are turned away until “Pause”/)).toBeVisible();
+  await expect(page.getByText(/The first request wakes it/)).toHaveCount(0);
   await pause.click();
   await expect(pause).toHaveAttribute('aria-pressed', 'false');
   await expect(sidebar.getByText(/· paused/)).toHaveCount(0);

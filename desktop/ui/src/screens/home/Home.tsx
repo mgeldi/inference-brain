@@ -135,6 +135,11 @@ const WAIT: Readonly<Partial<Record<LiveState['kind'], WaitKind>>> = {
   stopping: 'stopped',
 };
 
+/** Why the values do not answer. While loading is paused, no request wakes a model that is not loaded. */
+function waitOf(kind: LiveState['kind'], paused: boolean): WaitKind | null {
+  return paused && (kind === 'sleeping' || kind === 'stopped') ? 'paused' : (WAIT[kind] ?? null);
+}
+
 const IDLE: Readonly<Partial<Record<LiveState['kind'], SpeedIdle>>> = {
   loading: 'loading',
   restoring: 'loading',
@@ -216,7 +221,7 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
       keyNotRequired={gateway?.auth === 'off'}
       dimAddress={kind !== 'ready' && kind !== 'sleeping'}
       dimModel={kind !== 'ready' && kind !== 'sleeping'}
-      wait={WAIT[kind] ?? null}
+      wait={waitOf(kind, dashboard.status.model_loading_paused)}
       onCopy={copyText}
     />
   );

@@ -639,6 +639,7 @@ export const de: Catalog = {
       loading: 'Antwortet, sobald das Modell geladen ist.',
       restoring: 'Das Modell läuft und bekommt sein gesichertes Gedächtnis zurück. Danach antwortet es.',
       sleeping: 'Das Modell schläft, damit die GPU frei ist. Die erste Anfrage weckt es, das dauert einen Moment.',
+      paused: 'Das Laden ist pausiert. Anfragen werden abgewiesen, bis „Pause“ unten links aus ist; die Werte oben bleiben gültig.',
       lent: 'Antwortet wieder, sobald die GPU zurück ist. Bis dahin werden Anfragen abgewiesen; die Werte oben bleiben gültig.',
       stopped: 'Antwortet wieder, sobald ein Modell läuft. Die Werte oben bleiben gültig.',
     },

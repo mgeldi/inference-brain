@@ -640,6 +640,7 @@ export const en = {
       loading: 'Answers as soon as the model is loaded.',
       restoring: 'The model is up and gets its saved memory back. It answers right after.',
       sleeping: 'The model sleeps to free the GPU. The first request wakes it, which takes a moment.',
+      paused: 'Loading is paused, so requests are turned away until “Pause” at the bottom left is off. The values above stay valid.',
       lent: 'Answers again as soon as the GPU is back. Until then requests are turned away; the values above stay valid.',
       stopped: 'Answers again once a model runs. The values above stay valid.',
     },
