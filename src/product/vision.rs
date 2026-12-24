@@ -45,6 +45,7 @@ use crate::launch::projector::ProjectorBytes;
 use crate::launch::vision::states_images;
 use crate::launcher::fit::{resident, screen_reserve};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
+use crate::model_file::basalt::holds_reader;
 use crate::model_file::chat_template::metadata_of;
 use crate::model_file::gguf::GgufFacts;
 use crate::product::types::{VisionOffer, VisionReader, VisionSwitchWord};
@@ -641,8 +642,9 @@ pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> 
             projector_offer(&view, declared.prefer, switch)
         }
         VisionSwitch::Flag { flag } | VisionSwitch::FlagWithValue { flag, .. } => {
-            let says =
-                has_option(&view.args, flag) || view.capabilities.iter().any(|c| c == "vision");
+            let says = has_option(&view.args, flag)
+                || view.capabilities.iter().any(|c| c == "vision")
+                || (view.kind == Some(BackendKind::Basalt) && holds_reader(&view.file));
             (says.then_some(true), None)
         }
         VisionSwitch::Own | VisionSwitch::None => (None, None),

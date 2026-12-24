@@ -1,5 +1,5 @@
-//! Native context length from the `meta.gguf_kv` object of a Basalt v2 model pack.
-//! The fixed-size section directory points straight to the JSON. Tensor sections stay on disk.
+//! Native context length from the `meta.gguf_kv` object of a Basalt v2 model pack, and whether the
+//! pack holds a picture reader. The fixed-size section directory points straight to the JSON. Tensor sections stay on disk.
 
 use super::gguf::GgufFacts;
 use serde::de::{IgnoredAny, MapAccess, Visitor};
@@ -28,7 +28,11 @@ pub(crate) fn facts_of(path: &Path) -> Option<GgufFacts> {
     if !stat.is_file() {
         return None;
     }
-    let size = seek_meta(&mut file, stat.len())?;
+    let (offset, size) = section(&mut file, stat.len(), b"meta\0")?;
+    if !offset.is_multiple_of(SECTION_ALIGNMENT) || size > MAX_META_BYTES {
+        return None;
+    }
+    file.seek(SeekFrom::Start(offset)).ok()?;
     let mut bytes = vec![0; usize::try_from(size).ok()?];
     file.read_exact(&mut bytes).ok()?;
     let meta: Meta = serde_json::from_slice(&bytes).ok()?;
@@ -36,7 +40,17 @@ pub(crate) fn facts_of(path: &Path) -> Option<GgufFacts> {
     Some(meta.gguf_kv)
 }
 
-fn seek_meta(file: &mut File, file_size: u64) -> Option<u64> {
+/// Whether the pack at `path` holds the picture reader its engine reads in place.
+pub(crate) fn holds_reader(path: &Path) -> bool {
+    let found = File::open(path).ok().and_then(|mut file| {
+        let stat = file.metadata().ok().filter(std::fs::Metadata::is_file)?;
+        section(&mut file, stat.len(), b"vision/mmproj\0")
+    });
+    found.is_some_and(|(_, size)| size > 0)
+}
+
+/// The place and the size of the section `name` (with its closing zero) in the directory of a pack.
+fn section(file: &mut File, file_size: u64, name: &[u8]) -> Option<(u64, u64)> {
     let mut header = [0; 64];
     file.read_exact(&mut header).ok()?;
     if &header[..8] != b"BASALTMF" || header[8..12] != 2u32.to_le_bytes() {
@@ -49,20 +63,13 @@ fn seek_meta(file: &mut File, file_size: u64) -> Option<u64> {
     for _ in 0..count {
         let mut section = [0; 128];
         file.read_exact(&mut section).ok()?;
-        if !section.starts_with(b"meta\0") {
+        if !section.starts_with(name) {
             continue;
         }
         let offset = u64::from_le_bytes(section[64..72].try_into().ok()?);
         let size = u64::from_le_bytes(section[72..80].try_into().ok()?);
-        if offset < HEADER_BYTES
-            || !offset.is_multiple_of(SECTION_ALIGNMENT)
-            || size > MAX_META_BYTES
-            || offset.checked_add(size)? > file_size
-        {
-            return None;
-        }
-        file.seek(SeekFrom::Start(offset)).ok()?;
-        return Some(size);
+        let inside = offset >= HEADER_BYTES && offset.checked_add(size)? <= file_size;
+        return inside.then_some((offset, size));
     }
     None
 }

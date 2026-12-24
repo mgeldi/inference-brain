@@ -1605,6 +1605,8 @@ images come on**. The default, per engine:
 - Edge0: always, because its reader is a program of its own on the processor and takes nothing of
   the card (about 1 GB of system memory); only a missing reader program (the install is refused
   with `vision_encoder_missing`, kept as the add's `vision_error`) or no reader to find stops it.
+- Basalt: always when the pack holds a picture reader (its `vision/mmproj` section), which costs the
+  card nothing at rest.
 - Strata: the row states a `--vram-reserve-mib` of at least 2048 and no `--batch` or `--slots` of
   two or more (the reader starts on demand inside the reserve). A Qwen4 model needs no stated
   reserve on a card of 16 GB or more, and a Muse model none where the card holds its file, its reader

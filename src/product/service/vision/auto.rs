@@ -10,7 +10,8 @@
 //! unless images come on**: the reader's size decides first, by the rule of the design "Vision by
 //! default", section 3.2 (`product::vision::easy_resident`, `easy_on_demand`; Edge0's reader runs
 //! on the processor and takes nothing of the card, so it is always easy; a Qwen4 or a Muse model of
-//! Strata goes by the room of the card, `easy_shape`). "On" is then the same
+//! Strata goes by the room of the card, `easy_shape`). A Basalt pack holds its reader, so images come
+//! on wherever the pack has one. "On" is then the same
 //! write as the action's and can fail like it: that is kept as the word `failed` beside the error's
 //! own words (an Edge0 install without the reader program among them: the words say to reinstall
 //! it), and the add itself stays as it was. Start at `ProductService::auto_vision`.
@@ -19,12 +20,13 @@ use super::{Reach, Reader, Search, Subject};
 use crate::backend_kind::artifacts::artifact_files;
 use crate::backend_kind::vision::VisionSwitch;
 use crate::backends::{strata_glimmer as glimmer, strata_qwen4 as qwen4};
+use crate::model_file::basalt::holds_reader;
 use crate::model_file::gguf::{self, Want};
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
 use crate::product::jobs::JobHandle;
 use crate::product::service::{CatalogBinding, ProductService};
-use crate::product::vision::{self as plan, ResidentRow, RowView};
+use crate::product::vision::{self as plan, Change, ResidentRow, RowView};
 use crate::sync::LockExt;
 
 /// The smallest card on which a Qwen4 model of Strata gets images by itself. Its experts move between
@@ -78,11 +80,16 @@ impl ProductService {
         job: &JobHandle,
     ) -> Option<Decision> {
         let subject = self.subject(pin, key).ok()?;
-        let prefer = plan::prefer_of(subject.switch)?;
         let view = &subject.view;
         if view.reads(subject.switch) {
             return None;
         }
+        if matches!(subject.switch, VisionSwitch::FlagWithValue { .. }) {
+            // The reader lies in the model file and costs the card nothing at rest.
+            let change = holds_reader(&view.file).then_some(Change::On { reader: None })?;
+            return Some(decided(self.write_vision(pin, &subject, &change).map(drop)));
+        }
+        let prefer = plan::prefer_of(subject.switch)?;
         if super::require_build(pin, &subject).is_err() {
             return Some(Decision::Off);
         }
@@ -98,10 +105,7 @@ impl ProductService {
         if !self.easy(&subject, found.bytes()) {
             return Some(Decision::Off);
         }
-        Some(match self.switch_on(pin, &subject, found, job) {
-            Ok(()) => Decision::On,
-            Err(error) => Decision::Failed(error.to_string()),
-        })
+        Some(decided(self.switch_on(pin, &subject, found, job)))
     }
 
     /// The write of "on" for a reader that was found.
@@ -127,11 +131,10 @@ impl ProductService {
             // A program of its own on the processor: nothing of it stands on the card, whatever
             // the card is, so only the disk could say no.
             VisionSwitch::ProjectorInTemplate(_) => true,
-            // The encoder runs inside the engine and costs "none at rest"
-            // (`docs/running.md`, the `dynamic` row of the `--vision` table): no file, and no term
-            // of the card, so a row's placement does not move.
-            VisionSwitch::FlagWithValue { .. } => true,
-            VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => false,
+            VisionSwitch::FlagWithValue { .. }
+            | VisionSwitch::Flag { .. }
+            | VisionSwitch::Own
+            | VisionSwitch::None => false,
         }
     }
 
@@ -167,6 +170,14 @@ impl ProductService {
             ram_mib: machine.ram_mib,
         };
         plan::easy_resident(&row, reader_bytes)
+    }
+}
+
+/// What the attempt to switch images on came to.
+fn decided(written: Result<(), ProductError>) -> Decision {
+    match written {
+        Ok(()) => Decision::On,
+        Err(error) => Decision::Failed(error.to_string()),
     }
 }
 

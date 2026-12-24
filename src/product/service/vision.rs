@@ -47,6 +47,8 @@ use std::path::{Path, PathBuf};
 
 pub(super) mod auto;
 mod build;
+#[cfg(test)]
+mod pack_tests;
 
 /// The reader program of a Strata install, in its `engine` folder.
 const ENCODER: &str = "strata-vision";
