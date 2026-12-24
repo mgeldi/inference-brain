@@ -9,7 +9,7 @@ import { calls, chooseManually, overflow, ready, seriousViolations, settled, sho
 // where they come from, and how to continue after a cancelled download. A PC the recipe refuses
 // says why in words, naming the driver; the progress is one bar over both archives, and a cancel at about
 // half leaves nothing registered. The fixture's Strata is two archives of 92.6 MB and 598.5 MB, 691.2 MB
-// together (`?strata=cuda12`: an engine of 850.7 MB, 943.3 MB together; `driver_old`, `card_old`, `no_card`
+// together (`?strata=cuda12`: an engine of 850.7 MB, 982.3 MB together; `driver_old`, `card_old`, `no_card`
 // and `unknown` are the PCs the recipe refuses).
 //   <screen>-<theme>-<lang>.png in target/desktop-shots/z16/: the states a person meets.
 
@@ -103,7 +103,7 @@ for (const lang of ['en', 'de'] as const) {
       await open(page, `scenario=empty&lang=${lang}&strata=cuda12`);
       await openPlan(page, lang);
       const words = await plainText(dialog(page));
-      expect(words).toContain(lang === 'en' ? '943.3 MB' : '943,3 MB');
+      expect(words).toContain(lang === 'en' ? '982.3 MB' : '982,3 MB');
       expect(words).not.toMatch(/Mbit\/s/);
       expect(words).toContain('575.51');
     });

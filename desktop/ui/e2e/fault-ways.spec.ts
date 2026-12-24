@@ -59,7 +59,7 @@ test('a card of a file Strata does not run, on a PC without llama.cpp, sets llam
   await fault(page, { 'aster-35b-a3b': { code: 'strata_cannot_run', detail: { reason: 'architecture', architecture: 'gpt-oss' } } }, true);
 
   await expect(main(page)).toContainText(
-    'Does not start: Strata supports Qwen4-35B-A3B, Muse 1.5 Glimmer, Inkling 2 Mini and Qwen3.8 Flash Next models; this file is another model (gpt-oss). Set up llama.cpp under “Engines”, then add it with llama.cpp or remove the card',
+    'Does not start: the installed Strata cannot set this model up by itself (gpt-oss). Set up llama.cpp under “Engines”, then add it with llama.cpp or remove the card',
   );
   const setUp = main(page).getByRole('button', { name: /^Set up llama\.cpp: / });
   await expect(setUp).toHaveCount(1);
@@ -72,7 +72,7 @@ test('with llama.cpp installed the same card adds the file to it, and says so', 
   await open(page, 'ready', '/models');
   await fault(page, { 'aster-35b-a3b': { code: 'strata_cannot_run', detail: { reason: 'architecture', architecture: 'gpt-oss' } } }, false);
 
-  await expect(main(page)).toContainText('this file is another model (gpt-oss). Add it with llama.cpp or remove the card');
+  await expect(main(page)).toContainText('the installed Strata cannot set this model up by itself (gpt-oss). Add it with llama.cpp or remove the card');
   await expect(main(page).getByRole('button', { name: /^Add with llama\.cpp: / })).toHaveCount(1);
   await expect(main(page).getByRole('button', { name: /^Set up llama\.cpp: / })).toHaveCount(0);
 });
