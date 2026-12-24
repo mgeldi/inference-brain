@@ -49,7 +49,7 @@ For Qwen4, vLLM documents a dedicated container image, which is outside the mana
 
 Basalt 0.11.0 also lists three community STQ packs for **Qwen4-35B-A3B** in **Browse by engine**. Choose the 16 GB, 12 GB or 8 GB variant for a single Blackwell GPU. They start with NVFP4 KV and dynamic vision. [Basalt STQ pack guide](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/qwen4-35b-a3b.md#community-stq-packs)
 
-**Mistral 5 Nano Preview** is available on Basalt and llama.cpp under the Mistral 5 Ecosystem Open-Weight License. On Basalt, the pack `Mistral-5-Nano-Preview-MXFP4.basalt` from `jesdga/Mistral-5-Nano-Basalt` holds the 95B-A7B MXFP4 weights, tokenizer, chat protocol, MTP drafter and picture reader in one 55.15 GiB file; it needs Basalt 0.9.0 or later and its row starts with `--kv int8 --vision dynamic`. Upstream sizes the load for one 32 GB Blackwell card with system RAM about the size of the file; the model's native context is 1,048,576 tokens. On llama.cpp, the official GGUFs `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` and `NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf` from `ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF` need build b13677 or later, which the app installs; the Q8_0 picture reader is fetched when images fit. [Basalt model guide](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/mistral5.md) · [Mistral 5 model card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)
+**Mistral 5 Nano Preview** is available on Basalt, llama.cpp and Strata under the Mistral 5 Ecosystem Open-Weight License. On Basalt, the pack `Mistral-5-Nano-Preview-MXFP4.basalt` from `jesdga/Mistral-5-Nano-Basalt` holds the 95B-A7B MXFP4 weights, tokenizer, chat protocol, MTP drafter and picture reader in one 55.15 GiB file; it needs Basalt 0.9.0 or later and its row starts with `--kv int8 --vision dynamic`. Upstream sizes the load for one 32 GB Blackwell card with system RAM about the size of the file; the model's native context is 1,048,576 tokens. On llama.cpp, the official GGUFs `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` and `NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf` from `ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF` need build b13677 or later, which the app installs; the Q8_0 picture reader is fetched when images fit. On Strata, search Hugging Face for `NemoChonk` and choose the pack of `strata-engine` (Compact, 35.5 GiB, or Ultra, 47.2 GiB): the installed Strata sets it up itself, with images. [Basalt model guide](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/models/mistral5.md) · [Mistral 5 model card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)
 
 **Muse 1.5 Glimmer** is available on Strata (engine 0.1.91 or later), llama.cpp and Basalt 0.10.0. On Strata the first Muse model fetches its own engine (580–890 MB, depending on the system and CUDA variant). A `dflash-…` file of the same repository beside the model speeds it up.
 
@@ -59,7 +59,7 @@ Basalt 0.11.0 also lists three community STQ packs for **Qwen4-35B-A3B** in **Br
 | --- | --- | --- | --- |
 | Qwen4-35B-A3B | both editions | both editions | both editions |
 | Muse 1.5 Glimmer | both editions | both editions | uncensored |
-| Mistral 5 Nano Preview | both editions | not available | uncensored |
+| Mistral 5 Nano Preview | both editions | not in the catalog | uncensored |
 
 These are community builds by other publishers. All of them read images once the picture reader is there.
 
