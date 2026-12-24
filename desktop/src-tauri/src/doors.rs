@@ -13,10 +13,10 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use crate::clipboard::{Pasteboard, fingerprint};
 use crate::commands::ShellError;
+use crate::platform::webview2;
 use crate::shell::Shell;
 use crate::text::Lang;
 use crate::webview::{Frame, Gate};
-use crate::webview2;
 use crate::window::{Door, Lifecycle};
 use crate::{MAIN_WINDOW, QUIT_PROGRESS};
 

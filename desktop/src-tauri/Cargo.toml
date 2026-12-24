@@ -58,7 +58,7 @@ zbus = { version = "5.19.0", default-features = false, features = ["blocking-api
 
 [target.'cfg(windows)'.dependencies]
 # The webview's own handle (`tauri::webview::PlatformWebview::controller`), to give back the page's
-# memory while the window is minimised (`src/webview2.rs`). The versions are the ones wry links, so the
+# memory while the window is minimised (`src/platform/webview2.rs`). The versions are the ones wry links, so the
 # types are the same ones: bump them with wry.
 webview2-com = "=0.39.1"
 windows-core = "=0.62.2"

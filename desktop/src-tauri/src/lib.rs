@@ -80,6 +80,7 @@ pub(crate) mod doors;
 pub(crate) mod nav;
 #[cfg(target_os = "linux")]
 pub(crate) mod notify;
+mod platform;
 pub(crate) mod sent;
 pub(crate) mod shell;
 pub(crate) mod startup;
@@ -90,7 +91,6 @@ pub(crate) mod tray;
 mod tray_start;
 pub(crate) mod webkit;
 pub(crate) mod webview;
-mod webview2;
 pub(crate) mod window;
 pub(crate) mod worker;
 

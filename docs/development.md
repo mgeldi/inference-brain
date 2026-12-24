@@ -1290,7 +1290,7 @@ was closed — still alive seven minutes after the close, measured).
     page.
 
   - A window nobody looks at (minimised, or unfocused for a minute) keeps its page, and on Windows
-    its webview is asked for a low memory target (`webview2.rs`; the poller tells it,
+    its webview is asked for a low memory target (`platform/webview2.rs`; the poller tells it,
     `EventSink::rest`). Measured on Windows 11 with an RTX 5090 (0.9.0 before its release, working
     sets of the app, `ib` and the WebView2 processes together, debug port on): 525 MB open and used,
     162 MB fifty seconds after it was minimised, 220 MB twenty-five seconds after it was back.
