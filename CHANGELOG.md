@@ -12,6 +12,8 @@ release notes say so.
   any more. A new llama.cpp is offered even when its files are built with another CUDA 13 version.
 - **One model with a setting its engine refuses no longer stops the app from starting.** The other models work,
   and starting that one says what is wrong.
+- **You can leave a page while it is still working.** "Apply and restart" and "Download again" stopped after their
+  first step when you opened another page. They now finish, and a refusal is said wherever you are.
 
 ## 0.11.0 (2026-12-25)
 

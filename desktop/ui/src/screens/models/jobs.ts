@@ -2,12 +2,11 @@
 // returns a job id, the job's end arrives with the next `product` event, and a refusal can come
 // either way (the call is rejected, or the job fails with its words). The page keeps no state of
 // its own about a job: it reads the store, so the same end is seen whatever is on screen.
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 
 import type { JobId, JobSnapshot, ProductAction } from '../../api';
-import { useApi, useAppState, useStore } from '../../app/AppContext';
-
-const SETTLED: readonly JobSnapshot['status'][] = ['succeeded', 'failed', 'cancelled'];
+import { useApi, useStore } from '../../app/AppContext';
+import { followJob } from '../preflight/startFlow';
 
 /** The words of a failed job: its error, else its message; empty when it said nothing. */
 export function wordsOfJob(job: JobSnapshot): string {
@@ -37,24 +36,12 @@ export interface Outcome {
 /**
  * `run(action)` sends the action and resolves with how it ended: the job's end, or the rejection.
  * It never rejects, so a caller has one path for "it did not work". `started` is told the job's id
- * once the action is sent, for a caller that follows the job's progress while it runs.
+ * once the action is sent, for a caller that follows the job's progress while it runs. The store is
+ * what is followed, not the page: an operation of several steps goes on when its page is left.
  */
 export function useRunAction(): (action: ProductAction, started?: (job: JobId) => void) => Promise<Outcome> {
   const api = useApi();
   const store = useStore();
-  const watching = useRef(new Map<JobId, (job: JobSnapshot) => void>());
-  const jobs = useAppState((state) => state.product?.jobs);
-
-  useEffect(() => {
-    if (jobs === undefined) return;
-    for (const job of jobs) {
-      const done = watching.current.get(job.id);
-      if (done === undefined || !SETTLED.includes(job.status)) continue;
-      watching.current.delete(job.id);
-      done(job);
-    }
-  }, [jobs]);
-
   return useCallback(
     async (action, started) => {
       let id: JobId;
@@ -64,15 +51,8 @@ export function useRunAction(): (action: ProductAction, started?: (job: JobId) =
         return { ok: false, words: wordsOfRejection(rejection), result: null };
       }
       started?.(id);
-      const outcomeOf = (job: JobSnapshot): Outcome => ({ ok: job.status === 'succeeded', words: wordsOfJob(job), result: job.result, status: job.status, stage: job.stage });
-      // The job may already be over: the event that says so comes before the call returns.
-      const known = store.getState().product?.jobs.find((job) => job.id === id);
-      if (known !== undefined && SETTLED.includes(known.status)) return outcomeOf(known);
-      return new Promise<Outcome>((resolve) => {
-        watching.current.set(id, (job) => {
-          resolve(outcomeOf(job));
-        });
-      });
+      const job = await followJob(store, id);
+      return { ok: job.status === 'succeeded', words: wordsOfJob(job), result: job.result, status: job.status, stage: job.stage };
     },
     [api, store],
   );

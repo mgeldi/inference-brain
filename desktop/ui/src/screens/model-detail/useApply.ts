@@ -4,10 +4,11 @@
 // leaves what was chosen where it is, so that it can be tried again or changed. Switching images on
 // is the one step that can take long: it fetches the picture reader when it is missing, and the page
 // says so while the bytes come.
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { JobId } from '../../api';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
+import { useI18n } from '../../i18n/react';
 import { useRunAction } from '../models/jobs';
 import { useStartModel } from '../preflight/PreflightProvider';
 import { DEFAULT_PRESET } from '../preflight/startFlow';
@@ -52,8 +53,16 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
   const run = useRunAction();
   const start = useStartModel();
   const store = useStore();
+  const i18n = useI18n();
   const jobs = useAppState((state) => state.product?.jobs);
   const [held, setPhase] = useState<Held>(IDLE);
+  const shown = useRef(false);
+  useEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+    };
+  }, []);
 
   const phase = useMemo((): Phase => {
     if (held.kind !== 'fetching') return held;
@@ -68,7 +77,20 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
       applyChanges(
         {
           run,
-          say: setPhase,
+          say: (next) => {
+            setPhase(next);
+            // The apply goes on when its page is left; a refusal the page can no longer show is a toast.
+            if (shown.current || (next.kind !== 'save-failed' && next.kind !== 'restart-failed')) return;
+            store.dispatch({
+              kind: 'toast',
+              toast: {
+                kind: 'bad',
+                title: next.kind === 'save-failed' ? 'modelDetail.bar.saveFailed' : 'modelDetail.bar.restartFailed',
+                description: 'models.refused.reason',
+                values: { words: next.words === '' ? i18n.t('modelDetail.bar.noReason') : next.words, reason: input.name },
+              },
+            });
+          },
           saved: onSaved,
           restart: async (settled) => {
             const latest = await api.dashboard().catch(() => null);
@@ -100,7 +122,7 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
         },
         input,
       ),
-    [api, run, start, store, onSaved],
+    [api, run, start, store, onSaved, i18n],
   );
 
   // Every staged change clears the phase: one that is clear already stays the object it is, so nothing that reads it is drawn for it.

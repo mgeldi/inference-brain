@@ -200,6 +200,57 @@ test('a name with a change of the launch is saved with it, and the model restart
   expect(Object.keys(saved?.fields ?? {}).sort()).toEqual(['context', 'display_name'].sort());
 });
 
+/** Holds every product event of the page from `hold(true)` on, as a save that takes a moment does, until `hold(false)`. */
+async function holdableEvents(page: Page): Promise<(on: boolean) => Promise<void>> {
+  await page.addInitScript(() => {
+    type Listen = (event: { kind: string }) => void;
+    const state = { on: false, held: [] as (() => void)[] };
+    Reflect.set(window, 'hold', state);
+    let api: { subscribe: (listen: Listen) => unknown } | undefined;
+    Object.defineProperty(window, 'ibFixture', {
+      configurable: true,
+      get: () => api,
+      set: (value: NonNullable<typeof api>) => {
+        const subscribe = value.subscribe.bind(value);
+        value.subscribe = (listen) =>
+          subscribe((event) => {
+            if (state.on && event.kind === 'product') state.held.push(() => { listen(event); });
+            else listen(event);
+          });
+        api = value;
+      },
+    });
+  });
+  return (on) =>
+    page.evaluate((next) => {
+      const state = Reflect.get(window, 'hold') as { on: boolean; held: (() => void)[] };
+      state.on = next;
+      if (!next) for (const give of state.held.splice(0)) give();
+    }, on);
+}
+
+for (const refused of [false, true]) {
+  test(`leaving the page during the save still ${refused ? 'says that it was refused' : 'restarts the model'}`, async ({ page }) => {
+    const hold = await holdableEvents(page);
+    await open(page, 'scenario=resident&lang=en');
+    await record(page);
+    await page.getByRole('slider').first().focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(applyButton(page)).toHaveText('Apply and restart');
+    if (refused) await refuseNext(page, 'no room', 'job');
+    await hold(true);
+    await applyButton(page).click();
+    await expect.poll(async () => (await sent(page)).length).toBe(1);
+    await page.evaluate(() => {
+      location.hash = '#/models';
+    });
+    await expect(page.locator('#md-bar')).toHaveCount(0);
+    await hold(false);
+    await expect(page.getByRole('region', { name: /Notifications/ }).getByText(refused ? 'The settings were not saved: no room' : 'Settings applied')).toBeVisible({ timeout: 15_000 });
+    expect((await sent(page)).map((action) => action.action)).toEqual(refused ? ['edit_model'] : ['edit_model', 'control']);
+  });
+}
+
 for (const theme of THEMES) {
   for (const lang of LANGS) {
     test(`the names in ${theme} and ${lang}: staged, then refused; no overflow, no serious violation, no problem`, async ({ page, baseURL }) => {
