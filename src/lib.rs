@@ -45,6 +45,7 @@ pub(crate) mod daemon_launch;
 pub(crate) mod doctor;
 pub(crate) mod electricity;
 pub(crate) mod energy;
+pub(crate) mod file_memo;
 pub(crate) mod gpu;
 pub(crate) mod gpu_lease;
 pub(crate) mod hibernation;

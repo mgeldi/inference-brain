@@ -473,6 +473,7 @@ The layers, lowest first:
 | Layer | Module | Purpose |
 | --- | --- | --- |
 | L0 | `sync` | `LockExt` and `RwLockExt`: poison-recovering locks. |
+| L0 | `file_memo` | `FileMemo`: what was read out of files, kept until one of them changes. |
 | L0 | `clock` | The wall clock as Unix milliseconds, the millisecond saturation the wire needs, and `instant_ago` (an `Instant` stepped back without panicking). |
 | L0 | `args` | Filters for the hand-rolled command lines of `ib`, its daemon and the tray app. |
 | L0 | `ident` | The one validator for names that become part of a catalog, a credential store or a path. |
@@ -539,6 +540,7 @@ The layers, lowest first:
 ### L0
 
 - `sync`: `LockExt` and `RwLockExt`: poison-recovering locks. The only caller of the std lock methods.
+- `file_memo`: `FileMemo` keeps what was read out of a file (an engine's option table, a GGUF header) until its length or modification time moves.
 
 - `clock`: The wall clock as Unix milliseconds, the millisecond saturation the wire needs, and `instant_ago` (an `Instant` stepped back without panicking).
 

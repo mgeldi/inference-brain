@@ -55,6 +55,7 @@
 //! tensor dimension is 64-bit in both: ggml's `gguf.cpp` reads an `int64_t` for every version it
 //! accepts and refuses v1, the only version with 32-bit dimensions).
 
+use crate::file_memo::FileMemo;
 use std::fs::File;
 use std::io::{BufRead, BufReader, ErrorKind, Read};
 use std::path::{Path, PathBuf};
@@ -594,9 +595,17 @@ fn weigh_record(
     }
 }
 
-/// The metadata of `path`, read no further than `want` asks.
+/// The metadata of `path`, read no further than `want` asks, and once per version of the file.
 pub(crate) fn read(path: &Path, want: Want) -> Result<GgufFacts, GgufError> {
-    Ok(read_counted(path, want)?.0)
+    static METADATA: FileMemo<GgufFacts> = FileMemo::new();
+    static NAMES: FileMemo<GgufFacts> = FileMemo::new();
+    static WEIGHTS: FileMemo<GgufFacts> = FileMemo::new();
+    let memo = match want {
+        Want::Metadata => &METADATA,
+        Want::TensorNames => &NAMES,
+        Want::TensorWeights => &WEIGHTS,
+    };
+    memo.try_of(&[path], || Ok(read_counted(path, want)?.0))
 }
 
 /// `read`, with the number of bytes the reader pulled out of the file beside the metadata.

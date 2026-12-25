@@ -981,7 +981,7 @@ impl Supervisor {
             let builds = slot.as_ref().map_or(0, |cache| cache.builds) + 1;
             *slot = Some(StatsCache {
                 key: key.clone(),
-                body: self.build_stats(),
+                body: self.build_stats(key),
                 #[cfg(all(test, unix))]
                 builds,
             });
@@ -989,7 +989,7 @@ impl Supervisor {
         // The cache was filled above; the fallback only keeps this read total.
         let mut stats = slot
             .as_ref()
-            .map_or_else(|| self.build_stats(), |cache| cache.body.clone());
+            .map_or_else(|| self.build_stats(key), |cache| cache.body.clone());
         stats.generated_at_ms = crate::clock::unix_ms();
         stats
     }
@@ -1007,14 +1007,15 @@ impl Supervisor {
             .map_or(0, |cache| cache.builds)
     }
 
-    fn build_stats(&self) -> StatsDto {
+    /// The history of each model is the one its row of the model list carries, so the statistics
+    /// plan no launch of their own.
+    fn build_stats(&self, key: &ListingKey) -> StatsDto {
         StatsDto::new(
             PersistenceDto::from(&self.performance.history().persistence()),
-            self.config
-                .models
-                .iter()
-                .map(|model| self.model_history_view(model, &self.default_plan(model)))
-                .collect(),
+            self.with_models_cache(key, |cache| {
+                let rows = cache.list.models.iter();
+                rows.map(|row| row.performance_history.clone()).collect()
+            }),
             self.performance
                 .history()
                 .all_profiles()

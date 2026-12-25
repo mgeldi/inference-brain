@@ -34,6 +34,7 @@
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
+use crate::file_memo::FileMemo;
 use crate::launch::argv::{
     has_option, last_option_value, matches_abbreviation, names_option_abbreviated, split_options,
 };
@@ -51,13 +52,9 @@ use crate::model_file::gguf::GgufFacts;
 use crate::product::types::{VisionOffer, VisionReader, VisionSwitchWord};
 use crate::product::vision_wrapped as wrapped;
 use crate::protocol::models::FitVerdict;
-use crate::sync::LockExt;
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
-use std::time::SystemTime;
 
 /// The row of a model in the catalog, as a table.
 pub(crate) type Row = toml::map::Map<String, toml::Value>;
@@ -712,9 +709,6 @@ pub(crate) fn file_len(path: &Path) -> Option<u64> {
     found.is_file().then_some(found.len())
 }
 
-/// One version of a file: its length and modification time.
-type Version = (u64, Option<SystemTime>);
-
 /// What the images switch reads of a GGUF header.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct FileFacts {
@@ -726,40 +720,20 @@ struct FileFacts {
     projection_dim: Option<u64>,
 }
 
-/// The answer per file, with the version it was read at.
-type Memo = HashMap<PathBuf, (Version, Option<FileFacts>)>;
-
-/// The files the memo keeps at most; past it, it starts again empty.
-const MEMO_FILES: usize = 512;
-
-static FILE_FACTS: LazyLock<Mutex<Memo>> = LazyLock::new(|| Mutex::new(HashMap::new()));
-
 /// The facts the switch reads of the GGUF at `path`, read once per version of the file. `None` for
 /// a file that is not there, is no GGUF or cannot be read.
 fn file_facts(path: &Path) -> Option<FileFacts> {
-    let found = std::fs::metadata(path)
-        .ok()
-        .filter(|found| found.is_file())?;
-    let version = (found.len(), found.modified().ok());
-    let known = FILE_FACTS
-        .lock_recover()
-        .get(path)
-        .filter(|(seen, _)| *seen == version)
-        .map(|(_, answer)| *answer);
-    if let Some(answer) = known {
-        return answer;
+    static FACTS: FileMemo<Option<FileFacts>> = FileMemo::new();
+    if !path.is_file() {
+        return None;
     }
-    let answer = metadata_of(path).map(|facts| FileFacts {
-        reads_images: facts.reads_images(),
-        embedding_length: facts.embedding_length,
-        projection_dim: facts.projection_dim,
-    });
-    let mut memo = FILE_FACTS.lock_recover();
-    if memo.len() >= MEMO_FILES {
-        memo.clear();
-    }
-    memo.insert(path.to_path_buf(), (version, answer));
-    answer
+    FACTS.of(&[path], || {
+        metadata_of(path).map(|facts| FileFacts {
+            reads_images: facts.reads_images(),
+            embedding_length: facts.embedding_length,
+            projection_dim: facts.projection_dim,
+        })
+    })
 }
 
 /// What the card's share of a row that keeps its weights on the card is judged on.

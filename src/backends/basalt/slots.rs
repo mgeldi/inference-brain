@@ -7,19 +7,20 @@ use crate::backend_kind::basalt::{
     SLOT_COUNT, SLOT_COUNT_FLAGS,
 };
 use crate::config::{ModelConfig, schema_v2::SlotPolicy};
+use crate::file_memo::FileMemo;
 use crate::launch::LaunchError;
 use crate::launch::argv::{has_option, last_stated_value};
 use crate::platform::exec::find_executable_on_path;
 use crate::platform::fs::open_regular_within;
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const MAX_CONFIG_BYTES: u64 = 256 * 1024;
 const MAX_FLAG_TABLE_BYTES: u64 = 512 * 1024;
 
 /// Basalt 0.6 introduced the pool. The count flag changed separately in 0.7, and the pool flag
 /// took a value in 0.8.
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub(super) struct InstalledCli {
     pub(super) per_request: bool,
     max_running: bool,
@@ -54,8 +55,14 @@ fn read_text(path: &Path, limit: u64) -> Option<String> {
 }
 
 fn read_cli(root: &Path) -> Option<InstalledCli> {
-    let parser = read_text(&root.join("serve/config.py"), MAX_CONFIG_BYTES)?;
-    let table = read_text(&root.join("data/flags.toml"), MAX_FLAG_TABLE_BYTES)
+    static READ: FileMemo<Option<InstalledCli>> = FileMemo::new();
+    let files = [root.join("serve/config.py"), root.join("data/flags.toml")];
+    READ.of(&files, || parse_cli(&files))
+}
+
+fn parse_cli([parser, flags]: &[PathBuf; 2]) -> Option<InstalledCli> {
+    let parser = read_text(parser, MAX_CONFIG_BYTES)?;
+    let table = read_text(flags, MAX_FLAG_TABLE_BYTES)
         .and_then(|text| toml::from_str::<toml::Table>(&text).ok())
         .unwrap_or_default();
     let server = table.get("server").and_then(toml::Value::as_table);

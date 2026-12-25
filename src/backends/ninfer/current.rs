@@ -1,5 +1,6 @@
 //! NInfer's byte-based CLI, identified by the option schema of the installed build.
 
+use crate::file_memo::FileMemo;
 use crate::launch::LaunchError;
 use crate::platform::fs::open_regular_within;
 use std::io::Read;
@@ -14,18 +15,21 @@ pub(super) fn byte_capacity(program: &Path) -> bool {
     if !bin.join("../lib/libninfer_ops.so").is_file() {
         return false;
     }
-    [
+    static READ: FileMemo<bool> = FileMemo::new();
+    let schemas = [
         "ninfer-cli-schema.cpp",
         "../../src/product/config/schema.cpp",
         "../../../src/product/config/schema.cpp",
     ]
-    .iter()
-    .any(|relative| {
-        let mut text = String::new();
-        open_regular_within(&bin.join(relative), 128 * 1024)
-            .and_then(|file| file.take(128 * 1024).read_to_string(&mut text))
-            .is_ok()
-            && text.contains("\"--context-capacity\"")
+    .map(|relative| bin.join(relative));
+    READ.of(&schemas, || {
+        schemas.iter().any(|schema| {
+            let mut text = String::new();
+            open_regular_within(schema, 128 * 1024)
+                .and_then(|file| file.take(128 * 1024).read_to_string(&mut text))
+                .is_ok()
+                && text.contains("\"--context-capacity\"")
+        })
     })
 }
 
