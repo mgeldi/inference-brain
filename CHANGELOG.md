@@ -4,7 +4,12 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## Unreleased
+## 0.12.0 (2026-12-25)
+
+Verified on one Windows 11 PC with an RTX 5090, in the installed app: switching between Mistral 5 Nano and Qwen4 35B on
+Basalt starts the next engine after 1.6 instead of 3.4 seconds (five switches each; loading the model takes as long
+as before), and the files are not read again. The other changes were tested automatically only, and on Linux this
+release was only compiled.
 
 - **A busy Hugging Face no longer costs you a download.** After "too many requests" or a server error the
   download waits and asks again, and whatever the hub answers, the part that came in is kept for "Continue".
