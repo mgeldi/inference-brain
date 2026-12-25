@@ -69,6 +69,42 @@ fn setting(text: &str, name: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+// ---- a catalog written by hand ------------------------------------------------------------
+
+/// Comments, the order of the keys and the spacing are the person's: an edit changes its own values.
+#[test]
+fn an_edit_keeps_the_comments_and_the_order_of_a_catalog_written_by_hand() {
+    let text = "# my models\nschema = 2\n\n[settings]\nmodel_dir = \"/m\" # the big disk\ndefault_model = \"b\"\n\n\
+        [presets.balanced]\nargs = []\n\n# the good one\n[[models]]\nkey = \"b\"\nfile = \"/m/b.gguf\"\ncontext = 4096 # enough\n\n\
+        # the small one\n[[models]]\nkey = \"a\"\nfile = \"/m/a.gguf\"\ncontext = 8192\n";
+
+    let edited = edit_model(text, "b", &json!({"context": 16384})).unwrap();
+    assert_eq!(edited, text.replace("4096", "16384"));
+    let default = set_default(text, "a").unwrap();
+    assert_eq!(
+        default,
+        text.replace("default_model = \"b\"", "default_model = \"a\"")
+    );
+
+    let added = upsert_model(text, &draft("c")).unwrap();
+    let (before, rest) = added.split_at(added.find("[presets").unwrap());
+    assert!(before.contains("fallback_model = \"c\""), "{added}");
+    assert!(
+        rest.starts_with(&text[text.find("[presets").unwrap()..]),
+        "{added}"
+    );
+    assert_eq!(model_keys(&added), ["b", "a", "c"]);
+
+    let removed = remove_model(&added, "b").unwrap();
+    assert!(!removed.contains("the good one"), "{removed}");
+    assert!(removed.contains("# the small one\n[[models]]"), "{removed}");
+    assert_eq!(model_keys(&removed), ["a", "c"]);
+
+    let windows = text.replace('\n', "\r\n");
+    let edited = edit_model(&windows, "b", &json!({"context": 16384})).unwrap();
+    assert_eq!(edited, windows.replace("4096", "16384"));
+}
+
 // ---- reading ----------------------------------------------------------------------------
 
 #[test]

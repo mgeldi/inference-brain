@@ -22,6 +22,8 @@ release notes say so.
   moving while one model makes room for the next.
 - **A split model downloads to the end with the window closed.** The app fetched its files one by one from the open page,
   so a closed window ended the download after the current file. It is one download now.
+- **Changes made in the app keep your comments.** Adding, editing or removing a model, and saving settings, rewrote the
+  whole catalog file: comments were gone and the keys sorted. Only what changed is written now.
 - **A start is no longer lost to one odd character.** An engine that printed a letter in Windows' own encoding ("ü") was
   no longer listened to, and its model could stay on "starting" for good.
 - **The public port no longer gets stuck in "waking".** A request that came while the card was being measured was

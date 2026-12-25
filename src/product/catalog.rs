@@ -15,6 +15,7 @@
 //! programs placed under `runtimes/<id>/`, secrets in arguments redacted.
 
 use super::catalog_error::CatalogError;
+use super::catalog_merge;
 use super::model_references;
 use super::types::{CatalogDocument, ModelDraft, ModelSummary, RuntimeRegistration};
 use super::vision::RowView;
@@ -121,7 +122,7 @@ pub(super) fn upsert_runtime(
         );
     }
     backends.insert(runtime.id.clone(), toml::Value::Table(backend));
-    serialize(&root)
+    written(text, &root)
 }
 
 pub(super) fn upsert_model(text: &str, draft: &ModelDraft) -> Result<String, CatalogError> {
@@ -147,7 +148,7 @@ pub(super) fn upsert_model(text: &str, draft: &ModelDraft) -> Result<String, Cat
     }
     let settings = table_mut(&mut root, "settings")?;
     default_to_model(settings, &draft.key);
-    serialize(&root)
+    written(text, &root)
 }
 
 /// The catalog row for `draft`: its free-form fields, the canonical ones over them, and the
@@ -230,7 +231,7 @@ pub(super) fn edit_model(
             row.insert(name, value);
         }
     }
-    serialize(&root)
+    written(text, &root)
 }
 
 /// The row `key` of the catalog `text`, as a table.
@@ -320,7 +321,7 @@ pub(super) fn remove_model(text: &str, key: &str) -> Result<String, CatalogError
     let names = model_references::Names::of(text, key);
     let table = root.as_table_mut().ok_or(CatalogError::RootNotTable)?;
     model_references::forget(table, &names);
-    serialize(&root)
+    written(text, &root)
 }
 
 pub(super) fn set_default(text: &str, key: &str) -> Result<String, CatalogError> {
@@ -336,7 +337,7 @@ pub(super) fn set_default(text: &str, key: &str) -> Result<String, CatalogError>
     }
     let settings = table_mut(&mut root, "settings")?;
     settings.insert("default_model".into(), toml::Value::String(key.into()));
-    serialize(&root)
+    written(text, &root)
 }
 
 pub(super) fn save_preset(text: &str, name: &str, args: &[String]) -> Result<String, CatalogError> {
@@ -349,7 +350,7 @@ pub(super) fn save_preset(text: &str, name: &str, args: &[String]) -> Result<Str
         toml::Value::Array(args.iter().cloned().map(toml::Value::String).collect()),
     );
     presets.insert(name.into(), toml::Value::Table(preset));
-    serialize(&root)
+    written(text, &root)
 }
 
 pub(super) fn save_settings(text: &str, settings: &JsonValue) -> Result<String, CatalogError> {
@@ -365,7 +366,7 @@ pub(super) fn save_settings(text: &str, settings: &JsonValue) -> Result<String, 
             existing.insert(name.clone(), json_to_toml(value)?);
         }
     }
-    serialize(&root)
+    written(text, &root)
 }
 
 pub(super) fn validate_sensitive_env(text: &str) -> Result<(), CatalogError> {
@@ -712,6 +713,11 @@ fn array_mut<'a>(
     value.as_array_mut().ok_or_else(|| CatalogError::NotArray {
         key: key.to_owned(),
     })
+}
+
+/// The changed catalog in the words of `text`: its comments and its order stay.
+fn written(text: &str, root: &toml::Value) -> Result<String, CatalogError> {
+    catalog_merge::merge(text, root).map_or_else(|| serialize(root), Ok)
 }
 
 fn serialize(root: &toml::Value) -> Result<String, CatalogError> {
