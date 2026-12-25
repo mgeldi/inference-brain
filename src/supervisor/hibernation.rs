@@ -596,6 +596,15 @@ impl SleepState {
         self.automatic_wake = true;
     }
 
+    /// The wake was refused before it started anything (a measurement holds the card, loading is
+    /// paused): the request that claimed it is answered, and the next one may claim it again.
+    /// Without this the port says it is waking until something else starts or stops a model.
+    fn give_back_wake(&self) {
+        if self.hibernation.phase() == crate::hibernation::Phase::Waking {
+            self.hibernation.return_to_sleep();
+        }
+    }
+
     /// The wake's start is over, successful or not: this start is no longer a wake of its own.
     fn end_automatic_wake(&mut self) {
         self.automatic_wake = false;
@@ -992,8 +1001,13 @@ impl Supervisor {
         &mut self,
         target: crate::hibernation::RememberedTarget,
     ) -> Result<(), SupervisorError> {
-        self.ensure_model_loading_allowed()?;
-        self.ensure_primary_lifecycle_available()?;
+        let allowed = self
+            .ensure_model_loading_allowed()
+            .and_then(|()| self.ensure_primary_lifecycle_available());
+        if let Err(error) = allowed {
+            self.sleep.give_back_wake();
+            return Err(error);
+        }
         if !self.sleep.can_wake() {
             return Err(SupervisorError::SleepingTargetLost);
         }

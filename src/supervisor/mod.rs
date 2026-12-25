@@ -791,6 +791,8 @@ mod gateway_host_tests;
 mod last_event_tests;
 #[cfg(test)]
 mod remember_tests;
+#[cfg(test)]
+mod wake_refused_tests;
 
 #[cfg(test)]
 mod readiness_deadline_tests;

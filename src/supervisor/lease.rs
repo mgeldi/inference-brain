@@ -266,7 +266,7 @@ impl LeaseState {
 
     /// Reserve the primary's lifecycle and return its generation, which is what a probe lease
     /// carries to prove it is the one that holds the reservation.
-    fn reserve_lifecycle(&mut self) -> Generation {
+    pub(super) fn reserve_lifecycle(&mut self) -> Generation {
         let generation = self.next_primary_lifecycle_generation;
         self.next_primary_lifecycle_generation =
             generation.checked_next().unwrap_or(Generation::from(1));
