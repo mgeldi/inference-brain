@@ -299,6 +299,7 @@ fn the_seen_prints_say_which_part_of_the_tray_to_draw_again() {
     assert_eq!(
         seen.update(&ready, Lang::En),
         Redraw {
+            tooltip: false,
             icon: false,
             menu: false
         },
@@ -307,10 +308,11 @@ fn the_seen_prints_say_which_part_of_the_tray_to_draw_again() {
     assert_eq!(
         seen.update(&ready, Lang::De),
         Redraw {
+            tooltip: true,
             icon: false,
             menu: true
         },
-        "a language switch redraws the menu, not the picture"
+        "a language switch redraws the words, not the picture"
     );
     let lent = tray_state(&scenario("lease"), true);
     let redraw = seen.update(&lent, Lang::De);

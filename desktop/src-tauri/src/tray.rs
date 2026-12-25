@@ -9,9 +9,9 @@
 //! used, put into the binary at compile time: the shell ships no icon folder of its own. The words
 //! are the table in `text.rs`, in the language of the window.
 //!
-//! A refresh is called on every dashboard the poller published: the tooltip is the status line, so
-//! it goes out every time, while the icon and the menu are rebuilt only when their part of the state
-//! changed. Each part has a print of its own ([`Seen`]): the icon's is the state, the menu's is a
+//! A refresh is called on every dashboard the poller published: the tooltip is the status line
+//! and goes out when its words moved, and the icon and the menu are rebuilt only when their part of
+//! the state changed. Each part has a print of its own ([`Seen`]): the icon's is the state, the menu's is a
 //! 64-bit hash of every entry as the owner reads it, language included, so a switch of model or of
 //! language is always seen, and a poll per second is still not a reason to redraw a tray per second.
 //!
@@ -349,27 +349,37 @@ pub(crate) fn menu_print(state: &TrayState, lang: Lang) -> u64 {
 /// What a state needs drawn again, against what was drawn last.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Redraw {
+    /// The status line has other words.
+    pub tooltip: bool,
     /// The picture changed.
     pub icon: bool,
     /// The menu changed.
     pub menu: bool,
 }
 
-/// The prints of what the toolkit shows now: two atoms, so the menu's hash keeps all its bits.
+/// The prints of what the toolkit shows now: an atom each, so the menu's hash keeps all its bits.
 #[derive(Debug, Default)]
 pub(crate) struct Seen {
     icon: AtomicU64,
     menu: AtomicU64,
+    tooltip: AtomicU64,
 }
 
 impl Seen {
     /// Records the prints of `state` and says which part differs from the last ones.
     pub(crate) fn update(&self, state: &TrayState, lang: Lang) -> Redraw {
         let (icon, menu) = (icon_print(state), menu_print(state, lang));
+        let words = fnv(tooltip(state, lang).as_bytes());
         Redraw {
+            tooltip: self.tooltip.swap(words, Ordering::SeqCst) != words,
             icon: self.icon.swap(icon, Ordering::SeqCst) != icon,
             menu: self.menu.swap(menu, Ordering::SeqCst) != menu,
         }
+    }
+
+    /// The tooltip says something of its own now: the next refresh writes the status line again.
+    fn forget_tooltip(&self) {
+        self.tooltip.store(0, Ordering::SeqCst);
     }
 }
 
@@ -386,7 +396,7 @@ pub(crate) const fn opens_window(button: MouseButton, edge: MouseButtonState) ->
 /// What the shell asks of its tray, without the toolkit: the production tray is [`TrayHandle`], a
 /// test hands one that records.
 pub(crate) trait TrayView: Send + Sync {
-    /// Follows a new state: the tooltip always, the icon and the menu when their print changed.
+    /// Follows a new state: the tooltip, the icon and the menu, each when it changed.
     fn refresh(&self, state: &TrayState, lang: Lang) -> Result<(), ShellError>;
     /// Draws the tooltip, the icon and the menu again, whatever the prints say.
     fn redraw(&self, state: &TrayState, lang: Lang) -> Result<(), ShellError>;
@@ -404,9 +414,11 @@ pub(crate) struct TrayHandle<R: Runtime> {
 impl<R: Runtime> TrayView for TrayHandle<R> {
     fn refresh(&self, state: &TrayState, lang: Lang) -> Result<(), ShellError> {
         let redraw = self.seen.update(state, lang);
-        self.icon
-            .set_tooltip(Some(tooltip(state, lang)))
-            .map_err(ShellError::tray)?;
+        if redraw.tooltip {
+            self.icon
+                .set_tooltip(Some(tooltip(state, lang)))
+                .map_err(ShellError::tray)?;
+        }
         if redraw.icon {
             self.set_picture(state)?;
         }
@@ -426,6 +438,7 @@ impl<R: Runtime> TrayView for TrayHandle<R> {
     }
 
     fn say(&self, text: &str) {
+        self.seen.forget_tooltip();
         // best effort: a tray the toolkit will not tell leaves the window's countdown alone
         let _ = self.icon.set_tooltip(Some(text));
     }
