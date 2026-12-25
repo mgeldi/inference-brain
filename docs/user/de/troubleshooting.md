@@ -122,6 +122,12 @@ fehlt (unter „Engines“ installieren), die Modelldatei wurde verschoben (im M
 wählen), oder der Grafikkarte ging der Speicher aus (siehe
 [ein Modell passt nicht](#ein-modell-passt-nicht)).
 
+„… passte nicht auf die Grafikkarte“: Die Engine hat ausgerechnet, dass das Gedächtnis (Kontext) neben
+dem Modell keinen Platz hat, und die Meldung nennt, wie viel fehlte. Auch andere Programme nutzen die
+Karte; ein langes Gedächtnis, das gestern passte, kann heute zu lang sein. **„Warum?“** bietet ein
+kleineres an: „Mit … starten“ speichert es für dieses Modell und startet es. Die Größe ist geschätzt;
+reicht sie nicht, nennt die neue Meldung neue Zahlen.
+
 ## Der Test auf „Start“ schlägt fehl
 
 - „Das Modell hat das Testlimit von 128 Tokens ohne sichtbare Antwort erreicht“: Das Modell hat den

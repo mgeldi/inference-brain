@@ -4,6 +4,11 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## Unreleased
+
+- **A model whose context does not fit says so, and offers one that does.** The message said only "stopped unexpectedly".
+  With Basalt it now names how much memory was missing, and "Why?" starts the model with a smaller context.
+
 ## 0.12.0 (2026-12-25)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app: switching between Mistral 5 Nano and Qwen4 35B on

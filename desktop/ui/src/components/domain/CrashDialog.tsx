@@ -16,6 +16,7 @@ import { mapLeaves, pseudo, type Language } from '../../i18n';
 import { crashDe } from '../../i18n/crashDe';
 import { crashEn, type CrashWords } from '../../i18n/crashEn';
 import type { CrashReader } from '../../app/crashGate';
+import { tokenSize } from '../../lib/tokens';
 import { crashCauseOf, type CrashCause } from './crashCause';
 
 /** The crash words of a language; the pseudo-locale grows the English ones, as every screen does. */
@@ -36,6 +37,40 @@ type Read =
   | { readonly state: 'lines'; readonly lines: readonly string[]; readonly cause: CrashCause | null }
   | { readonly state: 'refused' };
 
+/** A smaller memory that should fit, for a start its engine refused for want of room. */
+export interface CrashFix {
+  readonly tokens: number;
+  /** Saves the memory and starts the model: `null` when it starts, else the words of why not. */
+  readonly start: () => Promise<string | null>;
+}
+
+/** The offer: what it does, its button, and why it did not work. */
+function FixOffer({ fix, onStarted }: { readonly fix: CrashFix; readonly onStarted: () => void }) {
+  const { language, format } = useI18n();
+  const words = crashWordsOf(language).fix;
+  const [state, setState] = useState<{ readonly busy: boolean; readonly error: string | null }>({ busy: false, error: null });
+  const context = tokenSize(format, fix.tokens);
+  const start = async (): Promise<void> => {
+    setState({ busy: true, error: null });
+    const error = await fix.start();
+    setState({ busy: false, error });
+    if (error === null) onStarted();
+  };
+  return (
+    <div className="grid justify-items-start gap-2">
+      <p className="m-0 max-w-[72ch] text-fg-2">{words.body.replace('{context}', context)}</p>
+      <Button variant="primary" disabled={state.busy} onClick={() => void start()}>
+        {words.start.replace('{context}', context)}
+      </Button>
+      {state.error === null ? null : (
+        <p role="alert" className="m-0 text-bad-fg">
+          {`${words.failed} ${state.error}`.trim()}
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface ContentProps {
   /** Whether the lines are still coming. */
   readonly reading: boolean;
@@ -46,6 +81,7 @@ interface ContentProps {
   readonly refused: boolean;
   /** Opens the folder in the file manager, or `null` for a shell that cannot. */
   readonly openFolder: (() => void) | null;
+  readonly fix?: CrashFix | null;
   readonly onClose: () => void;
 }
 
@@ -55,7 +91,7 @@ interface ContentProps {
  * footer's two actions. It draws the dialog's content and nothing around it, so the specimen and a
  * test can draw it as it stands.
  */
-export function CrashContent({ reading, lines, cause, refused, openFolder, onClose }: ContentProps) {
+export function CrashContent({ reading, lines, cause, refused, openFolder, fix = null, onClose }: ContentProps) {
   const words = crashWordsOf(useI18n().language);
   return (
     <>
@@ -77,6 +113,7 @@ export function CrashContent({ reading, lines, cause, refused, openFolder, onClo
         ) : (
           <>
             {cause === null ? null : <p className="m-0 max-w-[72ch] text-fg-2">{words.cause[cause]}</p>}
+            {fix === null ? null : <FixOffer fix={fix} onStarted={onClose} />}
             <div className="grid gap-1.5">
               <span className="text-xs font-medium text-fg-2">{words.lines}</span>
               <pre
@@ -96,7 +133,7 @@ export function CrashContent({ reading, lines, cause, refused, openFolder, onClo
       </div>
       <DialogFooter>
         {openFolder === null ? null : (
-          <Button variant="primary" className="ml-auto" icon={FolderOpen} onClick={openFolder}>
+          <Button variant={fix === null ? 'primary' : 'ghost'} className="ml-auto" icon={FolderOpen} onClick={openFolder}>
             {words.openFolder}
           </Button>
         )}
@@ -119,6 +156,7 @@ interface CrashDialogProps {
   readonly reader: CrashReader | null;
   /** Opens a crash folder in the file manager, or `null` for a shell that cannot. */
   readonly openFolder: ((path: string) => Promise<void>) | null;
+  readonly fix: CrashFix | null;
 }
 
 /**
@@ -126,7 +164,7 @@ interface CrashDialogProps {
  * stopped outside, by the start page's failed state and by Activity's crash rows. The lines are read
  * when it opens; closing it closes the window's state, and Esc and the scrim close it the same way.
  */
-export function CrashDialog({ open, onOpenChange, path, model, reader, openFolder }: CrashDialogProps) {
+export function CrashDialog({ open, onOpenChange, path, model, reader, openFolder, fix }: CrashDialogProps) {
   const words = crashWordsOf(useI18n().language);
   const [read, setRead] = useState<Read>({ state: 'reading' });
 
@@ -164,6 +202,7 @@ export function CrashDialog({ open, onOpenChange, path, model, reader, openFolde
           cause={read.state === 'lines' ? read.cause : null}
           refused={read.state === 'refused'}
           openFolder={openFolder === null ? null : () => void openFolder(path)}
+          fix={fix}
           onClose={() => {
             onOpenChange(false);
           }}

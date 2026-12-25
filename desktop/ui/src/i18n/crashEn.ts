@@ -30,6 +30,8 @@ export interface CrashWords {
     readonly oom: string;
     readonly architecture: string;
   };
+  /** The smaller memory offered after a start the engine refused for want of room. */
+  readonly fix: { readonly body: string; readonly start: string; readonly failed: string };
 }
 
 export const crashEn: CrashWords = {
@@ -45,5 +47,10 @@ export const crashEn: CrashWords = {
     mtp: 'The settings ask for look-ahead (MTP), but this model file has no MTP head. Choose a preset without it.',
     oom: 'The card ran out of memory. Lower the memory (context) or choose a smaller preset.',
     architecture: 'This llama.cpp build cannot read this model file. A newer build may.',
+  },
+  fix: {
+    body: 'A memory of {context} should fit into what was free. It is saved for this model.',
+    start: 'Start with {context}',
+    failed: 'The model was not started.',
   },
 };

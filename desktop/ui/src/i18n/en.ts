@@ -190,6 +190,8 @@ export const en = {
   },
   notice: {
     modelStoppedFromOutside: '{model} stopped unexpectedly and remains stopped',
+    contextTooLarge: '{model} did not fit on the graphics card',
+    contextTooLargeBody: 'Beside the model, its memory (context) of {context} needs {need} on the card; {short} MB were missing.',
     modelReloaded: '{model} is loaded again',
     resumeGaveUp: 'Inference Brain stopped trying to bring {model} back',
     loadRefused: 'Model loading is paused',

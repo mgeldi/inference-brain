@@ -9,6 +9,7 @@ import { Toaster, type ToastData } from '../components/ui/Toast';
 import type { Dashboard, IbApi } from '../api';
 import type { I18n } from '../i18n';
 import { useI18n } from '../i18n/react';
+import { contextShortWords } from '../lib/contextShort';
 import { useModalOpen } from '../lib/useModalOpen';
 import { useApi, useAppState, useDashboard, useStore } from './AppContext';
 import { crashAccessOf } from './crashGate';
@@ -96,7 +97,10 @@ export function Toasts() {
         const named = shown === null || shown === '' ? entry.values : { ...entry.values, model: shown };
         // A memory warning is worded now, in the window's language, from its figures.
         const values = entry.preflight === undefined ? named : { ...named, sentence: bodyOf(i18n, entry.preflight.facts, entry.preflight.model) };
-        const toast = wordsOfToast(entry, values, i18n);
+        // The engine's own reason, where it gave one the window can say: the memory had no room.
+        const short = entry.title === 'notice.modelStoppedFromOutside' && dashboard?.status.recovery?.failed_model === model ? contextShortWords(i18n, dashboard.status) : null;
+        const said = wordsOfToast(entry, values, i18n);
+        const toast = said === null || short === null ? said : { ...said, title: i18n.t('notice.contextTooLarge', { model: shown ?? model ?? '' }), description: short };
         if (toast === null) return [];
         const action = actionOf(
           entry,

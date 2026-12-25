@@ -18,4 +18,9 @@ export const crashDe: CrashWords = {
     oom: 'Der Grafikkarte ging der Speicher aus. Weniger Gedächtnis (Kontext) oder eine kleinere Voreinstellung wählen.',
     architecture: 'Dieser llama.cpp-Build kann diese Modelldatei nicht lesen. Ein neuerer Build kann es vielleicht.',
   },
+  fix: {
+    body: 'Ein Gedächtnis von {context} sollte in den freien Speicher passen. Es wird für dieses Modell gespeichert.',
+    start: 'Mit {context} starten',
+    failed: 'Das Modell wurde nicht gestartet.',
+  },
 };

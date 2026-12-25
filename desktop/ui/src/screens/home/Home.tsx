@@ -16,6 +16,7 @@ import { crashAccessOf } from '../../app/crashGate';
 import { borrowerHoldsGpu, liveStateOf, resumeAfterLease, type LiveState } from '../../app/liveState';
 import { WIZARD } from '../../app/routes';
 import { useI18n } from '../../i18n/react';
+import { contextShortWords } from '../../lib/contextShort';
 import { ConnectCard, type WaitKind } from './ConnectCard';
 import { GapCard } from './GapCard';
 import { HomeHead, StripFault, type HeadHandlers } from './HomeHead';
@@ -291,7 +292,7 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
             {actions.failure === null ? null : <Failure words={actions.failure} onDismiss={actions.clearFailure} />}
             {kind === 'failed' ? (
               <FailedNote
-                words={i18n.t(status.recovery?.cause === 'start_failure' ? 'home.failed.startFailed' : 'home.failed.exited')}
+                words={contextShortWords(i18n, status) ?? i18n.t(status.recovery?.cause === 'start_failure' ? 'home.failed.startFailed' : 'home.failed.exited')}
                 onWhy={
                   crash === null
                     ? null

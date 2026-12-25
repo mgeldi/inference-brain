@@ -124,7 +124,7 @@ function wordsOf(failure: unknown): string {
 }
 
 /** The fields an edit writes to the catalog row of the model, or why they cannot be written. `unset` are the fields that leave the row (the rope fields of an extension taken back). */
-function editOf(input: WaysInput, edits: readonly KnobEdit[], preview: ProfilePreview, unset: readonly string[] = []): Edit | WhyNot {
+function editOf(input: Omit<WaysInput, 'facts'>, edits: readonly KnobEdit[], preview: ProfilePreview, unset: readonly string[] = []): Edit | WhyNot {
   const catalog = catalogRowOf(input.product, input.modelKey);
   if (catalog === null || input.row === null) return { kind: 'not-in-catalog' };
   // An edit that moves raw arguments into the profile is the model page's decision, with the change to the command shown.
@@ -134,6 +134,15 @@ function editOf(input: WaysInput, edits: readonly KnobEdit[], preview: ProfilePr
 
 function isEdit(value: Edit | WhyNot): value is Edit {
   return 'fields' in value;
+}
+
+/** The edit that puts the memory of the model at `tokens`, or `null` where its page has to decide it. */
+export async function contextEdit(api: Previewer, input: Omit<WaysInput, 'facts'>, tokens: number): Promise<Edit | null> {
+  const baseline = await api.preview(input.modelKey, []);
+  if (whyOf(availability(baseline, KNOB.context)) !== null) return null;
+  const change = contextChange(baseline, tokens);
+  const edit = editOf(input, change.edits, await api.preview(input.modelKey, change.edits, undefined, change.unset), change.unset);
+  return isEdit(edit) ? edit : null;
 }
 
 /** The largest memory below the present one that the preview says fits now. */

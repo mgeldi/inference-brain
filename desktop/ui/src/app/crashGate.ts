@@ -5,6 +5,7 @@
 // named (`status.last_crash_log_dir`), and nothing else.
 import type { Dashboard, IbApi } from '../api';
 import type { CrashApi, CrashSummary } from '../api/crash';
+import { contextShortOf, contextThatFits } from '../lib/contextShort';
 
 export type { CrashSummary };
 
@@ -38,6 +39,21 @@ export function crashAccessOf(dashboard: Pick<Dashboard, 'status'> | null, api: 
   const read = readerOf(api);
   if (path === '' || read === null) return null;
   return { path, read, open: openerOf(api) };
+}
+
+/**
+ * The smaller memory to offer for the crash folder `path`: only for the last crash, when its engine
+ * said the memory has no room and the catalog still asks for the memory it refused.
+ */
+export function crashFixOf(
+  dashboard: Pick<Dashboard, 'status' | 'models'> | null,
+  path: string,
+): { readonly model: string; readonly tokens: number } | null {
+  const short = dashboard === null ? null : contextShortOf(dashboard.status);
+  if (short === null || dashboard?.status.last_crash_log_dir !== path) return null;
+  if (dashboard.models.models.find((row) => row.key === short.model)?.context !== short.tokens) return null;
+  const tokens = contextThatFits(short);
+  return tokens === null ? null : { model: short.model, tokens };
 }
 
 /** The model a crash is about, by the name the catalog gives it (its key where it has none), or `null` when the daemon named no model. */

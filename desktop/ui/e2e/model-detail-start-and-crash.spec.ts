@@ -169,6 +169,58 @@ test('the start page asks why the model stopped, and the dialog names the cause 
   await expect(dialog).toBeHidden();
 });
 
+for (const lang of ['en', 'de'] as const) {
+  test(`a memory the card had no room for is said at once, and the dialog starts with a smaller one (${lang})`, async ({ page }) => {
+    await open(page, `scenario=failed&lang=${lang}`, RUNNING, '#/');
+    await page.evaluate(async (key) => {
+      const api = Reflect.get(window, 'ibFixture') as {
+        dashboard: () => Promise<{ status: Record<string, unknown>; models: { models: { key: string; context: number }[] } }>;
+        push: (event: unknown) => void;
+        dispatch: (action: { action: string }) => Promise<string>;
+        sent?: object[];
+      };
+      const send = api.dispatch.bind(api);
+      api.sent = [];
+      api.dispatch = (action) => {
+        api.sent?.push(action);
+        return send(action);
+      };
+      const dashboard = structuredClone(await api.dashboard());
+      const context = dashboard.models.models.find((row) => row.key === key)?.context ?? 0;
+      dashboard.status.startup = {
+        state: 'failed',
+        elapsed_ms: 4000,
+        deadline_exceeded: false,
+        last_error: `${key} did not load: --max-context ${String(context)} needs 11725 MiB, 10774 MiB available; lower --max-context`,
+      };
+      api.push({ kind: 'dashboard', dashboard });
+      api.push({ kind: 'notice', notice: { kind: 'model_stopped_from_outside', model: key } });
+    }, RUNNING);
+
+    const missing = lang === 'en' ? '951 MB were missing' : '951 MB fehlten';
+    const toast = toasts(page).filter({ hasText: missing });
+    await expect(toast).toContainText(lang === 'en' ? 'Aster 35B-A3B did not fit on the graphics card' : 'Aster 35B-A3B passte nicht auf die Grafikkarte');
+    await expect(page.locator('main').getByText(missing)).toBeVisible();
+    await toast.getByRole('button', { name: lang === 'en' ? 'Why?' : 'Warum?' }).click();
+
+    const dialog = crashDialog(page);
+    const start = dialog.getByRole('button', { name: lang === 'en' ? /^Start with \d+K$/ : /^Mit \d+K starten$/ });
+    await expect(start).toBeVisible();
+    await settled(page);
+    expect(await seriousViolations(page)).toEqual([]);
+    expect(await overflow(page)).toBe(0);
+    await page.screenshot({ path: agentShot(`context-that-fits-${lang}`) });
+    await start.click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
+    const sent = await page.evaluate(() => (Reflect.get(window, 'ibFixture') as { sent: object[] }).sent);
+    expect(sent).toMatchObject([
+      { action: 'edit_model', key: RUNNING },
+      { action: 'control', command: { action: 'start_model', model: RUNNING } },
+    ]);
+    expect(JSON.stringify(sent[0])).toMatch(/"context":\d+/);
+  });
+}
+
 test('the dialog opens the crash folder through the shell', async ({ page }) => {
   await open(page, 'scenario=failed&lang=en', RUNNING, '#/');
 

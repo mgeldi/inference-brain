@@ -110,6 +110,12 @@ model while the default cannot start.
 (install it under Engines), the model file was moved (choose it again from the card's menu), or the
 graphics card ran out of memory (see [a model does not fit](#a-model-does-not-fit)).
 
+"… did not fit on the graphics card": the engine counted that the memory (context) has no room beside
+the model, and the message says how much was missing. Other programs use the card too, so a long memory
+that fitted yesterday can be too long today. **"Why?"** offers a smaller memory: "Start with …" saves it
+for this model and starts it. The size is an estimate; if it is still too long, the new message has
+new figures.
+
 ## The test on Start fails
 
 - "The model reached the test's 128-token limit without a visible answer": the model spent the test

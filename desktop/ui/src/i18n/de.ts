@@ -188,6 +188,8 @@ export const de: Catalog = {
   },
   notice: {
     modelStoppedFromOutside: '{model} wurde unerwartet beendet und bleibt gestoppt',
+    contextTooLarge: '{model} passte nicht auf die Grafikkarte',
+    contextTooLargeBody: 'Neben dem Modell braucht das Gedächtnis (Kontext) von {context} {need} auf der Karte; {short} MB fehlten.',
     modelReloaded: '{model} ist wieder geladen',
     resumeGaveUp: 'Inference Brain versucht nicht mehr, {model} zurückzuholen',
     loadRefused: 'Modellladen ist pausiert',

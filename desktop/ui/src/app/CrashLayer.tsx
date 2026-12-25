@@ -6,7 +6,7 @@
 import { Suspense, lazy } from 'react';
 
 import { useApi, useAppState, useDashboard, useStore } from './AppContext';
-import { crashAccessOf, crashModelNameOf } from './crashGate';
+import { crashAccessOf, crashFixOf, crashModelNameOf } from './crashGate';
 
 const CrashDialog = lazy(async () => {
   const module = await import('../components/domain/CrashDialog');
@@ -23,6 +23,7 @@ export function CrashLayer() {
   // cannot read a crash folder has nothing to show, and its surfaces offer no "Why?" either.
   const access = crashAccessOf(dashboard, api);
   if (path === null || access === null) return null;
+  const fix = crashFixOf(dashboard, path);
   return (
     <Suspense fallback={null}>
       <CrashDialog
@@ -34,6 +35,14 @@ export function CrashLayer() {
         model={crashModelNameOf(dashboard)}
         reader={access.read}
         openFolder={access.open}
+        fix={
+          fix === null
+            ? null
+            : {
+                tokens: fix.tokens,
+                start: async () => (await import('../screens/preflight/contextFix')).startWithContext(api, store, fix.model, fix.tokens),
+              }
+        }
       />
     </Suspense>
   );
