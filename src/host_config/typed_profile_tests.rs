@@ -50,6 +50,35 @@ fn load(text: &str) -> Result<Config, ConfigError> {
     Config::load_with_env(&path, |_| None)
 }
 
+#[test]
+fn a_start_keeps_the_other_models_and_says_why_a_row_cannot_run() {
+    let good = catalog("ninfer", "", "", "");
+    let row = &good[good.find("[[models]]").unwrap()..];
+    let bad = row
+        .replace("\"m\"", "\"bad\"")
+        .replace("context = 4096\n", "");
+    let text =
+        format!("{good}\n{bad}\n[models.profile]\ncontext_per_slot = 8192\nkv_pool = 4096\n");
+    let temp = TempDir::new("typed-profile-start");
+    let path = temp.write("inference-brain.models.toml", &text);
+
+    let refused = Config::load(&path).unwrap_err().to_string();
+    let (config, refusals) = Config::load_to_start(&path).unwrap();
+
+    let keys: Vec<_> = config
+        .models
+        .iter()
+        .map(|model| model.key.as_str())
+        .collect();
+    assert_eq!(keys, ["m", "bad"]);
+    assert_eq!(refusals.len(), 1);
+    assert_eq!(refusals[0].to_string(), refused);
+    assert!(
+        refused.starts_with("model `bad`: typed knobs break"),
+        "{refused}"
+    );
+}
+
 /// The text of the refusal, or `None` when the catalog loads.
 fn refusal(kind: &str, profile: &str, args: &str, preset: &str) -> Option<String> {
     load(&catalog(kind, profile, args, preset))

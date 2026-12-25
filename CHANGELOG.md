@@ -9,7 +9,9 @@ release notes say so.
 - **A busy Hugging Face no longer costs you a download.** After "too many requests" or a server error the
   download waits and asks again, and whatever the hub answers, the part that came in is kept for "Continue".
 - **An engine update no longer locks models out.** After an update of NInfer its listed models could not be added
-  any more. And a new llama.cpp is offered even when its files are built with another CUDA 13 version.
+  any more. A new llama.cpp is offered even when its files are built with another CUDA 13 version.
+- **One model with a setting its engine refuses no longer stops the app from starting.** The other models work,
+  and starting that one says what is wrong.
 
 ## 0.11.0 (2026-12-25)
 

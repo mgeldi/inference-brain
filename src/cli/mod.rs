@@ -170,16 +170,15 @@ fn run_command(mut args: Vec<String>, request: &CatalogRequest) -> Result<(), Cl
     }
     let command = args.remove(0);
     let catalog = request.resolve(Some(&command));
-    let config = Config::load(&catalog.path)?;
-    match command.as_str() {
-        "daemon" => Ok(daemon::run(
-            config,
-            catalog.path,
-            args,
-            crate::product::scrub_line,
-        )?),
-        command => run_cli_command(command, &config, &catalog.path, args),
+    if command == "daemon" {
+        let (config, refusals) = Config::load_to_start(&catalog.path)?;
+        for refusal in refusals {
+            eprintln!("starting without a model that cannot run: {refusal}");
+        }
+        let scrub = crate::product::scrub_line;
+        return Ok(daemon::run(config, catalog.path, args, scrub)?);
     }
+    run_cli_command(&command, &Config::load(&catalog.path)?, &catalog.path, args)
 }
 
 fn run_cli_command(

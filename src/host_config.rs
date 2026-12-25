@@ -80,11 +80,18 @@ impl Config {
         Self::load_with_env(path, process_environment)
     }
 
+    /// [`Self::load`] for a daemon that starts: a row whose typed profile cannot launch stays in
+    /// the catalog, where its own launch is refused, and its refusal is returned. A reload has the
+    /// catalog it had to fall back on; a start has none, and one row must not take every model away.
+    pub(crate) fn load_to_start(path: &Path) -> Result<(Self, Vec<ConfigError>), ConfigError> {
+        Self::load_source(path, None, process_environment)
+    }
+
     pub(crate) fn load_with_env<F>(path: &Path, environment: F) -> Result<Self, ConfigError>
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        Self::load_source(path, None, environment)
+        Self::load_source(path, None, environment).and_then(without_refusal)
     }
 
     /// The catalog `input` loaded as if it were the file at `path`, which names the directory
@@ -103,7 +110,7 @@ impl Config {
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        Self::load_source(path, Some(input), environment)
+        Self::load_source(path, Some(input), environment).and_then(without_refusal)
     }
 
     /// [`Self::load_text`] for a catalog text that was read already, as `ParsedCatalog::parse`
@@ -123,10 +130,14 @@ impl Config {
         F: Fn(&str) -> Option<OsString>,
     {
         let shared_path = absolute_path(path)?;
-        Self::layered(parsed.config, &shared_path, environment)
+        Self::layered(parsed.config, &shared_path, environment).and_then(without_refusal)
     }
 
-    fn load_source<F>(path: &Path, text: Option<&str>, environment: F) -> Result<Self, ConfigError>
+    fn load_source<F>(
+        path: &Path,
+        text: Option<&str>,
+        environment: F,
+    ) -> Result<(Self, Vec<ConfigError>), ConfigError>
     where
         F: Fn(&str) -> Option<OsString>,
     {
@@ -149,12 +160,12 @@ impl Config {
     }
 
     /// The catalog `config`, as `parse_config` read it from the file at `shared_path`, with the
-    /// layers of this machine laid over it.
+    /// layers of this machine laid over it, and the rows whose typed profile cannot launch.
     fn layered<F>(
         mut config: Config,
         shared_path: &Path,
         environment: F,
-    ) -> Result<Self, ConfigError>
+    ) -> Result<(Self, Vec<ConfigError>), ConfigError>
     where
         F: Fn(&str) -> Option<OsString>,
     {
@@ -189,11 +200,11 @@ impl Config {
         apply_environment_overrides(&mut config, shared_dir, home.as_deref(), &environment)?;
         expand_model_args(&mut config, shared_dir, user_layer.as_ref())?;
         check_roles(&config, user_layer.as_ref())?;
-        check_typed_profiles(&config, user_layer.as_ref())?;
+        let refusals = typed_profile_refusals(&config, user_layer.as_ref());
         config.local_config_path = Some(local_path);
         config.local_config_loaded = local_exists;
         config.user_catalog_path = user_path;
-        Ok(config)
+        Ok((config, refusals))
     }
 
     pub(crate) fn local_config_path(&self) -> &Path {
@@ -470,35 +481,35 @@ fn check_model_profile(model: &ModelConfig, preset: &[String]) -> Result<(), Lau
     check_profile(spec, model, &effective, preset)
 }
 
-/// Checks that the typed profile of every row can launch on its engine, judged from the row and
+/// The loaded catalog, or the first refusal of its rows.
+fn without_refusal((config, refusals): (Config, Vec<ConfigError>)) -> Result<Config, ConfigError> {
+    refusals.into_iter().next().map_or(Ok(config), Err)
+}
+
+/// The rows whose typed profile cannot launch on their engine, judged from the row and
 /// the default preset (`check_profile`): a sampling preset that is not one, a knob its engine has
 /// no option for, a value its option does not take, a rule its typed knobs break. A refusal is an
 /// error of the catalog, naming the model, the engine and the knob, so that a reload keeps the
-/// config it had and `ib doctor` says why; it is not left for the launch to find. One the user
-/// catalog can have caused (the row is its own) names that file.
-fn check_typed_profiles(
-    config: &Config,
-    user_layer: Option<&UserLayer>,
-) -> Result<(), ConfigError> {
+/// config it had and `ib doctor` says why; only a start leaves it for the launch to find
+/// ([`Config::load_to_start`]). One the user catalog can have caused (the row is its own) names
+/// that file.
+fn typed_profile_refusals(config: &Config, user_layer: Option<&UserLayer>) -> Vec<ConfigError> {
     let preset = config.presets.get(&config.settings.default_preset);
     let preset = preset.map_or(&[][..], Vec::as_slice);
-    for model in &config.models {
-        let checked = check_model_profile(model, preset);
-        let Err(refusal) = checked else {
-            continue;
-        };
+    let refusal_of = |model: &ModelConfig| {
+        let refusal = check_model_profile(model, preset).err()?;
         let error = ConfigError::TypedProfile {
             reason: refusal.to_string(),
         };
-        return Err(match user_layer {
+        Some(match user_layer {
             Some(layer) if layer.model_keys.contains(&model.key) => ConfigError::UserCatalog {
                 path: layer.path.clone(),
                 source: Box::new(error),
             },
             _ => error,
-        });
-    }
-    Ok(())
+        })
+    };
+    config.models.iter().filter_map(refusal_of).collect()
 }
 
 /// The user configuration directory a test process sees: one that cannot exist
