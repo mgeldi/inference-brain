@@ -294,7 +294,9 @@ function tellAddedModel(state: AppState, snapshot: ProductSnapshot): AppState {
 function isNewer(next: Pick<DashboardUpdate, 'sampled_at_ms'>, current: Dashboard | null): boolean {
   const before = current?.sampled_at_ms ?? null;
   const after = next.sampled_at_ms;
-  return before === null || after === null || after >= before;
+  // An answer that overtook another is older by moments; one older by more is the clock set back,
+  // and the figures would stand still until it caught up.
+  return before === null || after === null || after >= before || before - after > 60_000;
 }
 
 function say(state: AppState, politeness: 'polite' | 'assertive', text: string): AppState {

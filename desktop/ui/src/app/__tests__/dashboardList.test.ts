@@ -167,6 +167,16 @@ const settled = async (): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
+describe('the time of an event', () => {
+  it('an event another overtook is left out, and a clock set back does not stop the figures', async () => {
+    const held = await dashboardOf();
+    const page = reduce(INITIAL_STATE, { kind: 'dashboard', dashboard: held });
+    const at = (by: number) => reduce(page, { kind: 'dashboard', dashboard: without(later(held, by)) }).dashboard?.sampled_at_ms;
+    expect(at(-1000)).toBe(held.sampled_at_ms);
+    expect(at(-3_600_000)).toBe(later(held, -3_600_000).sampled_at_ms);
+  });
+});
+
 describe('a page that lacks the list asks the shell for the whole document', () => {
   it('asks once for events that arrive while the answer is out, and holds the document it is given', async () => {
     const dashboard = await dashboardOf();
