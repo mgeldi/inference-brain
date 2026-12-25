@@ -3,8 +3,7 @@
 
 use super::model_share::{LaunchBaseline, ModelShare, ShareReading};
 use crate::protocol::gpu::{GpuBoardDto, GpuDto, GpuUnavailableDto, ModelShareDto, ShareSource};
-use crate::units::Generation;
-use crate::units::Pid;
+use crate::units::{Generation, Mib, Pid};
 
 /// A 32 GiB card with `used` MiB in use, the model's process on it, and `listed` its memory.
 fn board(used: u32, listed: Option<u32>) -> GpuDto {
@@ -98,6 +97,24 @@ fn without_per_process_figures_the_share_is_the_rise_of_the_load() {
     let mut lower = board(20_500, None);
     tracker.attribute(&mut lower, &reading(true, 30_000));
     assert_eq!(share(&lower).model_share_mib, Some(19_000));
+}
+
+/// Only a measured rise of the ready launch is what its stop waits for: not a load under way, not an
+/// estimate, not another launch's figure.
+#[test]
+fn a_stop_gets_the_measured_rise_of_its_own_ready_launch() {
+    let launch = Some(Generation::from(1));
+    let mut tracker = ModelShare::default();
+    tracker.attribute(&mut board(12_000, None), &reading(false, 26_000));
+    assert_eq!(tracker.measured_card_mib(launch), None);
+    tracker.attribute(&mut board(21_000, None), &reading(true, 30_000));
+    assert_eq!(tracker.measured_card_mib(launch), Some(Mib::from(19_000)));
+    assert_eq!(tracker.measured_card_mib(Some(Generation::from(2))), None);
+    assert_eq!(tracker.measured_card_mib(None), None);
+
+    let mut estimated = ModelShare::default();
+    estimated.attribute(&mut board(5_000, None), &reading(true, 21_000));
+    assert_eq!(estimated.measured_card_mib(launch), None);
 }
 
 /// Under WDDM the card lists no memory per process, but the engine's working set is read:

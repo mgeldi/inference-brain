@@ -66,6 +66,9 @@ pub(crate) struct LeaseState {
     /// `Some((free_at_stop, held))` when both were sampled, `Some(None)` when the GPU
     /// could not be read — which must not be mistaken for "nothing was held".
     pending_gpu_release: Option<Option<(Mib, Mib)>>,
+    /// The card's free memory at which the stopped model's measured share is back
+    /// (`gpu::settle`), for a stop that sampled no holding.
+    release_enough: Option<Mib>,
     gpu_release_blind_wait: Duration,
     next_primary_lifecycle_generation: Generation,
     primary_lifecycle_generation: Option<Generation>,
@@ -81,6 +84,7 @@ impl LeaseState {
             lease_resume: None,
             probe_secrets: None,
             pending_gpu_release: None,
+            release_enough: None,
             gpu_release_blind_wait: GPU_RELEASE_BLIND_WAIT,
             next_primary_lifecycle_generation: Generation::from(1),
             primary_lifecycle_generation: None,
@@ -312,6 +316,14 @@ impl LeaseState {
     /// were sampled, `Some(None)` when the GPU could not be read, `None` when nothing is owed.
     pub(super) fn take_pending_release(&mut self) -> Option<Option<(Mib, Mib)>> {
         self.pending_gpu_release.take()
+    }
+
+    pub(super) fn expect_release(&mut self, enough: Option<Mib>) {
+        self.release_enough = enough;
+    }
+
+    pub(super) fn take_release_enough(&mut self) -> Option<Mib> {
+        self.release_enough.take()
     }
 
     /// The same release gate, read without taking it: what a test asserts on after a stop.

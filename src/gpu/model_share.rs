@@ -30,7 +30,7 @@
 //! platform.
 
 use crate::protocol::gpu::{GpuBoardDto, GpuDto, ModelShareDto, ShareSource};
-use crate::units::Generation;
+use crate::units::{Generation, Mib};
 
 /// How far the card's rise may stray from the launch's estimate, in percent of the estimate, and
 /// still be the model's. The estimate sums the weights, the K/V cache, the projector and the
@@ -74,6 +74,7 @@ pub(crate) struct ModelShare {
     generation: Option<Generation>,
     card_at_ready: Option<u64>,
     ram_at_ready: Option<u64>,
+    card_measured: Option<Mib>,
 }
 
 /// One pool's inputs: what the host reported, the rise now, what is in use and the estimate.
@@ -88,6 +89,13 @@ struct Pool {
 }
 
 impl ModelShare {
+    /// What the ready launch `generation` was measured to hold on the card (its load's rise), for
+    /// a stop on a host that lists no memory for it. An estimate is no measurement and gives none.
+    pub(crate) fn measured_card_mib(&self, generation: Option<Generation>) -> Option<Mib> {
+        self.card_measured
+            .filter(|_| generation.is_some() && self.generation == generation)
+    }
+
     /// Writes the model's share of the card and of system memory into `gpu`'s board. A sample
     /// that is not a board, or a board with no model on it, carries no share.
     pub(crate) fn attribute(&mut self, gpu: &mut GpuDto, reading: &ShareReading) {
@@ -116,6 +124,9 @@ impl ModelShare {
         };
         let ram = ram_pool(board, reading);
         let (card_mib, card_source) = settle(&card, reading.ready, &mut self.card_at_ready);
+        self.card_measured = card_mib
+            .filter(|mib| reading.ready && *mib > 0 && card_source == Some(ShareSource::LoadRise))
+            .map(|mib| Mib::from(u64::from(mib)));
         let (ram_mib, ram_source) = ram.map_or((None, None), |pool| {
             settle(&pool, reading.ready, &mut self.ram_at_ready)
         });

@@ -5,7 +5,11 @@
 //! gate of `wait_for_memory_return` has nothing to wait for. That is a fact of the platform, not a
 //! failure: the card's own free memory is still read, and it is what this wait watches. While it
 //! rises the memory is coming back; once it has been still for `quiet` (a model that held nothing
-//! on the card, a llama.cpp run on the CPU, is still from the start) the start goes ahead. The wait
+//! on the card, a llama.cpp run on the CPU, is still from the start) the start goes ahead. Where the
+//! daemon measured what the model took while it loaded (`gpu::model_share`), the wait ends as soon as
+//! that much is back and one more reading shows no rise: the quiet time is for the case in which
+//! nobody knows how much is still to come. The measured figure only ever ends the wait early, so one
+//! that is too large costs nothing over the wait without it. The wait
 //! is bounded by `deadline`, which is the blind wait it replaces, so it is never longer than that.
 //!
 //! Start at [`wait_for_memory_settle`]. Pure over the sampler, the sleep and the clock it is
@@ -26,6 +30,8 @@ pub(crate) struct SettleWait {
     pub(crate) quiet: Duration,
     pub(crate) poll: Duration,
     pub(crate) deadline: Duration,
+    /// The free memory at which the model's measured share is back, when it was measured.
+    pub(crate) enough: Option<Mib>,
 }
 
 /// Block until the card's free memory has stopped rising for `quiet`, or `deadline` elapses:
@@ -57,6 +63,9 @@ pub(crate) fn wait_for_memory_settle(
                 best = free;
                 still_since = now();
             }
+            Ok(_) if wait.enough.is_some_and(|enough| best >= enough.get()) => {
+                return GpuRelease::Returned(now().saturating_sub(started));
+            }
             Ok(_) => {}
         }
     }
@@ -71,14 +80,19 @@ mod tests {
         quiet: Duration::from_millis(1500),
         poll: Duration::from_millis(100),
         deadline: Duration::from_secs(5),
+        enough: None,
     };
 
-    /// Runs the wait over `frees`, one per poll (the last repeats), on a clock the sleep moves.
     fn settle(frees: &[u64]) -> GpuRelease {
+        settle_with(WAIT, frees)
+    }
+
+    /// Runs the wait over `frees`, one per poll (the last repeats), on a clock the sleep moves.
+    fn settle_with(wait: SettleWait, frees: &[u64]) -> GpuRelease {
         let clock = Cell::new(Duration::ZERO);
         let read = Cell::new(0_usize);
         wait_for_memory_settle(
-            WAIT,
+            wait,
             || {
                 let at = read.get().min(frees.len() - 1);
                 read.set(read.get() + 1);
@@ -106,6 +120,25 @@ mod tests {
         let frees = [20_000, 20_010, 22_000, 25_000, 25_020, 25_000];
         assert_eq!(
             settle(&frees),
+            GpuRelease::Returned(Duration::from_millis(300 + 1500))
+        );
+    }
+
+    /// The measured share ends the wait once it is back and the card is still, not on the way up; a
+    /// share that never comes back leaves the quiet time as it was.
+    #[test]
+    fn a_measured_share_that_is_back_ends_the_wait() {
+        let measured = |enough| SettleWait {
+            enough: Some(Mib::from(enough)),
+            ..WAIT
+        };
+        let frees = [2_000, 9_000, 21_000, 24_000, 24_010];
+        assert_eq!(
+            settle_with(measured(20_000), &frees),
+            GpuRelease::Returned(Duration::from_millis(400))
+        );
+        assert_eq!(
+            settle_with(measured(30_000), &frees),
             GpuRelease::Returned(Duration::from_millis(300 + 1500))
         );
     }

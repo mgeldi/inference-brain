@@ -171,6 +171,7 @@ impl Supervisor {
         &mut self,
         sample: impl FnMut() -> Result<Mib, GpuError>,
     ) -> bool {
+        let enough = self.lease.take_release_enough();
         let Some(sampled) = self.lease.take_pending_release() else {
             return true;
         };
@@ -181,7 +182,7 @@ impl Supervisor {
             // Treating that as "nothing was held" is what silently disables this gate, so the
             // card's own free memory is watched until it is still; only a card that
             // cannot be read now either holds the blind wait and says so.
-            self.await_unattributed_release(sample);
+            self.await_unattributed_release(enough, sample);
             return false;
         };
         let outcome = crate::gpu::wait_for_memory_return(
@@ -207,15 +208,21 @@ impl Supervisor {
     }
 
     /// The release of a stop that sampled no holding: the card's free memory, read now, is
-    /// waited for until it has been still for [`GPU_SETTLE_QUIET`], bounded by the blind wait. The
+    /// waited for until it has been still for [`GPU_SETTLE_QUIET`], or until it reached `enough`,
+    /// bounded by the blind wait. The
     /// board's silence about per-process memory is a platform fact, so the settle is an `info`
     /// event and no warning; a card that cannot be read now is the blind wait and its warning.
-    fn await_unattributed_release(&self, sample: impl FnMut() -> Result<Mib, GpuError>) {
+    fn await_unattributed_release(
+        &self,
+        enough: Option<Mib>,
+        sample: impl FnMut() -> Result<Mib, GpuError>,
+    ) {
         let outcome = crate::gpu::settle::wait_for_memory_settle(
             crate::gpu::settle::SettleWait {
                 quiet: GPU_SETTLE_QUIET,
                 poll: GPU_RELEASE_POLL,
                 deadline: self.lease.blind_wait(),
+                enough,
             },
             sample,
             std::thread::sleep,
@@ -437,6 +444,8 @@ impl Supervisor {
     fn terminate_primary_child(&mut self, child: Child, sampled: Option<(Mib, Mib)>) -> bool {
         let pid = Pid::from(child.id());
         let started_at = Instant::now();
+        let enough = sampled.is_none().then(|| self.free_after_release());
+        self.lease.expect_release(enough.flatten());
         let teardown = self.teardown_of(self.primary.scope());
         // The workers the backend put into process groups of their own are noted before it is
         // asked to shut down: once its leader has exited nothing links them to it.
@@ -471,6 +480,16 @@ impl Supervisor {
         // device memory. The next start has to wait for it; see await_gpu_release.
         self.lease.record_pending_release(sampled);
         released_native
+    }
+
+    /// The card's free memory once nine tenths of what the running model was measured to hold are
+    /// back, read before it is stopped; `None` when nothing was measured or the card is not read.
+    fn free_after_release(&self) -> Option<Mib> {
+        let held = self
+            .model_share
+            .measured_card_mib(self.performance.process_generation())?;
+        let free = self.host.gpu.free_mib().ok()?;
+        Some(Mib::from(free.get().saturating_add(held.get() / 10 * 9)))
     }
 
     /// Asks the backend to shut itself down. True when it did, which makes the process group

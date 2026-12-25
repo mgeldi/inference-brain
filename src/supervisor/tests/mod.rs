@@ -2712,6 +2712,21 @@ fn an_unattributed_holding_waits_for_the_card_to_settle_without_a_warning() {
     assert!(supervisor.lease.pending_release().is_none());
 }
 
+/// With the stopped model's measured share the same wait ends once that much is back, before the
+/// quiet time of a card nobody knows more about.
+#[test]
+fn a_measured_holding_that_is_back_ends_the_wait_before_the_quiet_time() {
+    let temp = TempDir::new("supervisor");
+    let config = config_with_fake_server(&temp, &ready_script(&temp.join("fake.log")));
+    let mut supervisor = Supervisor::with_terminal_output(config, None, false);
+    supervisor.lease.record_pending_release(None);
+    supervisor.lease.expect_release(Some(Mib::from(18_000)));
+    let started = Instant::now();
+    supervisor.await_gpu_release_with(|| Ok(Mib::from(20_000)));
+    assert!(started.elapsed() < Duration::from_millis(1_500));
+    assert!(supervisor.lease.take_release_enough().is_none());
+}
+
 #[test]
 fn unexpected_exit_preserves_the_gpu_release_gate() {
     let temp = TempDir::new("supervisor");
