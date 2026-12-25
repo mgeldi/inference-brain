@@ -432,6 +432,26 @@ fn a_transfer_that_stops_moving_keeps_its_partial_for_the_next_attempt() {
     assert_eq!(resolves(&hub).len(), 4);
 }
 
+#[test]
+fn a_refusal_of_the_hub_keeps_the_partial_and_a_passing_one_is_asked_again() {
+    for (status, asked) in [(429, 4), (503, 4), (403, 1), (401, 1)] {
+        let (body, digest) = weights(300 * 1024);
+        let words = "not now".to_owned();
+        let hub = hub_serving(&body, &digest, Serving::Refused { status, words });
+        let fixture = Fixture::at(&hub);
+        seed_part(&fixture.service.inner.paths, &digest, &body[..100 * 1024]);
+
+        fixture
+            .run(action(&digest))
+            .expect_err("the hub refuses the file");
+
+        let part = part_path(&fixture.service.inner.paths, &digest);
+        let kept = std::fs::metadata(&part).map(|part| part.len()).ok();
+        assert_eq!(kept, Some(100 * 1024), "{status}");
+        assert_eq!(resolves(&hub).len(), asked, "{status}");
+    }
+}
+
 // ---- M5: a cancel is a cancel in every phase
 
 #[test]

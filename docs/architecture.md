@@ -1859,7 +1859,7 @@ The layers, lowest first:
     **before** the hub is asked, so a file it has is not fetched again and nothing is
     staged for it, and `publish_new` stays the atomic guard for a name that appears in the
     meantime). A target path longer than the system opens is refused at the same door, and
-    no partial file survives a cancellation or a refusal.
+    no partial file survives a cancellation or a wrong digest.
   - Its guard is in `hf::Hub`: HTTPS on a Hugging Face host only, each redirect hop judged
     **before** a request follows it. The optional credential `huggingface-token` is read in
     Rust and sent as a bearer header to `https://huggingface.co` itself and to no other

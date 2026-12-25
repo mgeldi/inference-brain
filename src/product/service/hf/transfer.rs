@@ -3,8 +3,8 @@
 //!
 //! - **Where the bytes come from.** [`Source::open`] goes through `Hub::open_stream`, the one door
 //!   to the hub: the guard, the token that stays at the hub's own origin, every redirect hop
-//!   judged. A refusal keeps its own words ([`HfError`]); a dropped connection is a round to try
-//!   again; a `416` to a resume says the partial is not a prefix of the file.
+//!   judged. A refusal keeps its own words ([`HfError`]); a dropped connection and a hub that is busy
+//!   (`429`, `5xx`) are a round to try again; a `416` to a resume says the partial is not a prefix of the file.
 //! - **The disk.** Before every round the filesystem that holds the partial is asked for its free
 //!   space. The rest of the file, [`SPACE_MARGIN_BYTES`] **and** the bytes the other downloads of
 //!   this service expect to write must fit, or the transfer is refused in words, before the first
@@ -83,7 +83,12 @@ impl Source for HubFile<'_> {
             .map_err(|error| match error {
                 HfError::Cancelled(cancelled) => Opening::fail(FetchError::Cancelled(cancelled)),
                 HfError::Status { status: 416, .. } if from.is_some() => Opening::RangeRefused,
-                HfError::Unreachable { .. } => Opening::Retry(Setback::Dropped),
+                // A hub that is busy or limits the rate says so with a status and answers later.
+                HfError::Unreachable { .. }
+                | HfError::Status {
+                    status: 429 | 500..=599,
+                    ..
+                } => Opening::Retry(Setback::Dropped),
                 other => refused(other),
             })
     }

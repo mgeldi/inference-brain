@@ -2882,10 +2882,11 @@ directory, and only after the digest matched are they moved to `models/<owner>/<
 directory the desktop's own catalog reads weights from.
 
 A cancellation, a digest that is not the
-hub's, a size that disagrees with the hub's and a refusal of the hub delete the staged partial, so
-the models folder holds a complete verified file or nothing. Two cases keep the staged bytes on
-purpose, because they are expensive to fetch again: a transfer that stopped moving, and a disk
-with too little room.
+hub's and a size that disagrees with the hub's delete the staged partial, so the models folder
+holds a complete verified file or nothing. Three cases keep the staged bytes on purpose, because
+they are expensive to fetch again: a transfer that stopped moving, a disk with too little room, and
+a refusal of the hub (an expired token). A hub that is busy (`429` or `5xx`) is asked again like a
+dropped connection.
 
 A verified file whose name is taken in the models folder stays staged as well,
 and the refusal says where. The next download of the file continues from what is staged. A partial

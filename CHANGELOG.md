@@ -4,6 +4,11 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
+## Unreleased
+
+- **A busy Hugging Face no longer costs you a download.** After "too many requests" or a server error the
+  download waits and asks again, and whatever the hub answers, the part that came in is kept for "Continue".
+
 ## 0.11.0 (2026-12-25)
 
 Verified on one Windows 11 PC with an RTX 5090, in the installed app: the new window with its Hugging Face search,

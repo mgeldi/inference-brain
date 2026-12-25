@@ -651,11 +651,17 @@ fn remove_unheld(path: &Path) {
 }
 
 /// What becomes of the staged partial when a transfer ends in `error`: a transfer that stopped
-/// moving or a disk with no room keeps what arrived, and everything else deletes it.
+/// moving, a disk with no room and a refusal of the hub (a token that expired) keep what arrived,
+/// and everything else deletes it.
 fn settle_failure(plan: &Plan<'_>, part: Part, error: ProductError) -> ProductError {
     let kept = matches!(
         &error,
-        ProductError::HuggingFace(HfError::Interrupted { .. } | HfError::NotEnoughSpace { .. })
+        ProductError::HuggingFace(
+            HfError::Interrupted { .. }
+                | HfError::NotEnoughSpace { .. }
+                | HfError::Status { .. }
+                | HfError::Gated { .. }
+        )
     ) && part.len().is_ok_and(|len| len > 0);
     if !kept {
         discard(part, &plan.paths.staging);
