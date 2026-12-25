@@ -579,6 +579,44 @@ fn a_windows_cuda_update_needs_the_build_and_its_dll_archive_from_the_release() 
 }
 
 #[test]
+fn a_release_with_another_cuda_minor_is_offered_and_another_major_is_not() {
+    let temp = TempDir::new("llama-feed-cuda-minor");
+    let root = paths(&temp);
+    let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "ggml-cuda.dll");
+    let feed = CachedLlamaFeed::new(root.clone(), ProductPlatform::Windows);
+    let release = |cuda: &str| {
+        let build = format!("llama-b99000-bin-win-cuda-{cuda}-x64.zip");
+        let dlls = format!("cudart-llama-bin-win-cuda-{cuda}-x64.zip");
+        vec![
+            asset(&build, 'a', 100, "github.com"),
+            asset(&dlls, 'b', 200, "github.com"),
+        ]
+    };
+    write_document(&root, "b99000", release("14.0"));
+    assert!(
+        feed.reads()
+            .newer(BackendKind::LlamaCpp, &installed)
+            .is_none()
+    );
+
+    write_document(&root, "b99000", release("13.9"));
+    let offer = feed
+        .reads()
+        .newer(BackendKind::LlamaCpp, &installed)
+        .expect("the same toolkit at a newer minor version");
+    let InstallSource::Archives { parts, .. } = offer.plan.source else {
+        panic!("both release archives are required");
+    };
+    let urls = parts.iter().map(|part| part.url.as_str());
+    assert!(
+        urls.eq(release("13.9")
+            .iter()
+            .map(|asset| recipe_url(&asset.name))
+            .collect::<Vec<_>>())
+    );
+}
+
+#[test]
 fn a_cpu_build_is_offered_the_cpu_file_and_its_folder_is_the_build_alone() {
     let temp = TempDir::new("llama-feed-cpu-offer");
     let root = paths(&temp);

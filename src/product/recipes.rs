@@ -494,13 +494,20 @@ impl From<LlamaAsset> for LlamaFile {
     }
 }
 
-/// The runtime archive a Windows CUDA build needs from the same release.
+/// The runtime archive the Windows CUDA build in the file `build` of `release` needs from that
+/// release: it is named as the build is, without the release.
 pub(crate) fn llama_companion_name(
     platform: &ProductPlatform,
     variant: Variant,
-) -> Option<&'static str> {
-    (*platform == ProductPlatform::Windows && variant == Variant::Cuda13)
-        .then_some(WINDOWS_CUDA_DLLS.name)
+    release: &str,
+    build: &str,
+) -> Option<String> {
+    needs_cuda_dlls(platform, variant)
+        .then(|| format!("cudart-{}", build.replacen(&format!("{release}-"), "", 1)))
+}
+
+fn needs_cuda_dlls(platform: &ProductPlatform, variant: Variant) -> bool {
+    *platform == ProductPlatform::Windows && variant == Variant::Cuda13
 }
 
 /// Whether this product can install llama.cpp here at all: the platform the recipes write a llama.cpp
@@ -551,7 +558,7 @@ fn llama(
     let Some(pinned) = llama_asset(&venue.platform, chosen) else {
         return Err(refused());
     };
-    let companion = llama_companion_name(&venue.platform, chosen).map(|_| WINDOWS_CUDA_DLLS.into());
+    let companion = needs_cuda_dlls(&venue.platform, chosen).then(|| WINDOWS_CUDA_DLLS.into());
     llama_plan(
         &venue,
         chosen,
@@ -624,7 +631,7 @@ fn llama_source(
         ("llama-server", "libllama-server-impl.so")
     };
     let executable = PathBuf::from(executable);
-    if let Some(name) = llama_companion_name(platform, variant) {
+    if let Some(name) = llama_companion_name(platform, variant, release, &file.name) {
         let companion = companion
             .filter(|file| file.name == name)
             .ok_or_else(unsupported)?;
@@ -713,7 +720,7 @@ fn cuda_requirement(driver: u32, major: u32) -> String {
 /// What a build of llama.cpp needs on the PC besides its own files, as sentences for the plan.
 fn llama_requirements(platform: &ProductPlatform, variant: Variant) -> Vec<String> {
     let need = |text: &str| vec![text.to_owned()];
-    if llama_companion_name(platform, variant).is_some() {
+    if needs_cuda_dlls(platform, variant) {
         return need(notes::LLAMA_WINDOWS_CUDA);
     }
     match variant {

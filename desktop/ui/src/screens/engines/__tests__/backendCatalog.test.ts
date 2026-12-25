@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { releaseChoices, releaseDefaults } from '../../huggingface/releaseModels';
+import type { RuntimeRegistration } from '../../../api/types';
+import { releaseChoices, releaseDefaults, releaseRuntimes } from '../../huggingface/releaseModels';
 import { backendCatalog, preferredQuant } from '../backendCatalog';
 
 describe('the model catalog of each installed engine', () => {
@@ -127,6 +128,15 @@ describe('the model catalog of each installed engine', () => {
     }
     for (const entry of backendCatalog('basalt', 'windows').filter((item) => /Abliterated|Uncensored|Muse/.test(item.label))) {
       expect(entry.target.release.defaults?.fields).toMatchObject({ capabilities: ['reasoning', 'vision'] });
+    }
+  });
+
+  it('keeps every listed model addable after an engine update', () => {
+    for (const [engine, version] of [['ninfer', '0.9.2'], ['ninfer', '1.0.0'], ['strata', '9.0.0'], ['llama-cpp', 'b99000']] as const) {
+      const runtime = { id: engine, backend: engine, version } as RuntimeRegistration;
+      const entries = backendCatalog(engine, 'windows');
+      expect(entries.length).toBeGreaterThan(0);
+      for (const entry of entries) expect(releaseRuntimes([runtime], entry.target.release), `${engine} ${version}: ${entry.label}`).toEqual([runtime]);
     }
   });
 

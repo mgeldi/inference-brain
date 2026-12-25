@@ -201,7 +201,7 @@ export function artifactReview(release: ReleaseChoice | null, repo: string | und
     ? 'matched' : 'changed';
 }
 
-/** Build numbers and stable semantic releases can be ordered. Source revisions only match by identity. */
+/** Build numbers and stable semantic releases can be ordered; a source revision cannot. */
 function releaseNumber(version: string): number[] | null {
   const build = /^b(\d+)$/u.exec(version);
   if (build !== null) return [Number(build[1])];
@@ -209,11 +209,13 @@ function releaseNumber(version: string): number[] | null {
   return stable === null ? null : [Number(stable[1]), Number(stable[2]), Number(stable[3]), Number(stable[4] ?? 0)];
 }
 
+/** Whether `version` is at least `minimum`. Two versions that cannot be ordered hold nothing back:
+ * the engine itself says so when it cannot run a model. */
 function includesRelease(version: string, minimum: string): boolean {
   if (version === minimum) return true;
   const installed = releaseNumber(version);
   const needed = releaseNumber(minimum);
-  if (needed === null || installed?.length !== needed.length) return false;
+  if (needed === null || installed?.length !== needed.length) return true;
   for (const [i, part] of needed.entries()) {
     const difference = (installed[i] ?? 0) - part;
     if (difference !== 0) return difference > 0;

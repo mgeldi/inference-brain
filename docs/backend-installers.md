@@ -56,6 +56,7 @@ other files for that version.
 
 Sizes and SHA-256 digests come from the b13677 release API, those of the Linux ROCm build from b13468: upstream stopped publishing that file after it, so this one build stays there. The release is a nightly build (commit `bbc3aab9`, 2026-12-23); the latest stable release v1.2.0 stands for `b13368`. Earlier inference measurements used b12359.
 
+The release feed takes the file whose name differs only in the minor version of its toolkit, too.
 The CUDA 13 build was `cuda-13.4` up to `b11960` and is `cuda-13.5` from `b12359` on. The folder of
 an install made then (`b11960-cuda-13.4`) still reads as the CUDA 13 build (`Variant::from_key`), so
 such an install keeps its reading on the Engines screen, its rows keep starting on it, and "Update"

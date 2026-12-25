@@ -381,10 +381,11 @@ fn offer(
     let variant = installed_variant(installed)?;
     let name = recipes::llama_asset_name(&venue.platform, variant, &found.build)?;
     let file = release_file(found, &name)?;
-    let companion = match recipes::llama_companion_name(&venue.platform, variant) {
-        Some(name) => Some(release_file(found, name)?),
-        None => None,
-    };
+    let companion =
+        match recipes::llama_companion_name(&venue.platform, variant, &found.build, &file.name) {
+            Some(name) => Some(release_file(found, &name)?),
+            None => None,
+        };
     let plan = recipes::llama_plan(venue, variant, &found.build, &file, companion.as_ref()).ok()?;
     Some(NewerVersion {
         version: found.build.clone(),
@@ -392,12 +393,40 @@ fn offer(
     })
 }
 
+/// The file `name` of the release, or the one that differs from it only in the minor version of its
+/// toolkit: upstream moves from `cuda-13.4` to `cuda-13.5` between two builds, and a build of the
+/// same major version runs on the same drivers.
 fn release_file(found: &FeedDocument, name: &str) -> Option<LlamaFile> {
-    let asset = found.assets.iter().find(|asset| asset.name == name)?;
+    let asset = found
+        .assets
+        .iter()
+        .filter_map(|asset| Some((toolkit_distance(name, &asset.name)?, asset)))
+        .min_by_key(|(distance, _)| *distance)
+        .map(|(_, asset)| asset)?;
     Some(LlamaFile {
         name: asset.name.clone(),
         sha256: asset.sha256.clone(),
         bytes: asset.size,
+    })
+}
+
+/// How far the toolkit versions of two file names are apart: 0 for the same name, the difference of
+/// the minor versions for `…-cuda-13.5-…` and `…-cuda-13.6-…`, `None` for any other two files.
+fn toolkit_distance(wanted: &str, name: &str) -> Option<u32> {
+    let (wanted, name): (Vec<_>, Vec<_>) = (wanted.split('-').collect(), name.split('-').collect());
+    let version = |part: &str| {
+        let (major, minor) = part.split_once('.')?;
+        Some((major.parse::<u32>().ok()?, minor.parse::<u32>().ok()?))
+    };
+    if wanted.len() != name.len() {
+        return None;
+    }
+    wanted.iter().zip(&name).try_fold(0, |distance, (a, b)| {
+        if a == b {
+            return Some(distance);
+        }
+        let ((major, one), (other_major, other)) = (version(a)?, version(b)?);
+        (major == other_major).then_some(distance + one.abs_diff(other))
     })
 }
 
