@@ -1088,7 +1088,7 @@ fi
                 ),
                 format!("{} -I -m venv {}", python.display(), stage.display()),
                 format!(
-                    "{} -I -m pip install --disable-pip-version-check --no-input --no-cache-dir --progress-bar off --require-hashes --no-deps --only-binary=:all: -r {}",
+                    "{} -I -m pip install --disable-pip-version-check --no-input --progress-bar off --require-hashes --no-deps --only-binary=:all: -r {}",
                     interpreter.display(),
                     lock.display()
                 ),

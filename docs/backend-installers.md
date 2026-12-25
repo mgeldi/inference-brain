@@ -549,11 +549,12 @@ checks the actual version by running `python -I -c "import sys; ..."`.
    removes the folder with the staging folder; a finished one removes it before the environment is
    moved into place.
 3. The lock is written into the environment (`ib-requirements.lock`).
-4. `python -I -m pip install --disable-pip-version-check --no-input --no-cache-dir --progress-bar off
-   --require-hashes --no-deps --only-binary=:all: -r ib-requirements.lock`, with a limit of one hour.
+4. `python -I -m pip install --disable-pip-version-check --no-input --progress-bar off
+   --require-hashes --no-deps --only-binary=:all: -r ib-requirements.lock`, with a limit of twelve hours.
    pip refuses a file whose hash is not in the lock, a package the lock does not list, and any build
-   from source. pip's cache is off on purpose: the person cannot see or clean it, and the packages
-   are several gigabytes.
+   from source. pip's cache (`PIP_CACHE_DIR`) is a folder of this app, `downloads/packages-<lock>`:
+   an install that failed or was cancelled goes on with the packages that arrived whole. A finished
+   install removes the folder, and one nobody came back to is removed after a week.
 5. The scripts of `bin/` are made relocatable (below), then the plan's check:
    `python -I -c "import <engine>; ..."` (up to five minutes; the first import compiles thousands of
    files). No model is loaded and no GPU is used.

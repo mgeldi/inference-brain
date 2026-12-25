@@ -22,6 +22,8 @@ release notes say so.
   moving while one model makes room for the next.
 - **A split model downloads to the end with the window closed.** The app fetched its files one by one from the open page,
   so a closed window ended the download after the current file. It is one download now.
+- **vLLM and FreeToken install on a slow line.** The install was ended after one hour and began again from nothing. It has
+  twelve hours now, and a second try goes on with the packages that arrived.
 - **Changes made in the app keep your comments.** Adding, editing or removing a model, and saving settings, rewrote the
   whole catalog file: comments were gone and the keys sorted. Only what changed is written now.
 - **A start is no longer lost to one odd character.** An engine that printed a letter in Windows' own encoding ("ü") was

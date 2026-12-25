@@ -31,12 +31,17 @@ use std::time::Duration;
 /// The folder of the stage that the tools' temporary files go to (`TMPDIR`); removed when the install
 /// has finished.
 const TEMP_FOLDER: &str = ".tmp";
+/// Where pip keeps the packages that arrived whole: in the download cache of this app, so that an
+/// install that failed or was cancelled does not fetch gigabytes again, and gone when one succeeds.
+const PACKAGE_CACHE: &str = "PIP_CACHE_DIR";
 /// The file the lock is written to in the environment: a record of what was installed.
 const LOCK_FILE: &str = "ib-requirements.lock";
 const ASK_VERSION: Duration = Duration::from_secs(30);
 const MAKE_ENVIRONMENT: Duration = Duration::from_secs(180);
-/// The longest an install of the packages may take: several gigabytes on a slow line.
-const INSTALL_PACKAGES: Duration = Duration::from_secs(3600);
+/// The longest an install of the packages may take: several gigabytes on a slow line (5 GB at
+/// 1 Mbit/s are eleven hours). A line that is dead ends sooner, by pip's own timeouts, and the
+/// person can cancel at any time.
+const INSTALL_PACKAGES: Duration = Duration::from_secs(12 * 3600);
 /// The longest the engine's import check may take: the first import compiles thousands of files.
 const IMPORT_CHECK: Duration = Duration::from_secs(300);
 
@@ -60,7 +65,9 @@ pub(super) fn install(
     })?;
     if let Some(bootstrap) = windows_python::bootstrap(lock) {
         let payload = parts::stage_parts(&[bootstrap], site, job)?;
-        install_portable(plan, &payload, lock, job)?;
+        let kept = site.cache.packages(&lock.id());
+        install_portable(plan, &payload, lock, (job, &kept))?;
+        site.cache.drop_packages(&kept);
         return Ok(payload);
     }
     let stage = site.stage;
@@ -70,10 +77,13 @@ pub(super) fn install(
     // hundreds of megabytes: the folder is one of the stage's, on the disk the engine is kept on.
     let temp = stage.join(TEMP_FOLDER);
     private_directory(&temp)?;
+    site.cache.prepare()?;
+    let kept = site.cache.packages(&lock.id());
+    let env = [(PACKAGE_CACHE, Some(kept.as_os_str()))];
     let tools = Scratch {
         log: log.as_ref(),
         temp: Some(&temp),
-        env: &[],
+        env: &env,
         ..Scratch::default()
     };
     note(tools.log, &format!("{} from {}", plan.label, lock.id()));
@@ -94,6 +104,7 @@ pub(super) fn install(
     check_import(&interpreter, plan, job, tools)?;
     // What a failed install leaves is removed with the stage; a finished one must not take it along.
     std::fs::remove_dir_all(&temp)?;
+    site.cache.drop_packages(&kept);
     Ok(stage.to_path_buf())
 }
 
@@ -101,15 +112,16 @@ fn install_portable(
     plan: &InstallPlan,
     payload: &Path,
     lock: &PythonLock,
-    job: &JobHandle,
+    (job, kept): (&JobHandle, &Path),
 ) -> Result<(), ArchiveError> {
     let log = JobLog::open(job)?;
     let temp = payload.join(TEMP_FOLDER);
     private_directory(&temp)?;
+    let env = [(PACKAGE_CACHE, Some(kept.as_os_str()))];
     let tools = Scratch {
         log: log.as_ref(),
         temp: Some(&temp),
-        env: &[],
+        env: &env,
         ..Scratch::default()
     };
     let interpreter = payload.join(windows_python::PYTHON);
@@ -223,7 +235,6 @@ fn install_packages(
         "install",
         "--disable-pip-version-check",
         "--no-input",
-        "--no-cache-dir",
         "--progress-bar",
         "off",
         "--require-hashes",
@@ -267,7 +278,6 @@ fn install_newer(
         "install",
         "--disable-pip-version-check",
         "--no-input",
-        "--no-cache-dir",
         "--progress-bar",
         "off",
         "--only-binary=:all:",
