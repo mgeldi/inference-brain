@@ -27,6 +27,38 @@ const EXTRA_SETTINGS = {
   ],
 };
 
+test('the page opens before the shell has told of the product, and fills in when it does', async ({ page }) => {
+  await page.addInitScript(() => {
+    interface Late {
+      productSnapshot: () => Promise<unknown>;
+      subscribe: (listener: (event: { kind: string }) => void) => () => void;
+    }
+    let api: Late;
+    Object.defineProperty(window, 'ibFixture', {
+      configurable: true,
+      get: () => api,
+      set(value: Late) {
+        api = value;
+        const [snapshot, subscribe] = [value.productSnapshot.bind(value), value.subscribe.bind(value)];
+        const told = new Promise((done) => setTimeout(done, 600));
+        value.productSnapshot = () => told.then(() => snapshot());
+        value.subscribe = (listener) => {
+          let open = false;
+          void told.then(() => { open = true; });
+          return subscribe((event) => { if (open || event.kind !== 'product') listener(event); });
+        };
+      },
+    });
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/#/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForTimeout(900);
+  await expect(page.getByText('This page ran into a problem')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 /** Opens Settings in the fixture: `query` is the fixture's options. */
 async function open(page: Page, query: string, theme: Theme = 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });

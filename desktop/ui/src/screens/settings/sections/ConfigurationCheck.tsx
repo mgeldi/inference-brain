@@ -48,9 +48,10 @@ export function ConfigurationCheck() {
   const run = useRunAction();
   const store = useStore();
   const doctor = useAppState((state) => state.product?.doctor ?? null);
-  const models = useAppState((state) => state.product?.catalog.models ?? []);
   const dashboard = useServedModels();
   const product = useAppState((state) => state.product);
+  // not a selector of its own: one that makes a new empty list per call never settles
+  const models = useMemo(() => product?.catalog.models ?? [], [product]);
   const live = useLive();
   const [phase, setPhase] = useState<Phase>(() => {
     const check = lastCheck();
