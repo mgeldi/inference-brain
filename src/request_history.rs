@@ -65,7 +65,7 @@ fn records_of(telemetry: &Value) -> Vec<RequestRecord> {
 pub(crate) struct RequestLedger {
     generation: Option<Generation>,
     records: VecDeque<RequestRecord>,
-    /// The newest `ended_ms` held: a record that ended at or before it is already known.
+    /// The newest `ended_ms` held: a record that ended before it is already known.
     newest_ms: Option<u64>,
 }
 
@@ -104,7 +104,12 @@ impl RequestLedger {
         incoming.reverse();
         let mut changed = false;
         for record in incoming {
-            let fresh = self.newest_ms.is_none_or(|newest| record.ended_ms > newest);
+            // two requests may end in the same millisecond: the second one is new as long as the
+            // ledger does not hold it
+            let fresh = self.newest_ms.is_none_or(|newest| {
+                record.ended_ms > newest
+                    || (record.ended_ms == newest && !self.records.contains(&record))
+            });
             if !fresh {
                 continue;
             }
@@ -171,6 +176,16 @@ mod tests {
         assert_eq!(served[0].decode_tps, Some(175.0));
         assert_eq!(served[0].prompt_ms, Some(30.4));
         assert_eq!(served[0].prompt_tokens, 320_000);
+    }
+
+    #[test]
+    fn two_requests_that_ended_together_are_both_kept_and_once() {
+        let mut history = RequestLedger::new();
+        history.observe(generation(), &telemetry(&[record(200, 175.0)]));
+        let both = telemetry(&[record(200, 90.0), record(200, 175.0)]);
+        assert!(history.observe(generation(), &both));
+        assert!(!history.observe(generation(), &both));
+        assert_eq!(history.newest_first().len(), 2);
     }
 
     #[test]
