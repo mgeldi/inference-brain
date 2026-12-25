@@ -15,7 +15,7 @@
 //! operating system's notifications too.
 
 use super::events::Notice;
-use crate::product::{JobSnapshot, JobStatus, ProductSnapshot};
+use crate::product::{JobSnapshot, JobStatus};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::HashSet;
@@ -45,14 +45,12 @@ fn unadded(job: &JobSnapshot) -> Option<(String, String)> {
     Some((job.id.clone(), name.to_owned()))
 }
 
-/// The notices of the downloads in `snapshot` that `told` has not named yet, in the
+/// The notices of the downloads in `jobs` that `told` has not named yet, in the
 /// snapshot's order; each job is named in `told` as it is told. A job that left the
 /// snapshot is forgotten (the store drops the oldest finished jobs, and an id is never reused).
-pub(super) fn untold(told: &mut HashSet<String>, snapshot: &ProductSnapshot) -> Vec<Notice> {
-    told.retain(|id| snapshot.jobs.iter().any(|job| &job.id == id));
-    snapshot
-        .jobs
-        .iter()
+pub(super) fn untold(told: &mut HashSet<String>, jobs: &[JobSnapshot]) -> Vec<Notice> {
+    told.retain(|id| jobs.iter().any(|job| &job.id == id));
+    jobs.iter()
         .filter_map(unadded)
         .filter(|(job, _)| told.insert(job.clone()))
         .map(|(job, file)| Notice::DownloadNotAdded { job, file })

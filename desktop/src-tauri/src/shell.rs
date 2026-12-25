@@ -314,7 +314,10 @@ impl Shell {
             DesktopEvent::Dashboard(_) => {
                 timing::time(Kind::Poller, "tray", || self.refresh_tray())
             }
-            DesktopEvent::Window(_) | DesktopEvent::Product(_) | DesktopEvent::Connection(_) => {}
+            DesktopEvent::Window(_)
+            | DesktopEvent::Product(_)
+            | DesktopEvent::ProductJobs(_)
+            | DesktopEvent::Connection(_) => {}
         }
     }
 

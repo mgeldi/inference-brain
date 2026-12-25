@@ -17,6 +17,9 @@ release notes say so.
 - **Models load and unload while an engine is being installed.** They waited for the whole download before.
 - **Switching models on Windows no longer waits two seconds for nothing.** The next model starts as soon as the
   memory the last one was measured to hold is free again.
+- **The app does less while it runs.** It no longer reads the engines' and models' files again every five seconds, and a
+  download sends the window only its own figures, not everything the app knows. The memory and load figures keep
+  moving while one model makes room for the next.
 
 ## 0.11.0 (2026-12-25)
 

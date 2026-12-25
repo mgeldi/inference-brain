@@ -68,7 +68,7 @@ use super::error::DesktopError;
 use super::events::{ConnectionState, DesktopEvent, EventSink, Notice, WindowState};
 use super::idle_start::{self, IdleStart};
 use super::login_watch::LoginWatch;
-use super::product_link::ProductWatch;
+use super::product_link::{ProductChange, ProductWatch};
 use super::revive::{Revival, Turn};
 use super::timing::{self, Kind, Stopwatch};
 use crate::app::daemon_child::{DaemonChild, Liveness};
@@ -655,11 +655,18 @@ impl Loop {
     /// One product event when the service's state moved, whatever the poll answered.
     fn watch_product(&mut self, stop: &AtomicBool) {
         self.ever_held |= self.holds_daemon();
-        if let Some(snapshot) = self.product.changed() {
-            let notices = self.product.notices(&snapshot);
+        let change = self.product.changed();
+        if let Some(ProductChange::Jobs(jobs)) = change {
+            let notices = self.product.notices(&jobs);
+            self.sink.emit(DesktopEvent::ProductJobs(jobs));
+            for notice in notices {
+                self.sink.emit(DesktopEvent::Notice(notice));
+            }
+        } else if let Some(ProductChange::Whole(snapshot)) = change {
+            let notices = self.product.notices(&snapshot.jobs);
             let first_model = idle_start::first_model(self.configured, snapshot.catalog.configured);
             self.configured = Some(snapshot.catalog.configured);
-            self.sink.emit(DesktopEvent::Product(Box::new(snapshot)));
+            self.sink.emit(DesktopEvent::Product(snapshot));
             for notice in notices {
                 self.sink.emit(DesktopEvent::Notice(notice));
             }

@@ -13,6 +13,7 @@ import {
   DashboardEventSchema,
   DashboardSchema,
   GatewayInfoSchema,
+  JobSnapshotSchema,
   NoticeSchema,
   ProductSnapshotSchema,
   SessionLanguageSchema,
@@ -90,6 +91,7 @@ const PICKER = 'plugin:dialog|open';
 const EVENT = {
   dashboard: 'ib://dashboard',
   product: 'ib://product',
+  productJobs: 'ib://product-jobs',
   connection: 'ib://connection',
   window: 'ib://window',
   notice: 'ib://notice',
@@ -166,6 +168,7 @@ function listeners(): readonly [string, (payload: unknown) => IbEvent][] {
   return [
     [EVENT.dashboard, (p) => toEvent(DashboardEventSchema, EVENT.dashboard, (dashboard) => ({ kind: 'dashboard', dashboard }), p)],
     [EVENT.product, (p) => toEvent(ProductSnapshotSchema, EVENT.product, (snapshot) => ({ kind: 'product', snapshot }), p)],
+    [EVENT.productJobs, (p) => toEvent(z.array(JobSnapshotSchema), EVENT.productJobs, (jobs) => ({ kind: 'product-jobs', jobs }), p)],
     [EVENT.connection, (p) => toEvent(ConnectionStateSchema, EVENT.connection, (state) => ({ kind: 'connection', state }), p)],
     [EVENT.window, (p) => toEvent(WindowStateSchema, EVENT.window, (state) => ({ kind: 'window', state }), p)],
     [EVENT.notice, (p) => toEvent(NoticeSchema, EVENT.notice, (notice) => ({ kind: 'notice', notice }), p)],

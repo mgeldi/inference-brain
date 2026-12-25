@@ -747,6 +747,12 @@ impl ProductService {
         self
     }
 
+    /// A job of a test's own, to move as the work of an action moves its.
+    #[cfg(test)]
+    pub(crate) fn job_for_test(&self, label: &str, log: PathBuf) -> super::jobs::JobHandle {
+        self.inner.jobs.create(label, log)
+    }
+
     pub fn snapshot(&self) -> ProductSnapshot {
         let mut snapshot = self.inner.snapshot.lock_recover().clone();
         snapshot.jobs = self.inner.jobs.snapshots();

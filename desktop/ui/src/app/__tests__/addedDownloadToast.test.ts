@@ -72,6 +72,16 @@ describe('the end of a download that added its row', () => {
     expect(twice.toldDownloads).toEqual(['dl-1']);
   });
 
+  it('is said for a job that came alone, and the rest of the product stays the object the page holds', async () => {
+    const empty = run([{ kind: 'product', snapshot: await snapshotWith([]) }]);
+    const state = run([{ kind: 'product-jobs', jobs: [job()] }], empty);
+
+    expect(state.toasts).toHaveLength(1);
+    expect(state.product?.jobs).toHaveLength(1);
+    expect(state.product?.catalog).toBe(empty.product?.catalog);
+    expect(run([{ kind: 'product-jobs', jobs: [job()] }]).product).toBeNull();
+  });
+
   it('is left to a panel that follows the job, and the panel took the telling', async () => {
     const empty = run([{ kind: 'product', snapshot: await snapshotWith([]) }]);
     const watched = run([{ kind: 'watch-job', id: 'dl-1' }, { kind: 'product', snapshot: await snapshotWith([job()]) }], empty);

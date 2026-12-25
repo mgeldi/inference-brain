@@ -27,7 +27,7 @@
 //! No secret is ever a field of these: the gateway token has its own door (`token`), and the
 //! types here are serializable for the webview, which is why `RevealedToken` is not.
 
-use crate::product::ProductSnapshot;
+use crate::product::{JobSnapshot, ProductSnapshot};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::borrow::Cow;
@@ -68,6 +68,9 @@ pub enum DesktopEvent {
     Dashboard(Arc<crate::desktop::dashboard::DashboardView>),
     /// The product service's state: its jobs, the catalog, who owns the supervisor.
     Product(Box<ProductSnapshot>),
+    /// The jobs alone, while one runs and nothing else of the product's state moved: the window
+    /// puts them into the snapshot it holds.
+    ProductJobs(Vec<JobSnapshot>),
     /// Whether the daemon answers, stopped answering, or is gone.
     Connection(ConnectionState),
     /// What the shell did to the window, fed back so the poller can slow down.
@@ -82,6 +85,7 @@ impl DesktopEvent {
         match self {
             Self::Dashboard(_) => "ib://dashboard",
             Self::Product(_) => "ib://product",
+            Self::ProductJobs(_) => "ib://product-jobs",
             Self::Connection(_) => "ib://connection",
             Self::Window(_) => "ib://window",
             Self::Notice(_) => "ib://notice",
@@ -89,9 +93,10 @@ impl DesktopEvent {
     }
 
     /// Every channel an event goes out on, in the order of the variants.
-    pub const CHANNELS: [&'static str; 5] = [
+    pub const CHANNELS: [&'static str; 6] = [
         "ib://dashboard",
         "ib://product",
+        "ib://product-jobs",
         "ib://connection",
         "ib://window",
         "ib://notice",
@@ -118,6 +123,7 @@ impl DesktopEvent {
             }
             Self::Dashboard(view) => Cow::Borrowed(view.document()),
             Self::Product(snapshot) => Cow::Owned(serde_json::to_value(snapshot)?),
+            Self::ProductJobs(jobs) => Cow::Owned(serde_json::to_value(jobs)?),
             Self::Connection(state) => Cow::Owned(serde_json::to_value(state)?),
             Self::Window(state) => Cow::Owned(serde_json::to_value(state)?),
             Self::Notice(notice) => Cow::Owned(serde_json::to_value(notice)?),
@@ -129,7 +135,11 @@ impl DesktopEvent {
     pub fn models_revision(&self) -> Option<u64> {
         match self {
             Self::Dashboard(view) => view.models_revision(),
-            Self::Product(_) | Self::Connection(_) | Self::Window(_) | Self::Notice(_) => None,
+            Self::Product(_)
+            | Self::ProductJobs(_)
+            | Self::Connection(_)
+            | Self::Window(_)
+            | Self::Notice(_) => None,
         }
     }
 
@@ -141,7 +151,11 @@ impl DesktopEvent {
     pub fn digest(&self) -> Option<u64> {
         match self {
             Self::Dashboard(view) => view.digest(),
-            Self::Product(_) | Self::Connection(_) | Self::Window(_) | Self::Notice(_) => None,
+            Self::Product(_)
+            | Self::ProductJobs(_)
+            | Self::Connection(_)
+            | Self::Window(_)
+            | Self::Notice(_) => None,
         }
     }
 }

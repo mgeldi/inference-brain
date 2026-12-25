@@ -56,7 +56,7 @@ struct Record {
 }
 
 #[derive(Clone)]
-pub(super) struct JobHandle {
+pub(crate) struct JobHandle {
     id: JobId,
     store: JobStore,
     cancel: Arc<AtomicBool>,
@@ -173,7 +173,7 @@ impl JobHandle {
         }
     }
 
-    pub(super) fn running(&self, stage: JobStage, message: impl Into<String>) {
+    pub(crate) fn running(&self, stage: JobStage, message: impl Into<String>) {
         self.update(|snapshot| {
             snapshot.stage = stage;
             snapshot.status = JobStatus::Running;
@@ -230,7 +230,7 @@ impl JobHandle {
         });
     }
 
-    pub(super) fn succeed(&self, result: serde_json::Value, message: impl Into<String>) {
+    pub(crate) fn succeed(&self, result: serde_json::Value, message: impl Into<String>) {
         self.update(|snapshot| {
             snapshot.stage = JobStage::Complete;
             snapshot.status = JobStatus::Succeeded;

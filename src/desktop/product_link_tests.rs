@@ -1,7 +1,7 @@
 //! The watch over the product service: what counts as "the state moved", so a download's progress
 //! is an event and a repeated state is not.
 
-use super::product_link::{ATTACH_POLL, ProductWatch, fingerprint, pauses};
+use super::product_link::{ATTACH_POLL, ProductChange, ProductWatch, fingerprint, pauses};
 use crate::product::{
     JobSnapshot, JobStage, JobStatus, ProductPaths, ProductService, ProductSnapshot,
 };
@@ -82,14 +82,42 @@ fn an_edit_that_keeps_the_catalog_length_still_moves_the_fingerprint() {
 fn the_watch_returns_a_snapshot_once_per_change() {
     let dir = TempDir::new("link-watch");
     let mut watch = ProductWatch::new(Some(service(&dir)));
-    let first = watch.changed().expect("the first look is an event");
+    let Some(ProductChange::Whole(first)) = watch.changed() else {
+        panic!("the first look is the whole snapshot");
+    };
     // Reuse the same state: other tests and builds may move the live free-disk figure.
     assert!(
-        watch.changed_snapshot(first).is_none(),
+        watch.changed_snapshot(*first).is_none(),
         "the same state is not"
     );
     let mut idle = ProductWatch::new(None);
     assert!(idle.changed().is_none(), "no service, nothing to say");
+}
+
+/// A download moves its own figures every second: they go out alone while it runs, and the end of
+/// the last job, or a change of anything else, brings the whole snapshot again.
+#[test]
+fn the_jobs_go_out_alone_while_one_runs_and_nothing_else_moved() {
+    let dir = TempDir::new("link-jobs");
+    let service = service(&dir);
+    let mut watch = ProductWatch::new(Some(service.clone()));
+    assert!(matches!(watch.changed(), Some(ProductChange::Whole(_))));
+
+    let job = service.job_for_test("download", dir.join("job.log"));
+    job.running(JobStage::Downloading, "one");
+    let Some(ProductChange::Jobs(jobs)) = watch.changed() else {
+        panic!("only the jobs moved");
+    };
+    assert_eq!(jobs[0].message, "one");
+    assert!(watch.changed().is_none(), "nothing moved");
+    job.running(JobStage::Downloading, "two");
+    assert!(matches!(watch.changed(), Some(ProductChange::Jobs(_))));
+
+    job.succeed(serde_json::json!({}), "done");
+    let Some(ProductChange::Whole(ended)) = watch.changed() else {
+        panic!("the end of the last job brings the whole snapshot");
+    };
+    assert_eq!(ended.jobs[0].message, "done");
 }
 
 #[test]

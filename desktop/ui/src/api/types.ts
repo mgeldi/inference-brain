@@ -356,6 +356,8 @@ export type ProductAction =
 export type IbEvent =
   | { readonly kind: 'dashboard'; readonly dashboard: DashboardUpdate }
   | { readonly kind: 'product'; readonly snapshot: ProductSnapshot }
+  /** The jobs alone, while one runs and nothing else of the product moved. */
+  | { readonly kind: 'product-jobs'; readonly jobs: readonly JobSnapshot[] }
   | { readonly kind: 'connection'; readonly state: ConnectionState }
   | { readonly kind: 'window'; readonly state: WindowState }
   | { readonly kind: 'notice'; readonly notice: Notice }

@@ -75,9 +75,9 @@ fn a_download_without_its_row_is_told_once_with_the_file_name_and_no_words_of_th
         )],
     );
 
-    let first = watch.notices(&ended);
+    let first = watch.notices(&ended.jobs);
     // The webview was reloaded: the core still holds the job, and the same snapshot is seen again.
-    let again = watch.notices(&ended);
+    let again = watch.notices(&ended.jobs);
 
     assert_eq!(first, [not_added("d1", "model.gguf")]);
     assert_eq!(again, []);
@@ -113,7 +113,7 @@ fn only_a_succeeded_download_that_states_why_its_row_is_missing_is_told() {
     ];
 
     assert_eq!(
-        watch.notices(&snapshot(&dir, jobs)),
+        watch.notices(&snapshot(&dir, jobs).jobs),
         [not_added("refused", "z.gguf")]
     );
 }
@@ -123,11 +123,14 @@ fn a_job_is_told_when_it_ends_and_not_while_it_runs() {
     let dir = TempDir::new("unadded-ends");
     let mut watch = ProductWatch::new(None);
 
-    let running = watch.notices(&snapshot(&dir, vec![job("d1", JobStatus::Running, None)]));
-    let ended = watch.notices(&snapshot(
-        &dir,
-        vec![job("d1", JobStatus::Succeeded, refused("m.gguf"))],
-    ));
+    let running = watch.notices(&snapshot(&dir, vec![job("d1", JobStatus::Running, None)]).jobs);
+    let ended = watch.notices(
+        &snapshot(
+            &dir,
+            vec![job("d1", JobStatus::Succeeded, refused("m.gguf"))],
+        )
+        .jobs,
+    );
 
     assert_eq!(running, []);
     assert_eq!(ended, [not_added("d1", "m.gguf")]);
@@ -146,7 +149,7 @@ fn several_downloads_that_ended_together_are_told_each_once_in_the_order_of_the_
     );
 
     assert_eq!(
-        watch.notices(&both),
+        watch.notices(&both.jobs),
         [not_added("d1", "one.gguf"), not_added("d2", "two.gguf")]
     );
     // A third download ends later: only it is news.
@@ -158,7 +161,7 @@ fn several_downloads_that_ended_together_are_told_each_once_in_the_order_of_the_
             job("d3", JobStatus::Succeeded, refused("three.gguf")),
         ],
     );
-    assert_eq!(watch.notices(&later), [not_added("d3", "three.gguf")]);
+    assert_eq!(watch.notices(&later.jobs), [not_added("d3", "three.gguf")]);
 }
 
 #[test]
@@ -170,11 +173,12 @@ fn a_job_that_left_the_snapshot_is_forgotten_and_the_list_stays_bounded() {
         &snapshot(
             &dir,
             vec![job("d1", JobStatus::Succeeded, refused("one.gguf"))],
-        ),
+        )
+        .jobs,
     );
     assert_eq!(told.len(), 1);
 
     // The store dropped the old job; its id is never reused, so nothing is told for it again.
-    assert_eq!(untold(&mut told, &snapshot(&dir, Vec::new())), []);
+    assert_eq!(untold(&mut told, &[]), []);
     assert!(told.is_empty());
 }

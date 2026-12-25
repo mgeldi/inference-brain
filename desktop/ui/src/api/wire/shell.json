@@ -2,6 +2,7 @@
   "channels": [
     "ib://dashboard",
     "ib://product",
+    "ib://product-jobs",
     "ib://connection",
     "ib://window",
     "ib://notice"

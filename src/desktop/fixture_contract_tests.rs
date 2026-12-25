@@ -489,7 +489,8 @@ fn every_event_goes_out_on_its_own_channel_with_a_bare_payload() {
         serde_json::from_value(ready["product"].clone()).expect("the product snapshot");
     let events = [
         DesktopEvent::Dashboard(Arc::new(dashboard)),
-        DesktopEvent::Product(Box::new(product)),
+        DesktopEvent::Product(Box::new(product.clone())),
+        DesktopEvent::ProductJobs(product.jobs),
         DesktopEvent::Connection(ConnectionState::Connected),
         DesktopEvent::Window(WindowState::default()),
         DesktopEvent::Notice(Notice::DaemonGone { reason: None }),
@@ -506,13 +507,17 @@ fn every_event_goes_out_on_its_own_channel_with_a_bare_payload() {
         shapes(&ready["product"]),
         "the product snapshot goes out with the keys the scenario has"
     );
-    assert_eq!(events[2].payload().expect("payload"), json!("connected"));
     assert_eq!(
-        events[3].payload().expect("payload"),
+        shapes(&events[2].payload().expect("payload")),
+        shapes(&ready["product"]["jobs"])
+    );
+    assert_eq!(events[3].payload().expect("payload"), json!("connected"));
+    assert_eq!(
+        events[4].payload().expect("payload"),
         json!({"visible": true, "focused": true})
     );
     assert_eq!(
-        events[4].payload().expect("payload"),
+        events[5].payload().expect("payload"),
         json!({"kind": "daemon_gone"})
     );
 }

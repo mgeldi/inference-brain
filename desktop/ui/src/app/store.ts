@@ -340,6 +340,8 @@ export function reduce(state: AppState, action: Action): AppState {
     }
     case 'product':
       return tellAddedModel(state, action.snapshot);
+    case 'product-jobs':
+      return state.product === null ? state : tellAddedModel(state, { ...state.product, jobs: [...action.jobs] });
     case 'connection':
       return { ...state, connection: action.state, daemonStopped: action.state === 'connected' ? false : state.daemonStopped };
     case 'window':

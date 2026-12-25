@@ -4,7 +4,9 @@
 //! The attach is a job like any other (`ControlAction::AttachSupervisor`), and the shell uses it
 //! instead of the service's own start path (AD-3, AD-4). The watch compares a fingerprint of the
 //! whole snapshot — jobs with their progress and messages, the catalog, the last refusal, who owns
-//! the supervisor — so a download's first byte is an event and a repeated state is not. It looks at
+//! the supervisor — so a download's first byte is an event and a repeated state is not. While a job
+//! runs and nothing else moved, the event is the jobs alone: the whole snapshot is hundreds of KB
+//! and ranked anew each time, and a download moves only its own figures. It looks at
 //! the service itself, never at what a poll answered: an engine install runs while the daemon is
 //! down, and the window must see it then.
 
@@ -13,7 +15,7 @@ use super::events::Notice;
 use super::login_watch::LoginWatch;
 use super::unadded;
 use crate::product::{
-    ControlAction, JobId, JobStatus, ProductAction, ProductService, ProductSnapshot,
+    ControlAction, JobId, JobSnapshot, JobStatus, ProductAction, ProductService, ProductSnapshot,
 };
 use std::collections::HashSet;
 use std::collections::hash_map::DefaultHasher;
@@ -73,7 +75,29 @@ pub(crate) fn settled(snapshot: &ProductSnapshot, id: &JobId) -> bool {
     snapshot
         .jobs
         .iter()
-        .any(|job| &job.id == id && !matches!(job.status, JobStatus::Queued | JobStatus::Running))
+        .any(|job| &job.id == id && !is_open(job))
+}
+
+fn is_open(job: &JobSnapshot) -> bool {
+    matches!(job.status, JobStatus::Queued | JobStatus::Running)
+}
+
+/// How long the jobs may go out alone: what the snapshot says of the disk moves while a download
+/// fills it, and a person who reads it then should not read the figure of its first second.
+const WHOLE_AT_LEAST: Duration = Duration::from_secs(30);
+
+/// What moved between two looks.
+pub(crate) enum ProductChange {
+    Whole(Box<ProductSnapshot>),
+    /// Only the jobs did, and one of them runs.
+    Jobs(Vec<JobSnapshot>),
+}
+
+/// The state the last whole snapshot was made of: its print without the jobs, and when.
+struct Sent {
+    rest: u64,
+    at: Instant,
+    jobs: Option<u64>,
 }
 
 /// What the poller remembers of the service between two looks.
@@ -82,6 +106,7 @@ pub(crate) struct ProductWatch {
     /// The toggle of `app.toml`, which replaces the service's own copy in what the window gets.
     autostart: Option<Arc<LoginWatch>>,
     seen: Option<u64>,
+    sent: Option<Sent>,
     /// The attach this watch queued and has not seen settle.
     attaching: Option<JobId>,
     /// The downloads whose file was left without a row and that were told to the window.
@@ -94,6 +119,7 @@ impl ProductWatch {
             service,
             autostart: None,
             seen: None,
+            sent: None,
             attaching: None,
             told: HashSet::new(),
         }
@@ -106,13 +132,40 @@ impl ProductWatch {
         self
     }
 
-    /// The snapshot, when it differs from the one last returned. The first look returns it.
-    pub(crate) fn changed(&mut self) -> Option<ProductSnapshot> {
+    /// What moved since the last look. The first look returns the whole snapshot.
+    pub(crate) fn changed(&mut self) -> Option<ProductChange> {
+        let mut plain = self.service.as_ref()?.snapshot();
+        let jobs = std::mem::take(&mut plain.jobs);
+        let rest = fingerprint(&plain);
+        if jobs.iter().any(is_open)
+            && let Some(sent) = self.sent.as_mut()
+            && rest == Some(sent.rest)
+            && sent.at.elapsed() < WHOLE_AT_LEAST
+        {
+            let print = fingerprint(&jobs);
+            if print.is_some() && print == sent.jobs {
+                return None;
+            }
+            sent.jobs = print;
+            // the snapshot after the last job is sent whole, whatever the one before it said
+            self.seen = None;
+            return Some(ProductChange::Jobs(jobs));
+        }
+        self.sent = rest.map(|rest| Sent {
+            rest,
+            at: Instant::now(),
+            jobs: fingerprint(&jobs),
+        });
+        self.whole()
+    }
+
+    fn whole(&mut self) -> Option<ProductChange> {
         let mut snapshot = self.service.as_ref()?.ranked_snapshot();
         if let Some(watch) = &self.autostart {
             watch.apply(&mut snapshot);
         }
         self.changed_snapshot(snapshot)
+            .map(|snapshot| ProductChange::Whole(Box::new(snapshot)))
     }
 
     /// Deduplicates one already sampled state; live free-disk readings may change between polls.
@@ -128,11 +181,11 @@ impl ProductWatch {
         Some(snapshot)
     }
 
-    /// The notices `snapshot` calls for that this watch has not sent before: one for each download
+    /// The notices `jobs` call for that this watch has not sent before: one for each download
     /// that ended with a verified file and no row, once per job, however often the window was
     /// reloaded since ([`Notice::DownloadNotAdded`]).
-    pub(crate) fn notices(&mut self, snapshot: &ProductSnapshot) -> Vec<Notice> {
-        unadded::untold(&mut self.told, snapshot)
+    pub(crate) fn notices(&mut self, jobs: &[JobSnapshot]) -> Vec<Notice> {
+        unadded::untold(&mut self.told, jobs)
     }
 
     /// Queues the attach again when the service has lost the lifecycle controls (a daemon that
@@ -157,9 +210,9 @@ impl ProductWatch {
     }
 }
 
-/// A hash of the snapshot as the window receives it. `None` when it cannot be written, which the
+/// A hash of the snapshot, or a part of it, as the window receives it. `None` when it cannot be written, which the
 /// watch reads as "changed": a snapshot that cannot be compared is sent.
-pub(crate) fn fingerprint(snapshot: &ProductSnapshot) -> Option<u64> {
+pub(crate) fn fingerprint(snapshot: &impl serde::Serialize) -> Option<u64> {
     let mut hasher = DefaultHasher::new();
     // the serializer writes a token at a time; the hasher is fed in blocks
     let mut feed = io::BufWriter::with_capacity(FEED_BLOCK, HashWriter(&mut hasher));
