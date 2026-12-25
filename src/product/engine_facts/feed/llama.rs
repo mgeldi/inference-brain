@@ -164,8 +164,7 @@ pub(crate) fn parse_build_text(text: &[u8]) -> Result<String, FeedError> {
         && digits.bytes().all(|byte| byte.is_ascii_digit());
     if too_long || !shape {
         return Err(FeedError::Malformed {
-            detail: "the tag file does not name one build (at most {MAX_TAG_BYTES} bytes)"
-                .to_owned(),
+            detail: format!("the tag file does not name one build (at most {MAX_TAG_BYTES} bytes)"),
         });
     }
     Ok(trimmed.to_owned())
