@@ -28,6 +28,6 @@ pkgbase = inference-brain-bin
 	conflicts = inference-brain
 	conflicts = inference-brain-git
 	source = https://github.com/mgeldi/inference-brain/releases/download/v0.11.0/inference-brain-0.11.0-x86_64-linux.tar.gz
-	sha256sums = e53878936ac6b6350ab22ea48989a646af2ca6dd4cf1b1f0b59cb6e3cdef6fb8
+	sha256sums = 613d0c4b9f3e7360957903df9c48a2074a45f01c118ffefddf9e5cd317b82ae4
 
 pkgname = inference-brain-bin
