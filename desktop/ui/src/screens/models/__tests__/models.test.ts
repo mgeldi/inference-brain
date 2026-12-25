@@ -99,6 +99,16 @@ describe('the rows of the ready scenario', () => {
     expect(items.filter((item) => item.download !== null)).toHaveLength(1);
   });
 
+  it('two files of one repository are two downloads', async () => {
+    const { dashboard, product } = await ready();
+    const [row] = dashboard.models.models;
+    const [job] = product.jobs;
+    if (row === undefined || job === undefined) throw new Error('the scenario has both');
+    const of = (file: string) => downloadOf({ ...row, artifact_available: false, model_ref: 'acme/widget', file: `C:\\models\\${file}` }, [{ ...job, stage: 'downloading', status: 'running', label: 'Download widget-Q4.gguf of acme/widget' }]);
+    expect(of('widget-Q4.gguf')).not.toBeNull();
+    expect(of('widget-Q8.gguf')).toBeNull();
+  });
+
   it('a download of a row whose file is here is nobody\'s download', async () => {
     const { dashboard, product } = await ready();
     const here = dashboard.models.models.find((candidate) => candidate.key === 'aster-35b-a3b');

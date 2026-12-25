@@ -116,11 +116,14 @@ export function downloadOf(row: CatalogRow, jobs: readonly JobSnapshot[]): Downl
   if (row.artifact_available) return null;
   const repo = row.model_ref ?? '';
   const name = row.display_name;
+  // two files of one repository are two rows: a download that names a file is the row's of that file
+  const leaf = row.file.split(/[\\/]/).pop() ?? '';
+  const ofRow = (label: string): boolean => label.includes(repo) && (leaf === '' || !label.includes('.gguf') || label.includes(leaf));
   const job = jobs.find(
     (candidate) =>
       candidate.stage === 'downloading' &&
       RUNNING.includes(candidate.status) &&
-      ((repo !== '' && candidate.label.includes(repo)) || (name !== '' && candidate.label.endsWith(name))),
+      ((repo !== '' && ofRow(candidate.label)) || (name !== '' && candidate.label.endsWith(name))),
   );
   if (job === undefined) return null;
   const percent = job.progress === null ? null : Math.min(100, Math.max(0, Math.round(job.progress * 100)));
