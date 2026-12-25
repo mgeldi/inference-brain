@@ -398,7 +398,7 @@ fn removing_the_files_takes_the_current_and_the_superseded_versions() {
     });
     runtime.runtime_dir = Some(current.clone());
 
-    let warnings = remove_runtime_files(&root, runtime).unwrap();
+    let warnings = remove_runtime_files(&root, runtime);
 
     assert!(warnings.is_empty(), "{warnings:?}");
     assert!(!current.exists());
@@ -422,13 +422,40 @@ fn a_superseded_version_that_cannot_be_removed_is_a_warning_not_a_failure() {
     );
     runtime.runtime_dir = Some(root.join("demo/2.0"));
 
-    let warnings = remove_runtime_files(&root, runtime).unwrap();
+    let warnings = remove_runtime_files(&root, runtime);
 
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     assert!(
         outside.exists(),
         "a directory outside the runtimes is never removed"
     );
+}
+
+/// A file a program holds open stays on Windows: the folder is said to be left, and carries the marker
+/// that lets the same version be installed over it.
+#[cfg(windows)]
+#[test]
+fn a_version_that_is_held_open_is_a_warning_and_can_be_installed_over() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let tmp = TempDir::new("limits-remove-held");
+    let root = tmp.join("runtimes");
+    let current = root.join("demo/2.0");
+    std::fs::create_dir_all(&current).unwrap();
+    let tool = current.join("tool");
+    std::fs::write(&tool, "x").unwrap();
+    let held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&tool)
+        .unwrap();
+    let mut runtime = registration(RuntimeOwnership::Managed, "2.0", &tool, Vec::new());
+    runtime.runtime_dir = Some(current.clone());
+
+    let warnings = remove_runtime_files(&root, runtime);
+
+    drop(held);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(super::InstallMarker::read(&current).is_some_and(|marker| !marker.installer_running()));
 }
 
 #[test]

@@ -24,6 +24,8 @@ release notes say so.
   so a closed window ended the download after the current file. It is one download now.
 - **vLLM and FreeToken install on a slow line.** The install was ended after one hour and began again from nothing. It has
   twelve hours now, and a second try goes on with the packages that arrived.
+- **An engine whose files were in use can be installed again.** Removing it left a folder behind that every later install
+  of the same version refused to touch.
 - **Changes made in the app keep your comments.** Adding, editing or removing a model, and saving settings, rewrote the
   whole catalog file: comments were gone and the keys sorted. Only what changed is written now.
 - **A start is no longer lost to one odd character.** An engine that printed a letter in Windows' own encoding ("ü") was

@@ -28,6 +28,7 @@ use crate::backends::program::Hosting;
 use crate::ident::{self, IdentKind};
 use crate::platform::fs::canonical_path;
 use crate::product::jobs::JobHandle;
+use crate::product::storage_error::StorageError;
 use crate::product::types::{
     InstallPlan, InstallSource, ProductPlatform, RuntimeOwnership, RuntimeRegistration,
     RuntimeRevision,
@@ -174,14 +175,14 @@ impl ProductService {
         // The state file is settled; deleting the files can take a while and needs no part of it.
         drop(state_guard);
         let warnings = if delete_files {
-            remove_runtime_files(&self.inner.paths.runtimes, runtime)?
+            remove_runtime_files(&self.inner.paths.runtimes, runtime)
         } else if runtime.ownership == RuntimeOwnership::Managed {
             forget_kept_install_markers(&runtime)
         } else {
             Vec::new()
         };
         Ok((
-            json!({"runtime": id, "files_deleted": delete_files}),
+            json!({"runtime": id, "files_deleted": delete_files && warnings.is_empty()}),
             with_warnings("Runtime registration removed", &warnings),
         ))
     }
@@ -811,24 +812,28 @@ pub(super) fn forget_kept_install_markers(runtime: &RuntimeRegistration) -> Vec<
 }
 
 /// Deletes the files of a managed `runtime` under `root`, the current version and, since the
-/// registration is already gone, the superseded ones kept for a rollback. A superseded version
-/// that stays is reported rather than lost.
-pub(super) fn remove_runtime_files(
-    root: &Path,
-    runtime: RuntimeRegistration,
-) -> Result<Vec<String>, ProductError> {
-    if let Some(directory) = runtime.runtime_dir {
-        storage::remove_managed_tree(root, &directory)?;
-    }
+/// registration is already gone, the superseded ones kept for a rollback. A version that stays
+/// (Windows deletes no file a program holds open) is reported, and is marked as the unfinished work
+/// of this process, so that installing the same version again clears it instead of refusing.
+pub(super) fn remove_runtime_files(root: &Path, runtime: RuntimeRegistration) -> Vec<String> {
+    let previous = runtime.previous.into_iter().map(|row| row.runtime_dir);
     let mut warnings = Vec::new();
-    for previous in runtime.previous {
-        if let Some(directory) = previous.runtime_dir
-            && let Err(error) = storage::remove_managed_tree(root, &directory)
-        {
+    for directory in std::iter::once(runtime.runtime_dir)
+        .chain(previous)
+        .flatten()
+    {
+        let Err(error) = storage::remove_managed_tree(root, &directory) else {
+            continue;
+        };
+        warnings.push(error.to_string());
+        if !matches!(error, StorageError::Remove { .. }) || !directory.is_dir() {
+            continue;
+        }
+        if let Err(error) = InstallMarker::current().write(&directory) {
             warnings.push(error.to_string());
         }
     }
-    Ok(warnings)
+    warnings
 }
 
 #[cfg(all(test, windows))]
