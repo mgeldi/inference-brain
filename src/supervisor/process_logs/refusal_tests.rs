@@ -55,6 +55,18 @@ fn the_engines_refusal_line_becomes_the_start_error_and_an_error_event() {
     );
 }
 
+/// Windows' code page writes "ü" as one byte, which is not UTF-8: the lines behind it still count.
+#[test]
+fn a_line_that_is_not_utf8_does_not_end_the_watch() {
+    let context = watcher(BackendKind::Basalt);
+    let mut output = b"Datei f\xfcr Modell\r\n".to_vec();
+    output.extend_from_slice(format!("[server] error: {REASON}\r\n").as_bytes());
+    watch_lines(Cursor::new(output), &context);
+
+    let snapshot = context.reporter.progress.lock_recover().snapshot();
+    assert_eq!(snapshot.last_error.as_deref(), Some(REASON));
+}
+
 #[test]
 fn ordinary_lines_and_other_engines_state_no_refusal() {
     let context = watcher(BackendKind::Basalt);

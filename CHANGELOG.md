@@ -20,6 +20,12 @@ release notes say so.
 - **The app does less while it runs.** It no longer reads the engines' and models' files again every five seconds, and a
   download sends the window only its own figures, not everything the app knows. The memory and load figures keep
   moving while one model makes room for the next.
+- **A start is no longer lost to one odd character.** An engine that printed a letter in Windows' own encoding ("ü") was
+  no longer listened to, and its model could stay on "starting" for good.
+- **The public port no longer gets stuck in "waking".** A request that came while the card was being measured was
+  refused, and the ones after it waited until a model was started or stopped by hand.
+- **Settings opens at once after the start.** It could show "This page ran into a problem" when it was opened before the
+  app had read its catalog.
 
 ## 0.11.0 (2026-12-25)
 

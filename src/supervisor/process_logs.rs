@@ -182,17 +182,21 @@ where
 }
 
 /// Reads `reader` line by line until it closes: keeps the lines worth reading, and advances the
-/// start-up state with the markers in them.
+/// start-up state with the markers in them. A line that is not UTF-8 (a Python engine writes in the
+/// machine's code page) is read with its odd bytes replaced: a watcher that ended there would close
+/// the engine's pipe and miss the line that says it is ready.
 fn watch_lines<R: Read>(reader: R, context: &LogWatcherContext) {
     let mut throughput_trace = ThroughputTrace::default();
-    for line in BufReader::new(reader).lines().map_while(Result::ok) {
-        if should_capture_child_log(&line) || throughput_trace.keep(&line, Instant::now()) {
-            context.capture(&line);
+    for bytes in BufReader::new(reader).split(b'\n').map_while(Result::ok) {
+        let text = String::from_utf8_lossy(&bytes);
+        let line = text.strip_suffix('\r').unwrap_or(&text);
+        if should_capture_child_log(line) || throughput_trace.keep(line, Instant::now()) {
+            context.capture(line);
         }
-        if let Some(reason) = context.observe_refusal(&line) {
+        if let Some(reason) = context.observe_refusal(line) {
             context.record_refusal(&reason);
         }
-        let (event, claimed_restore) = context.observe_startup(&line);
+        let (event, claimed_restore) = context.observe_startup(line);
         if claimed_restore {
             context.start_cache_restore();
         }
