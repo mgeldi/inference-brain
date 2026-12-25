@@ -2644,10 +2644,12 @@ documented in [hibernation](hibernation.md).
 The desktop product searches Hugging Face in the formats of its engines (GGUF, Strata, Basalt and NInfer), what is trending first; a query that names a format searches that one alone. A full repository ID opens its file listing directly. Both are **user-initiated**, and both contact the hub from Rust: the
 window is never given the address of a request, the bytes, or the token. The two requests are
 `ProductAction::SearchModels { query }` and `ProductAction::DownloadModel { repo, file,
-expected_sha256, add }`, each a job a window watches in the product's job list; neither starts a
+expected_sha256, add, parts }`, each a job a window watches in the product's job list; neither starts a
 model or touches the daemon, and a search writes nothing. A download writes the catalog only when
 it carries `add`, the row of a flow that told the person the file would be added (see "Whether a
-download adds a model" below).
+download adds a model" below). `parts` are the other files of a split model: the same job fetches
+them first, passing over one that is in place with its digest, so the download goes on with the window
+closed and the row comes when every part is there.
 
 **A download the end of the app cut off.** A download whose app was killed keeps its partial in
 staging, and the same download started again continues it.

@@ -13,6 +13,7 @@ fn download(add: Option<DownloadAdd>) -> ProductAction {
         file: "model.gguf".into(),
         expected_sha256: "0".repeat(64),
         add,
+        parts: Vec::new(),
     }
 }
 

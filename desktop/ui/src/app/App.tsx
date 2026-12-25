@@ -27,7 +27,6 @@ import { Toasts } from './Toasts';
 import { WizardFrame } from './WizardFrame';
 import { Home } from '../screens/home/Home';
 import { PreflightProvider } from '../screens/preflight/PreflightProvider';
-import { useDownloadContinuation } from '../screens/models/useDownloadContinuation';
 
 // Their code loads apart from the window's first script (`pages.ts`). None of them is the window's first
 // paint: a person comes to them from a row, the sidebar or the palette.
@@ -89,7 +88,6 @@ function Routing() {
   const [launchedAtRoot] = useState(() => window.location.hash === '');
   usePauseContract();
   useAnnouncements();
-  useDownloadContinuation();
   useEffect(() => {
     document.documentElement.setAttribute('data-app-ready', 'true');
     return warmPages();

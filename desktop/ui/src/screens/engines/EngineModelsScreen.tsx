@@ -80,7 +80,7 @@ function CatalogRow({ entries, product, backend, incompatible, downloading, regi
   const pairSetup = pair !== null || selected.route === 'pair' || selected.route === 'folder';
   const missingPair = selected.route === 'pair' && pair === null;
   const heldByEngine = incompatible || (!pairSetup && releaseRuntimes(product.runtimes, selected.target.release).length === 0);
-  // The window stores a single resumable Hub queue. A second transfer would replace that record.
+  // The window stores a single resumable Hub download. A second transfer would replace that record.
   const waitsForDownload = downloading && existing === undefined && selected.route === undefined && !pairSetup;
   return (
     <li className={PADDING}>
@@ -128,7 +128,7 @@ function EngineCatalogPage({ backend }: { readonly backend: string }) {
   const allRows = useMemo(() => registeredModels(product, dashboard?.models.models ?? []), [product, dashboard]);
   const download = readDownload();
   const transfer = downloadStateOf(download, product?.jobs ?? [], dashboard?.models.models ?? []);
-  const downloading = transfer.kind === 'listed' || transfer.kind === 'next';
+  const downloading = transfer.kind === 'listed';
   const rows = allRows.filter((row) => row.backend === backend);
   const groups = groupEntries(entries.filter((entry) => !rows.some((row) => registeredFile(row, entry))));
   const name = family === null ? backend : familyName(i18n, family.id);

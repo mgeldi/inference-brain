@@ -24,6 +24,7 @@ fn action(digest: &str) -> ProductAction {
         file: FILE.to_owned(),
         expected_sha256: digest.to_owned(),
         add: None,
+        parts: Vec::new(),
     }
 }
 
@@ -161,6 +162,7 @@ fn two_downloads_of_one_file_never_run_at_once() {
                     file: FILE.to_owned(),
                     expected_sha256: digest.clone(),
                     add: None,
+                    parts: Vec::new(),
                 },
                 &second,
             )
@@ -472,4 +474,63 @@ fn a_cancelled_job_publishes_nothing_even_with_every_byte_staged() {
     assert_eq!(error.to_string(), "operation cancelled");
     assert!(!target_path(&fixture.service.inner.paths).exists());
     assert_ne!(fixture.snapshot().stage, JobStage::Publishing);
+}
+
+// ---- a split model
+
+/// One job fetches every part, the file the engine is given last, and asked for again after it
+/// stopped it passes over the part that is in place.
+#[test]
+fn a_split_model_is_one_download_and_a_second_one_goes_on_with_the_missing_part() {
+    const OTHER: &str = "Widget-7B-Q4_K_M-00002-of-00002.gguf";
+    let ((first, first_digest), (other, other_digest)) = (weights(64 * 1024), alt_weights(4096));
+    let mut info = repo_info(&first_digest, first.len() as u64, Some("mit"), false);
+    info["siblings"]
+        .as_array_mut()
+        .expect("a list")
+        .push(json!({
+            "rfilename": OTHER, "size": other.len(),
+            "lfs": { "sha256": other_digest, "size": other.len() }
+        }));
+    let split = |mut action: ProductAction| {
+        if let ProductAction::DownloadModel { parts, .. } = &mut action {
+            parts.push(crate::product::DownloadPart {
+                file: OTHER.to_owned(),
+                expected_sha256: other_digest.clone(),
+            });
+        }
+        action
+    };
+    let hub = FakeHub::start(
+        vec![(REPO, info)],
+        json!([]),
+        Serving::ByPath(vec![
+            (FILE.into(), first.clone()),
+            (OTHER.into(), other.clone()),
+        ]),
+    );
+    let fixture = Fixture::with_token(&hub, CANARY);
+    let target = target_path(&fixture.service.inner.paths);
+
+    fixture
+        .run(split(action(&first_digest)))
+        .expect("both parts");
+    assert_eq!(std::fs::read(&target).expect("the first part"), first);
+    assert_eq!(
+        std::fs::read(target.with_file_name(OTHER)).expect("the other part"),
+        other
+    );
+    let order: Vec<bool> = resolves(&hub)
+        .iter()
+        .map(|seen| seen.path.ends_with(OTHER))
+        .collect();
+    assert_eq!(order, [true, false], "the first part is in place last");
+
+    std::fs::remove_file(&target).expect("the first part never came");
+    fixture.run(split(action(&first_digest))).expect("the rest");
+    assert_eq!(
+        resolves(&hub).len(),
+        3,
+        "the other part is not fetched again"
+    );
 }

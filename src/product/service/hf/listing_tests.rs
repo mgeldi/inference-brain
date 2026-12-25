@@ -43,6 +43,7 @@ fn download(
         file: FILE.to_owned(),
         expected_sha256: digest.to_owned(),
         add: None,
+        parts: Vec::new(),
     })
 }
 

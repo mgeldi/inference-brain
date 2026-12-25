@@ -306,6 +306,7 @@ fn added(
             file: MODEL_FILE.to_owned(),
             expected_sha256: digest,
             add: Some(add()),
+            parts: Vec::new(),
         })
         .expect("the model arrives and is added");
     (hub, fixture, result)
@@ -395,6 +396,7 @@ fn added_with_template(template: &str, readers: bool) -> (FakeHub, Fixture, Valu
             file: MODEL_FILE.to_owned(),
             expected_sha256: digest,
             add: Some(add()),
+            parts: Vec::new(),
         })
         .expect("the model arrives and is added");
     (hub, fixture, result)

@@ -23,10 +23,10 @@ import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoH
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { errorCodeOf, holderOf } from '../models/addModel';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
-import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../models/downloadRecord';
+import { rememberDownload } from '../models/downloadRecord';
 import { folderSetupOf, setupUnderway } from '../../app/setupUnderway';
 import { folderOfferOf, runningFolderSetup } from './folder';
-import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, readersOf, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { addDraft, blockOf, downloadOf, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, modelFiles, readersOf, registerDraft, runtimeOf, repoOf, runningDownload, startFile, tooLarge } from './model';
 import { basaltPackRelease } from './basaltPackRelease';
 import { artifactReview, reviewedRelease, releaseRuntimes, type ReleaseChoice } from './releaseModels';
 import { useHubToken, type HubToken } from './useHubToken';
@@ -68,11 +68,6 @@ export interface Run {
   readonly add: AddState;
   /** Cancel was pressed; the job ends at its next read. */
   readonly cancelling: boolean;
-  /**
-   * The parts of a split model still to fetch after the job in view, the first part (with the row)
-   * last; empty for one file. Each starts when the one before it is in place.
-   */
-  readonly queue?: readonly PartDownload[];
   /**
    * The run is the setup of a model folder (`setup_model_folder`): its job is a driver whose `setup`
    * is the progress, not a download of one file (`file` and `quant` are empty); `engine` is the one
@@ -325,9 +320,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     void send(term);
   }, [query, search.phase, cancelling, send]);
 
-  // A split model is under way between its parts too: the part in place hands over to the next.
-  const between = run !== null && job !== null && (run.queue?.length ?? 0) > 0 && (job.status === 'succeeded' || fileHere(job) !== null);
-  const active = run !== null && (job === null || isRunning(job) || between);
+  const active = run !== null && (job === null || isRunning(job));
   /** Stops asking for what is no longer wanted. */
   const drop = useCallback((): void => {
     if (search.phase !== 'searching') return;
@@ -445,58 +438,22 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
     if (blockOf(open, file, hasEngine) !== null) return;
     const add = addDraft({ repo, file: file.path, runtimes, support: product?.support ?? [], taken, engine });
     if (add === null) return;
-    // One file, or every part of a split model with the first one (and the row) last.
-    const downloads = downloadsOf(file, add);
-    const [head, ...queue] = downloads ?? [];
-    if (head === undefined) return;
+    const download = downloadOf(file);
+    if (download === null) return;
     setStartWords(null);
     void (async () => {
       try {
-        const jobId = await api.dispatch({ action: 'download_model', repo, file: head.file, expected_sha256: head.sha256, ...(head.add === null ? {} : { add: head.add }) });
+        const { sha256, parts } = download;
+        const jobId = await api.dispatch({ action: 'download_model', repo, file: download.file, expected_sha256: sha256, add, ...(parts.length === 0 ? {} : { parts }) });
         // Remembered, so that Models can offer to continue it if the app ends before it does.
-        rememberDownload({ job: jobId, repo, file: head.file, sha256: head.sha256, add: head.add, queue });
-        if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false, queue });
+        rememberDownload({ job: jobId, repo, file: download.file, sha256, add, parts });
+        if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false });
       } catch (rejection) {
         // The shell refused to start it: nothing was asked of the hub.
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
   }, [api, alive, open, chosen, product, runtimes, taken, largeConfirmed, hasEngine, engine, startFolder, catalogTarget]);
-
-  // A part of a split model is in place (or was already): the next part starts, and the run follows
-  // it. A part that failed or was cancelled ends the run as any download ends.
-  const advanced = useRef(new Set<JobId>());
-  useEffect(() => {
-    const queue = run?.queue ?? [];
-    const [next, ...rest] = queue;
-    if (run === null || job === null || next === undefined || isRunning(job) || advanced.current.has(run.jobId)) return;
-    if (job.status !== 'succeeded' && fileHere(job) === null) return;
-    advanced.current.add(run.jobId);
-    // Once per part in the window: the window's continuation may have taken it already (the record
-    // then names the part it started, which the effect below follows).
-    const claimed = claimNextPart(run.jobId);
-    if (claimed === null) return;
-    void (async () => {
-      try {
-        const jobId = await api.dispatch({ action: 'download_model', repo: run.repo, file: next.file, expected_sha256: next.sha256, ...(next.add === null ? {} : { add: next.add }) });
-        rememberDownload({ ...claimed.download, job: jobId });
-        if (alive()) setRun((current) => (current === null ? current : { ...current, jobId, queue: rest }));
-      } catch (rejection) {
-        releaseClaim(claimed);
-        if (alive()) setStartWords(wordsOfRejection(rejection));
-      }
-    })();
-  }, [api, alive, run, job]);
-
-  // The next part was started by the window's continuation (`useDownloadContinuation`) while this
-  // panel was away or before it acted: the run follows the part the record names.
-  useEffect(() => {
-    if (run === null || jobs === undefined) return;
-    const record = readDownload();
-    if (record?.repo !== run.repo || record.job === run.jobId || !jobs.some((candidate) => candidate.id === record.job)) return;
-    if (!(run.queue ?? []).some((part) => part.file === record.file)) return;
-    setRun((current) => (current === null ? current : { ...current, jobId: record.job, queue: record.queue ?? [] }));
-  }, [run, jobs]);
 
   const cancelRun = useCallback((): void => {
     if (run === null) return;
@@ -549,8 +506,7 @@ export function useHuggingFace({ onAdded, visible = true, engine: wizardEngine =
   // job that states neither was not asked to add one): the panel reads that, once per job (the effect
   // runs twice in development).
   useEffect(() => {
-    // A part of a split model before the last brings no row: the last part does.
-    if (run === null || result === null || run.add.phase !== 'waiting' || added.current.has(run.jobId) || (run.queue?.length ?? 0) > 0) return;
+    if (run === null || result === null || run.add.phase !== 'waiting' || added.current.has(run.jobId)) return;
     added.current.add(run.jobId);
     if (result.added === null) {
       say({ phase: 'failed', words: result.add_error ?? '', final: finalAdd(result.add_error_code) });

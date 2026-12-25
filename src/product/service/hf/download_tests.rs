@@ -29,6 +29,7 @@ fn download(
         file: file.to_owned(),
         expected_sha256: expected_sha256.to_owned(),
         add: None,
+        parts: Vec::new(),
     })
 }
 
@@ -195,6 +196,7 @@ fn cancel_leaves_no_partial_file_in_the_models_folder() {
                 file,
                 expected_sha256: digest,
                 add: None,
+                parts: Vec::new(),
             },
             &job,
         )
@@ -336,6 +338,7 @@ fn the_progress_of_a_download_moves_forward_on_the_job() {
                 file,
                 expected_sha256: digest,
                 add: None,
+                parts: Vec::new(),
             },
             &job,
         )
@@ -836,6 +839,7 @@ fn cancelling_a_file_in_a_subfolder_prunes_its_staging_folders() {
                 file: NESTED.to_owned(),
                 expected_sha256: digest,
                 add: None,
+                parts: Vec::new(),
             },
             &job,
         )

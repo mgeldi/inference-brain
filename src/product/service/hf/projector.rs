@@ -61,6 +61,7 @@ pub(in crate::product::service) fn fetch(
             reader.file.clone(),
             reader.sha256.clone(),
             None,
+            Vec::new(),
         );
         download_model(service, pin, &request, job)?;
     }

@@ -303,6 +303,13 @@ pub struct ProfileEditRequest {
     pub catalog_revision: Option<String>,
 }
 
+/// One more file of the model a `DownloadModel` fetches.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DownloadPart {
+    pub file: String,
+    pub expected_sha256: String,
+}
+
 /// One `[roles]` entry as a front end sees it: the name a client sends in a request's `model`, the
 /// catalog key it dispatches to, and the mode it asks of that model (`None` for a role that names
 /// its model alone).
@@ -1032,6 +1039,11 @@ pub enum ProductAction {
         expected_sha256: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         add: Option<DownloadAdd>,
+        /// The other files of a split model: fetched before `file`, by the same job and by the same
+        /// rules, so the row is added when every part is in place, whether a window is open or not.
+        /// A part that is in place already, with its digest, is passed over.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        parts: Vec<DownloadPart>,
     },
     /// Delete the staged partial a `DownloadModel` of `file` of `repo` at `expected_sha256` left when
     /// its app ended: the window's "Discard" of an interrupted download. A partial a

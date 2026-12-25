@@ -20,6 +20,8 @@ release notes say so.
 - **The app does less while it runs.** It no longer reads the engines' and models' files again every five seconds, and a
   download sends the window only its own figures, not everything the app knows. The memory and load figures keep
   moving while one model makes room for the next.
+- **A split model downloads to the end with the window closed.** The app fetched its files one by one from the open page,
+  so a closed window ended the download after the current file. It is one download now.
 - **A start is no longer lost to one odd character.** An engine that printed a letter in Windows' own encoding ("ü") was
   no longer listened to, and its model could stay on "starting" for good.
 - **The public port no longer gets stuck in "waking".** A request that came while the card was being measured was

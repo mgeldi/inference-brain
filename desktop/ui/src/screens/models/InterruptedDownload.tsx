@@ -29,6 +29,7 @@ export function InterruptedDownload({ jobs, rows }: InterruptedDownloadProps) {
   }, [state.kind]);
   if (state.kind !== 'interrupted') return null;
   const { download } = state;
+  const parts = download.parts ?? [];
   const settle = (): void => {
     forgetDownload();
     setStarted(null);
@@ -37,7 +38,7 @@ export function InterruptedDownload({ jobs, rows }: InterruptedDownloadProps) {
   const resume = (): void => {
     setBusy(true);
     void api
-      .dispatch({ action: 'download_model', repo: download.repo, file: download.file, expected_sha256: download.sha256, ...(download.add === null ? {} : { add: download.add }) })
+      .dispatch({ action: 'download_model', repo: download.repo, file: download.file, expected_sha256: download.sha256, ...(download.add === null ? {} : { add: download.add }), ...(parts.length === 0 ? {} : { parts }) })
       .then((job) => {
         rememberDownload({ ...download, job });
         setStarted({ ...download, job });
@@ -49,8 +50,9 @@ export function InterruptedDownload({ jobs, rows }: InterruptedDownloadProps) {
   };
   const discard = (): void => {
     setBusy(true);
-    void api
-      .dispatch({ action: 'discard_download', repo: download.repo, file: download.file, expected_sha256: download.sha256 })
+    // the part it stopped in is not known here: a discard of one with no partial is nothing to do
+    const files = [{ file: download.file, expected_sha256: download.sha256 }, ...parts];
+    void Promise.all(files.map((part) => api.dispatch({ action: 'discard_download', repo: download.repo, ...part })))
       .then(settle)
       .catch(() => {
         setBusy(false);

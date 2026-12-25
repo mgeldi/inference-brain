@@ -301,6 +301,7 @@ fn held(add: DownloadAdd) -> Held {
                 file: FILE.to_owned(),
                 expected_sha256: digest,
                 add: Some(add),
+                parts: Vec::new(),
             },
             &job,
         )
@@ -418,6 +419,7 @@ fn a_native_pack_for_the_wrong_runtime_stops_before_the_download() {
             file: file.to_owned(),
             expected_sha256: digest.clone(),
             add: Some(row("demo")),
+            parts: Vec::new(),
         });
         assert!(matches!(
             result,

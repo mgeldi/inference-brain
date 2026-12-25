@@ -73,7 +73,7 @@ use crate::platform::fs::private_directory;
 use crate::product::jobs::JobHandle;
 use crate::product::service::CatalogBinding;
 use crate::product::service::actions::ActionResult;
-use crate::product::types::{DownloadAdd, JobStage};
+use crate::product::types::{DownloadAdd, DownloadPart, JobStage};
 use crate::product::{ProductError, ProductPaths, ProductService};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -450,6 +450,8 @@ pub(in crate::product::service) struct Request {
     pub(in crate::product::service) expected_sha256: String,
     /// Set by a flow that told the person the file would be added to the catalog.
     pub(in crate::product::service) add: Option<DownloadAdd>,
+    /// The other files of a split model, fetched first.
+    pub(in crate::product::service) parts: Vec<DownloadPart>,
 }
 
 impl Request {
@@ -459,12 +461,14 @@ impl Request {
         file: String,
         expected_sha256: String,
         add: Option<DownloadAdd>,
+        parts: Vec<DownloadPart>,
     ) -> Self {
         Self {
             repo,
             file,
             expected_sha256,
             add,
+            parts,
         }
     }
 }
@@ -484,8 +488,27 @@ pub(in crate::product::service) fn download_model(
     if let Some(add) = &request.add {
         register::precheck(service, add, &request.file, &request.expected_sha256)?;
     }
+    for part in &request.parts {
+        fetch_part(service, &request.repo, part, job)?;
+    }
     let placed = fetch_verified(service, request, job)?;
     Ok(register::finish(service, pin, request, placed, job))
+}
+
+/// A part of a split model before its first file. One that is in place with its digest is done: a
+/// download that is asked for again goes on with the part it stopped in.
+fn fetch_part(
+    service: &ProductService,
+    repo: &str,
+    part: &DownloadPart,
+    job: &JobHandle,
+) -> Result<(), ProductError> {
+    let (file, sha256) = (part.file.clone(), part.expected_sha256.clone());
+    let request = Request::new(repo.to_owned(), file, sha256, None, Vec::new());
+    match fetch_verified(service, &request, job) {
+        Ok(_) | Err(ProductError::HuggingFace(HfError::TargetExists { .. })) => Ok(()),
+        Err(error) => Err(error),
+    }
 }
 
 /// The file, claimed, staged, verified and placed in the models folder.

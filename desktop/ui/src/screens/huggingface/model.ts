@@ -12,7 +12,7 @@ import { basaltPackRelease } from './basaltPackRelease';
 import strataInklingPins from '../../../../../assets/strata-inkling-models.txt?raw';
 import freeTokenArchitectures from '../../../../../assets/freetoken-gguf-architectures.txt?raw';
 import type { FolderFit, HubFile, ModelFolder, RepoHit, SearchHits } from '../../api/huggingface';
-import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
+import type { DownloadAdd, DownloadPart, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
 import { DEFAULT_CONTEXT, draftOf, nameFrom, readsFormat, type FormatSupport } from '../models/addModel';
 import { byPreference } from '../../lib/engineTier';
@@ -168,25 +168,23 @@ export function tooLarge(repo: RepoHit, file: HubFile): boolean {
   return budget !== null && budget.bytes > 0 && file.bytes > Math.max(0, budget.bytes - reserve);
 }
 
-/** One file a download fetches, and the row it adds once it is in place (`null`: none). */
-export interface PartDownload {
+/** What a download fetches: the file the engine is given, and the other parts of a split model. */
+export interface FileDownload {
   readonly file: string;
   readonly sha256: string;
-  readonly add: DownloadAdd | null;
+  readonly parts: readonly DownloadPart[];
 }
 
 /**
- * The downloads one choice is: the file itself, or every part of a split model with the first part
- * last, so that the row is added (it names the first part, which the engine is given) only once every
- * part is in place. `null` when a part publishes no checksum: it could not be verified.
+ * The download one choice is: the file itself, or the first part of a split model with the others
+ * beside it (the job fetches those first, so the row is added once every part is in place). `null`
+ * when a part publishes no checksum: it could not be verified.
  */
-export function downloadsOf(file: HubFile, add: DownloadAdd): readonly PartDownload[] | null {
-  if (file.parts.length === 0) return file.sha256 === null ? null : [{ file: file.path, sha256: file.sha256, add }];
-  const [first, ...rest] = file.parts;
-  if (first === undefined) return null;
-  const ordered = [...rest, first];
-  if (ordered.some((part) => part.sha256 === null)) return null;
-  return ordered.map((part) => ({ file: part.path, sha256: part.sha256 ?? '', add: part === first ? add : null }));
+export function downloadOf(file: HubFile): FileDownload | null {
+  const [first, ...rest] = file.parts.length === 0 ? [file] : file.parts;
+  if (first === undefined || first.sha256 === null) return null;
+  const parts = rest.flatMap((part) => (part.sha256 === null ? [] : [{ file: part.path, expected_sha256: part.sha256 }]));
+  return parts.length === rest.length ? { file: first.path, sha256: first.sha256, parts } : null;
 }
 
 // --- a download job -------------------------------------------------------------------------------

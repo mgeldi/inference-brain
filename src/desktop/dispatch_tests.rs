@@ -226,6 +226,7 @@ fn another_credential_and_the_everyday_actions_stay_open() {
             file: "model.gguf".into(),
             expected_sha256: "0".repeat(64),
             add: None,
+            parts: Vec::new(),
         },
         // The window asks for the diagnostic package; the dialog names the folder.
         ProductAction::ExportDiagnostics {
@@ -430,6 +431,7 @@ fn the_actions_that_rewrite_the_catalog_are_the_ones_that_end_in_a_catalog_save(
             file: "model.gguf".into(),
             expected_sha256: "0".repeat(64),
             add: None,
+            parts: Vec::new(),
         },
         // The diagnostic package writes one archive where the person asked for it, and reads
         // everything else: the catalog file is not its to touch.
@@ -495,6 +497,7 @@ fn the_two_role_actions_write_the_user_catalog_and_nothing_else_does() {
             file: "model.gguf".into(),
             expected_sha256: "0".repeat(64),
             add: None,
+            parts: Vec::new(),
         },
         ProductAction::ExportDiagnostics {
             destination: "diag.zip".into(),

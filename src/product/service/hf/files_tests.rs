@@ -167,6 +167,7 @@ fn a_gated_repo_without_a_token_says_so() {
                 file: "Widget-7B-Q4_K_M.gguf".to_owned(),
                 expected_sha256: digest,
                 add: None,
+                parts: Vec::new(),
             },
             &job,
         )

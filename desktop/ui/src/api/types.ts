@@ -226,6 +226,12 @@ export interface ArchiveSource {
   readonly sha256: readonly string[];
 }
 
+/** `DownloadPart`: one more file of the model a `download_model` fetches. */
+export interface DownloadPart {
+  readonly file: string;
+  readonly expected_sha256: string;
+}
+
 /** `ProductAction` of src/product/types.rs: every mutation the window can ask for, as a job. */
 export type ProductAction =
   | { readonly action: 'refresh' }
@@ -246,6 +252,8 @@ export type ProductAction =
       readonly file: string;
       readonly expected_sha256: string;
       readonly add?: DownloadAdd;
+      /** The other files of a split model, fetched before `file` by the same job. */
+      readonly parts?: readonly DownloadPart[];
     }
   /** `ProductAction::DiscardDownload`: deletes the partial an interrupted `download_model` left in staging. */
   | { readonly action: 'discard_download'; readonly repo: string; readonly file: string; readonly expected_sha256: string }

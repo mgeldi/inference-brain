@@ -47,6 +47,7 @@ pub(super) fn action(digest: &str, add: Option<DownloadAdd>) -> ProductAction {
         file: FILE.to_owned(),
         expected_sha256: digest.to_owned(),
         add,
+        parts: Vec::new(),
     }
 }
 

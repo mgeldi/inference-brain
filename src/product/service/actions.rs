@@ -61,12 +61,10 @@ impl ProductService {
             ProductAction::DownloadModel {
                 repo,
                 file,
-                expected_sha256,
+                expected_sha256: sha,
                 add,
-            } => {
-                let request = Request::new(repo, file, expected_sha256, add);
-                download_model(self, pin, &request, job)
-            }
+                parts,
+            } => download_model(self, pin, &Request::new(repo, file, sha, add, parts), job),
             action @ ProductAction::DiscardDownload { .. } => discard_download(self, &action),
             ProductAction::PrepareModel { pair, runtime } => self.prepare(&pair, &runtime, job),
             ProductAction::FetchPrepareNeeds { pair } => self.fetch_needs(&pair, job),

@@ -524,6 +524,7 @@ impl Chain<'_> {
             file: offer.file.clone(),
             expected_sha256: resolved.sha256.clone(),
             add: Some(add),
+            parts: Vec::new(),
         };
         let job = self.sub(SetupPart::Model, FailBecause::Download, action)?;
         let outcome =

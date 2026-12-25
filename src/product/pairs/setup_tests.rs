@@ -851,6 +851,7 @@ fn a_download_adds_its_row_with_the_place_the_pair_runs_in() {
             file,
             expected_sha256,
             add: Some(add),
+            parts: _,
         } = &door.queued()[0]
         else {
             panic!("a download that adds the row");

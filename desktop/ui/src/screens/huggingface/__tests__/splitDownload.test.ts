@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { HubFileSchema, type HubFile, type RepoHit } from '../../../api/huggingface';
-import type { DownloadAdd } from '../../../api';
-import { downloadsOf, tooLarge } from '../model';
+import { downloadOf, tooLarge } from '../model';
 
-// A split quant is one choice whose download fetches every part, the first one (with the
-// row) last; a choice larger than what the check compares with needs the person's word.
+// A split quant is one choice whose one download fetches every part; a choice larger than what the check compares with needs the person's word.
 
 const GIB = 1024 ** 3;
-const ADD: DownloadAdd = { key: 'big', display_name: 'Big', backend: 'llama-cpp', runtime_id: 'llama-cpp', context: 8192, fields: {} };
 
 function split(sha: (index: number) => string | null): HubFile {
   return HubFileSchema.parse({
@@ -22,16 +19,18 @@ function split(sha: (index: number) => string | null): HubFile {
 }
 
 describe('a split quant', () => {
-  it('downloads every part, the first one last and only it with the row', () => {
-    const plan = downloadsOf(split((index) => String(index).repeat(64)), ADD);
-    expect(plan?.map((part) => part.file)).toEqual(['Q4/Big-Q4_K_M-00002-of-00003.gguf', 'Q4/Big-Q4_K_M-00003-of-00003.gguf', 'Q4/Big-Q4_K_M-00001-of-00003.gguf']);
-    expect(plan?.map((part) => part.add)).toEqual([null, null, ADD]);
+  it('is one download of the first part, with the others beside it', () => {
+    expect(downloadOf(split((index) => String(index).repeat(64)))).toEqual({
+      file: 'Q4/Big-Q4_K_M-00001-of-00003.gguf',
+      sha256: '1'.repeat(64),
+      parts: [2, 3].map((index) => ({ file: `Q4/Big-Q4_K_M-0000${String(index)}-of-00003.gguf`, expected_sha256: String(index).repeat(64) })),
+    });
   });
 
   it('is not downloaded when a part publishes no checksum, and a single file is one download', () => {
-    expect(downloadsOf(split((index) => (index === 2 ? null : 'a'.repeat(64))), ADD)).toBeNull();
+    expect(downloadOf(split((index) => (index === 2 ? null : 'a'.repeat(64))))).toBeNull();
     const single = HubFileSchema.parse({ path: 'Big.gguf', quant: null, role: 'model', bytes: GIB, sha256: 'b'.repeat(64) });
-    expect(downloadsOf(single, ADD)).toEqual([{ file: 'Big.gguf', sha256: 'b'.repeat(64), add: ADD }]);
+    expect(downloadOf(single)).toEqual({ file: 'Big.gguf', sha256: 'b'.repeat(64), parts: [] });
   });
 
   it('larger than the card the check compares with asks for the person’s word', () => {

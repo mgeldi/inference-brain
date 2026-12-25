@@ -150,6 +150,7 @@ impl Chain<'_> {
             file: file.to_owned(),
             expected_sha256: sha256.to_owned(),
             add: None,
+            parts: Vec::new(),
         };
         self.sub(part, FailBecause::Download, action).map(|_| ())
     }
