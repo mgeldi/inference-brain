@@ -2721,9 +2721,15 @@ fn a_measured_holding_that_is_back_ends_the_wait_before_the_quiet_time() {
     let mut supervisor = Supervisor::with_terminal_output(config, None, false);
     supervisor.lease.record_pending_release(None);
     supervisor.lease.expect_release(Some(Mib::from(18_000)));
-    let started = Instant::now();
-    supervisor.await_gpu_release_with(|| Ok(Mib::from(20_000)));
-    assert!(started.elapsed() < Duration::from_millis(1_500));
+    let mut readings = 0;
+    supervisor.await_gpu_release_with(|| {
+        readings += 1;
+        Ok(Mib::from(20_000))
+    });
+    assert!(
+        readings <= 3,
+        "{readings} readings: the quiet time was waited for"
+    );
     assert!(supervisor.lease.take_release_enough().is_none());
 }
 

@@ -74,16 +74,19 @@ type OnRead = Box<dyn Fn(&str) + Send + Sync>;
 /// can run a hook on each read (to look at the world at that moment). It can also forget a
 /// credential or rotate its value, so a test can show the store changing under a model that is
 /// already running. A credential nobody stored is missing, as for the real keyring.
-// why: the tests that watch, forget and rotate a credential launch bash fake backends
-#[cfg_attr(not(unix), allow(dead_code))]
 pub(crate) struct StandInSource {
     secrets: Mutex<Vec<(String, String)>>,
     asked: Mutex<Vec<String>>,
     on_read: Option<OnRead>,
 }
 
-// why: as above
-#[cfg_attr(not(unix), allow(dead_code))]
+#[cfg_attr(
+    not(unix),
+    expect(
+        dead_code,
+        reason = "the tests that watch, forget and rotate a credential launch bash fake backends"
+    )
+)]
 impl StandInSource {
     /// A source that has stored each `(name, value)`.
     pub(crate) fn storing(secrets: &[(&str, &str)]) -> Arc<Self> {
