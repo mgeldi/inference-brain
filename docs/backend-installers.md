@@ -496,7 +496,8 @@ fails when:
 
 With `uv` installed it also compares every requirement, marker and hashes, with `uv export
 --frozen --offline` of the `uv.lock` beside it (a marker decides which of two pins of a package a
-Python takes). Without `uv` it says so in a note and compares the rest. `--check --online` also asks
+Python takes). Markers are compared by what they mean, because another uv release may word the same
+condition differently. Without `uv` it says so in a note and compares the rest. `--check --online` also asks
 uv whether `uv.lock` still holds.
 
 The hashes of a package are those of every file `uv.lock` has for it (its wheels and its source

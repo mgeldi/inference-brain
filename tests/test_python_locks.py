@@ -191,6 +191,25 @@ class RefusalTests(unittest.TestCase):
         self.assertIn("under the marker `python_full_version < '3.0'", found)
         self.assertIn("uv export has networkx 3.6.1 under the marker `python_full_version < '3.12'", found)
 
+    def test_a_marker_in_other_words_is_the_same_marker(self):
+        old = ("(implementation_name != 'PyPy' and platform_python_implementation != 'PyPy') or "
+               "(implementation_name == 'pypy' and platform_python_implementation == 'PyPy')")
+        new = ("(implementation_name != 'PyPy' and implementation_name != 'pypy' and "
+               "platform_python_implementation != 'PyPy') or implementation_name == 'pypy'")
+        same = self.script.same_marker
+        self.assertTrue(same(old, new))
+        self.assertTrue(same("python_full_version < '3.11'", "python_full_version < '3.11.0'"))
+        for one, other in [
+            (old, new.replace("== 'pypy'", "== 'cpython'")),
+            ("python_full_version < '3.9'", "python_full_version < '3.10'"),
+            ("python_full_version < '3.11'", "python_full_version <= '3.11'"),
+            ("python_full_version <= '3.11'", "python_full_version < '3.11.1'"),
+            ("sys_platform == 'linux'", ""),
+            ("sys_platform > 'a'", "sys_platform > 'b'"),
+        ]:
+            with self.subTest(one=one, other=other):
+                self.assertFalse(same(one, other))
+
     def test_without_uv_the_markers_are_not_compared_and_the_check_says_so(self):
         original = self.script.shutil.which
         self.addCleanup(setattr, self.script.shutil, "which", original)

@@ -30,7 +30,10 @@ uv gets a note that the markers were not compared).
 Nothing here reads a clock, a random source, or anything of the machine but the `uv` it runs.
 """
 import argparse
+import ast
 import hashlib
+import itertools
+import operator
 import re
 import shutil
 import subprocess
@@ -416,6 +419,58 @@ def export_rows(uv, directory):
     return rows
 
 
+COMPARISONS = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt, ast.LtE: operator.le,
+               ast.Gt: operator.gt, ast.GtE: operator.ge}
+
+
+def marker_value(name, literal):
+    """A Python version as a tuple that orders as versions do (3.11.0 is 3.11), any other value as text."""
+    if name not in ("python_version", "python_full_version"):
+        return literal
+    parts = [int(part) for part in literal.split(".")]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def marker_holds(node, environment):
+    """Whether a marker, parsed as the Python expression it reads as, holds in `environment`."""
+    if isinstance(node, ast.BoolOp):
+        join = all if isinstance(node.op, ast.And) else any
+        return join(marker_holds(part, environment) for part in node.values)
+    name = node.left.id
+    if not isinstance(environment[name], tuple) and not isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+        raise ValueError(f"{name}: text has no order")
+    return COMPARISONS[type(node.ops[0])](environment[name], marker_value(name, node.comparators[0].value))
+
+
+def same_marker(one, other):
+    """Whether two markers hold in the same environments: uv words a marker differently from release to
+    release. Tried on every combination of the values the two name, one value they do not name, and for
+    a version the gaps between them. A marker with anything but comparisons joined by and/or is only
+    the same as its own text."""
+    if one == other:
+        return True
+    try:
+        trees = [ast.parse(marker, mode="eval").body for marker in (one, other)]
+        values = {}
+        for node in itertools.chain.from_iterable(map(ast.walk, trees)):
+            if isinstance(node, ast.Compare):
+                name = node.left.id
+                value = marker_value(name, node.comparators[0].value)
+                gap = value + (0, 1) if isinstance(value, tuple) else ""
+                values.setdefault(name, {() if isinstance(value, tuple) else ""}).update((value, gap))
+        environments = (dict(zip(values, chosen)) for chosen in itertools.product(*values.values()))
+        return all(marker_holds(trees[0], env) == marker_holds(trees[1], env) for env in environments)
+    except (AttributeError, KeyError, SyntaxError, ValueError):
+        return False
+
+
+def without_match(rows, others):
+    """The (name, version, marker) rows that no row of `others` pins under the same condition."""
+    return sorted(row for row in rows if not any(row[:2] == other[:2] and same_marker(row[2], other[2]) for other in others))
+
+
 def check_markers(engine, platform, packages, label, notes):
     """The markers and hashes of requirements.txt against `uv export` of the uv.lock beside it, when uv
     is installed. The markers say which of two pins of a package a Python takes, so one that is edited
@@ -434,9 +489,9 @@ def check_markers(engine, platform, packages, label, notes):
         for version, marker, hashes in entries
     }
     problems = []
-    for key in sorted(set(have) - set(wanted)):
+    for key in without_match(have, wanted):
         problems.append(f"{label}: requirements.txt has {key[0]} {key[1]} under the marker `{key[2]}`, uv export does not")
-    for key in sorted(set(wanted) - set(have)):
+    for key in without_match(wanted, have):
         problems.append(f"{label}: uv export has {key[0]} {key[1]} under the marker `{key[2]}`, requirements.txt does not")
     return problems
 
