@@ -61,7 +61,8 @@ fn reader_target(fixture: &Fixture, name: &str) -> PathBuf {
         .inner
         .paths
         .models
-        .join("acme-lab/widget-7b-gguf")
+        .join("acme-lab")
+        .join("widget-7b-gguf")
         .join(name)
 }
 

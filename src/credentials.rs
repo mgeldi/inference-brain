@@ -227,7 +227,7 @@ impl Keyring {
     }
 
     /// A keyring that answers from `source`.
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(crate) fn standing_in(source: Arc<dyn CredentialSource + Send>) -> Self {
         Self {
             stand_in: Some(source),

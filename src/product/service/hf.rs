@@ -170,7 +170,7 @@ impl Endpoint {
     /// answers it: it is how a test reads the guard and drives a transfer without the network, the
     /// way `product::archive`'s download tests call `download` with a loopback URL. Gated with the
     /// Unix tests, the only ones that stand a hub.
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(super) fn loopback(port: u16) -> Self {
         Self {
             base: format!("http://127.0.0.1:{port}"),
@@ -183,7 +183,7 @@ impl Endpoint {
     /// An endpoint on any `base`, with the **production** rule of the guard: a test builds a host
     /// here to show that the guard stops it, which is the same proof `archive`'s download test
     /// makes by calling `install` with a plain-HTTP plan (gated with the Unix tests).
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(super) fn for_test(base: &str) -> Self {
         Self {
             base: base.to_owned(),
@@ -194,7 +194,7 @@ impl Endpoint {
     }
 
     /// This endpoint, with the free space a test states: the filesystem is not asked.
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(super) fn with_free_bytes(mut self, bytes: u64) -> Self {
         self.free_bytes = Some(bytes);
         self
@@ -760,65 +760,63 @@ fn request_kind(error: &reqwest::Error) -> String {
     "the transfer ended early".to_owned()
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod add_guard_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod add_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod archive_source_tests;
 /// The tests of this client stand a hub on the loopback and a credential table in the keyring's
-/// place. Both are the Unix half of `testkit`, so the group runs on Unix; what the Windows target
-/// proves is that the client itself compiles there (`cargo clippy --target x86_64-pc-windows-gnu
-/// --all-targets`).
+/// place, so they run on every target.
 #[cfg(test)]
 mod asked_again_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod discard_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod download_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod fake_hub_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod files_tests;
 #[cfg(test)]
 mod fit_reserve_tests;
 #[cfg(test)]
 mod folder_disk_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod folder_plan_hub_tests;
 #[cfg(test)]
 mod folder_plan_tests;
 #[cfg(test)]
 mod folder_reader_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod folder_setup_tests;
 #[cfg(test)]
 mod folder_synthetic_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod found_tests;
 #[cfg(test)]
 mod git_blob_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod hub_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod listing_tests;
 #[cfg(test)]
 mod logic_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod model_folder_search_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod model_folder_search_wire_tests;
 #[cfg(test)]
 mod model_folder_tests;
 #[cfg(test)]
 mod model_folder_wire_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod register_thinking_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod search_tests;
 #[cfg(test)]
 mod splits_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod transfer_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod vision_hub_tests;

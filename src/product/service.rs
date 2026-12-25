@@ -715,7 +715,7 @@ impl ProductService {
     /// Stand a hub on the loopback at `port`, so a model client's test reads the guard and drives a
     /// transfer with no network. The hub is the only place a production build points at; the doors
     /// to another base are gated with the Unix tests, the only users of either.
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(crate) fn with_hub_endpoint(mut self, port: u16) -> Self {
         Arc::get_mut(&mut self.inner)
             .expect("a freshly opened service is not shared yet")
@@ -726,7 +726,7 @@ impl ProductService {
     /// Stand a hub at `base`, judged by the **production** rule of the guard: a test that shows a
     /// plain-HTTP or a foreign address is stopped before a request leaves (gated with the Unix
     /// tests, the only users).
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(crate) fn with_hub_base(mut self, base: &str) -> Self {
         Arc::get_mut(&mut self.inner)
             .expect("a freshly opened service is not shared yet")
@@ -736,7 +736,7 @@ impl ProductService {
 
     /// The credentials a test stands in the operating system's store's place, for the model client's
     /// token door.
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(crate) fn with_keyring(mut self, keyring: Keyring) -> Self {
         Arc::get_mut(&mut self.inner)
             .expect("a freshly opened service is not shared yet")

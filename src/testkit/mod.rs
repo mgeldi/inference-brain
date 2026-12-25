@@ -155,7 +155,6 @@ mod alloc;
 #[cfg(unix)]
 pub(crate) mod backend;
 mod cache_dirs;
-#[cfg(unix)]
 pub(crate) mod credentials;
 pub(crate) mod gguf;
 mod hang;

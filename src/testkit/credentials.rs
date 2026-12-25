@@ -2,23 +2,30 @@
 //! from a table the test gives and records which credential was asked for, so the real keyring is
 //! never reached and `PATH` is never changed for the tests running beside it.
 
+#[cfg(unix)]
 use super::TempDir;
+#[cfg(unix)]
 use super::backend::write_fake_server;
-use crate::credentials::{
-    CredentialError, CredentialSource, Keyring, SecretToolGuard, use_secret_tool,
-};
+use crate::credentials::{CredentialError, CredentialSource, Keyring};
+#[cfg(unix)]
+use crate::credentials::{SecretToolGuard, use_secret_tool};
+#[cfg(unix)]
 use crate::launch::quote::shell_quote;
 use crate::sync::LockExt;
+#[cfg(unix)]
 use std::fs;
+#[cfg(unix)]
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 /// The fake program, installed for the thread that built it until it drops.
+#[cfg(unix)]
 pub(crate) struct FakeSecretTool {
     asked: PathBuf,
     _installed: SecretToolGuard,
 }
 
+#[cfg(unix)]
 impl FakeSecretTool {
     /// Installs a `secret-tool` that answers a lookup of each `(name, value)` with the value and
     /// fails every other lookup, as the real one does for a credential nobody stored.
@@ -67,12 +74,16 @@ type OnRead = Box<dyn Fn(&str) + Send + Sync>;
 /// can run a hook on each read (to look at the world at that moment). It can also forget a
 /// credential or rotate its value, so a test can show the store changing under a model that is
 /// already running. A credential nobody stored is missing, as for the real keyring.
+// why: the tests that watch, forget and rotate a credential launch bash fake backends
+#[cfg_attr(not(unix), allow(dead_code))]
 pub(crate) struct StandInSource {
     secrets: Mutex<Vec<(String, String)>>,
     asked: Mutex<Vec<String>>,
     on_read: Option<OnRead>,
 }
 
+// why: as above
+#[cfg_attr(not(unix), allow(dead_code))]
 impl StandInSource {
     /// A source that has stored each `(name, value)`.
     pub(crate) fn storing(secrets: &[(&str, &str)]) -> Arc<Self> {

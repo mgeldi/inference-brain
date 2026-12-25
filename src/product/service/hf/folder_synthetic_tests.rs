@@ -5,7 +5,6 @@
 //! [`Synthetic::without_reader`] is a release of an older revision, which holds none. Every name
 //! and byte is invented; nothing reaches the real hub.
 
-#[cfg(unix)]
 use super::fake_hub_tests::{FakeHub, Serving};
 use super::git_blob::object_id;
 use serde_json::{Value, json};
@@ -136,7 +135,6 @@ impl Synthetic {
     }
 
     /// Replaces the bytes the hub will serve for a small file (the listing keeps the old id).
-    #[cfg(unix)]
     pub(super) fn serving(&self, path: &str, bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
         self.git
             .iter()
@@ -152,7 +150,6 @@ impl Synthetic {
     }
 
     /// The bytes the hub serves: every small file as listed.
-    #[cfg(unix)]
     pub(super) fn served(&self) -> Vec<(String, Vec<u8>)> {
         self.git.clone()
     }
@@ -218,7 +215,6 @@ impl Synthetic {
     }
 
     /// A hub that lists this folder and serves `bytes` for the small files.
-    #[cfg(unix)]
     pub(super) fn hub(&self, bytes: Vec<(String, Vec<u8>)>) -> FakeHub {
         FakeHub::start(vec![(REPO, self.info())], json!([]), Serving::ByPath(bytes))
     }

@@ -185,7 +185,6 @@ fn a_folder_of_the_old_revision_on_the_disk_needs_the_reader_alone_and_is_not_ca
     assert_eq!(model.block, None::<FolderBlock>);
 }
 
-#[cfg(unix)]
 mod over_a_hub {
     //! The plan of a folder with a reader, and of one without, from a loopback hub.
 
