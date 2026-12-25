@@ -36,7 +36,7 @@ use crate::protocol::telemetry::{
 use crate::protocol::{gpu::GpuDto, to_json};
 use crate::readiness::TransitionHandle;
 use crate::request_history::RequestLedger;
-use crate::supervisor::{Supervisor, SupervisorError};
+use crate::supervisor::{ControlSnapshot, Supervisor, SupervisorError};
 use crate::sync::{LockExt, RwLockExt};
 use crate::telemetry::{Live, PerLaunch};
 use crate::telemetry_history::{HOUR_MS, TelemetryRing};
@@ -50,6 +50,7 @@ use std::sync::{Arc, Mutex, RwLock, Weak, mpsc};
 use std::time::{Duration, Instant};
 
 mod builds;
+mod busy;
 pub(crate) mod energy;
 mod error;
 mod host_cpu;
@@ -267,7 +268,7 @@ impl Worker {
     }
 }
 
-/// Refreshes the published snapshot every 250 ms until the plane is gone or shuts down.
+/// Refreshes the published snapshot every 250 ms, without waiting for a lifecycle change, until the plane is gone or shuts down.
 fn refresh_until_shutdown(
     weak: &Weak<ControlPlane>,
     supervisor: &Arc<Mutex<Supervisor>>,
@@ -278,7 +279,9 @@ fn refresh_until_shutdown(
         if plane.shutdown.load(Ordering::Acquire) {
             break;
         }
-        plane.refresh(supervisor);
+        plane.refresh_or_observe(supervisor, |model, approval| {
+            gpu.snapshot_dto(model, approval, None)
+        });
         plane.observe_backend(supervisor, gpu, probe);
         drop(plane);
         std::thread::sleep(Duration::from_millis(250));
@@ -950,6 +953,10 @@ impl ControlPlane {
         let reads = supervisor.lock_recover().kv_shape_reads();
         reads.run();
         let parts = supervisor.lock_recover().control_snapshot();
+        self.publish_parts(parts);
+    }
+
+    fn publish_parts(&self, parts: ControlSnapshot) {
         // The machine's memory is a read of a file: taken before any lock, like the model file's
         // dimensions above, and put into the `host` part below.
         let memory = (self.host_memory)();

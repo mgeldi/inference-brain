@@ -1611,6 +1611,8 @@ The layers, lowest first:
     lock is let go.
   - `observation` is the pass that writes the backend's slots, the board and the energy into the
     snapshot.
+  - `busy` is the refresher's pass: the full refresh when the lifecycle lock is free, and the
+    board, the memory and the power alone while a stop or a start holds it.
   - `host_cpu` is the CPU package's meter: the observer's launch energy, and the lifetime totals
     the energy ledger reads (the observer's reading while it is young, the source itself only while
     the observer is stalled).
@@ -3622,8 +3624,9 @@ Because the lock can be held for that long, code that must not wait does not
 wait for it:
 
 - readers use the published snapshot;
-- the backend observer and the gateway's `refresh_readiness` use
-  `try_lock_recover` and skip the tick when the lock is busy;
+- the refresher, the backend observer and the gateway's `refresh_readiness` use
+  `try_lock_recover` and skip the tick when the lock is busy; the refresher then still
+  publishes the card, the memory and the processor's power (`control_plane::busy`);
 - the watchers, which run during a switch, update `StartupProgress` and
   `transition` and never take the Supervisor lock; `readiness` is a lower layer
   than `supervisor` and cannot reach it.

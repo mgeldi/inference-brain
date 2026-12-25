@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAYERS = [
     # L0: foundations. Nothing here may use a module of a higher layer.
     {
-        "sync", "clock", "args", "ident", "human", "units", "identity", "platform",
+        "file_memo", "sync", "clock", "args", "ident", "human", "units", "identity", "platform",
         "backend_kind", "http_lite", "backend_http", "control_error",
         "performance", "telemetry", "telemetry_history", "request_history", "host_power",
         "credentials", "daemon_launch", "model_file",
