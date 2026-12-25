@@ -14,6 +14,7 @@ release notes say so.
   and starting that one says what is wrong.
 - **You can leave a page while it is still working.** "Apply and restart" and "Download again" stopped after their
   first step when you opened another page. They now finish, and a refusal is said wherever you are.
+- **Models load and unload while an engine is being installed.** They waited for the whole download before.
 
 ## 0.11.0 (2026-12-25)
 

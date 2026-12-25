@@ -50,7 +50,7 @@ impl ProductService {
         text: &str,
         plan: &InstallPlan,
     ) -> Result<bool, ProductError> {
-        let version_root = self.inner.paths.runtimes.join(&plan.id).join(plan.folder());
+        let version_root = self.version_root(plan);
         recover_replaced(&version_root);
         if !std::fs::symlink_metadata(&version_root).is_ok_and(|metadata| metadata.is_dir()) {
             return Ok(false);

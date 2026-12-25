@@ -33,6 +33,7 @@ use crate::product::types::{
     RuntimeRevision,
 };
 use crate::product::{ProductError, archive, device_check, storage};
+use crate::sync::LockExt;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
@@ -236,8 +237,10 @@ impl ProductService {
         runtime: Option<&str>,
         job: &JobHandle,
     ) -> ActionResult {
+        let _installs = self.inner.install_lock.lock_recover();
+        let asked = plan;
         let mut operation = self.begin(pin)?;
-        let renamed = self.plan_for(&mut operation, runtime, plan)?;
+        let renamed = self.plan_for(&mut operation, runtime, asked)?;
         let plan = &renamed;
         validate_install_plan(plan)?;
         // A build runs what its plan names, so only the recipe's own plan for this PC is run.
@@ -247,20 +250,25 @@ impl ProductService {
         }
         // The version the runtime runs, installed again, replaces its folder.
         let replaces = self.reinstall_of(pin, &operation.text()?, plan)?;
-        let site = self.prepare_install_site(plan, job, replaces)?;
+        let mut site = self.prepare_install_site(plan, job, replaces)?;
+        // The download can take many minutes: a model is loaded and unloaded meanwhile.
+        drop(operation);
         let ctx = self.probe_ctx();
         let probe = DeviceProbe {
             host: &SystemProbeHost,
             ctx: &ctx,
         };
         let fetch = self.inner.archive_fetch.as_ref();
-        let payload = stage_install(
-            plan,
-            &site.stage,
-            &self.inner.paths.downloads,
-            job,
-            (&probe, fetch),
-        )?;
+        let downloads = &self.inner.paths.downloads;
+        let payload = stage_install(plan, &site.stage, downloads, job, (&probe, fetch))?;
+        let discard = |error: ProductError| error.with_cleanup(cleanup_failure(&site.stage));
+        let mut operation = self.begin(pin).map_err(discard)?;
+        let (plan, replaces) = self
+            .plan_again(&mut operation, runtime, asked)
+            .map_err(discard)?;
+        let plan = &plan;
+        site.version_root = self.version_root(plan);
+        site.replaces = replaces;
         let mut warnings = publish_install(&site, &payload, job)?;
         let previous = if site.replaces {
             revisions_after_reinstall(self.registration_of(&plan.id)?.as_ref(), &site.version_root)
@@ -290,6 +298,27 @@ impl ProductService {
                 &warnings,
             ),
         ))
+    }
+
+    /// The plan and whether it replaces a folder, asked again once the files are staged: the catalog,
+    /// the registrations and the model that runs can be others than when the install began.
+    fn plan_again(
+        &self,
+        operation: &mut Operation<'_>,
+        runtime: Option<&str>,
+        plan: &InstallPlan,
+    ) -> Result<(InstallPlan, bool), ProductError> {
+        let plan = self.plan_for(operation, runtime, plan)?;
+        let text = operation.text()?;
+        let replaces = self.reinstall_of(operation.pin(), &text, &plan)?;
+        if !replaces {
+            self.clear_stale_version_root(&plan.id, &self.version_root(&plan))?;
+        }
+        Ok((plan, replaces))
+    }
+
+    pub(super) fn version_root(&self, plan: &InstallPlan) -> PathBuf {
+        self.inner.paths.runtimes.join(&plan.id).join(plan.folder())
     }
 
     /// The plan as it is installed: under the id of the managed runtime `runtime` names, when the
@@ -339,7 +368,7 @@ impl ProductService {
         operation: &mut Operation<'_>,
         plan: &InstallPlan,
     ) -> Result<Option<(serde_json::Value, String)>, ProductError> {
-        let version_root = self.inner.paths.runtimes.join(&plan.id).join(plan.folder());
+        let version_root = self.version_root(plan);
         let wanted = managed_registration(plan, &version_root, Vec::new());
         let _state = self.lock_state();
         let mut state = self.persisted_state()?;
@@ -373,9 +402,8 @@ impl ProductService {
         job: &JobHandle,
         replaces: bool,
     ) -> Result<InstallSite, ProductError> {
-        let runtime_root = self.inner.paths.runtimes.join(&plan.id);
         storage::ensure_private_layout(&self.inner.paths)?;
-        let version_root = runtime_root.join(plan.folder());
+        let version_root = self.version_root(plan);
         if !replaces {
             self.clear_stale_version_root(&plan.id, &version_root)?;
         }

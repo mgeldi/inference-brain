@@ -25,12 +25,14 @@
 //! running are used when the user allowed it.
 //!
 //! Locks, outermost first: `pair_setup` (taken alone, for the start of one setup, with the job store's lock
-//! inside it), `operation_lock`, `state_lock`, `binding`, `snapshot`, `supervisor`.
+//! inside it), `install_lock`, `operation_lock`, `state_lock`, `binding`, `snapshot`, `supervisor`.
 //! `ranked_snapshot` takes the `snapshot` lock only to copy the snapshot out, and asks
 //! `pairs::membw` (whose two locks it takes alone, never under one of the service's) and the
 //! `model_serving` answer after that.
-//! `operation_lock` serialises the actions that change disk state, and an install holds it for the
-//! whole download; `state_lock` serialises the read-modify-write of `product-state.json` alone and is
+//! `operation_lock` serialises the actions that change disk state and the lifecycle requests, so it
+//! is not held while an install downloads and unpacks: the install checks under it, stages without
+//! it and checks again under it to publish. `install_lock` keeps two installs apart for all of
+//! that. `state_lock` serialises the read-modify-write of `product-state.json` alone and is
 //! held for a few file operations, so a setting kept in that file (the autostart flag, the opt-in
 //! for offers) is written without waiting for an install. Every writer of the file takes it around
 //! its read and its write, and nothing waits for the operation lock while holding it. The `binding`,
@@ -187,6 +189,7 @@ struct Inner {
     jobs: JobStore,
     snapshot: Mutex<ProductSnapshot>,
     operation_lock: Mutex<()>,
+    install_lock: Mutex<()>,
     /// Held around every read-modify-write of the state file (`lock_state`), so that two writers
     /// never lose each other's change, and by nothing else: it is short, and it is the only lock
     /// the opt-in for offers takes.
@@ -579,17 +582,16 @@ impl ProductService {
     ) -> Result<Self, ProductError> {
         Self::prepare_layout(&paths, on_missing)?;
         let raw = storage::read_or_empty(&paths.catalog)?;
-        let parsed = catalog::document(&raw)?;
         let state: PersistedState = storage::read_json_or(&paths.state)?;
         let binding = CatalogBinding::of(&paths.catalog);
         let engines = Self::engines_at(&paths);
         let hardware = inspect_hardware(host);
-        let support =
-            super::recipes::support_for_hardware(&ProductPlatform::current(), Some(&hardware));
+        let platform = ProductPlatform::current();
+        let support = super::recipes::support_for_hardware(&platform, Some(&hardware));
         let snapshot = ProductSnapshot {
             catalog_state: catalog_state_of(&paths.catalog),
             paths: paths.clone(),
-            catalog: parsed,
+            catalog: catalog::document(&raw)?,
             runtimes: configured::shown(&binding, state.runtimes, &raw),
             hardware,
             support,
@@ -613,8 +615,9 @@ impl ProductService {
                 validator,
                 jobs: JobStore::default(),
                 snapshot: Mutex::new(snapshot),
-                operation_lock: Mutex::new(()),
-                state_lock: Mutex::new(()),
+                operation_lock: Mutex::default(),
+                install_lock: Mutex::default(),
+                state_lock: Mutex::default(),
                 supervisor: Mutex::new(OwnedSupervisor::None),
                 stop_deadline: STOP_DEADLINE,
                 stop_margin: STOP_MARGIN,
@@ -686,7 +689,7 @@ impl ProductService {
 
     /// Fetch the archive of an install with `fetch` and not by a download: what a test hands in
     /// (the download is HTTPS only).
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(super) fn with_archive_fetch(mut self, fetch: super::archive::Fetch) -> Self {
         Arc::get_mut(&mut self.inner)
             .expect("a freshly opened service is not shared yet")
@@ -2082,6 +2085,8 @@ mod source_plan_tests;
 
 #[cfg(test)]
 mod install_checks_devices_tests;
+#[cfg(test)]
+mod install_lock_tests;
 
 #[cfg(test)]
 mod record_devices_tests;
