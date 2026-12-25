@@ -104,6 +104,8 @@ fn the_jobs_go_out_alone_while_one_runs_and_nothing_else_moved() {
     assert!(matches!(watch.changed(), Some(ProductChange::Whole(_))));
 
     let job = service.job_for_test("download", dir.join("job.log"));
+    job.running(JobStage::Downloading, "begun");
+    assert!(matches!(watch.changed(), Some(ProductChange::Whole(_))));
     job.running(JobStage::Downloading, "one");
     let Some(ProductChange::Jobs(jobs)) = watch.changed() else {
         panic!("only the jobs moved");

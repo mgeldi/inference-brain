@@ -753,6 +753,11 @@ impl ProductService {
         self.inner.jobs.create(label, log)
     }
 
+    /// The jobs alone, without a copy of the rest of the snapshot.
+    pub(crate) fn jobs_now(&self) -> Vec<super::JobSnapshot> {
+        self.inner.jobs.snapshots()
+    }
+
     pub fn snapshot(&self) -> ProductSnapshot {
         let mut snapshot = self.inner.snapshot.lock_recover().clone();
         snapshot.jobs = self.inner.jobs.snapshots();

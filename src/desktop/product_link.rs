@@ -132,13 +132,18 @@ impl ProductWatch {
         self
     }
 
-    /// What moved since the last look. The first look returns the whole snapshot.
+    /// What moved since the last look. The first look returns the whole snapshot, and so does the
+    /// first one at a job.
     pub(crate) fn changed(&mut self) -> Option<ProductChange> {
-        let mut plain = self.service.as_ref()?.snapshot();
+        let service = self.service.as_ref()?;
+        if !service.jobs_now().iter().any(is_open) {
+            self.sent = None;
+            return self.whole();
+        }
+        let mut plain = service.snapshot();
         let jobs = std::mem::take(&mut plain.jobs);
         let rest = fingerprint(&plain);
-        if jobs.iter().any(is_open)
-            && let Some(sent) = self.sent.as_mut()
+        if let Some(sent) = self.sent.as_mut()
             && rest == Some(sent.rest)
             && sent.at.elapsed() < WHOLE_AT_LEAST
         {
@@ -210,7 +215,8 @@ impl ProductWatch {
     }
 }
 
-/// A hash of the snapshot, or a part of it, as the window receives it. `None` when it cannot be written, which the
+/// A hash of the snapshot, or a part of it, as the window receives it. `None` when it cannot be
+/// written, which the
 /// watch reads as "changed": a snapshot that cannot be compared is sent.
 pub(crate) fn fingerprint(snapshot: &impl serde::Serialize) -> Option<u64> {
     let mut hasher = DefaultHasher::new();
