@@ -4,7 +4,11 @@ All notable changes of Inference Brain are listed here, newest first. The projec
 a minor version may change the catalog format, the control API or the command line, and the
 release notes say so.
 
-## Unreleased
+## 0.13.0 (2026-12-26)
+
+Verified on one Windows 11 PC with an RTX 5090: Basalt refused a 30B model at a context of 1M, and the model started with
+the context Inference Brain offered. The new button was tested automatically only, and on Linux this release was only
+compiled.
 
 - **A model whose context does not fit says so, and offers one that does.** The message said only "stopped unexpectedly".
   With Basalt it now names how much memory was missing, and "Why?" starts the model with a smaller context.
