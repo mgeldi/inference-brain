@@ -863,6 +863,7 @@ pub(super) fn every_call(app: &App<MockRuntime>) -> Vec<(String, Value)> {
                     "request": { "repo": "Edge0/Edge0-145B-NVFP4", "revision": REVISION }
                 }),
                 "engine_offers_set" => json!({ "enabled": true }),
+                "app_update_set" => json!({ "automatic": true }),
                 "prefs_set" => json!({ "prefs": prefs() }),
                 "port_taken" => json!({ "port": 8083, "address": "127.0.0.1" }),
                 "model_name" => json!({ "path": "/models/Qwen3-0.6B-Q8_0.gguf" }),
